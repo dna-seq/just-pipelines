@@ -74,6 +74,9 @@ def check(sample: str, results: Path, truth: list[dict[str, str]]) -> list[str]:
     copies = json.loads((results / "qc" / f"{sample}.copies.json").read_text())
     if copies["sex_chromosomes"] != "XY":
         problems.append(f"sex chromosomes are {copies['sex_chromosomes']}, expected XY")
+    for name in ("x_copies", "y_copies"):
+        if copies[name] is None or not 0.9 <= copies[name] <= 1.1:
+            problems.append(f"{name} is {copies[name]}, expected 1")
     if not 145 < copies["mitochondrial_copies_per_cell"] < 200:  # 2 x 3000 / 35
         problems.append(
             f"mitochondrial copies are {copies['mitochondrial_copies_per_cell']}, expected about 171"
