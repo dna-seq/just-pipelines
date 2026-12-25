@@ -1,5 +1,5 @@
 name = "ends"
-title = "CAGE, RAMPAGE and PRO-cap to raw counts of RNA starts on every base"
+title = "CAGE, RAMPAGE, PRO-cap and eCLIP to raw counts on every base: RNA starts, crosslink sites"
 inputs = ["paired", "single", "alignment"]
 reuse_alignment = false
 needs = ["annotation"]
@@ -12,12 +12,24 @@ rna = { build = "rna", version = "0.1.0" }
 chromatin = { build = "chromatin", version = "0.1.0" }  # bigtools and polars, for the tracks
 
 [columns.assay]
-description = "cage, rampage or procap"
+description = "cage, rampage, procap, eclip, or eclip_input for the size-matched input of an eCLIP sample"
 required = true
-choices = ["cage", "rampage", "procap"]
+choices = ["cage", "rampage", "procap", "eclip", "eclip_input"]
+
+[columns.control]
+description = "name of the size-matched input of an eCLIP sample; it gets its own tracks and is never subtracted"
+names_sample = true
+names_only = { assay = ["eclip_input"] }
+needed_with = { assay = ["eclip"] }  # without it, background looks like binding
+needed_unless = "allow_no_input"
+not_with = { assay = ["cage", "rampage", "procap", "eclip_input"] }
+
+[columns.target]
+description = "the protein that the antibody of an eCLIP sample binds, for example RBFOX2"
+not_with = { assay = ["cage", "rampage", "procap", "eclip_input"] }
 
 [columns.start_read]
-description = "the read that begins at the 5' end of the RNA; auto: read 2 of paired PRO-cap, read 1 of all others"
+description = "the read that begins at the 5' end of the RNA or cDNA; auto: read 2 of paired PRO-cap and eCLIP, read 1 of all others"
 choices = ["auto", "read1", "read2"]
 default = "auto"
 
@@ -30,7 +42,8 @@ description = "the same for read 2; auto: 15 for rampage, else 0"
 default = "auto"
 
 [columns.umi]
-description = "a random barcode (UMI) at the start of a read, as READ-LENGTH, for example read2-6"
+description = "a random barcode (UMI) at the start of a read, as READ-LENGTH, for example read2-10; name if it is in the name of the read already, as in the eCLIP files of ENCODE"
+needed_with = { assay = ["eclip", "eclip_input"] }  # copies of the PCR are not signal there
 
 [columns.adapter1]
 description = "adapter that read 1 runs into; found from the reads if left out"

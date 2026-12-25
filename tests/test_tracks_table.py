@@ -30,6 +30,30 @@ def test_tracks_get_the_columns_of_the_sample_sheet() -> None:
     ]
 
 
+def test_inputs_are_named_beside_the_same_track_of_their_samples() -> None:
+    head = ["sample", "file", "strand", "places", "role"]
+    parts = [
+        pl.DataFrame(
+            [(s, f"{s}.{role}.unique.{strand}.bw", strand, "unique", role) for strand in ("plus", "minus")],
+            schema=head,
+            orient="row",
+        )
+        for s, role in (("a", "ip"), ("b", "ip"), ("i", "input"), ("c", "-"))
+    ]
+    samples = pl.DataFrame({"sample": ["a", "b", "i", "c"], "control": ["i", "i", "-", "-"]})
+    found = tracks_table.describe(parts, samples)
+    assert found.select("file", "control_file", "input_of").rows() == [
+        ("a.ip.unique.plus.bw", "i.input.unique.plus.bw", "-"),
+        ("a.ip.unique.minus.bw", "i.input.unique.minus.bw", "-"),
+        ("b.ip.unique.plus.bw", "i.input.unique.plus.bw", "-"),
+        ("b.ip.unique.minus.bw", "i.input.unique.minus.bw", "-"),
+        ("i.input.unique.plus.bw", "-", "a,b"),
+        ("i.input.unique.minus.bw", "-", "a,b"),
+        ("c.-.unique.plus.bw", "-", "-"),
+        ("c.-.unique.minus.bw", "-", "-"),
+    ]
+
+
 @pytest.mark.parametrize("name", known_genomes())
 def test_names_of_ucsc(name: str) -> None:
     genome = load_genome(name)[0].model_dump()

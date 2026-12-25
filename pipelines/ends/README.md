@@ -1,6 +1,7 @@
-# ends: CAGE, RAMPAGE and PRO-cap to raw counts of RNA starts on every base
+# ends: CAGE, RAMPAGE, PRO-cap and eCLIP to raw counts on every base
 
-These assays read the 5' end of RNA, so the first base of the right read is the base where the RNA begins. This pipeline puts each start on its exact
+CAGE, RAMPAGE and PRO-cap read the 5' end of RNA, so the first base of the right read is the base where the RNA begins. In eCLIP the right read begins just after the
+base that was crosslinked to a protein. This pipeline puts each RNA start or crosslink on its exact
 base and writes the counts as bigWig files, for models of DNA, browsers and own statistics. It does not call peaks and does not compare samples.
 
 ```bash
@@ -16,11 +17,13 @@ paired and single reads. Besides the [usual columns](../../README.md#sample-shee
 
 | Column | Meaning |
 |---|---|
-| `assay` | `cage`, `rampage` or `procap`. Needed |
+| `assay` | `cage`, `rampage`, `procap`, `eclip`, or `eclip_input` for the size-matched input of an eCLIP sample. Needed |
+| `control` | eCLIP: the sample that is its size-matched input. Needed, see [below](#eclip) |
+| `target` | eCLIP: the protein, for example `RBFOX2`. Only for the tables |
 | `trim1`, `trim2` | Bases at the start of read 1 and read 2 that belong to the library, not to the RNA. `auto` (default): 6 and 15 for RAMPAGE, otherwise 0. **Look at your reads**: a barcode that stays puts every start at the wrong base or leaves the read out |
-| `umi` | A random barcode before the RNA, as read and length: `read1-6`. It is cut off before `trim1` and `trim2` count |
+| `umi` | A random barcode before the RNA, as read and length: `read1-6`. It is cut off before `trim1` and `trim2` count. `name`: it is in the names of the reads already. Needed for eCLIP |
 | `start_read` | `read1` or `read2`, the read that begins at the 5' end of the RNA. `auto` (default): see below |
-| `adapter1`, `adapter2` | What read 1 and read 2 run into in short fragments, a barcode of the other read included. Without them it is found from the reads |
+| `adapter1`, `adapter2` | What read 1 and read 2 run into in short fragments, a barcode of the other read included. Without them it is found from the reads; for eCLIP they are those of the protocol |
 
 ```text
 sample	assay	trim1	umi	reads1	reads2
@@ -32,6 +35,8 @@ k562	procap	7		k562_R1.fastq.gz	k562_R2.fastq.gz
 Our own CRAM files hold the reads after trimming. To use one as input, set `trim1` and `trim2` to 0 and leave out `umi`.
 
 ## What is counted, for each assay
+
+eCLIP has [its own section](#eclip).
 
 | | CAGE | RAMPAGE | PRO-cap |
 |---|---|---|---|
@@ -55,6 +60,54 @@ Where this comes from:
 
 `near_starts` and `right_strand` in `quality.tsv` show whether the right read is counted. In a real PRO-cap library they are 0.49 and 0.85 with read 2, and 0.05 and 0.12 with read 1.
 
+## eCLIP
+
+```text
+sample	assay	control	target	trim1	umi	reads1	reads2
+rbfox2_rep1	eclip	hepg2_input	RBFOX2	7	read2-10	ip_R1.fastq.gz	ip_R2.fastq.gz
+hepg2_input	eclip_input				read2-10	input_R1.fastq.gz	input_R2.fastq.gz
+```
+
+**The input is background, not binding.** Every eCLIP experiment has a size-matched input: RNA of the same sizes from the same cells, without the step with the antibody. Whoever takes it for a signal trains on the wrong thing. So:
+
+- `init` refuses an eCLIP sample without `control`, and a `control` that is not an `eclip_input`. If there really is none: `--set allow_no_input=true`.
+- Sample and input get their own raw tracks, with other names: `rbfox2_rep1.ip.unique.plus.bw` and `hepg2_input.input.unique.plus.bw`. Nothing is subtracted or divided.
+- In `tracks.tsv`, `role` is `ip` or `input`. `control_file` names the track of the input beside each track of a sample, `input_of` the samples that an input belongs to. **For binding, take the lines with `role` = `ip` only.**
+
+**Which base is counted.** Reverse transcription mostly stops at the base that is bound to the protein, so the cDNA ends one base after it. The read that starts there is read 2 of pairs
+([Van Nostrand 2016](https://doi.org/10.1038/nmeth.3810)) and the only read, or read 1, of the later single-end protocol, seCLIP ([Blue 2022](https://doi.org/10.1038/s41596-022-00680-z)). Both read in the direction of
+the RNA. We count **the base just before the first base of that read**: for a read whose first base is 1001 on the plus strand, base 1000; for a read that begins at 1001 on the minus strand, base 1002. (ENCODE's
+signal files show the coverage of the whole read 2 instead, per million reads.) Two limits:
+
+- Some cDNAs do not stop at the crosslink but go on through it. Their count lies before the real site. Nobody can tell them apart in a single read, so they are counted too.
+- If the read begins with the first base of an exon, the crosslink was at the end of the exon before it, but the count goes to the last base of the intron.
+
+**Barcodes.** The random barcode (UMI) has 5 or 10 bases at the start of read 2, or 10 at the start of a single read. In pairs, read 1 begins with a barcode of the sample; cut it with `trim1`, and give one file per
+barcode as lanes of one sample if their lengths are the same. **In the eCLIP files of ENCODE both are gone from the reads**, and the random barcode is the first part of the read name: `umi` = `name`, no `trim1`. The names that `umi_tools` and
+this pipeline write work with `name` as well.
+
+**Copies are not signal here**, unlike in CAGE. Reads with the same random barcode, crosslink and fragment length count once, as in [ENCODE's pipeline](https://www.encodeproject.org/documents/739ca190-8d43-4a68-90ce-1a0ddfffc6fd/@@download/attachment/eCLIP_analysisSOP_v2.2.pdf).
+Without a random barcode `init` refuses the sample.
+
+**Where we differ from ENCODE's pipeline:**
+
+| ENCODE | Here | Why |
+|---|---|---|
+| Looks for adapters twice, because some were joined twice | Once, for single reads; for pairs the overlap of both reads shows the end of the RNA, also behind two adapters | One pass. Reads with a leftover do not align, so they are lost, not misplaced |
+| Aligns to the repeats of RepBase first and keeps only the rest | Aligns to the whole genome at once. Reads with several places, as from repeats and ribosomal RNA, go to the `multi` tracks | RepBase is not free. A read from a repeat with only one best place stays in the `unique` track here, and is missing at ENCODE |
+| Removes ribosomal RNA in the same step | Leaves it in; `ribosomal` in `quality.tsv` says how much it is, from the annotation | You can mask these genes; you cannot get back what was removed |
+| Calls peaks with CLIPper | No peaks | CLIPper belongs to the time of Python 2, and the tracks do not need it |
+
+As at ENCODE, reads align in full length, without clipping, and need 18 bases after trimming.
+
+**The table of ratios**, `input_ratio/SAMPLE.input_ratio.tsv.gz`, compares sample and input in windows of 50 bases (`ratio_window`), with the counts of both and `log2_ratio`. It is there to look up a place, with reads of one place only. It is not a test and not a signal
+track: a window with one read against none has a ratio too, so look at the counts beside it.
+
+**Relatives**, not tested: iCLIP and irCLIP reads also begin just after the crosslink. With `assay` = `eclip` they should work if the random barcode is one piece at the start of the read, or in the name of the read; the barcode of the
+first iCLIP protocol is in two pieces and has to be moved to the names first. They often have no size-matched input. PAR-CLIP and HITS-CLIP show the crosslink in another way and do not belong here.
+
+## Details
+
 **The extra G.** Reverse transcription often adds a G opposite the cap, so the read begins one base before the RNA. If the first base of a read is a G and
 the genome has another base there, the start is moved one base into the RNA. That is the rule of
 [CAGEr](https://rdrr.io/bioc/CAGEr/src/R/ImportFunctions.R). One G at most is taken off. If the genome has a G there as well, nobody can see whether the G was added, and the
@@ -71,8 +124,8 @@ that starts less than 5 bases before the end of an exon loses these bases, and i
 **Bases of the library are cut before adapters are looked for.** In one step, fasterp, as fastp, leaves the bases that it cut from read 1 at the far end of read 2 of short fragments.
 That cost 5 % of the simulated PRO-cap reads.
 
-**Duplicates are counted.** Many RNAs start at the same base, so equal reads are signal. Only a UMI tells copies from molecules: reads with the same UMI, start and
-fragment length count once. An error in a UMI makes a new molecule; this is not corrected. ENCODE differs for RAMPAGE: its signal leaves out pairs that also have the same first 15 bases in read 2.
+**Duplicates are counted, except in eCLIP.** Many RNAs start at the same base, so equal reads are signal. Only a UMI tells copies from molecules: reads with the same UMI, start and
+fragment length count once. In pairs, a sequencing error can move the other end of a copy across an intron, and then it counts again. An error in a UMI makes a new molecule; this is not corrected. ENCODE differs for RAMPAGE: its signal leaves out pairs that also have the same first 15 bases in read 2.
 `quality.tsv` shows the share of duplicates.
 
 **Related assays**, not tested: GRO-cap and csRNA-seq with single reads should work as `procap`, STRIPE-seq as `cage` with its barcode in `umi` and the
@@ -83,7 +136,10 @@ bases of its linker in `trim1`. PRO-seq and GRO-seq do not read the start of the
 | File in `results/` | Content |
 |---|---|
 | `coverage/SAMPLE.unique.plus.bw`, `.unique.minus.bw`, `.multi.plus.bw`, `.multi.minus.bw` | How many RNAs start on each base, on each strand of the RNA |
-| `coverage/tracks.tsv` | One line per track: strand, places, library size, assay, the read that was counted, and the columns of the sample sheet |
+| `coverage/SAMPLE.ip.unique.plus.bw` and so on | eCLIP: how many crosslinks lie on each base |
+| `coverage/SAMPLE.input.unique.plus.bw` and so on | The same for a size-matched input: **background, not binding** |
+| `input_ratio/SAMPLE.input_ratio.tsv.gz` | eCLIP: counts of sample and input per window, and their ratio |
+| `coverage/tracks.tsv` | One line per track: strand, places, library size, assay, the read that was counted, `role` (`ip` or `input` for eCLIP), and the columns of the sample sheet |
 | `coverage/ucsc_names.tsv` | Our name and the name at UCSC of every contig |
 | `quality.tsv` | The important numbers of each library |
 | `quality_report.html` | MultiQC report |
@@ -96,7 +152,7 @@ bases of its linker in `trim1`. PRO-seq and GRO-seq do not read the start of the
   genome profile; the human one has none, so their reads stay unaligned.
 - `aligned/SAMPLE.cram` in the run folder has all alignments, `coverage/SAMPLE.tsv.gz` the counts as text.
 
-Columns of `quality.tsv` to look at first: `unique`, `near_starts` (5' ends within 50 bases of an annotated start), `right_strand` and `ribosomal`. The report explains all of them.
+Columns of `quality.tsv` to look at first: `unique`, `near_starts` (5' ends within 50 bases of an annotated start), `right_strand` and `ribosomal`; for eCLIP `umi_copies` and `gene_strand` (crosslinks in genes that lie on the strand of the gene). The report explains all of them.
 `unique`, `several_places` and `duplicates` count reads on decoys too, all other numbers do not.
 
 ## Steps and tools
@@ -112,7 +168,7 @@ Columns of `quality.tsv` to look at first: `unique`, `near_starts` (5' ends with
 
 No table of clusters of start sites: none of our images has a tool for it, and the tracks do not need one.
 
-The one setting, changed with `--set`: `max_clip` (3), see above. Memory and time are as for [`rna`](../rna/README.md#memory): the human index takes 26 GB.
+Settings, changed with `--set`: `max_clip` (3), `allow_no_input` (false) and `ratio_window` (50), see above. Memory and time are as for [`rna`](../rna/README.md#memory): the human index takes 26 GB.
 
 ## What is tested
 

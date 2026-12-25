@@ -1,6 +1,6 @@
-"""Count at every base how many RNAs start there, from alignments in the order of the genome.
+"""Count at every base how many RNAs start there, or were crosslinked there, from alignments in the order of the genome.
 
-samtools view FILE | count_ends.py SAMPLE REFERENCE_FA OUTDIR [--cap-g] [--umi] [--max-clip 3]
+samtools view FILE | count_ends.py SAMPLE REFERENCE_FA OUTDIR [--cap-g] [--crosslink] [--umi] [--max-clip 3]
 
 Reads SAM lines without a header: only the read that begins at the 5' end of the RNA, so its strand is that of the RNA.
 Writes OUTDIR/SAMPLE.{unique,multi}.{plus,minus}.bw.tsv, the lines of a bedGraph, and OUTDIR/SAMPLE.counts.tsv.
@@ -11,7 +11,10 @@ More than MAX_CLIP such bases mean that nobody knows where the RNA began: the re
 --cap-g  Reverse transcription adds a G opposite the cap. If the first base of the read is a G and the genome has
          another base there, the RNA starts one base later. If the genome has a G there as well, nothing can be seen,
          and the start stays.
---umi    The last part of the read name, after ":", is a random barcode. Reads with the same one, the same start
+--crosslink  Reverse transcription stopped at the base that is bound to the protein, so the read begins one base
+         after it. Count that base: the one just before the start, in the direction of the RNA.
+--umi    The read name holds a random barcode: its last part after ":" (fasterp), its first part before ":" (the
+         eCLIP files of ENCODE), or its last part after "_" (umi_tools). Reads with the same one, the same start
          and the same end of the fragment are copies and count once.
 """
 
@@ -23,6 +26,8 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 CIGAR = re.compile(r"(\d+)([MIDNSHP=X])")
+# In this order, because fasterp adds its part to names that may have one at the front already.
+BARCODES = [re.compile(pattern) for pattern in (r":([ACGTN]+)$", r"_([ACGTN]+)$", r"^([ACGTN]+):")]
 TRACKS = [f"{place}.{strand}" for place in ("unique", "multi") for strand in ("plus", "minus")]
 SECONDARY, REVERSE, PAIRED = 0x100, 0x10, 0x1
 
@@ -53,8 +58,22 @@ def first_base(position: int, cigar: str, reverse: bool) -> tuple[int, int]:
     return position - 1 + covered - 1 + clipped, clipped
 
 
+def barcode(name: str) -> str:
+    """The random barcode in the name of a read."""
+    for pattern in BARCODES:
+        if found := pattern.search(name):
+            return found[1]
+    sys.exit(f"there is no random barcode (UMI) in the read name {name}")
+
+
 def count(
-    lines: Iterable[str], genome: Genome, cap_g: bool, umi: bool, max_clip: int, numbers: Counter[str]
+    lines: Iterable[str],
+    genome: Genome,
+    cap_g: bool,
+    umi: bool,
+    max_clip: int,
+    numbers: Counter[str],
+    crosslink: bool = False,
 ) -> Iterator[tuple[str, dict[str, Counter[int]]]]:
     """The starts of one contig after the other. `numbers` gets the sums, each read once."""
     contig, sequence = "", b""
@@ -73,6 +92,8 @@ def count(
         reverse, once = bool(flag & REVERSE), not flag & SECONDARY
         at, clipped = first_base(int(position), cigar, reverse)
         numbers["reads"] += once
+        if crosslink:
+            at += 1 if reverse else -1
         if clipped > max_clip or not 0 <= at < len(sequence):
             numbers["unclear"] += once
             continue
@@ -83,7 +104,7 @@ def count(
                 at += -1 if reverse else 1
                 numbers["cap_g"] += once
         if umi:
-            key = (at, reverse, length if flag & PAIRED else "", name.rpartition(":")[2])
+            key = (at, reverse, length if flag & PAIRED else "", barcode(name))
             if key in seen:
                 numbers["copies"] += once
                 continue
@@ -105,6 +126,7 @@ def main() -> None:
     parser.add_argument("reference", type=Path)
     parser.add_argument("outdir", type=Path)
     parser.add_argument("--cap-g", action="store_true")
+    parser.add_argument("--crosslink", action="store_true")
     parser.add_argument("--umi", action="store_true")
     parser.add_argument("--max-clip", type=int, default=3)
     args = parser.parse_args()
@@ -112,7 +134,8 @@ def main() -> None:
     names = ("reads", "unclear", "cap_g", "copies", "counted", "counted_unique", "counted_multi")
     numbers = Counter(dict.fromkeys(names, 0))
     files = {track: (args.outdir / f"{args.sample}.{track}.bw.tsv").open("w") for track in TRACKS}
-    found = count(sys.stdin, Genome(args.reference), args.cap_g, args.umi, args.max_clip, numbers)
+    genome = Genome(args.reference)
+    found = count(sys.stdin, genome, args.cap_g, args.umi, args.max_clip, numbers, args.crosslink)
     for contig, tracks in found:
         for track, starts in tracks.items():
             files[track].writelines(f"{contig}\t{at}\t{at + 1}\t{starts[at]}\n" for at in sorted(starts))

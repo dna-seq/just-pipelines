@@ -1,4 +1,4 @@
-# CAGE, RAMPAGE, PRO-cap and other assays that read the 5' end of RNA, for any genome with genes.
+# CAGE, RAMPAGE, PRO-cap and eCLIP, assays in which the first base of a read is the signal, for any genome with genes.
 # `just-pipelines init` adds the containers, the samples and the genome.
 
 [workflow]
@@ -8,6 +8,8 @@ version = "0.1.0"
 # Settings. Change them with `just-pipelines init --set NAME=VALUE`.
 [config]
 max_clip = 3   # leave out reads with more bases at their start that do not fit the genome
+allow_no_input = false   # eCLIP: go on without the size-matched input of a sample
+ratio_window = 50        # eCLIP: bases per window in the table that compares a sample with its input
 
 [[rules]]
 name = "align"
@@ -39,7 +41,7 @@ time_limit = "1h"
 
 [[rules]]
 name = "ends"
-description = "RNAs that start on every base, per strand, for reads with one place and with several"
+description = "RNAs that start on every base, or crosslinks, per strand, for reads with one place and with several"
 input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai", rrna = "qc/rrna.bed" }
 output = { depth = "coverage/{sample}.tsv.gz", tracks = "coverage/{sample}.tracks.tsv", counts = "qc/{sample}.ends.tsv" }
 log = "logs/{sample}.ends.log"
@@ -65,6 +67,23 @@ shell = "mkdir -p results/coverage && bash scripts/rna_bigwig.sh {sample} {input
 threads = 4
 memory = "8G"
 time_limit = "4h"
+
+# A table beside the tracks of the sample and of its input, which stay as they are.
+[[rules]]
+name = "input_ratio"
+description = "eCLIP: counts of a sample and of its input per window, and their ratio"
+target = true
+when = "{meta.control} != '-'"
+input = { sample = "coverage/{sample}.tsv.gz", control = "coverage/{meta.control}.tsv.gz" }
+output = { ratio = "results/input_ratio/{sample}.input_ratio.tsv.gz" }
+log = "logs/{sample}.input_ratio.log"
+env_group = "chromatin"
+shell = "python3 scripts/input_ratio.py {input.sample} {input.control} {config.ratio_window} {output.ratio} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 4
+memory = "16G"
+time_limit = "2h"
 
 [[rules]]
 name = "tracks"

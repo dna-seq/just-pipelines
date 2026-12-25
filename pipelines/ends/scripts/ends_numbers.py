@@ -19,13 +19,14 @@ COLUMNS = {
     "reads": "read pairs or single reads after trimming",
     "unique": "share of them with one place in the genome",
     "several_places": "share of them with 2 to 20 places",
-    "counted": "5' ends in the tracks, each read once: the library size",
+    "counted": "5' ends or crosslinks in the tracks, each read once: the library size",
     "unclear_start": "share of aligned reads left out because more bases at their start do not fit the genome than allowed",
     "cap_g": "share of aligned reads whose first base was an extra G from the cap, which was taken off",
     "umi_copies": "share of aligned reads left out as copies with the same UMI",
-    "duplicates": "share of reads or pairs at the same place as another one; they are counted, unless a UMI tells copies",
+    "duplicates": "share of reads or pairs at the same place as another one; they are counted, unless a UMI tells copies, as always in eCLIP",
     "near_starts": f"share of the 5' ends with one place that lie within {NEAR} bases of the start of an annotated transcript on their strand",
     "right_strand": f"share on the strand of the transcript, of all 5' ends within {NEAR} bases of an annotated start. Near 0: the wrong read was counted",
+    "gene_strand": "share on the strand of the gene, of the 5' ends with one place that lie in an annotated gene. Near 1 for eCLIP; near 0: the wrong read was counted",
     "plus": "share of the 5' ends with one place on the plus strand; about half",
     "ribosomal": "share of aligned reads in ribosomal RNA genes of the annotation, mitochondrial ones included",
 }
@@ -49,6 +50,45 @@ def transcript_starts(annotation: Path) -> pl.DataFrame:
         .unique()
         .collect(engine="streaming")
     )  # fmt: skip
+
+
+def gene_places(annotation: Path) -> pl.DataFrame:
+    """Contig, strand, 0-based start and end of the genes, those of one strand that overlap joined."""
+    genes = pl.scan_csv(
+        annotation, separator="\t", comment_prefix="#", has_header=False, quote_char=None,
+        new_columns=GTF_COLUMNS,
+        schema_overrides={"contig": pl.String, "score": pl.String, "frame": pl.String},
+    ).filter(pl.col("feature") == "gene")  # fmt: skip
+    strand = ["contig", "strand"]
+    before = pl.col("end").cum_max().shift(1).over(strand)
+    return (
+        genes.select("contig", "strand", pl.col("start") - 1, "end")
+        .sort("contig", "strand", "start")
+        .with_columns(block=(pl.col("start") > before).fill_null(True).cum_sum().over(strand))
+        .group_by("contig", "strand", "block")
+        .agg(pl.col("start").min(), pl.col("end").max())
+        .drop("block")
+        .collect()
+    )
+
+
+def in_genes(ends: pl.DataFrame, genes: pl.DataFrame) -> float | None:
+    """Share on the strand of the gene. An end in genes of both strands is on the right one."""
+    names = {"+": "plus", "-": "minus"}
+    parts = []
+    for strand, name in names.items():
+        inside = ends.filter(pl.col("track").str.ends_with(f".unique.{name}.bw")).sort("contig", "at")
+        for column, side in (("right", strand), ("wrong", "-" if strand == "+" else "+")):
+            blocks = genes.filter(pl.col("strand") == side).select("contig", "start", last="end")
+            inside = inside.join_asof(
+                blocks.sort("contig", "start"), left_on="at", right_on="start", by="contig",
+                check_sortedness=False,
+            ).with_columns((pl.col("at") < pl.col("last")).fill_null(False).alias(column))  # fmt: skip
+            inside = inside.drop("start", "last", strict=False)
+        parts.append(inside)
+    both = pl.concat(parts)
+    right = both.filter("right")["count"].sum()
+    return share(right, right + both.filter(pl.col("wrong") & ~pl.col("right"))["count"].sum())
 
 
 def near(ends: pl.DataFrame, starts: pl.DataFrame) -> int:
@@ -78,7 +118,7 @@ def places(ends: pl.DataFrame, starts: pl.DataFrame) -> dict[str, float | None]:
     }
 
 
-def numbers(sample: str, starts: pl.DataFrame) -> dict[str, float | None]:
+def numbers(sample: str, starts: pl.DataFrame, genes: pl.DataFrame) -> dict[str, float | None]:
     star = star_log(Path(f"qc/{sample}.Log.final.out").read_text())
     lines = Path(f"qc/{sample}.ends.tsv").read_text().splitlines()
     counts = {name: int(value) for name, value in (line.split("\t") for line in lines)}
@@ -98,14 +138,15 @@ def numbers(sample: str, starts: pl.DataFrame) -> dict[str, float | None]:
         "umi_copies": share(counts["copies"], counts["reads"]),
         "duplicates": round(float(duplicates["frac_duplicates"]), 4),
         **places(ends, starts),
+        "gene_strand": in_genes(ends, genes),
         "ribosomal": share(counts["ribosomal"], counts["reads"]) if "ribosomal" in counts else None,
     }
 
 
 def main() -> None:
     annotation, out_tsv, out_multiqc = map(Path, sys.argv[1:4])
-    starts = transcript_starts(annotation)
-    samples = {sample: numbers(sample, starts) for sample in sys.argv[4:]}
+    starts, genes = transcript_starts(annotation), gene_places(annotation)
+    samples = {sample: numbers(sample, starts, genes) for sample in sys.argv[4:]}
     write_tables("ends_numbers", COLUMNS, samples, out_tsv, out_multiqc)
 
 

@@ -155,6 +155,34 @@ def test_starr_needs_its_input_and_no_antibody(tmp_path: Path) -> None:
         read_sheet(without, chromatin)
 
 
+def test_eclip_needs_its_input_and_random_barcodes(tmp_path: Path) -> None:
+    head, ends = "sample\tassay\tcontrol\tumi\ttarget\treads1\n", load_pipeline("ends")
+    others = "B\teclip_input\t\tread1-10\t\tb.fq\nC\teclip\tB\tread1-10\tFUS\tc.fq\n"
+    (tmp_path / "b.fq").touch()
+    (tmp_path / "c.fq").touch()
+    for cells, message in (
+        ("eclip\tB\tread1-10\tFUS", None),
+        ("eclip\tB\tname\t", None),
+        ("eclip\t\tread1-10\t", "needs the column control .* --set allow_no_input=true"),
+        ("eclip\tC\tread1-10\t", "control 'C' must be a sample with assay eclip_input, not 'eclip'"),
+        ("eclip\tB\t\t", "needs the column umi"),
+        ("eclip_input\tB\tread1-10\t", "control 'B' does not go with assay 'eclip_input'"),
+        ("eclip_input\t\tread1-10\tFUS", "target 'FUS' does not go with"),
+        ("cage\tB\t\t", "control 'B' does not go with assay 'cage'"),
+        ("cage\t\t\t", None),
+    ):
+        sheet = _sheet(tmp_path, f"{head}A\t{cells}\ta1.fq\n{others}")
+        if message is None:
+            assert list(read_sheet(sheet, ends)) == ["A", "B", "C"]
+        else:
+            with pytest.raises(SheetError, match=message):
+                read_sheet(sheet, ends)
+    sheet = _sheet(tmp_path, f"{head}A\teclip\t\tread1-10\t\ta1.fq\n")
+    assert read_sheet(sheet, ends, {"allow_no_input": True})["A"][0].extra["control"] == "-"
+    with pytest.raises(SheetError, match="needs the column control"):
+        read_sheet(sheet, ends, {"allow_no_input": False})
+
+
 @pytest.mark.parametrize("name", known_pipelines())
 def test_every_pipeline_takes_notes(tmp_path: Path, name: str) -> None:
     pipeline = load_pipeline(name)

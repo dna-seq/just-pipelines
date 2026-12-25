@@ -5,7 +5,8 @@ tracks_table.py GENOME_TOML REFERENCE_DIR OUT_TRACKS OUT_NAMES SHEET PART...
 SHEET is results/samples.tsv, which has the notes about the samples (columns note_...).
 
 A PART describes the tracks of one sample: sample, file, counted, strand, places, library_size, assay, and more if
-the pipeline knows more. Where a part and the sample sheet have the same column, the part is right: it knows
+the pipeline knows more. If a part has the column `role` (ip or input), the table also says which samples an
+input belongs to. Where a part and the sample sheet have the same column, the part is right: it knows
 what was found from the reads.
 """
 
@@ -29,8 +30,16 @@ def describe(parts: list[pl.DataFrame], samples: pl.DataFrame) -> pl.DataFrame:
     sheet = samples.drop(*NOT_ABOUT_THE_SAMPLE, *known, strict=False)
     joined = tracks.join(sheet, on="sample", how="left", maintain_order="left")
     if "control" in joined.columns:  # treatment and control are two files; this names the second one
-        files = tracks.select(control="sample", control_file="file")
-        joined = joined.join(files, on="control", how="left", maintain_order="left")
+        # A sample can have several tracks: the control of a track is the one of the same strand and places.
+        same = [c for c in ("strand", "places") if len(tracks) > tracks["sample"].n_unique()]
+        files = tracks.select(*same, control="sample", control_file="file")
+        joined = joined.join(files, on=["control", *same], how="left", maintain_order="left")
+        if "role" in tracks.columns:
+            named = samples.filter(pl.col("control").is_in(tracks["sample"].implode()))
+            belongs = named.group_by(sample="control", maintain_order=True).agg(
+                input_of=pl.col("sample").str.join(",")
+            )
+            joined = joined.join(belongs, on="sample", how="left", maintain_order="left")
     return joined.with_columns(pl.all().replace("", None).fill_null("-"))
 
 

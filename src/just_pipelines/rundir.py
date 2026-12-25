@@ -348,7 +348,7 @@ def init_run(
     reference = _load_reference(reference_dir, genome, pipeline)
     files = pipeline.rule_files
     settings = change_settings(default_settings(files), changes or {})
-    samples = read_sheet(sheet, pipeline)
+    samples = read_sheet(sheet, pipeline, settings)
     decisions = {name: decide(rows, reference, pipeline, realign) for name, rows in samples.items()}
 
     if warning := outdated_warning(reference_dir, genome, [pipeline]):

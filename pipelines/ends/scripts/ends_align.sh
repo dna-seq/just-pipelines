@@ -15,9 +15,16 @@ done
 cut=() trim=()
 # Always both: fasterp cuts read 2 like read 1 if nothing is said about it.
 if (( trim1 + trim2 )); then cut+=(--trim_front1 "$trim1" --trim_front2 "$trim2"); fi
-if [[ $umi != - ]]; then # it goes to the name of the read
-    [[ $umi =~ ^(read[12])-([0-9]+)$ ]] || { echo "umi must look like read1-6, not $umi" >&2; exit 1; }
+if [[ $umi != - && $umi != name ]]; then # it goes to the name of the read
+    [[ $umi =~ ^(read[12])-([0-9]+)$ ]] || { echo "umi must look like read1-6, or be name, not $umi" >&2; exit 1; }
     cut+=(--umi --umi_loc "${BASH_REMATCH[1]}" --umi_len "${BASH_REMATCH[2]}")
+fi
+if [[ $assay == eclip* ]]; then
+    # The adapters of the protocol. As in ENCODE's pipeline at least 18 bases must be left; read 1 of a short fragment
+    # runs into the random barcode before its adapter, which only the overlap of both reads shows.
+    if [[ $adapter1 == - ]]; then adapter1=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC; fi
+    if [[ $adapter2 == - ]]; then adapter2=AGATCGGAAGAGCGTCGTGTAG; fi
+    trim+=(--length_required 18 --overlap_len_require 18)
 fi
 if [[ $adapter1 != - ]]; then trim+=(--adapter_sequence "$adapter1"); fi
 if [[ $adapter2 != - ]]; then trim+=(--adapter_sequence_r2 "$adapter2"); fi
@@ -27,6 +34,8 @@ if [[ $adapter2 != - ]]; then trim+=(--adapter_sequence_r2 "$adapter2"); fi
 align=(--alignSJDBoverhangMin 5)
 if [[ $assay == procap ]]; then # RNA that is still being made has few splices: ENCODE's limits
     align+=(--alignIntronMax 1000 --alignMatesGapMax 1000 --outFilterMismatchNmax 1)
+elif [[ $assay == eclip* ]]; then # as ENCODE: whole reads, so that the first base is never left out
+    align+=(--alignEndsType EndToEnd --alignSJoverhangMin 8 --outFilterIntronMotifs RemoveNoncanonicalUnannotated)
 else # ENCODE's limits for RAMPAGE and CAGE
     align+=(--alignSJoverhangMin 8 --outFilterMismatchNoverReadLmax 0.04)
     align+=(--outFilterIntronMotifs RemoveNoncanonicalUnannotated)

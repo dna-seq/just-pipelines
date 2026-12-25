@@ -1,8 +1,10 @@
-"""Make a tiny genome with genes whose true starts are known to the base, and reads of CAGE, RAMPAGE and PRO-cap.
+"""Make a tiny genome with genes whose true starts are known to the base, and reads of CAGE, RAMPAGE,
+PRO-cap and eCLIP with its size-matched input. The binding sites of the eCLIP protein are known to the base as well.
 
 What makes it hard: sharp and broad promoters, an intron shortly after a start, a start one base before an exon, two
 copies of a gene, a G added at the cap of many reads, PCR copies with random barcodes, adapters in short fragments,
-ribosomal RNA, starts at random places, sequencing errors, and reads of a decoy.
+ribosomal RNA, starts at random places, sequencing errors, and reads of a decoy. For eCLIP: cDNAs that do not stop at the
+crosslink, sites in introns and in a gene with two copies, PCR copies, and genes that are strong in the input.
 """
 
 import argparse
@@ -21,6 +23,14 @@ COPIES = {4: 5_000, 5: 15_000}  # genes, one per strand, and where on contig Y t
 BARCODE = "ATTGGCC"
 UMI = 10  # bases of the random barcode; read without errors, because the pipeline does not correct them
 ADAPTERS = ("CTGTCTCTTATACACATCTCCGAGCCCACGAGACATCTCGTATGCC", "GATCGTCGGACTGTAGAACTCTGAACGTGTAGATCTCGGTGGTCG")
+# eCLIP as in Van Nostrand 2016: read 1 begins with a barcode of the sample, read 2 with a random barcode and then the
+# cDNA. The end of the cDNA is the base after the crosslink. The adapters are those of the protocol.
+INLINE = "AAGCAAT"
+ECLIP_ADAPTERS = ("AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC", "AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT")
+BOUND, READ_THROUGH = (
+    0.6,
+    0.3,
+)  # share of molecules from binding sites, and of these the share that does not stop there
 
 Block = tuple[int, int]  # 0-based start and end on the forward strand
 
@@ -35,6 +45,7 @@ class Gene:
     weight: float = 1.0
     biotype: str = "protein_coding"
     copies: list[int] = field(default_factory=list)  # distance to the copy on contig Y
+    sites: dict[int, float] = field(default_factory=dict)  # crosslinked base: strength
 
 
 @dataclass(frozen=True)
@@ -97,6 +108,51 @@ def make_genes(rng: random.Random, genome: dict[str, list[str]]) -> list[Gene]:
         gene.copies, gene.weight = [at - first], 6.0
     genes.append(Gene("RRNA1", "2", "+", [(140_000, 141_800)], {140_000: 1.0}, 0, "rRNA"))
     return genes
+
+
+def from_base(gene: Gene, start: int) -> Rna:
+    """The piece of a gene's RNA from this base on: spliced, or not if the base lies in an intron."""
+    if not any(a <= start < b for a, b in gene.exons):
+        return Rna(gene.contig, gene.strand, start, (), gene)
+    if gene.strand == "+":
+        exons = tuple((max(a, start), b) for a, b in gene.exons if b > start)
+    else:
+        exons = tuple((a, min(b, start + 1)) for a, b in gene.exons if a <= start)
+    return Rna(gene.contig, gene.strand, start, exons, gene)
+
+
+def add_sites(rng: random.Random, genes: list[Gene]) -> None:
+    """Two crosslinked bases in every third gene and in those with copies, one in an exon and one in an intron."""
+    for number, gene in enumerate(genes[:-1]):
+        if number % 3 and not gene.copies:
+            continue
+        middle = gene.exons[1]
+        exon = rng.randrange(middle[0] + 60, middle[1] - 60)
+        intron = rng.randrange(gene.exons[0][1] + 80, middle[0] - 80)
+        gene.sites = {exon: 1.0, intron: 0.5}
+
+
+def pick_eclip(rng: random.Random, genes: list[Gene], count: int, bound: float) -> list[Rna]:
+    """cDNAs, from the base where reverse transcription ended. Without `bound` it is the size-matched input."""
+    sites = [(gene, at, strength) for gene in genes for at, strength in gene.sites.items()]
+    chosen = rng.choices(sites, [g.weight * s for g, _, s in sites], k=round(count * bound))
+    rnas = []
+    for gene, at, _ in chosen:
+        step = 1 if gene.strand == "+" else -1
+        # The first base of the cDNA is the one after the crosslink; or it goes on through and ends somewhere before.
+        start = at + step if rng.random() >= READ_THROUGH else at - step * rng.randrange(1, 40)
+        rnas.append(from_base(gene, start))
+    ribosomal = genes[-1]
+    first, last = ribosomal.exons[0]
+    rnas += [from_base(ribosomal, rng.randrange(first, last - 200)) for _ in range(round(count * RRNA))]
+    # Background from all of the genes, introns too, at least 200 bases before their end.
+    weights = [gene.weight for gene in genes[:-1]]
+    for gene in rng.choices(genes[:-1], weights, k=count - len(rnas)):
+        first, last = gene.exons[0][0], gene.exons[-1][1]
+        at = rng.randrange(first, last - 200) if gene.strand == "+" else rng.randrange(first + 200, last)
+        rnas.append(from_base(gene, at))
+    rng.shuffle(rnas)
+    return rnas
 
 
 def pick(rng: random.Random, genes: list[Gene], count: int) -> list[Rna]:
@@ -180,8 +236,31 @@ def procap_umi(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[li
     return [(read, "")] * rng.choice((1, 1, 2, 4)), False
 
 
+def eclip(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
+    """Pairs of 50 and 55 bases, one to four copies of each molecule. Short fragments run into the adapters."""
+    text, umi = bases(genome, rna, rng.randint(25, 180), True), anything(rng, UMI)
+    read1 = INLINE + reverse(text) + reverse(umi) + ECLIP_ADAPTERS[0]
+    read2 = umi + text + reverse(INLINE) + ECLIP_ADAPTERS[1]
+    return [(read1[:50], read2[:55])] * rng.choice((1, 1, 2, 4)), False
+
+
+def seclip(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
+    """Single reads that begin with the random barcode and then the cDNA."""
+    text = bases(genome, rna, rng.randint(25, 180), True)
+    return [((anything(rng, UMI) + text + ECLIP_ADAPTERS[0])[:75], "")] * rng.choice((1, 1, 2, 4)), False
+
+
 Library = Callable[[random.Random, dict[str, str], Rna], tuple[list[tuple[str, str]], bool]]
-LIBRARIES: dict[str, Library] = {"cage": cage, "rampage": rampage, "procap": procap, "procap_umi": procap_umi}
+LIBRARIES: dict[str, Library] = {
+    "cage": cage,
+    "rampage": rampage,
+    "procap": procap,
+    "procap_umi": procap_umi,
+    "eclip": eclip,
+    "eclip_input": eclip,
+    "seclip": seclip,
+    "seclip_input": seclip,
+}
 
 
 def seen_at(genome: dict[str, str], rna: Rna, added: bool) -> int:
@@ -236,12 +315,21 @@ def main() -> None:
             gene.weight *= rng.lognormvariate(0, 0.3)
         truth: Counter[tuple[str, str, str, int]] = Counter()
         pairs = []
-        rnas = pick(rng, genes, args.rnas)
+        clip = "clip" in sample
+        if clip:
+            if not genes[0].sites:
+                add_sites(rng, genes)
+            rnas = pick_eclip(rng, genes, args.rnas, 0 if sample.endswith("input") else BOUND)
+        else:
+            rnas = pick(rng, genes, args.rnas)
         made_of_reads = 0
-        exact = UMI if sample == "procap_umi" else 0
+        exact = UMI if sample == "procap_umi" or library is seclip else 0  # of read 1
+        exact2 = UMI if library is eclip else 0
         for rna in rnas:
             copies, added = library(rng, genome, rna)
             at = seen_at(genome, rna, added)
+            if clip:  # the crosslink is the base before the cDNA
+                at -= 1 if rna.strand == "+" else -1
             distances = rna.gene.copies if rna.gene else []
             place, strand = "multi" if distances else "unique", "plus" if rna.strand == "+" else "minus"
             truth[place, strand, rna.contig, at] += 1
@@ -253,7 +341,7 @@ def main() -> None:
                     (
                         f"SIM:1:ENDS:1:1101:{len(pairs) % 30000}:{len(pairs)}",
                         read1[:exact] + errors(rng, read1[exact:]),
-                        errors(rng, read2),
+                        read2[:exact2] + errors(rng, read2[exact2:]),
                     )
                 )
         for number in range(200):
@@ -277,14 +365,26 @@ def main() -> None:
             "rrna": sum(rna.gene is genes[-1] for rna in rnas) / len(rnas),
             "background": BACKGROUND,
         }
+        if clip:
+            with (args.outdir / "sites.tsv").open("w") as out:
+                out.write("contig\tstrand\tat\tcopies\n")
+                for gene in genes:
+                    strand = "plus" if gene.strand == "+" else "minus"
+                    out.writelines(
+                        f"{gene.contig}\t{strand}\t{at}\t{len(gene.copies)}\n" for at in gene.sites
+                    )
         (args.outdir / f"{sample}.summary.tsv").write_text("".join(f"{k}\t{v}\n" for k, v in summary.items()))
     rows = [
-        "sample\tassay\ttrim1\tumi\treads1\treads2",
-        "cage\tcage\t\t\tcage_L1_R1.fastq.gz\t",
-        "cage\tcage\t\t\tcage_L2_R1.fastq.gz\t",
-        "rampage\trampage\t\t\trampage_L1_R1.fastq.gz\trampage_L1_R2.fastq.gz",
-        "procap\tprocap\t7\t\tprocap_L1_R1.fastq.gz\tprocap_L1_R2.fastq.gz",
-        "procap_umi\tprocap\t\tread1-10\tprocap_umi_L1_R1.fastq.gz\t",
+        "sample\tassay\tcontrol\ttrim1\tumi\treads1\treads2",
+        "cage\tcage\t\t\t\tcage_L1_R1.fastq.gz\t",
+        "cage\tcage\t\t\t\tcage_L2_R1.fastq.gz\t",
+        "rampage\trampage\t\t\t\trampage_L1_R1.fastq.gz\trampage_L1_R2.fastq.gz",
+        "procap\tprocap\t\t7\t\tprocap_L1_R1.fastq.gz\tprocap_L1_R2.fastq.gz",
+        "procap_umi\tprocap\t\t\tread1-10\tprocap_umi_L1_R1.fastq.gz\t",
+        "eclip\teclip\teclip_input\t7\tread2-10\teclip_L1_R1.fastq.gz\teclip_L1_R2.fastq.gz",
+        "eclip_input\teclip_input\t\t7\tread2-10\teclip_input_L1_R1.fastq.gz\teclip_input_L1_R2.fastq.gz",
+        "seclip\teclip\tseclip_input\t\tread1-10\tseclip_L1_R1.fastq.gz\t",
+        "seclip_input\teclip_input\t\t\tread1-10\tseclip_input_L1_R1.fastq.gz\t",
     ]
     (args.outdir / "samples.tsv").write_text("\n".join(rows) + "\n")
     print(f"{len(genes)} genes, {sum(len(gene.starts) for gene in genes)} places where they start")

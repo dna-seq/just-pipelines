@@ -1,7 +1,8 @@
-"""Compare the tracks of the synthetic runs with the RNAs that were put in, base by base."""
+"""Compare the tracks of the synthetic runs with the RNAs that were put in, base by base. For eCLIP, with the crosslinked bases."""
 
 import argparse
 import csv
+import gzip
 import sys
 from collections import Counter
 from pathlib import Path
@@ -36,9 +37,84 @@ def read_truth(path: Path) -> dict[tuple[str, str], Track]:
     return tracks
 
 
+def binding(track: Track, sites: Track) -> float:
+    """Share of the counts that lie on the bases where the protein was crosslinked."""
+    return sum(track[at] for at in sites) / track.total()
+
+
+def moved(track: Track, bases: int) -> Track:
+    return Counter({(contig, at + bases): number for (contig, at), number in track.items()})
+
+
 def off(found: Track, true: Track) -> float:
     """Share of the RNAs that are missing or too many at a base. An RNA at a wrong base counts twice."""
     return sum(abs(found[at] - true[at]) for at in found.keys() | true.keys()) / true.total()
+
+
+def check_roles(
+    sample: str, role: str, run: Path, data: Path, found: dict, truth_name: str, folder: Path
+) -> list[str]:
+    """The sample and its input stay apart, in the tracks, in the table of tracks and in the table of ratios."""
+    problems = []
+
+    def expect(name: str, good: bool) -> None:
+        print(f"  {'ok ' if good else 'BAD'} {name}")
+        if not good:
+            problems.append(name)
+
+    sites = {strand: Counter() for strand in ("plus", "minus")}
+    for row in table(data / "sites.tsv"):
+        if row["copies"] == "0":
+            sites[row["strand"]][row["contig"], int(row["at"])] = 1
+    on = {strand: binding(found["unique", strand], sites[strand]) for strand in sites}
+    for strand, value in on.items():
+        # 60 % of the molecules are bound and 70 % of those stop at the crosslink. In the input there are none.
+        low, high = (0.25, 0.55) if role == "ip" else (0, 0.02)
+        expect(
+            f"unique.{strand}: {value:.3f} on crosslinked bases (expected {low} to {high})",
+            low <= value <= high,
+        )
+    rows = [row for row in table(run / "results/coverage/tracks.tsv") if row["sample"] == sample]
+    expect(f"the table calls it {role}", {row["role"] for row in rows} == {role})
+    if role == "input":
+        named = {row["input_of"] for row in rows}
+        expect(f"the table says which sample it belongs to: {named}", len(named) == 1 and "-" not in named)
+        return problems
+
+    control = next(row["control"] for row in rows)
+    expect(
+        "each track names the track of its input",
+        all(
+            row["control_file"] == f"{control}.input.{row['places']}.{row['strand']}.bw"
+            and row["input_of"] == "-"
+            for row in rows
+        ),
+    )
+    for strand, places in sites.items():
+        track = read_track(folder / f"{control}.input.unique.{strand}.bw.bedGraph")
+        true = read_truth(data / f"{truth_name}.truth.tsv")["unique", strand]
+        expect(
+            f"unique.{strand}: the input is not the sample: {off(track, true):.2f} is off",
+            off(track, true) > 0.5,
+        )
+        expect(
+            f"unique.{strand}: the input taken for binding would be seen: {binding(track, places):.3f} on sites",
+            binding(track, places) < 0.02,
+        )
+    with gzip.open(run / f"results/input_ratio/{sample}.input_ratio.tsv.gz", "rt") as stream:
+        ratios = list(csv.DictReader(stream, delimiter="\t"))
+    for column, tracks in (("ip_count", f"{sample}.ip"), ("input_count", f"{control}.input")):
+        total = sum(read_track(folder / f"{tracks}.unique.{strand}.bw.bedGraph").total() for strand in sites)
+        expect(
+            f"{column} of the ratio table is the sum of the tracks",
+            total == sum(int(r[column]) for r in ratios),
+        )
+    here = {(r["strand"], r["contig"], int(at)) for r in ratios if float(r["log2_ratio"]) > 1
+            for at in range(int(r["start"]), int(r["end"]))}  # fmt: skip
+    strong = [(strand, *at) for strand in sites for at in sites[strand] if found["unique", strand][at] >= 100]
+    share = sum(site in here for site in strong) / len(strong)
+    expect(f"{share:.2f} of {len(strong)} strong sites have a ratio above 2", share >= 0.95)
+    return problems
 
 
 def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
@@ -59,7 +135,13 @@ def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
         row[0]: float(row[1])
         for row in csv.reader((data / f"{truth_name}.summary.tsv").open(), delimiter="\t")
     }
-    found = {names: read_track(folder / f"{sample}.{'.'.join(names)}.bw.bedGraph") for names in TRACKS}
+    role = {"eclip": "ip", "seclip": "ip", "eclip_input": "input", "seclip_input": "input"}.get(
+        truth_name, "-"
+    )
+    prefix = (
+        sample if role == "-" else f"{sample}.{role}"
+    )  # nobody can take an input for a signal by its name
+    found = {names: read_track(folder / f"{prefix}.{'.'.join(names)}.bw.bedGraph") for names in TRACKS}
     for names, true in truth.items():
         name = ".".join(names)
         between(f"{name}: share of {true.total()} RNAs not at their base", off(found[names], true), 0, MOST)
@@ -71,6 +153,19 @@ def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
     # The same comparison has to fail when something is wrong.
     swapped = off(found["unique", "minus"], truth["unique", "plus"])
     expect(f"with plus and minus exchanged {swapped:.2f} would be off", swapped > 0.5)
+    if role != "-":
+        for names, true in truth.items():
+            name = ".".join(names)
+            for bases in (-1, 1):
+                wrong = off(moved(found[names], bases), true)
+                # The background lies everywhere, so a part of it still fits after a move.
+                expect(f"{name}: moved by {bases} base {wrong:.2f} would be off", wrong > 0.3)
+        for strand in ("plus", "minus"):
+            kept = off(read_track(folder / f"{sample}.unique.{strand}.copies.tsv"), truth["unique", strand])
+            expect(f"unique.{strand}: with the copies of the PCR left in {kept:.2f} would be off", kept > 0.5)
+        problems += [
+            f"{sample}: {p}" for p in check_roles(sample, role, run, data, found, truth_name, folder)
+        ]
     without = folder / f"{sample}.unique.plus.no_cap_g.tsv"
     if without.is_file():
         for strand in ("plus", "minus"):
@@ -82,18 +177,23 @@ def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
     rows = [row for row in table(coverage / "tracks.tsv") if row["sample"] == sample]
     expect(
         "four tracks in the table",
-        {row["file"] for row in rows} == {f"{sample}.{a}.{b}.bw" for a, b in TRACKS},
+        {row["file"] for row in rows} == {f"{prefix}.{a}.{b}.bw" for a, b in TRACKS},
     )
     sizes = {int(row["library_size"]) for row in rows}
     expect("one library size", len(sizes) == 1)
-    between("library size, compared with the RNAs", sizes.pop() / summary["rnas"], 1 - MOST, 1)
+    # A sequencing error in one read of a pair can move its other end across an intron. Such a copy counts again.
+    most = 1.001 if summary["reads"] > summary["rnas"] else 1
+    between("library size, compared with the RNAs", sizes.pop() / summary["rnas"], 1 - MOST, most)
     names = {row["name"]: row["ucsc"] for row in table(coverage / "ucsc_names.tsv")}
     expect("names of UCSC", names == {"1": "chr1", "2": "chr2", "X": "chrX", "Y": "chrY", "MT": "chrM"})
 
     row = next(row for row in table(run / "results" / "quality.tsv") if row["sample"] == sample)
-    # The starts inside of genes, and all random ones, are not near an annotated start.
-    between("share near annotated starts", float(row["near_starts"]), 0.75, 1 - summary["background"])
-    between("share on the right strand", float(row["right_strand"]), 0.98, 1)
+    if role == "-":
+        # The starts inside of genes, and all random ones, are not near an annotated start.
+        between("share near annotated starts", float(row["near_starts"]), 0.75, 1 - summary["background"])
+        between("share on the right strand", float(row["right_strand"]), 0.98, 1)
+    else:
+        between("share on the strand of the gene", float(row["gene_strand"]), 0.99, 1)
     between("ribosomal share", float(row["ribosomal"]) - summary["rrna"], -0.005, 0.005)
     copies = 1 - summary["rnas"] / summary["reads"]
     between("copies found by their UMI", float(row["umi_copies"]) - copies, -0.005, 0.005)

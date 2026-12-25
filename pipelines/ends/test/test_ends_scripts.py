@@ -3,6 +3,7 @@ from pathlib import Path
 
 import count_ends
 import ends_numbers
+import input_ratio
 import polars as pl
 import pytest
 
@@ -133,3 +134,77 @@ def test_shares_near_annotated_starts(tmp_path) -> None:
     ]
     ends = pl.DataFrame(rows, schema=["track", "contig", "at", "count"], orient="row")
     assert ends_numbers.places(ends, starts) == {"near_starts": 0.45, "right_strand": 0.9, "plus": 0.45}
+
+
+def test_a_crosslink_is_the_base_before_the_read(tmp_path) -> None:
+    lines = [
+        line(0, 11, "5M", "AAAAA"),  # starts at 10, so the crosslink is at 9
+        line(16, 11, "5M", "AAAAA"),  # starts at 14 on the other strand, so it is at 15
+        line(0, 1, "4M", "ACGT", contig="two"),  # there is no base before the first one
+        line(16, 1, "4M", "ACGT", contig="two"),  # nor after the last one
+    ]
+    numbers: Counter[str] = Counter()
+    found = dict(count_ends.count(lines, genome(tmp_path), False, False, 3, numbers, crosslink=True))
+    assert found["one"]["unique.plus"] == {9: 1}
+    assert found["one"]["unique.minus"] == {15: 1}
+    assert not any(found["two"].values())
+    assert (numbers["counted"], numbers["unclear"]) == (2, 2)
+
+
+@pytest.mark.parametrize(
+    ("name", "found"),
+    [
+        ("M1:7:FC:1:1101:5:9:ACGTN", "ACGTN"),  # fasterp
+        ("CCAAC:SN1001:449:FC:1:1101:1373:1964", "CCAAC"),  # files of ENCODE
+        ("M1:7:FC:1:1101:5:9_ACGTACGTAC", "ACGTACGTAC"),  # umi_tools
+        ("CCAAC:SN1001:449:FC:1:1101:1373:1964:GGTTA", "GGTTA"),
+    ],
+)
+def test_random_barcodes_in_names(name: str, found: str) -> None:
+    assert count_ends.barcode(name) == found
+
+
+def test_a_name_without_barcode_stops_the_step() -> None:
+    with pytest.raises(SystemExit, match="no random barcode"):
+        count_ends.barcode("SN1001:449:FC:1:1101:1373:1964")
+
+
+def test_share_on_the_strand_of_the_gene(tmp_path) -> None:
+    rows = [
+        ("1", "gene", 101, 200, "+"),
+        ("1", "gene", 151, 160, "+"),  # inside the first one, which goes on after it
+        ("1", "gene", 181, 300, "-"),
+        ("1", "exon", 401, 500, "+"),
+    ]
+    text = "".join(f'{c}\tx\t{k}\t{a}\t{b}\t.\t{s}\t.\tgene_id "A";\n' for c, k, a, b, s in rows)
+    (tmp_path / "genes.gtf").write_text(text)
+    genes = ends_numbers.gene_places(tmp_path / "genes.gtf")
+    assert sorted(genes.rows()) == [("1", "+", 100, 200), ("1", "-", 180, 300)]
+    ends = pl.DataFrame(
+        [
+            ("s.ip.unique.plus.bw", "1", 170, 5),  # right
+            ("s.ip.unique.plus.bw", "1", 190, 2),  # genes on both strands: right
+            ("s.ip.unique.plus.bw", "1", 250, 2),  # wrong
+            ("s.ip.unique.plus.bw", "1", 450, 9),  # no gene
+            ("s.ip.unique.minus.bw", "1", 120, 1),  # wrong
+            ("s.ip.unique.minus.bw", "2", 120, 7),
+        ],
+        schema=["track", "contig", "at", "count"],
+        orient="row",
+    )
+    assert ends_numbers.in_genes(ends, genes) == 0.7
+
+
+def test_windows_of_sample_and_input_are_compared(tmp_path) -> None:
+    for name, rows in {
+        "a": [("a.ip.unique.plus.bw", 40, 3), ("a.ip.unique.plus.bw", 49, 4), ("a.ip.multi.plus.bw", 40, 90)],
+        "b": [("b.input.unique.plus.bw", 41, 1), ("b.input.unique.minus.bw", 50, 2)],
+    }.items():
+        table = pl.DataFrame([(t, "1", at, at + 1, n) for t, at, n in rows], orient="row")
+        table.write_csv(tmp_path / f"{name}.tsv", separator="\t", include_header=False)
+    sample = input_ratio.windows(tmp_path / "a.tsv", 50, "ip_count")
+    control = input_ratio.windows(tmp_path / "b.tsv", 50, "input_count")
+    assert input_ratio.compare(sample, control, 50).rows() == [
+        ("1", 0, 50, "plus", 7, 1, 0.778),  # (8 / 7) / (2 / 3)
+        ("1", 50, 100, "minus", 0, 2, -2.807),  # (1 / 7) / (3 / 3)
+    ]

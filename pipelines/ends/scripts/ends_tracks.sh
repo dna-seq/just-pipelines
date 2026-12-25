@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# How many RNAs start at each base, as raw counts: one track per strand of the RNA, and separately for reads with one
+# How many RNAs start at each base, or were crosslinked there (eCLIP), as raw counts: one track per strand of the RNA, and separately for reads with one
 # place in the genome and with several.
 #   ends_tracks.sh SAMPLE CRAM REFERENCE_DIR ASSAY START_READ UMI MAX_CLIP RRNA_BED THREADS TMP DEPTH_GZ TRACKS COUNTS
 #
@@ -15,7 +15,7 @@ if (( ! paired )); then
     if [[ $start_read == read2 ]]; then echo "$sample has single reads, so there is no read 2" >&2; exit 1; fi
     start_read=read1
 elif [[ $start_read == auto ]]; then
-    if [[ $assay == procap ]]; then start_read=read2; else start_read=read1; fi
+    if [[ $assay == procap || $assay == eclip* ]]; then start_read=read2; else start_read=read1; fi
 fi
 only=()
 if (( paired )); then
@@ -23,7 +23,14 @@ if (( paired )); then
 fi
 options=(--max-clip "$max_clip")
 # In PRO-cap an enzyme takes the cap off before the adapter is joined to the RNA, so there is no extra G.
-if [[ $assay != procap ]]; then options+=(--cap-g); fi
+# In eCLIP the read begins where reverse transcription stopped, just after the crosslinked base.
+counted='5 prime ends' role=- prefix=$sample
+case $assay in
+    procap) ;;
+    eclip) options+=(--crosslink) counted='crosslinks' role=ip prefix=$sample.ip ;;
+    eclip_input) options+=(--crosslink) counted='background of the input' role=input prefix=$sample.input ;;
+    *) options+=(--cap-g) ;;
+esac
 if [[ $umi != - ]]; then options+=(--umi); fi
 echo "$sample: $assay, starts from $start_read, ${options[*]}"
 
@@ -36,15 +43,15 @@ alignments | python3 "$(dirname "$0")/count_ends.py" "$sample" "$reference/ref.f
 
 : > "$WORK/depth.gz"
 size=$(awk '$1 == "counted" { print $2 }' "$WORK/$sample.counts.tsv")
-printf 'sample\tfile\tcounted\tstrand\tplaces\tlibrary_size\tassay\tstart_read\n' > "$WORK/tracks.tsv"
+printf 'sample\tfile\tcounted\tstrand\tplaces\tlibrary_size\tassay\tstart_read\trole\n' > "$WORK/tracks.tsv"
 for place in unique multi; do
     for strand in plus minus; do
-        name=$sample.$place.$strand.bw
-        chromosomes_only "$reference" "$WORK/$name.tsv" \
+        name=$prefix.$place.$strand.bw
+        chromosomes_only "$reference" "$WORK/$sample.$place.$strand.bw.tsv" \
             | sort -s -t $'\t' -k1,1 -S "$(( MEMORY_GB / 4 + 1 ))G" -T "$WORK" \
             | awk -v OFS='\t' -v name="$name" '{ print name, $0 }' | gzip -1 >> "$WORK/depth.gz"
-        printf '%s\t%s\t5 prime ends\t%s\t%s\t%s\t%s\t%s\n' \
-            "$sample" "$name" "$strand" "$place" "$size" "$assay" "$start_read" >> "$WORK/tracks.tsv"
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+            "$sample" "$name" "$counted" "$strand" "$place" "$size" "$assay" "$start_read" "$role" >> "$WORK/tracks.tsv"
     done
 done
 

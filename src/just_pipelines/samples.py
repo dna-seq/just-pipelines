@@ -19,11 +19,12 @@ Relative paths start at the folder of the sheet.
 import csv
 import gzip
 import re
+from collections.abc import Mapping
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
-from just_pipelines.pipelines import Pipeline
+from just_pipelines.pipelines import Pipeline, Setting
 
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 VALUE = re.compile(r"^[A-Za-z0-9_.+-]+$")
@@ -83,7 +84,9 @@ class Row(BaseModel):
         return [p for name in FILES if (p := getattr(self, name)) is not None]
 
 
-def _extra_columns(cells: dict[str, str], pipeline: Pipeline) -> dict[str, str]:
+def _extra_columns(
+    cells: dict[str, str], pipeline: Pipeline, settings: Mapping[str, Setting]
+) -> dict[str, str]:
     """Take the columns that only this pipeline knows out of `cells`, and check them."""
     extra = {}
     for name, column in pipeline.columns.items():
@@ -101,9 +104,13 @@ def _extra_columns(cells: dict[str, str], pipeline: Pipeline) -> dict[str, str]:
         for other, values in column.not_with.items():
             if extra[name] != column.default and extra[other] in values:
                 raise SheetError(f"{name} {extra[name]!r} does not go with {other} {extra[other]!r}")
+        waiver = column.needed_unless
         for other, values in column.needed_with.items():
-            if extra[name] == column.default and extra[other] in values:
-                raise SheetError(f"{other} {extra[other]!r} needs the column {name} ({column.description})")
+            if extra[name] == column.default and extra[other] in values and not settings.get(waiver or ""):
+                hint = f". To go on without it: --set {waiver}=true" if waiver else ""
+                raise SheetError(
+                    f"{other} {extra[other]!r} needs the column {name} ({column.description}){hint}"
+                )
     return extra
 
 
@@ -167,8 +174,10 @@ def _check_layout(name: str, rows: list[Row]) -> None:
             )
 
 
-def read_sheet(path: Path, pipeline: Pipeline) -> dict[str, list[Row]]:
-    """Return the rows of each sample, in the order of the sheet."""
+def read_sheet(
+    path: Path, pipeline: Pipeline, settings: Mapping[str, Setting] | None = None
+) -> dict[str, list[Row]]:
+    """Return the rows of each sample, in the order of the sheet. `settings` are those of the run."""
     samples: dict[str, list[Row]] = {}
     used: dict[Path, int] = {}
     with path.open(newline="", encoding="utf-8") as stream:
@@ -178,7 +187,7 @@ def read_sheet(path: Path, pipeline: Pipeline) -> dict[str, list[Row]]:
     for number, raw in enumerate(reader, start=1):
         cells = {k.strip(): v.strip() for k, v in raw.items() if k and v and v.strip()}
         try:
-            extra, notes = _extra_columns(cells, pipeline), _notes(cells, noted)
+            extra, notes = _extra_columns(cells, pipeline, settings or {}), _notes(cells, noted)
             row = Row.model_validate(cells | {"extra": extra, "notes": notes})
             _locate(row, path.parent)
         except ValidationError as error:
@@ -212,4 +221,10 @@ def read_sheet(path: Path, pipeline: Pipeline) -> dict[str, list[Row]]:
             other = rows[0].extra[column]
             if details.names_sample and other != details.default and (other not in samples or other == name):
                 raise SheetError(f"{name}: {column} must name another sample of this sheet, not {other!r}")
+            for what, values in details.names_only.items():
+                if other != details.default and (found := samples[other][0].extra[what]) not in values:
+                    raise SheetError(
+                        f"{name}: {column} {other!r} must be a sample with {what} {' or '.join(values)}, "
+                        f"not {found!r}"
+                    )
     return samples

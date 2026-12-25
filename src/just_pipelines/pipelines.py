@@ -49,10 +49,15 @@ class Column(BaseModel):
     choices: list[str] = Field(default_factory=list)
     default: str = "-"
     names_sample: bool = False  # the value must be another sample of the same sheet, for example a control
+    # Columns of the sample that is named, and the values it must have there
+    names_only: dict[str, list[str]] = Field(default_factory=dict)
     # Other columns, and the values there with which this one must stay empty or at its default
     not_with: dict[str, list[str]] = Field(default_factory=dict)
     # Other columns, and the values there with which this one must be filled
     needed_with: dict[str, list[str]] = Field(default_factory=dict)
+    needed_unless: str | None = (
+        None  # a yes-or-no setting that allows it to be empty in spite of `needed_with`
+    )
 
 
 class Pipeline(BaseModel):
