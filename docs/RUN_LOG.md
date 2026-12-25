@@ -2,6 +2,19 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — the trio: the child's variants fit the parents
+
+HG002, HG003 and HG004, each called alone by `dna`. Chromosomes 1 to 22, only where the trusted regions of all three people overlap; `bcftools` 1.25 with `+mendelian2`, one minute.
+A person without a record at a place counts as having the reference there, so a missed variant shows up as an error too.
+
+| Variants | Places | Do not fit | Share | Counter-check: father and child swapped |
+|---|---|---|---|---|
+| Single bases | 4,372,452 | 6,533 | 0.15 % | 23.0 % |
+| All others, mostly insertions and deletions | 572,044 | 954 | 0.17 % | 25.7 % |
+
+New mutations of the child are among those that do not fit, but they are few, usually under a hundred. The rest are errors in one of the three. Errors that happen to fit the parents are not
+seen this way. X, Y and the regions outside the trusted ones were left out, and errors are more frequent there.
+
 ## 2026-12-25 — `dna` on HG003 and HG004: as good as HG002
 
 Commit `7f8cd93`. HG004: job 7028237, 4 h 58 min on 32 cores, 114 GB of memory at most. HG003: job 7028234 with 32 cores was stopped by its limit of 3 hours, and job 7028235 went on with
@@ -17,7 +30,8 @@ Against the truth set 4.2.1 of Genome in a Bottle, chromosomes 1 to 22, `scripts
 | HG004, mother | Insertions and deletions | 510,519 | 1,846 | 824 | 0.9974 |
 
 HG002 had 0.9972 and 0.9976. Copies found: HG003 0.98 of X and 0.97 of Y; HG004 1.89 of X and 0.00 of Y, so the sex is right for both.
-DeepVariant was trained on several of these genomes, so new people may do worse. Not checked: X and Y against a truth set, structural variants, and whether the child's variants fit the parents.
+DeepVariant was trained on several of these genomes, so new people may do worse. Not checked: X and Y against a truth set, and
+structural variants.
 
 ## 2026-12-25 — `chromatin` on ATAC-seq of GM12878 with all eight runs: 98 % of ENCODE's strict peaks
 

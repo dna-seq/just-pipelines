@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 20:15 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 20:23 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -27,7 +27,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R16 | all five simulated tests with a decoy, on the branch `loop` | passed at `0cd5008`; both counter-checks failed, as they must |
 | R12 | references for `dna`: human, from Ensembl 116, dog and cat | ready, built at `71f21d7` |
 | R19 | `chromatin` on ATAC-seq of GM12878 | finished at `9e6da17`: agrees with the peaks of ENCODE |
-| R11 | `dna` on HG003 and HG004 | passed at `7f8cd93`: F1 0.9970 and 0.9971 for single bases, 0.9968 and 0.9974 for insertions and deletions |
+| R11 | `dna` on HG003 and HG004 | passed at `7f8cd93`: F1 0.9970 and 0.9971 for single bases, 0.9968 and 0.9974 for insertions and deletions; the child fits the parents at 99.85 % of the places |
 | after R19 | `chromatin` on ATAC-seq with all eight runs | finished at `00cacee`: finds 98 % of ENCODE's strict peaks |
 | after R15 | `methylation` on EM-seq of a newborn | finished at `7f8cd93`: agrees with the authors' levels |
 | R13 | `dna` on HG002 | passed at `9e6da17`: F1 0.9972 for single bases, 0.9976 for insertions and deletions |

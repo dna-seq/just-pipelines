@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 20:15 CET that day.
+First seated 2026-12-25. State as of 20:23 CET that day.
 
 ## Running or pending
 
@@ -18,6 +18,7 @@ First seated 2026-12-25. State as of 20:15 CET that day.
   (13:28, topic human decisions); always with `--nice=100`. Tell the lead both `results/coverage` folders, for the builder of KronGenome.
 - All five simulated tests passed at `92ee9a6`.
 - ATAC-seq with all eight runs, HG003 and HG004: done and logged. Folders `.cache/runs/2026-12-25-atac-deep`, `-hg003`, `-hg004`.
+  Whether a child fits its parents: `.cache/validation/trio/mendel.sh CHROMOSOME...`, with `SLURM_CPUS_PER_TASK=3` and `nice`, one minute for all.
 - `nanopore` on chromosome 20 of HG002 is finished and logged; reads by `.cache/runs/slice-ont.sbatch`. Folder `.cache/runs/2026-12-25-ont20`, checkout
   `run-ont20`, sheet `data/ont-hg002-chr20/samples.tsv`. Against the truth, 3 % of the SNVs are missed, nearly all as `NoCall`, because
   the depth is over about 65x (`.cache/validation/ont-nocall-test`). At half depth 29 are missed
