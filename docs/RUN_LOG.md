@@ -2,6 +2,33 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R11, the trio started again: the download had given up on files
+
+Job 7024760, commit `735a4f5`, was cancelled after 51 minutes with 30 of 100.5 GB. Four of the six files had stopped growing between 03:51 and 04:11, both files of HG002
+among them. The likely cause, from the code: `download` in `src/just_pipelines/ena.py` leaves a file after 5 lost connections, takes the next one, and reports it only when all
+others are done. The count of tries does not start again when a try has brought data. Measured with curl: EBI sent 10 MB/s over one connection and closed a second
+one, opened at the same time, without an answer.
+
+It runs again as job 7025060, and 7025061 if the limit of 3 hours stops it: one sample after the other, HG002 first, two files at a time, and the command is repeated until the
+sample is complete. What was there is kept.
+
+## 2026-12-25 — R16 passed: no results on the decoy
+
+Commit `0cd5008` of the branch `loop`, 16 cores each, `first` and `inputs`:
+
+| Test | Job | Time | Result |
+|---|---|---|---|
+| `dna` | 7024998 | 11 min 57 s | passed, all 176 small variants in every sample |
+| `nanopore` | 7024999 | 13 min 6 s | passed, 0 problems |
+| `rna` | 7025000 | 3 min 39 s | passed |
+| `methylation` | 7025001 | 2 min 0 s | passed |
+| `chromatin` | 7025002 | 3 min 38 s | passed |
+| `methylation`, script of `main` | 7025003 | 1 min 4 s | failed with "has results on the decoy", as it must |
+| `chromatin`, script of `main` | 7025004 | 2 min 27 s | failed with "has results on the decoy", as it must |
+
+The other complaints of the two counter-checks fit the same cause: about 800 calls outside the CpGs of the reference in three samples of `methylation`; in `chromatin`
+peaks and counts on the virus, and one FRiP of 0.275 instead of 0.255.
+
 ## 2026-12-25 — R12: the human reference is ready, the dog moved to `test`
 
 - Human, from Ensembl 116: commit `71f21d7`, job 7024907, 13 min 48 s in all, 56.1 GB of memory at most, 16 cores. The index of bwa-mem3 took 7 minutes of that; the step
