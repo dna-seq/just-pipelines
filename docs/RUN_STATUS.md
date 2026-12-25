@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 07:12 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 07:20 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -51,5 +51,4 @@ The comparison of HG002 with the truth set, after R13. R18 and R19, `rna` and AT
 
 ## Waits on
 
-- The lead: DeepVariant in parts that fit into 3 hours, or another place for it (R13).
-- The lead: a changed limit of a step makes `reference` build everything again, in place (R18); the count of Y (R13).
+- The lead: DeepVariant in parts by chromosomes, being tested (R13).
