@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 12:00 CET that day.
+First seated 2026-12-25. State as of 12:23 CET that day.
 
 ## Running or pending
 
@@ -17,7 +17,8 @@ First seated 2026-12-25. State as of 12:00 CET that day.
   Then compare with ENCFF654BVB and ENCFF748UZH in `.cache/validation/encode-ENCSR637XSC`, to see whether the depth explains the peaks we lacked.
 - `nanopore` on chromosome 20 of HG002: 7027343; reads by `.cache/runs/slice-ont.sbatch`. Folder `.cache/runs/2026-12-25-ont20`, checkout
   `run-ont20`, sheet `data/ont-hg002-chr20/samples.tsv`. Against the truth, 3 % of the SNVs are missed, nearly all as `NoCall`, because
-  the depth is over about 65x (`.cache/validation/ont-nocall-test`). `jp-ont20-half` calls the chromosome at half depth and compares it, into `our-HG002-ont-chr20-half`. Tell the lead.
+  the depth is over about 65x (`.cache/validation/ont-nocall-test`). At half depth 29 are missed
+  instead of 2,138; the lead knows and decides on a limit. The step `repeats` began at 11:32 and goes over the whole genome: log its time.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores, as two jobs at the same time with `.cache/runs/validate.sbatch CHECKOUT CALLS_VCF OUT [CHROMOSOME]` (not yet run); the true variants are the files of version 4.2.1 that just-dna-curation listed.
 - R13, HG002 is finished: folder `.cache/runs/2026-12-25-hg002`, checkout `run-r13-parts`. Compared with the truth and reported: passed.

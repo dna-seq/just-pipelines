@@ -2,6 +2,20 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — `nanopore`, chromosome 20 at half depth: the single bases are found
+
+Job 7028711, 14 min 4 s, 20 cores: a random half of the reads of the pipeline's own alignment, about 48x, called with the same DeepVariant and compared with the truth set.
+
+| Variants, chromosome 20 | Reads | In the truth | Missed | False | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| Single bases | all | 71,333 | 2,138 | 67 | 0.9700 | 0.9990 | 0.9843 |
+| Single bases | half | 71,333 | 29 | 49 | 0.9996 | 0.9993 | 0.9995 |
+| Insertions and deletions | all | 11,256 | 1,176 | 506 | 0.8955 | 0.9535 | 0.9236 |
+| Insertions and deletions | half | 11,256 | 1,003 | 648 | 0.9109 | 0.9421 | 0.9262 |
+
+So with fewer reads the insertions and deletions gain in recall and lose in precision, and the F1 hardly changes. One random half was tested. These calls come straight from DeepVariant, without the phasing and
+the later steps of the pipeline. Chromosome 20 was kept out of the training of DeepVariant.
+
 ## 2026-12-25 — Why `nanopore` misses true variants: the depth
 
 Jobs 7028553 and 7028661 called 2 Mb of chromosome 20 of HG002 (12 to 14 Mb) with DeepVariant 1.10.0, model ONT_R104, at several depths. Counted are the 2,414 true single-base variants with one alternative
