@@ -9,7 +9,7 @@ from just_pipelines.cli import launch_environment
 from just_pipelines.genomes import load_genome
 from just_pipelines.headers import read_header
 from just_pipelines.pipelines import Column, Container, Pipeline
-from just_pipelines.rundir import _genome_toml, init_run
+from just_pipelines.rundir import _genome_toml, init_reference, init_run
 from just_pipelines.samples import SheetError, read_sheet
 
 ANY = Pipeline(
@@ -139,9 +139,32 @@ def test_a_changed_profile_does_not_use_the_old_reference(tmp_path: Path) -> Non
     genome, file = load_genome("human")
     sheet = tmp_path / "s.tsv"
     sheet.write_text(f"sample\talignment\nA\t{write_bam(tmp_path / 'a.bam').name}\n")
-    changed = genome.model_copy(update={"assembly": "other"})
-    with pytest.raises(SheetError, match="another version of the profile"):
-        init_run(ANY, changed, file, sheet, _reference(tmp_path / "ref"), tmp_path / "run")
+    reference = _reference(tmp_path / "ref")
+    for change in ({"assembly": "other"}, {"blacklist": []}, {"annotation": []}):
+        changed = genome.model_copy(update=change)
+        with pytest.raises(SheetError, match="another version of the profile"):
+            init_run(ANY, changed, file, sheet, reference, tmp_path / "run")
+        before = (reference / "genome.toml").read_text()
+        with pytest.raises(ValueError, match="another version of the profile"):
+            init_reference(changed, [ANY], reference)
+        assert (reference / "genome.toml").read_text() == before
+
+
+def test_a_new_mask_does_not_need_a_new_reference(tmp_path: Path) -> None:
+    genome, file = load_genome("human")
+    sheet = tmp_path / "s.tsv"
+    sheet.write_text(f"sample\talignment\nA\t{write_bam(tmp_path / 'a.bam').name}\n")
+    changed = genome.model_copy(update={"mito_mask": [7]})
+    init_run(
+        ANY.model_copy(update={"name": "dna"}),
+        changed,
+        file,
+        sheet,
+        _reference(tmp_path / "ref"),
+        tmp_path / "run",
+    )
+    assert (tmp_path / "run/mito_mask.bed").read_text() == "chrM\t6\t7\n"
+    assert "mito_mask = [7]" in (tmp_path / "run/genome.toml").read_text()
 
 
 def test_basecalling_gets_the_gpu(tmp_path: Path) -> None:

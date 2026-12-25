@@ -39,10 +39,10 @@ here on purpose.
 | Name | Input | Result | State |
 |---|---|---|---|
 | [`dna`](pipelines/dna) | Whole genomes, short reads: FASTQ, BAM, CRAM | Variants (nuclear and mitochondrial), structural variants, copy numbers | works on simulated data |
-| `rna` | RNA-seq | Gene and transcript counts | in work |
+| [`rna`](pipelines/rna) | RNA-seq: FASTQ, BAM, CRAM | Gene and transcript counts, junctions | works on simulated data, not yet run with Apptainer |
 | [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | written, not run yet |
-| `chromatin` | ATAC-seq, ChIP-seq | Peaks, coverage tracks, counts | in work |
-| `nanopore` | Oxford Nanopore whole genomes | Variants, phasing, methylation | in work |
+| [`chromatin`](pipelines/chromatin) | ATAC-seq, ChIP-seq, CUT&RUN, CUT&Tag | Peaks, coverage tracks, counts | written, not run as a whole yet |
+| [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | written, not run as a whole yet |
 
 `just-pipelines list` shows them with their settings.
 
@@ -123,7 +123,7 @@ This is the specification. If the code disagrees with it, one of them has to cha
 | Topic | Decision |
 |---|---|
 | Aim | One set of pipelines for the common kinds of sequencing data that works the same way for every species, on a cluster or on one large computer. It replaces our old WDL pipeline [dna-seq](https://github.com/dna-seq-legacy/dna-seq) and shares no code with it |
-| Species | Human, dog and cat are included. Genome and species are easy to swap: one profile file, nothing about a species in the code |
+| Species | Human, dog, cat and mouse are included, with a second assembly for human (`human-t2t`) and dog (`dog-canfam4`). Genome and species are easy to swap: one profile file, nothing about a species in the code |
 | Reference | The best one by default, and the one just-dna-lite uses: human GRCh38, dog ROS_Cfam_1.0, cat F.catus_Fca126_mat1.0 |
 | Input | FASTQ, BAM or CRAM, chosen in the sample sheet |
 | Existing alignments | Reused if they were made on exactly our reference, proven by the checksum of every sequence. Otherwise the reads are aligned again |
@@ -153,8 +153,14 @@ src/               the command line: checks samples and writes run folders
 
 ## What is tested
 
-**So far only the DNA pipeline, and only on simulated data**: a tiny made-up genome with X, Y and a circular mitochondrial
-sequence, where we know every variant because we put it in. No real genome has been run yet.
+**No pipeline has seen real data yet.** On simulated data, where we know the truth because we made it:
+
+- `dna` ran from reads to results on a cluster, with the results below. Shared scripts changed after that (single-end reads in
+  `align.sh`, and a move to `modules/scripts`), so its test has to run once more;
+- `rna` passed its whole test on a laptop, from FASTQ, BAM and CRAM, with the programs of our image but without Apptainer;
+- `chromatin`, `nanopore` and `methylation` have never run as a whole. Single steps were checked; their READMEs say which.
+
+The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondrial sequence:
 
 | What | Result |
 |---|---|
@@ -163,10 +169,11 @@ sequence, where we know every variant because we put it in. No real genome has b
 | Two deletions of 1200 bases | Both found. The test does not look for false structural variants |
 | Number of X, Y and mitochondrial copies | Right |
 
-Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
+[What to do next](docs/next-steps.md) is a list of its own. Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
 
 - real human, dog or cat data, and the accuracy on a sample with known variants such as HG002;
-- building the indexes of the real genomes with our commands;
+- building the indexes of the real genomes with our commands. The profiles are checked against their sources, but the border
+  between X and Y (PAR) of the dog is provisional, and the one of the cat is missing: X of male cats is called with two copies;
 - small variants in dogs and cats: DeepVariant is trained on humans;
 - Docker and Podman as the engine that runs the steps, ARM processors, macOS and Windows.
 

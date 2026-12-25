@@ -22,7 +22,7 @@ app = typer.Typer(
 
 ProfileOption = Annotated[str | None, typer.Option(help="Where to run, for example haumea; default: here")]
 EngineOption = Annotated[str, typer.Option(help="apptainer, or docker (also for Podman)")]
-GENOME_HELP = "human, dog, cat, or the path of a genome profile (TOML)"
+GENOME_HELP = f"{', '.join(known_genomes())}, or the path of a genome profile (TOML)"
 
 
 @contextmanager

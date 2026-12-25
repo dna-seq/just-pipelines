@@ -6,6 +6,7 @@ oxo-flow only includes rule files from the folder of the main file, so everythin
 
 import json
 import shutil
+import tomllib
 from pathlib import Path
 
 from just_pipelines.genomes import REPO, Genome
@@ -102,6 +103,9 @@ def init_reference(
     """Prepare the download of a genome and the indexes that the pipelines need."""
     indexes = sorted({index for pipeline in pipelines for index in pipeline.indexes})
     files = [MODULES_DIR / "reference" / f"{name}.oxoflow" for name in ("base", *indexes)]
+    # oxo-flow would see finished files and keep them, so the genes or sequences would be the old ones.
+    if (run_dir / "ref.fa").is_file() and _built_from(run_dir) != _parts(_genome_toml(genome)):
+        raise ValueError(_other_version(run_dir, genome))
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "index").mkdir(exist_ok=True)
     resolved = run_dir / "genome.resolved.toml"
@@ -144,6 +148,25 @@ def _genome_toml(genome: Genome) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _parts(profile: str) -> dict[str, object]:
+    """What the files of a reference are made from. Masks, the PAR and the sex chromosomes only matter to the runs."""
+    data = tomllib.loads(profile)
+    keys = ("assembly", "scientific_name", "mito_contig", "sources", "annotation", "blacklist")
+    return {key: data.get(key) or [] for key in keys}
+
+
+def _built_from(reference_dir: Path) -> dict[str, object]:
+    profile = reference_dir / "genome.toml"
+    return _parts(profile.read_text()) if profile.is_file() else {}
+
+
+def _other_version(reference_dir: Path, genome: Genome) -> str:
+    return (
+        f"{reference_dir} was built from another version of the profile {genome.name} (other sequences, genes or "
+        "excluded regions). Move or delete that folder and build it again, or give the new profile another name."
+    )
+
+
 def _load_reference(reference_dir: Path, genome: Genome, pipeline: Pipeline) -> tuple[Sequence, ...]:
     needed = [*REFERENCE_FILES, *(f"index/{index}.done" for index in pipeline.indexes)]
     missing = [name for name in needed if not (reference_dir / name).is_file()]
@@ -154,11 +177,8 @@ def _load_reference(reference_dir: Path, genome: Genome, pipeline: Pipeline) -> 
         )
     if "annotation" in pipeline.needs and not genome.annotation:
         raise SheetError(f"The pipeline {pipeline.name} needs genes: add [[annotation]] to {genome.name}")
-    if (reference_dir / "genome.toml").read_text() != _genome_toml(genome):
-        raise SheetError(
-            f"{reference_dir} was built from another version of the profile {genome.name}. Build it again, "
-            "or give the new profile another name."
-        )
+    if _built_from(reference_dir) != _parts(_genome_toml(genome)):
+        raise SheetError(_other_version(reference_dir, genome))
     return parse_sam_header((reference_dir / "ref.dict").read_text()).sequences
 
 
@@ -229,6 +249,7 @@ def init_run(
 
     (run_dir / "lanes").mkdir(parents=True, exist_ok=True)
     _copy_code(run_dir, files, [pipeline.folder / "scripts"], reference_dir / "genome.toml")
+    (run_dir / "genome.toml").write_text(_genome_toml(genome))  # the masks may be newer than the reference
     par_bed = "-"
     if genome.haploid_contigs and genome.par_bed:
         par_bed = "par.bed"
