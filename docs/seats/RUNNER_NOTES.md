@@ -30,6 +30,7 @@ First seated 2026-12-25. State as of 22:50 CET that day.
 - A whole genome with `dna` takes more than 3 hours: queue three jobs in `test` with `.cache/runs/run.sbatch` (40 cores, 150 GB), the later ones `afternotok` of the one before.
   Never two at once on one folder; leave `deepvariant/*.parts` alone between them. A short time limit lets the scheduler start a job in a gap.
   For a new run: `init`, then `tmp = "/scratch"` in `main.oxoflow`; or `init-run.sbatch`, which does it all.
+- Many genomes (Anton, 26 December): on processor nodes, one genome per job, the default mode, no card. 7034266 now tries 16 cores instead of 32, to start sooner; expected 7 to 8 h, limit 10 h. If it does well, change 7034267 to 7034270 too, and tell Anton.
 - UK genomes: uk35C650 is finished and logged. The other ten, checkout `run-uk1` (`7f8cd93`), folders `.cache/runs/2026-12-25-uk...`, one sheet each in `data/pgp-uk`, by
   `.cache/runs/genome.sbatch`: 7034266 to 7034270 on `compute`, after the comparisons 7034059 and 7034060; 7034271 to 7034285 on `test`, three jobs for each genome. The second and third
   go on only after a stop by the limit, else they end at once, so nothing has to be cancelled. Check each: sex, copies, depth, numbers on chromosome 20 as in the log.
