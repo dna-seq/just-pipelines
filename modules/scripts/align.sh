@@ -2,8 +2,8 @@
 # Align the reads of one sample, mark duplicates, sort, and write CRAM, all in one stream.
 #   align.sh SAMPLE LANES REFERENCE THREADS TMP CRAM QC_PREFIX
 #
-# LANES is a table with one line per pair of FASTQ files or per BAM or CRAM file:
-#   fastq      LANE_ID  READS_1  READS_2
+# LANES is a table with one line per FASTQ file or pair of files, or per BAM or CRAM file:
+#   fastq      LANE_ID  READS_1  READS_2 (or - for single-end reads)
 #   alignment  LANE_ID  FILE     REFERENCE_OF_THE_FILE (or -)
 source "$(dirname "$0")/step.sh" "$4" "$5"
 sample=$1 lanes=$2 reference=$3 cram=$6 qc=$7
@@ -12,23 +12,27 @@ groups=$WORK/read_groups.sam
 
 read_group() { printf '@RG\tID:%s\tSM:%s\tLB:%s\tPL:ILLUMINA\n' "$1" "$sample" "$sample"; }
 
-# Interleaved reads of one FASTQ pair, adapters trimmed.
+# Reads of one lane, adapters trimmed, pairs interleaved.
 trimmed() { # lane reads_1 reads_2
-    fasterp -i "$2" -I "$3" --stdout --thread "$(( THREADS < 8 ? THREADS : 8 ))" \
+    local files=(-i "$2")
+    if [[ $3 != - ]]; then files+=(-I "$3"); fi
+    fasterp "${files[@]}" --stdout --thread "$(( THREADS < 8 ? THREADS : 8 ))" \
         --json "$(dirname "$qc")/$1.fastp.json" --html "$(dirname "$qc")/$1.fastp.html" 2> "$(dirname "$qc")/$1.fasterp.log"
 }
 
-# Interleaved reads of an aligned or unaligned file, in their original orientation and with their
+# Reads of an aligned or unaligned file, pairs interleaved, in their original orientation and with their
 # original qualities where the file kept them. Read groups travel along in the comment field.
+# Single-end reads are kept; one read of a pair whose mate is missing is not.
 restored() { # lane file its_reference
     local options=()
     if [[ $3 != - ]]; then options=(--reference "$3"); fi
     samtools collate -O -u -@ "$(( THREADS < 8 ? THREADS : 8 ))" "${options[@]}" "$2" "$WORK/collate" \
-        | samtools fastq -n -O -T RG -s "$WORK/unpaired.fq" -0 /dev/null - 2> "$(dirname "$qc")/$1.restore.log"
+        | samtools fastq -n -O -T RG -s "$WORK/unpaired.fq" - 2> "$(dirname "$qc")/$1.restore.log"
     printf 'reads without a mate, left out: %s\n' "$(( $(wc -l < "$WORK/unpaired.fq") / 4 ))" >> "$(dirname "$qc")/$1.restore.log"
     rm -f "$WORK/unpaired.fq"
 }
 
+# With -p, neighbours of the same name are aligned as a pair and all other reads as single-end reads.
 align() { # further options for bwa-mem3; reads on standard input
     bwa-mem3 mem --bam=0 -t "$THREADS" -K 100000000 -Y -p "$@" "$reference" - 2> "$qc.bwa-mem3.log"
 }

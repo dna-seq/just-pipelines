@@ -1,0 +1,125 @@
+"""Bring the quality data of all samples into one table, and into files that MultiQC shows as plots."""
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+COLUMNS = {
+    "assay": "Assay",
+    "fragments": "Different fragments or single reads that all later steps use",
+    "mitochondrial": "Share of the mapped reads that are mitochondrial",
+    "duplicates": "Share of the nuclear reads that are duplicates",
+    "nrf": "Library complexity, NRF: different / all fragments. ENCODE wants 0.9 or more",
+    "pbc1": "Library complexity, PBC1: seen once / different. ENCODE wants 0.9 or more",
+    "pbc2": "Library complexity, PBC2: seen once / seen twice. ENCODE wants 3 (ATAC) or 10 (ChIP) or more",
+    "fragment_length": "Median length of the fragments, or estimate from the strand correlation (single reads)",
+    "tss_enrichment": "Signal at gene starts compared with 2 kb away. For ATAC-seq 7 or more is good, below 5 is poor",
+    "nsc": "Strand correlation, NSC. ChIP-seq: 1.05 or more",
+    "rsc": "Strand correlation, RSC. ChIP-seq: 0.8 or more",
+    "peaks": "Peaks of this sample alone",
+    "frip": "Share of the fragments in peaks of this sample. ENCODE wants 0.3 or more for ATAC-seq, 0.01 for ChIP-seq",
+    "common_peaks": "Peaks common to all samples of this assay and target",
+    "frip_common": "Share of the fragments in these common peaks",
+}
+
+
+def one_row(signal: dict, peaks: dict[str, str]) -> dict:
+    row = {
+        "assay": signal["assay"],
+        "fragments": signal["fragments"],
+        "mitochondrial": signal["mitochondrial"] / max(1, signal["mapped"]),
+        "duplicates": signal["nuclear_duplicates"] / max(1, signal["nuclear"]),
+        **{name: signal[name] for name in ("nrf", "pbc1", "pbc2")},
+        "fragment_length": signal["strands"]["fragment_length"],
+        "tss_enrichment": signal["tss"]["score"],
+        "nsc": signal["strands"]["nsc"] if signal["assay"] != "atac" else None,
+        "rsc": signal["strands"]["rsc"] if signal["assay"] != "atac" else None,
+        **{
+            name: float(peaks[name]) if name in peaks else None
+            for name in COLUMNS
+            if name in ("frip", "frip_common")
+        },
+        **{name: int(peaks[name]) if name in peaks else None for name in ("peaks", "common_peaks")},
+    }
+    return {name: round(row[name], 4) if isinstance(row[name], float) else row[name] for name in COLUMNS}
+
+
+def section(name: str, title: str, text: str, kind: str, config: dict, data: dict) -> dict:
+    return {
+        "id": f"chromatin_{name}",
+        "section_name": title,
+        "description": text,
+        "plot_type": kind,
+        "pconfig": {"id": f"chromatin_{name}_plot", "title": f"Chromatin: {title}"} | config,
+        "data": data,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("summary", type=Path, help="results/peak_summary.tsv")
+    parser.add_argument("qc", type=Path)
+    parser.add_argument("table", type=Path)
+    args = parser.parse_args()
+
+    with args.summary.open() as stream:
+        peaks = {row["sample"]: row for row in csv.DictReader(stream, delimiter="\t")}
+    signals = [json.loads(path.read_text()) for path in sorted(args.qc.glob("*.signal.json"))]
+    rows = {signal["sample"]: one_row(signal, peaks.get(signal["sample"], {})) for signal in signals}
+    with args.table.open("w", newline="") as out:
+        writer = csv.writer(out, delimiter="\t", lineterminator="\n")
+        writer.writerow(["sample", *COLUMNS])
+        writer.writerows(
+            [name, *("" if value is None else value for value in row.values())] for name, row in rows.items()
+        )
+
+    table = section("quality", "Quality of the samples", "", "table", {"namespace": "chromatin"}, rows)
+    table["headers"] = {
+        name: {"title": name.replace("_", " "), "description": text} for name, text in COLUMNS.items()
+    }
+    sizes = {}
+    for signal in signals:
+        if signal.get("sizes"):
+            histogram = signal["sizes"]["histogram"]
+            sizes[signal["sample"]] = {
+                size: sum(histogram[size : size + 5]) / 5 / signal["fragments"] for size in range(0, 1000, 5)
+            }
+    sections = [
+        table,
+        section(
+            "sizes",
+            "Fragment sizes",
+            "ATAC-seq shows a maximum below 100 bases (open DNA), and more near 200 and 400 (one and two nucleosomes).",
+            "linegraph",
+            {"xlab": "Fragment length", "ylab": "Share of the fragments"},
+            sizes,
+        ),
+        section(
+            "tss",
+            "Signal around gene starts",
+            "Compared with the average 2 kb away, which is 1.",
+            "linegraph",
+            {"xlab": "Distance from the gene start", "ylab": "Enrichment"},
+            {s["sample"]: s["tss"]["profile"] for s in signals if s["tss"]["profile"]},
+        ),
+        section(
+            "strands",
+            "Strand correlation",
+            "The maximum is at the fragment length; a second one at the read length comes from repeats.",
+            "linegraph",
+            {"xlab": "Distance between the strands", "ylab": "Correlation"},
+            {
+                s["sample"]: s["strands"]["profile"]
+                for s in signals
+                if s["assay"] != "atac" and s["strands"]["profile"]
+            },
+        ),
+    ]
+    for content in sections:
+        if content["data"]:
+            (args.qc / f"{content['id']}_mqc.json").write_text(json.dumps(content) + "\n")
+
+
+if __name__ == "__main__":
+    main()

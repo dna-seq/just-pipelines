@@ -99,6 +99,16 @@ def test_columns_of_a_pipeline_are_checked(tmp_path: Path) -> None:
         read_sheet(sheet, ANY)
 
 
+def test_a_column_may_name_another_sample(tmp_path: Path) -> None:
+    control = Column(description="input", names_sample=True)
+    pipeline = ANY.model_copy(update={"columns": {"control": control}})
+    good = "sample\treads1\treads2\talignment\tcontrol\nA\ta1.fq\ta2.fq\t\tB\nB\t\t\tb.bam\t\n"
+    assert read_sheet(_sheet(tmp_path, good), pipeline)["A"][0].extra == {"control": "B"}
+    for wrong in ("C", "A"):
+        with pytest.raises(SheetError, match="A: control must name another sample of this sheet"):
+            read_sheet(_sheet(tmp_path, good.replace("\tB\n", f"\t{wrong}\n", 1)), pipeline)
+
+
 def _reference(folder: Path) -> Path:
     genome, _ = load_genome("human")
     folder.mkdir()

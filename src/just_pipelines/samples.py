@@ -148,4 +148,8 @@ def read_sheet(path: Path, pipeline: Pipeline) -> dict[str, list[Row]]:
         for what in ("sex", "extra"):
             if any(getattr(r, what) != getattr(rows[0], what) for r in rows):
                 raise SheetError(f"{name}: its rows differ in {'sex' if what == 'sex' else 'their columns'}")
+        for column, details in pipeline.columns.items():
+            other = rows[0].extra[column]
+            if details.names_sample and other != details.default and (other not in samples or other == name):
+                raise SheetError(f"{name}: {column} must name another sample of this sheet, not {other!r}")
     return samples

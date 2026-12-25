@@ -1,0 +1,208 @@
+"""Make a tiny genome with genes, and reads of ATAC-seq, ChIP-seq and CUT&Tag with peaks at known places.
+
+Samples: two ATAC replicates, two ChIP replicates with input, a broad mark, a single-end ChIP with its own
+input, CUT&Tag without control. Traps: mitochondrial reads, PCR duplicates, adapters in short fragments,
+a repeat, a blacklisted region, regions that are high in the input too, peaks in only one replicate.
+"""
+
+import argparse
+import gzip
+import random
+from pathlib import Path
+
+from synthetic import COMPLEMENT, sequence, write_fasta, write_pairs, write_profile
+
+SIZES = {"1": 1_600_000, "2": 800_000, "X": 200_000, "Y": 100_000, "MT": 16_600}
+REPEAT, BLACKLIST = ("X", 100_000, 103_000), ("2", 700_000, 703_000)
+IN_INPUT_TOO = [("2", 502_000, 504_000), ("2", 522_000, 524_000), ("2", 542_000, 544_000)]
+DOMAINS = [("2", 400_000, 430_000), ("2", 600_000, 612_000)]
+HOT_CUT = ("X", 50_000)  # many fragments begin or end at exactly this cut
+ADAPTERS = {"tn5": "CTGTCTCTTATACACATCTCCGAGCCCACGAGAC", "truseq": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCA"}
+BACKGROUND = 40_000
+Fragment = tuple[str, int, int]
+
+
+def slots(contig: str) -> range:
+    return range(10_000, SIZES[contig] - 5_000, 10_000)
+
+
+def places() -> dict[str, list[tuple[str, int, int]]]:
+    """Centres of peaks with their number of fragments, and gene starts with their strand."""
+    found: dict[str, list[tuple[str, int, int]]] = {
+        k: [] for k in ("genes", "open", "one_replicate", "sites")
+    }
+    for contig in ("1", "2"):
+        for number, at in enumerate(slots(contig)):
+            kind = number % 8
+            if kind % 2 == 0:
+                found["genes"].append((contig, at, 1 if number % 4 == 0 else -1))
+            if contig == "1" and kind in (0, 2, 3):
+                found["open"].append((contig, at, (60, 150, 400)[number % 3]))
+            if contig == "1" and kind == 5 and number < 60:
+                found["one_replicate"].append((contig, at, 150))
+            if kind == 7 and number < 100 and not (contig == "2" and 390_000 < at < 620_000):
+                found["sites"].append((contig, at, (50, 100, 300)[number % 3]))
+    return found
+
+
+def tn5_size(rng: random.Random) -> int:
+    """Open DNA, one or two nucleosomes between two cuts."""
+    kind = rng.random()
+    if kind < 0.55:
+        return min(120, int(35 + rng.expovariate(1 / 35)))
+    return int(rng.gauss(200, 18) if kind < 0.85 else rng.gauss(390, 25))
+
+
+def tn5(rng: random.Random, contig: str, cut: int) -> Fragment:
+    """The 9 bases at each cut are copied to both sides, so a fragment reaches 9 bases further."""
+    other = cut + tn5_size(rng) * rng.choice((1, -1))
+    return contig, min(cut, other), max(cut, other) + 9
+
+
+def sheared(rng: random.Random, contig: str, site: int, average: int = 200) -> Fragment:
+    size = max(100, int(rng.gauss(average, 30)))
+    start = site - rng.randrange(size)
+    return contig, start, start + size
+
+
+def longer(rng: random.Random, contig: str, site: int) -> Fragment:
+    return sheared(rng, contig, site, 260)
+
+
+def background(rng: random.Random, number: int, make) -> list[Fragment]:
+    contigs = [c for c in SIZES if c != "MT"]
+    chosen = rng.choices(contigs, weights=[SIZES[c] for c in contigs], k=number)
+    return [make(rng, c, rng.randrange(1_000, SIZES[c] - 1_000)) for c in chosen]
+
+
+def within(rng: random.Random, regions: list[Fragment], per_base: float, make) -> list[Fragment]:
+    return [make(rng, c, rng.randrange(s, e)) for c, s, e in regions for _ in range(int((e - s) * per_base))]
+
+
+def read_pair(rng: random.Random, genome: dict[str, str], fragment: Fragment, length: int, adapter: str):
+    contig, start, end = fragment
+    molecule = genome[contig][start:end]
+    pair = []
+    for strand in (molecule, molecule.translate(COMPLEMENT)[::-1]):
+        read = (strand + adapter + "A" * length)[:length]
+        if rng.random() < 0.15:
+            at = rng.randrange(length)
+            read = read[:at] + rng.choice("ACGT") + read[at + 1 :]
+        pair.append(read)
+    if rng.random() < 0.5:
+        pair.reverse()
+    return pair
+
+
+def overlaps(fragment: Fragment, region: Fragment) -> bool:
+    return fragment[0] == region[0] and fragment[1] < region[2] and fragment[2] > region[1]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("outdir", type=Path)
+    parser.add_argument("--seed", type=int, default=11)
+    args = parser.parse_args()
+    rng, out = random.Random(args.seed), args.outdir
+    (out / "truth").mkdir(parents=True, exist_ok=True)
+
+    genome = {name: sequence(rng, size) for name, size in SIZES.items()}
+    genome["Y"] = genome["Y"][:40_000] + genome["X"][100_000:103_000] + genome["Y"][43_000:]
+    write_fasta(out / "genome.fa", genome)
+    known = places()
+    with (out / "genes.gtf").open("w") as gtf:
+        for number, (contig, at, strand) in enumerate(known["genes"]):
+            first, last = (at, at + 4_000) if strand > 0 else (at - 4_000, at)
+            note = f'gene_id "G{number}"; gene_biotype "protein_coding";'
+            gtf.write(f"{contig}\ttest\tgene\t{first + 1}\t{last + 1}\t.\t{'+-'[strand < 0]}\t.\t{note}\n")
+    (out / "blacklist.bed").write_text("\t".join(map(str, BLACKLIST)) + "\n")
+    write_profile(out, "genes.gtf")
+    with (out / "synthetic.toml").open("a") as profile:
+        profile.write('\n[[blacklist]]\nurl = "blacklist.bed"\n')
+
+    def opened(centres) -> list[Fragment]:
+        return [
+            tn5(rng, c, at + rng.randrange(-125, 125))
+            for c, at, n in centres
+            for _ in range(int(n * rng.uniform(0.9, 1.1)))
+        ]
+
+    def bound(centres, make, scale: float = 1) -> list[Fragment]:
+        return [
+            make(rng, c, at) for c, at, n in centres for _ in range(int(n * scale * rng.uniform(0.9, 1.1)))
+        ]
+
+    everywhere = [*IN_INPUT_TOO, BLACKLIST]
+    hot = [tn5(rng, *HOT_CUT) for _ in range(150)]
+    samples: dict[str, list[Fragment]] = {}
+    for name in ("atac_1", "atac_2"):
+        samples[name] = background(rng, BACKGROUND, tn5) + opened(known["open"]) + hot
+        samples[name] += within(rng, [BLACKLIST], 0.5, tn5)
+    samples["atac_1"] += opened(known["one_replicate"])
+    for name in ("tf_1", "tf_2", "single", "mark", "input", "single_input"):
+        make = longer if name.startswith("single") else sheared
+        samples[name] = background(rng, BACKGROUND, make) + within(rng, everywhere, 0.15, make)
+        if name in ("tf_1", "tf_2", "single"):
+            samples[name] += bound(known["sites"], make)
+    samples["mark"] += within(rng, DOMAINS, 0.08, sheared)
+    near = lambda r, c, at: tn5(r, c, at + r.randrange(-60, 60))
+    samples["tag"] = background(rng, 8_000, tn5) + bound(known["sites"], near)
+
+    for name, fragments in samples.items():
+        transposase = name.startswith(("atac", "tag"))
+        single = name.startswith("single")
+        unique = list(dict.fromkeys(fragments))
+        move = 4 if transposase else 0
+        lost = (BLACKLIST, REPEAT, ("Y", 40_000, 43_000))
+        kept = [f for f in unique if not any(overlaps(f, region) for region in lost)]
+        with gzip.open(out / "truth" / f"{name}.bed.gz", "wt") as truth:
+            truth.writelines(f"{c}\t{s + move}\t{e - move}\n" for c, s, e in sorted(kept))
+        molecules = list(unique)
+        if transposase:
+            mito = SIZES["MT"]
+            molecules += [tn5(rng, "MT", rng.randrange(600, mito - 600)) for _ in range(len(unique) // 3)]
+        molecules += rng.sample(molecules, len(molecules) // 7)  # duplicates
+        rng.shuffle(molecules)
+        length, adapter = 50 if single else 75, ADAPTERS["tn5" if transposase else "truseq"]
+        pairs = []
+        for number, fragment in enumerate(molecules):
+            first, second = read_pair(rng, genome, fragment, length, adapter)
+            pairs.append((f"SIM:1:{name}:1:{1101 + number % 78}:{number % 30000}:{number}", first, second))
+        if single:
+            with gzip.open(out / f"{name}.fastq.gz", "wt", compresslevel=1) as fastq:
+                fastq.writelines(f"@{n} 1:N:0:ACGT\n{r}\n+\n{'I' * len(r)}\n" for n, r, _ in pairs)
+        elif name == "atac_1":
+            half = len(pairs) // 2
+            write_pairs(out / "atac_1_L1", pairs[:half])
+            write_pairs(out / "atac_1_L2", pairs[half:])
+        else:
+            write_pairs(out / name, pairs)
+        print(f"{name}: {len(molecules)} fragments, {len(kept)} different ones should be found")
+
+    with (out / "truth" / "peaks.tsv").open("w") as table:
+        table.write("kind\tcontig\tstart\tend\tfragments\n")
+        for kind, half in (("open", 125), ("one_replicate", 125), ("sites", 1)):
+            table.writelines(f"{kind}\t{c}\t{at - half}\t{at + half}\t{n}\n" for c, at, n in known[kind])
+        table.write(f"open\t{HOT_CUT[0]}\t{HOT_CUT[1]}\t{HOT_CUT[1] + 9}\t{len(hot)}\n")
+        table.writelines(f"domain\t{c}\t{s}\t{e}\t0\n" for c, s, e in DOMAINS)
+        table.writelines(f"in_input_too\t{c}\t{s}\t{e}\t0\n" for c, s, e in IN_INPUT_TOO)
+
+    sheet = ["sample\tassay\ttarget\tgroup\tcontrol\tpeaks\treads1\treads2"]
+    for lane in ("L1", "L2"):
+        sheet.append(f"atac_1\tatac\t\tcells\t\t\tatac_1_{lane}_R1.fastq.gz\tatac_1_{lane}_R2.fastq.gz")
+    for name, design in {
+        "atac_2": "atac\t\tcells\t\t",
+        "tf_1": "chip\tTF\tcells\tinput\t",
+        "tf_2": "chip\tTF\tcells\tinput\t",
+        "mark": "chip\tMARK\t\tinput\tbroad",
+        "tag": "cuttag\tTF\t\t\t",
+        "input": "control\t\t\t\t",
+    }.items():
+        sheet.append(f"{name}\t{design}\t{name}_R1.fastq.gz\t{name}_R2.fastq.gz")
+    sheet.append("single\tchip\tTF\tother\tsingle_input\t\tsingle.fastq.gz\t")
+    sheet.append("single_input\tcontrol\t\t\t\t\tsingle_input.fastq.gz\t")
+    (out / "first.tsv").write_text("\n".join(sheet) + "\n")
+
+
+if __name__ == "__main__":
+    main()
