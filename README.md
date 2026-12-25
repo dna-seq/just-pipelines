@@ -93,7 +93,8 @@ Settings are changed with `--set`, for example `init ... --set mito_min_fraction
 ### On a cluster
 
 Add `--profile NAME` to `reference` and `run`; the profiles are in [`profiles/`](profiles). With `--profile haumea` each step becomes a Slurm
-job with its own CPUs and memory on the Haumea cluster in Rostock, and temporary files go to the local disk of the node. Start `run`
+job with its own CPUs and memory on the Haumea cluster in Rostock, and temporary files go to the local disk of the node. `haumea-requeue`
+does the same with the account `cluster`, whose jobs can be stopped and started again. Start `run`
 inside `tmux`: it has to stay alive to submit the next steps.
 
 ### Sample sheet

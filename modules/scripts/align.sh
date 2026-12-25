@@ -18,6 +18,9 @@ trimmed() { # lane reads_1 reads_2
     if [[ $3 != - ]]; then files+=(-I "$3"); fi
     fasterp "${files[@]}" --stdout --thread "$(( THREADS < 8 ? THREADS : 8 ))" \
         --json "$(dirname "$qc")/$1.fastp.json" --html "$(dirname "$qc")/$1.fastp.html" 2> "$(dirname "$qc")/$1.fasterp.log"
+    # MultiQC takes the report for one of fastp only with this spacing and with the command in it.
+    sed -i "s/^{/{\"command\": \"fasterp -i $1\",\n/; s/\"before_filtering\":{/\n\"before_filtering\": {/" \
+        "$(dirname "$qc")/$1.fastp.json"
 }
 
 # Reads of an aligned or unaligned file, pairs interleaved, in their original orientation and with their

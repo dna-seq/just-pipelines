@@ -1,0 +1,13 @@
+# Slurm on Haumea with the account "cluster", which has no core limit of its own. Use with:
+#   just-pipelines run RUN_DIR --profile haumea-requeue
+# Jobs in the partition "requeue" can be stopped at any time and start again from the beginning of their step.
+
+[config]
+tmp = "/scratch"          # local NVMe disk of each compute node
+
+[cluster]
+backend = "slurm"
+partition = "requeue"
+account = "cluster"
+max_submitted = 30
+poll_interval = "30s"

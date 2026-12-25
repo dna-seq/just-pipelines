@@ -751,7 +751,9 @@ plotly==7.3.0 \
 polars==2.2.0 \
     --hash=sha256:892770de126ceb0233e7dee9084c69bd49dd3c8939f90c4a53eb7b5dc735d60f \
     --hash=sha256:fce26202b9b6c3b6f4139dccef29ed46303d9461d30d9dab9965cc552e44c8b1
-    # via multiqc
+    # via
+    #   -r containers/tools/requirements.in
+    #   multiqc
 polars-runtime-32==2.2.0 \
     --hash=sha256:28755e0890786cfa762141a8a927ac332bd236f599950012b414a7e1c35692b9 \
     --hash=sha256:3f2d5e0a7d9e03aef11d382b36dc94246ab481b183ec3607a5d92c587f58dacf \
