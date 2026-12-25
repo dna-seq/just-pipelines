@@ -21,4 +21,5 @@ its `check.py` reports no difference from the truth, for `first` and for `inputs
 | R10 | R1 again, stage `inputs`, same commit | RM3 | the MultiQC report has the rows `ready` and `unmarked`, and `ready.sv.vcf.gz` holds the sample `ready` |
 | R11 | `just-pipelines fetch` of the runs in RM14, one folder for the trio, one for the dogs, one for the cats, in jobs in `requeue` | RM14 | 100 GB, 198 GB and 198 GB; repeating the command continues. Fill in the sex in the sheets |
 | R12 | RM4 for `dna`: human, dog, cat | RM4 | |
-| R13 | `dna` on HG002 with `--profile haumea-requeue`, after R10, R11 and R12; then stop and report | RM5, RM14 | the variants against the truth set of Genome in a Bottle |
+| R13 | `dna` on HG002 with `--profile haumea-requeue`, after R10, R11 and R12; then stop and report | RM5, RM14 | `scripts/validate_variants.py` against the truth set of Genome in a Bottle, whole and for chromosome 20 alone; the lead writes the result into VALIDATION.md |
+| R14 | R5 again, all three stages, new reference, with the commit "Repeats begin at the right base" or later | RM3 | |

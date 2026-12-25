@@ -102,10 +102,34 @@ Both leads answered. The files are FASTQ at EBI (`just-pipelines fetch`), in thi
 
 Take the trio from this one series: in the archive several other libraries named after the father are filed under the mother.
 
-The 43 people of the Personal Genome Project are known only as VCF files on hg19. They can follow if their reads are found. The other people of
-Genome in a Bottle come after the trio.
+After the trio come HG005, HG006 and HG007, then ten people of the Personal Genome Project UK (PRJEB17529, HiSeq X). The 43 people of the Harvard project are
+known only as VCF files on hg19; no public reads were found. If reads turn up, they come before HG005.
 
 1. The tests pass (RM3), and the references with their indexes are built (RM4).
 2. HG002 first, against its known variants (RM5); then its parents, one dog and one cat; then the rest.
 
 DeepVariant is trained on humans, so the calls of dogs and cats have an unknown accuracy, and the files say so.
+
+## RM15 — European sources in the genome profiles
+
+**State:** after RM4 · **Owner:** lead
+
+D5. The profiles of human, mouse, dog and cat already take their genes from Ensembl 116, or GENCODE with the same ids. Left:
+
+- The mitochondria of dog and cat come from NCBI. ENA should have the original records, U96639.2 and U20753.1: take them if the sequence is the same.
+- `human-t2t` and `dog-canfam4` use RefSeq genes, so their results have no Ensembl ids. Look for an annotation with Ensembl ids; if there is none,
+  add a column with them.
+- The human sequence is NCBI's file for alignment, because the MD5 of its sequences matches public alignments, which can then be reused. It stays unless EBI
+  offers the same file.
+
+## RM16 — measure every pipeline on real data
+
+**State:** building · **Owner:** lead
+
+D6. The samples and results are in [VALIDATION.md](VALIDATION.md). Still to choose: samples for `rna` and `chromatin`, and the truth set for structural variants.
+
+## RM17 — describe a methylation result in a small file beside it
+
+**State:** unattended · **Owner:** lead
+
+The reference with its checksum, that both strands are added together, the masked read ends, and the rule for duplicates. Asked for by entropy-age.

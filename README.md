@@ -170,8 +170,8 @@ src/               the command line: checks samples and writes run folders
 
 **No pipeline has seen real data yet.** On simulated data, where we know the truth because we made it:
 
-- `dna`, `rna` and `methylation` passed their whole tests on a cluster, with our images, from FASTQ, BAM and CRAM. The results of `dna` are below;
-- `chromatin` and `nanopore` have never run to the end. Their first runs stopped at a fault that is now fixed, and they have to run again;
+- `dna`, `rna`, `methylation` and `chromatin` passed their whole tests on a cluster, with our images, from FASTQ, BAM and CRAM. The results of `dna` are below;
+- `nanopore` ran to the end. It reported repeats one base too far left; this is fixed, and the test has to run again;
 - `fetch` downloaded three tiny runs, one of them from NCBI. It has not downloaded a whole genome yet.
 
 The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondrial sequence:
@@ -183,7 +183,7 @@ The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondria
 | Two deletions of 1200 bases | Both found. The test does not look for false structural variants |
 | Number of X, Y and mitochondrial copies | Right |
 
-[What to do next](docs/ROADMAP.md) is a list of its own. Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
+[docs/VALIDATION.md](docs/VALIDATION.md) collects the measurements on real data. [What to do next](docs/ROADMAP.md) is a list of its own. Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
 
 - real human, dog or cat data, and the accuracy on a sample with known variants such as HG002;
 - building the indexes of the real genomes with our commands. The profiles are checked against their sources, but the border

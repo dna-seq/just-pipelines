@@ -26,3 +26,14 @@ days. Rejected: an overlay that only one machine sees.
 
 "It can use as many cores as it wants on cluster, while itmz can be 16." The runner has no core limit on the account `cluster` and at
 most 16 cores at once on `itmz`. Said by antonkulaga. Rejected: 16 cores over everything, the first draft.
+
+## D5 — European sources and Ensembl ids first (2026-12-25)
+
+"I hope you prefer Ensembl and European stuff to NCBI stuff when possible, as it is higher quality", and "we must use latest Ensembl ids
+and not Entrez". Genomes, genes and reads come from Ensembl, GENCODE and ENA in their latest release. Genes are named by Ensembl ids. NCBI and UCSC
+are used only for what the European sources lack, and the profile says why. Said by antonkulaga. Rejected: whichever source is at hand.
+
+## D6 — validation results are documented for every pipeline (2026-12-25)
+
+"We want to document validation results for each of the pipelines to see how reliable they are." They are in `docs/VALIDATION.md`, with the sample, the
+commit and the way to repeat them. The `dna` pipeline is measured against Genome in a Bottle. Said by antonkulaga. Rejected: results only in the run log.

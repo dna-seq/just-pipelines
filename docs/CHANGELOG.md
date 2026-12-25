@@ -14,3 +14,5 @@ Newest first.
 - Fixed after the first runs: `chromatin` stopped at a number that samtools does not read; `nanopore` stopped while phasing, and a long header
   could make a sorted file look unsorted; a reused alignment now carries the name of the sample in the sheet.
 - The test of `methylation` expected the wrong conversion rate and too few duplicates among single reads.
+- `nanopore`: tandem repeats were reported one base too far left.
+- `scripts/validate_variants.py` compares calls with Genome in a Bottle; results are collected in `docs/VALIDATION.md`.
