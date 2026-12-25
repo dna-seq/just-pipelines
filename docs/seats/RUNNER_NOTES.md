@@ -1,12 +1,12 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 14:59 CET that day.
+First seated 2026-12-25. State as of 15:14 CET that day.
 
 ## Running or pending
 
 - R8 is cancelled: `requeue` started none of our jobs in over two hours. `test` has mostly an idle node, `itmz` is often at its 320 cores.
-- Downloads, one after the other in `test` (3 hours each), with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: cats 7029210. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
-  `du`, not by its length. The sheets with the sex, from RM14: `data/trio/parents.tsv` and `data/dogs/dogs.tsv`; the cats still need one (FcatDNA1 XY, Toothless XX, the Russian Blue unknown).
+- All downloads are complete. For another: `.cache/runs/fetch-retry.sbatch` with the checkout `run-fetch-2`, again when the limit stops it. A `.part` file can have holes: measure with `du`.
+  The sheets with the sex, from RM14: `data/trio/parents.tsv`, `data/dogs/dogs.tsv` and `data/cats/cats.tsv` (the Russian Blue is unknown).
 - R12 is finished: human, dog and cat are ready for `dna`, the human one for `methylation` too.
 - R15 is finished, results in `.cache/runs/2026-12-25-emseq/results`.
 - `just-pipelines reference` builds only what is missing since `aeee97f`. With an older checkout it can build `references/human` again, under a run that uses it.
@@ -16,7 +16,7 @@ First seated 2026-12-25. State as of 14:59 CET that day.
 - Coverage tracks, the lead's order of 12:28, checkout `run-cov-main` (`00cacee`): simulated tests passed, SEQC is finished and checked
   (`.cache/runs/2026-12-25-seqc-tracks`). Anton allowed me 48 cores on `compute` instead of 16
   (13:28, topic human decisions); always with `--nice=100`. Tell the lead both `results/coverage` folders, for the builder of KronGenome.
-- All five simulated tests at main (`92ee9a6`), as the lead asked: 7029894 to 7029898, checkout `run-five-main`, work `.cache/test/five-92ee9a6-*`; then `nanopore` 7029355.
+- All five simulated tests passed at `92ee9a6`.
 - ATAC-seq with all eight runs: 7028952, waits for cores. Folder `.cache/runs/2026-12-25-atac-deep`, checkout `run-cov-main`, sheet `data/atac/gm12878-deep.tsv`.
   Then compare with ENCFF654BVB and ENCFF748UZH in `.cache/validation/encode-ENCSR637XSC`, to see whether the depth explains the peaks we lacked.
 - `nanopore` on chromosome 20 of HG002 is finished and logged; reads by `.cache/runs/slice-ont.sbatch`. Folder `.cache/runs/2026-12-25-ont20`, checkout

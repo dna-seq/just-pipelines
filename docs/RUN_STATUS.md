@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 14:59 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 15:14 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -10,9 +10,7 @@ Kept by the runner. As of 2026-12-25 14:59 CET, the clock of the scheduler.
 | EM-seq | 7028245 | `methylation` on SRR27696464, the newborn; the reads are complete |
 | UK genomes | 7028242 | `dna` on the first of eleven, after the parents |
 | `nanopore`, depth limit | 7029355 | chromosome 20 of HG002 again at `202479d`, after one of the parents |
-| All five simulated tests | 7029894 to 7029898 | at `92ee9a6`, since 14:40 |
 | ATAC-seq, all runs | 7028952 | `chromatin` at `00cacee`, with the coverage tracks |
-| R11 | 7029210 | download of the cats, continued; one of three is complete, and the dogs are |
 
 ## Done
 
@@ -33,6 +31,8 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R13 | `dna` on HG002 | passed at `9e6da17`: F1 0.9972 for single bases, 0.9976 for insertions and deletions |
 | after R19 | simulated tests of `rna` and `chromatin` with the coverage tracks | passed at `00cacee` |
 | after R19 | `rna` on SEQC with the coverage tracks | finished at `00cacee`: the tracks agree with the reads |
+| after R19 | all five simulated tests at main | passed at `92ee9a6` |
+| R11 | download of the dogs and the cats | complete |
 | after R14 | `nanopore` on chromosome 20 of HG002 | finished at `6f984ab`; misses 3 % of the single bases at 97x, 0.04 % at 48x; the limit is being built |
 | R18 | `rna` on SEQC A, B, C and D | finished at `5218a9a`: the known mixtures are found again |
 | R15 | `methylation` on human EM-seq | passed at `65e3de4`: agrees with the counts of entropy-age |

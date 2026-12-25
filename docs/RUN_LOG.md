@@ -2,6 +2,23 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — all five simulated tests at main: passed
+
+Commit `92ee9a6`, 8 cores each on `compute`. Every stage passed: `first` and `inputs` everywhere, and `depth` and `signal` of `nanopore` too. `signal` shows only the plan; no basecalling was run.
+
+| Pipeline | Job | Time |
+|---|---|---|
+| `dna` | 7029894 | 19 min 47 s |
+| `nanopore` | 7029895 | 25 min 27 s |
+| `rna` | 7029896 | 3 min 16 s |
+| `chromatin` | 7029897 | 6 min 17 s |
+| `methylation` | 7029898 | 1 min 48 s |
+
+## 2026-12-25 — R11: the reads of the cats are complete
+
+Jobs 7025392 and 7029210: ERR14064517, DRR488561 and SRR31633376, 179 GB together. The archive or the proxy broke off several times, and each repeat went on where the last one stopped. With this
+all downloads of R11 are done.
+
 ## 2026-12-25 — `rna` on SEQC again, for the coverage tracks: the tracks agree with the reads
 
 Commit `00cacee`, job 7028951, 1 h 20 min on 16 cores, 23 GB of memory. The tables of genes and transcripts are identical, byte for byte, to those of the first run at `5218a9a`.
