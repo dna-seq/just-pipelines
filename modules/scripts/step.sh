@@ -36,6 +36,11 @@ trap 'rm -rf "$WORK"' EXIT
 export TMPDIR=$WORK
 echo "$(basename "$0" .sh): $THREADS threads, $MEMORY_GB GB of memory, on $(uname -n)"
 
+# How many of the first 10,000 reads of a BAM or CRAM file belong to pairs. 0 means single reads.
+paired_reads() { # FILE [REFERENCE]
+    samtools head -h 0 -n 10000 ${2:+--reference "$2"} "$1" | awk -F'\t' '$2 % 2 { n++ } END { print n + 0 }'
+}
+
 # Lines of a table whose first column is a chromosome of the sample or its mitochondria. Decoys, such as a virus,
 # only catch reads that belong nowhere else, and never get into a result.
 chromosomes_only() { # REFERENCE_DIR [TABLE], otherwise standard input

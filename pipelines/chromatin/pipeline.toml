@@ -1,6 +1,7 @@
 name = "chromatin"
 title = "ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN, CUT&Tag and STARR-seq to peaks, coverage tracks and counts"
 inputs = ["paired", "single", "alignment"]
+one_layout = true
 reuse_alignment = true
 indexes = ["bwa_mem3"]
 modules = ["short_reads"]

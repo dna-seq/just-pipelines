@@ -15,6 +15,18 @@ groups=$WORK/read_groups.sam
 
 read_group() { printf '@RG\tID:%s\tSM:%s\tLB:%s\tPL:ILLUMINA\n' "$1" "$sample" "$sample"; }
 
+# Later steps treat a sample as pairs or as single reads, so it cannot be both. `init` has checked the FASTQ files.
+layouts=$(while IFS=$'\t' read -r kind _ file other; do
+    if [[ $other == - ]]; then other=; fi
+    if [[ $kind == fastq ]]; then pairs=${other:+1}; else pairs=$(paired_reads "$file" "$other") || exit 1; fi
+    if (( pairs )); then echo paired; else echo single; fi
+done < "$lanes" | sort -u)
+if [[ $layouts == *$'\n'* ]]; then
+    echo "$sample has paired and single reads. Give them as two samples." >&2
+    exit 1
+fi
+echo "$sample: $layouts reads"
+
 # Reads of one lane, adapters trimmed, pairs interleaved.
 trimmed() { # lane reads_1 reads_2
     local files=(-i "$2")

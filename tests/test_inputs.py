@@ -271,3 +271,28 @@ def test_the_results_have_the_sheet_and_no_command_sees_the_notes(tmp_path: Path
         )
         assert "note" not in (run / "samples.tsv").read_text() + (run / "main.oxoflow").read_text()
     assert "results/samples.tsv" in run_as_message(run, 1)["include_files"]
+
+
+def _dna_sheet(folder: Path, rows: str) -> Path:
+    for name in ("a1.fq", "a2.fq", "s.fq"):
+        (folder / name).write_text("@r1\nAC\n+\nFF\n@r2\nAC\n+\nFF\n")
+    (folder / "pairs.fq").write_text("@r1/1\nAC\n+\nFF\n@r1/2\nAC\n+\nFF\n")
+    (folder / "sheet.tsv").write_text(f"sample\treads1\treads2\n{rows}")
+    return folder / "sheet.tsv"
+
+
+def test_dna_takes_pairs_or_single_reads_but_not_both_in_one_sample(tmp_path: Path) -> None:
+    dna = load_pipeline("dna")
+    samples = read_sheet(_dna_sheet(tmp_path, "A\ta1.fq\ta2.fq\nB\ts.fq\t\n"), dna)
+    assert [samples[name][0].kind for name in "AB"] == ["paired", "single"]
+    with pytest.raises(SheetError, match=r"A has paired and single reads\. Give them as two samples"):
+        read_sheet(_dna_sheet(tmp_path, "A\ta1.fq\ta2.fq\nA\ts.fq\t\n"), dna)
+
+
+def test_pairs_in_one_file_are_not_taken_for_single_reads(tmp_path: Path) -> None:
+    sheet = _dna_sheet(tmp_path, "A\tpairs.fq\t\n")
+    with pytest.raises(SheetError, match=r"pairs\.fq holds pairs"):
+        read_sheet(sheet, load_pipeline("dna"))
+    (tmp_path / "pairs.fq").write_bytes(gzip.compress((tmp_path / "pairs.fq").read_bytes()))
+    with pytest.raises(SheetError, match=r"pairs\.fq holds pairs"):
+        read_sheet(sheet, load_pipeline("dna"))

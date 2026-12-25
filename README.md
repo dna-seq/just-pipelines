@@ -133,7 +133,7 @@ A tab-separated table. Paths may be relative to the table. All samples of one ru
 |---|---|
 | `sample` | Name. Repeat it on several rows for several lanes |
 | `sex` | `XX`, `XY`, or empty to estimate it from the reads |
-| `reads1`, `reads2` | FASTQ files of a pair. Pipelines that accept single reads need only `reads1` |
+| `reads1`, `reads2` | FASTQ files of a pair. For single reads only `reads1`; all pipelines take them. If an archive merged the pairs into one file, [restore them](docs/restoring-pairs.md) |
 | `alignment` | Instead of FASTQ: a BAM or CRAM file, aligned or not |
 | `signal` | Instead of FASTQ: a folder of raw nanopore signal |
 | `reference` | Only for a CRAM file written with another reference: that FASTA file |
@@ -233,6 +233,7 @@ The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondria
 | What | Result |
 |---|---|
 | FASTQ on two lanes; BAM and CRAM kept as they are; BAM aligned again; unaligned BAM | In each of the five cases all 176 small variants found, none too many |
+| Single reads: FASTQ on two lanes, aligned and unaligned BAM | The same 176, none too many. No structural variants, as intended |
 | Mitochondria | All 11 variants found, also next to the cut. The one in 3 % of the molecules is marked as not reliable, as intended |
 | Two deletions of 1200 bases | Both found. The test does not look for false structural variants |
 | Number of X, Y and mitochondrial copies | Right |
@@ -242,6 +243,7 @@ The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondria
 - variants of dogs and cats, structural variants, and variants on X, Y and in mitochondria of real samples;
 - ChIP-seq, CUT&RUN and CUT&Tag on real data, and STARR-seq of mammals; `nanopore` beyond the small variants of one chromosome;
 - the border between X and Y (PAR) of the dog, which is provisional. The one of the cat is missing: X of male cats is called with two copies;
+- `dna` with single reads of a real sample;
 - small variants in dogs and cats: DeepVariant is trained on humans;
 - Docker and Podman as the engine that runs the steps, ARM processors, macOS and Windows.
 

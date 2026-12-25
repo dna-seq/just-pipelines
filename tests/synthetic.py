@@ -94,6 +94,12 @@ def write_pairs(prefix: Path, pairs: list[tuple[str, str, str]]) -> None:
             out.writelines(f"@{p[0]} {mate}:N:0:ACGT\n{p[mate]}\n+\n{'I' * len(p[mate])}\n" for p in pairs)
 
 
+def write_single(prefix: Path, reads: list[tuple[str, str]]) -> None:
+    """Write names and bases to PREFIX.fastq.gz."""
+    with gzip.open(f"{prefix}.fastq.gz", "wt", compresslevel=1) as out:
+        out.writelines(f"@{name}\n{bases}\n+\n{'I' * len(bases)}\n" for name, bases in reads)
+
+
 def write_profile(folder: Path, annotation: str | None = None) -> None:
     """Write synthetic.toml, the genome profile for genome.fa with the contigs 1, 2, X, Y and MT, and the decoy."""
     text = """name = "synthetic"

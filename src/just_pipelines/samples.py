@@ -17,6 +17,7 @@ Relative paths start at the folder of the sheet.
 """
 
 import csv
+import gzip
 import re
 from pathlib import Path
 
@@ -142,6 +143,30 @@ def _locate(row: Row, folder: Path) -> None:
         raise SheetError("reads1 and reads2 are the same file")
 
 
+def _holds_pairs(file: Path) -> bool:
+    """Do the first two reads of a FASTQ file have the same name? Then it holds pairs, mate after mate."""
+    with file.open("rb") as stream:
+        zipped = stream.read(2) == b"\x1f\x8b"
+    with gzip.open(file, "rb") if zipped else file.open("rb") as stream:
+        names = [line.split() for line, _ in zip(stream, range(5))][::4]
+    if len(names) < 2 or not all(names):
+        return False
+    first, second = (re.sub(rb"/[12]$", b"", name[0]) for name in names)
+    return first == second
+
+
+def _check_layout(name: str, rows: list[Row]) -> None:
+    """Refuse samples that are neither pairs nor single reads. The step that aligns looks into BAM and CRAM files."""
+    if {"paired", "single"} <= {row.kind for row in rows}:
+        raise SheetError(f"{name} has paired and single reads. Give them as two samples.")
+    for row in rows:
+        if row.kind == "single" and row.reads1 is not None and _holds_pairs(row.reads1):
+            raise SheetError(
+                f"{name}: {row.reads1.name} holds pairs, one mate after the other. Split it into two files, "
+                "for example with scripts/restore_pairs.py, and give them as reads1 and reads2."
+            )
+
+
 def read_sheet(path: Path, pipeline: Pipeline) -> dict[str, list[Row]]:
     """Return the rows of each sample, in the order of the sheet."""
     samples: dict[str, list[Row]] = {}
@@ -178,6 +203,8 @@ def read_sheet(path: Path, pipeline: Pipeline) -> dict[str, list[Row]]:
     if not samples:
         raise SheetError(f"{path.name} names no samples")
     for name, rows in samples.items():
+        if pipeline.one_layout:
+            _check_layout(name, rows)
         for what, called in (("sex", "sex"), ("extra", "their columns"), ("notes", "their notes")):
             if any(getattr(r, what) != getattr(rows[0], what) for r in rows):
                 raise SheetError(f"{name}: its rows differ in {called}")

@@ -20,6 +20,7 @@ from synthetic import (
     write_fasta,
     write_pairs,
     write_profile,
+    write_single,
 )
 
 MITO_DEPTH = 3000
@@ -74,12 +75,20 @@ def main() -> None:
     renamed = [(f"SRR0000001.{number}", a, b) for number, (_, a, b) in enumerate(pairs[half:], start=1)]
     write_pairs(args.outdir / "L2", renamed)
 
+    # The same molecules once more as single reads, as an archive that merged the mates gives them: all first mates, then all
+    # second mates, with new names.
+    for lane, some in (("S1", pairs[:half]), ("S2", pairs[half:])):
+        ends = [mate for index in (1, 2) for mate in (pair[index] for pair in some)]
+        write_single(args.outdir / lane, [(f"{lane}000001.{n}", end) for n, end in enumerate(ends, start=1)])
+
     rows = [f"{v.contig}\t{v.position}\t{v.ref}\t{v.alt}\t{v.fraction}\n" for v in truth]
     (args.outdir / "truth.tsv").write_text("contig\tposition\tref\talt\tfraction\n" + "".join(rows))
     write_profile(args.outdir)
     sheet = "sample\tsex\treads1\treads2\n"
     (args.outdir / "two_lanes.tsv").write_text(
-        sheet + "twolanes\t\tL1_R1.fastq.gz\tL1_R2.fastq.gz\ntwolanes\t\tL2_R1.fastq.gz\tL2_R2.fastq.gz\n"
+        sheet
+        + "twolanes\t\tL1_R1.fastq.gz\tL1_R2.fastq.gz\ntwolanes\t\tL2_R1.fastq.gz\tL2_R2.fastq.gz\n"
+        + "single\t\tS1.fastq.gz\t\nsingle\t\tS2.fastq.gz\t\n"
     )
     print(f"{len(pairs)} read pairs, {len(duplicates)} duplicates, {len(truth)} variants")
 

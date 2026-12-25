@@ -6,12 +6,14 @@ import gzip
 import json
 import sys
 from pathlib import Path
+from statistics import median
 
 from synthetic import results_on_decoy, sites_without_call
 
 MITO = "MT"
 HAPLOID = {"X", "Y"}
 SMALL = 50
+SINGLE = "single"  # samples of single reads start with this
 
 
 def read_vcf(path: Path) -> dict[tuple[str, int, str, str], dict[str, str]]:
@@ -25,6 +27,13 @@ def read_vcf(path: Path) -> dict[tuple[str, int, str, str], dict[str, str]]:
             for alt in alts.split(","):
                 calls[contig, int(position), ref, alt] = fields
     return calls
+
+
+def structural_variants_in_report(results: Path, sample: str) -> str:
+    """What the table of the quality report says about the structural variants of a sample."""
+    table = results / "results" / "quality_report_data" / "multiqc_structural_variants_table.txt"
+    header, *rows = [line.split("\t") for line in table.read_text().splitlines()]
+    return next((row[header.index("state")] for row in rows if row[0] == sample), "nothing")
 
 
 def check(sample: str, results: Path, truth: list[dict[str, str]]) -> list[str]:
@@ -66,7 +75,16 @@ def check(sample: str, results: Path, truth: list[dict[str, str]]) -> list[str]:
     problems += [f"extra call {c}:{p} {r}>{a} {passed[c, p, r, a]}" for c, p, r, a in extra]
 
     large = [r for r in truth if len(r["ref"]) > SMALL]
-    found = read_vcf(results / "results" / f"{sample}.sv.vcf.gz")
+    file = results / "results" / f"{sample}.sv.vcf.gz"
+    told = structural_variants_in_report(results, sample)
+    if sample.startswith(SINGLE):
+        large, found = [], {}
+        if file.exists() or not told.startswith("not called"):
+            problems.append(f"structural variants of single reads: file {file.exists()}, report {told!r}")
+    else:
+        found = read_vcf(file)
+        if told != "called from pairs":
+            problems.append(f"the report says of its structural variants: {told!r}")
     for row in large:
         near = [k for k in found if k[0] == row["contig"] and abs(k[1] - int(row["position"])) < 20]
         if not near:
@@ -81,6 +99,13 @@ def check(sample: str, results: Path, truth: list[dict[str, str]]) -> list[str]:
         problems.append(
             f"mitochondrial copies are {copies['mitochondrial_copies_per_cell']}, expected about 171"
         )
+    header, values = (line.split("\t") for line in (results / "qc" / f"{sample}.wgs-metrics.txt").open())
+    depth = float(values[header.index("median_coverage")])
+    if not 25 < depth < 40:
+        problems.append(f"median coverage is {depth}, expected about 33")
+    mito_depth = median(int(f["DP"]) for key, f in calls.items() if key[0] == MITO)
+    if mito_depth < 1500:
+        problems.append(f"mitochondrial calls rest on {mito_depth} reads, expected about 2500")
     left_out, shown = sites_without_call(results, sample)
     if left_out != shown:
         problems.append(f"{left_out} sites have no call, the report says {shown}")

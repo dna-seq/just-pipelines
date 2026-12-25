@@ -1,6 +1,7 @@
 name = "dna"
 title = "Whole-genome sequencing (short reads) to variants for just-dna-lite, mitochondria included"
-inputs = ["paired", "alignment"]
+inputs = ["paired", "single", "alignment"]
+one_layout = true
 reuse_alignment = true
 indexes = ["bwa_mem3", "mito"]
 modules = ["short_reads", "wgs_metrics"]

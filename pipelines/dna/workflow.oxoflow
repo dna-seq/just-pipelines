@@ -98,18 +98,13 @@ time_limit = "4h"
 
 [[rules]]
 name = "structural_variants"
-description = "Deletions, insertions, inversions, duplications, translocations (dysgu)"
+description = "Deletions, insertions, inversions, duplications, translocations (dysgu); only from pairs"
 input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
-output = { vcf = "results/{sample}.sv.vcf.gz", index = "results/{sample}.sv.vcf.gz.tbi" }
+# results/{sample}.sv.vcf.gz is not named here, because a sample with single reads has none.
+output = { report = "qc/{sample}.structural_variants_mqc.json" }
 log = "logs/{sample}.structural_variants.log"
 env_group = "tools"
-shell = """
-{ source scripts/step.sh {threads} {config.tmp}
-awk -F'\\t' -v OFS='\\t' 'NR == FNR { nuclear[$1]; next } !($1 in nuclear) { print $1, 0, $2 }' {config.reference}/nuclear.bed {config.reference}/contigs.tsv > "$WORK/exclude.bed"
-dysgu run -p "$THREADS" --clean --exclude "$WORK/exclude.bed" -o "$WORK/sv.vcf" {config.reference}/ref.fa "$WORK/dysgu" {input.cram}
-bcftools sort -T "$WORK/sort" -Oz -o {output.vcf} --write-index=tbi "$WORK/sv.vcf"
-} 2>&1 | tee {log}
-"""
+shell = "mkdir -p results && bash scripts/structural_variants.sh {sample} {input.cram} {config.reference} {threads} {config.tmp} results/{sample}.sv.vcf.gz {output.report} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 8
@@ -143,7 +138,7 @@ expand_inputs = [
   { pattern = "qc/{sample}.copies.json", variables = { sample = "config.sample_names" } },
   { pattern = "qc/{sample}.no_call_mqc.json", variables = { sample = "config.sample_names" } },
   { pattern = "results/{sample}.vcf.gz", variables = { sample = "config.sample_names" } },
-  { pattern = "results/{sample}.sv.vcf.gz", variables = { sample = "config.sample_names" } },
+  { pattern = "qc/{sample}.structural_variants_mqc.json", variables = { sample = "config.sample_names" } },
 ]
 output = ["results/quality_report.html"]
 log = "logs/report.log"

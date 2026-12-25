@@ -61,6 +61,7 @@ class Pipeline(BaseModel):
     name: str
     title: str
     inputs: set[Literal["paired", "single", "alignment", "signal"]] = Field(min_length=1)
+    one_layout: bool = False  # a sample must have only pairs or only single reads
     reuse_alignment: bool = False
     needs: set[Literal["annotation"]] = Field(default_factory=set)
     indexes: list[str] = Field(default_factory=list)

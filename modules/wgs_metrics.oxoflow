@@ -11,7 +11,7 @@ input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
 output = ["qc/{sample}.wgs-metrics.txt"]
 log = "logs/{sample}.metrics.log"
 env_group = "tools"
-shell = "riker multi --threads 8 -i {input.cram} -r {config.reference}/ref.fa -o qc/{sample} --tools wgs alignment isize basic gcbias 2>&1 | tee {log}"
+shell = "bash scripts/wgs_metrics.sh {input.cram} {config.reference}/ref.fa {threads} {config.tmp} qc/{sample} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 8

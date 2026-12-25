@@ -4,6 +4,13 @@ Newest first.
 
 ## Unreleased
 
+- `dna` takes single reads, from FASTQ, BAM or CRAM: small variants, mitochondria, copies of X and Y. Structural variants need pairs and are not called; the report says so.
+  `dna` and `chromatin` refuse a sample with both paired and single reads, and a file of interleaved pairs given as single reads. The coverage in the
+  report of `methylation` was 0 for single reads; it is counted now.
+
+- `scripts/restore_pairs.py` finds the pairs again in a file in which an archive merged both mates, tests them against a reference, and writes the two files
+  ([how](restoring-pairs.md)). Tested on simulated files only.
+
 - `dna`: a chromosome without any read has 0 copies in `copies.json`, for example Y of a woman; before, the number was missing. For `dna` and `nanopore`, autosomes without reads do not count for the usual depth, and fewer than 0.5 copies of X leave the sex unknown, because then the reads of X are missing.
 
 - `rna`: reads on a decoy, such as the virus EBV, no longer count as mapped in `quality.tsv`. They lowered the ribosomal and mitochondrial shares a little, by a factor of 0.9996 on simulated reads.

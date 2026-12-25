@@ -1,12 +1,12 @@
 # dna: whole genomes from short reads
 
-FASTQ, BAM or CRAM in. Out comes a VCF for [just-dna-lite](https://github.com/dna-seq/just-dna-lite), with nuclear and mitochondrial
+FASTQ (pairs or [single reads](#single-reads)), BAM or CRAM in. Out comes a VCF for [just-dna-lite](https://github.com/dna-seq/just-dna-lite), with nuclear and mitochondrial
 variants.
 
 | File | Content |
 |---|---|
 | `results/SAMPLE.vcf.gz` | Small variants, nuclear and mitochondrial. **This is the file for just-dna-lite** |
-| `results/SAMPLE.sv.vcf.gz` | Structural variants |
+| `results/SAMPLE.sv.vcf.gz` | Structural variants. Not written for single reads |
 | `results/quality_report.html` | Quality report over all samples |
 | `deepvariant/SAMPLE.g.vcf.gz` | gVCF, for joint calling later |
 | `aligned/SAMPLE.cram` | Alignments, with duplicates marked |
@@ -30,7 +30,7 @@ flowchart LR
     R --> C
     C --> D[DeepVariant]
     C --> M[mitochondria:<br/>two alignments, one caller]
-    C --> S[dysgu]
+    C -->|only pairs| S[dysgu]
     C --> Q[riker, copy numbers]
     D --> V[VCF for<br/>just-dna-lite]
     M --> V
@@ -46,6 +46,26 @@ may hold reads that belong on our reference, so such a file is aligned again. So
 header, because nothing proves what it was aligned to. `init --realign` aligns everything again.
 
 A reused alignment is not changed. Only what is missing is added: duplicate marks, sort order, index, read group.
+
+### Single reads
+
+A sample may have single reads: rows with only `reads1`, or a BAM or CRAM file with unpaired reads. If it is really a paired run that an archive
+merged into one file, [try to restore the pairs](../../docs/restoring-pairs.md) first. What is different for single reads:
+
+- **No structural variants.** They are found from the distance of the two reads of a pair. The quality report says "not called" for the sample, and there is no
+  file `SAMPLE.sv.vcf.gz`.
+- **Too many duplicates.** Two single reads count as copies if they start at the same base of the same strand. Different molecules do that by chance, and
+  more often at high depth. For evenly spread reads of 100 bases that is about 8 % of the reads at 32x and 21 % at 100x. They are not used for
+  small variants. In mitochondria this would remove nearly all reads, so duplicates are not marked there. Real copies are then counted too.
+- **Small variants** come from the same DeepVariant model. Its documentation does not mention single-end reads. The model for whole genomes was given the
+  insert size of each read as one of its inputs. In the source code of version 1.10, single reads are accepted and this input is 0 for them. So the model
+  works with a value it hardly knows. [What we measured](#what-is-tested).
+- **Repeats.** A read alone finds its place in a repeat less often than a pair.
+- **Mitochondria.** From pairs we leave out those with one read on a chromosome, because they come mostly from nuclear copies of mitochondrial DNA. Single reads do
+  not show this, so more false variants with a small share are possible.
+
+One sample cannot have both paired and single reads; give them as two samples. If one BAM file holds both kinds, structural variants are called from its pairs,
+and the report shows the share of reads in pairs.
 
 ### Mitochondria
 
@@ -98,3 +118,25 @@ counts these sites in the column "Sites without a call". Most are errors of the 
 
 Known limits: MultiQC does not show the duplicate rates of dupblaster yet (see `qc/SAMPLE.duplicate-metrics.tsv`). DeepVariant
 has no model for dogs or cats; it is trained on humans.
+
+## What is tested
+
+[test/run.sh](test/run.sh) makes a tiny genome with X, Y and a circular mitochondrial sequence, runs the pipeline and compares with the truth. Accuracy on a real
+sample is in [docs/VALIDATION.md](../../docs/VALIDATION.md).
+
+- `first`: pairs on two lanes, and the same molecules as single reads. `inputs`: the same reads as BAM and CRAM files, aligned or not. In all eight samples all 176
+  small variants were found, mitochondria included, none too many, and the numbers of X, Y and mitochondrial copies were right. The two large deletions were found
+  from pairs; the samples of single reads have no file of structural variants, and the report says why. A sample with both kinds of reads is refused.
+- `compare`: what single reads lose. The same molecules, 100 bases per read, 300 per fragment, depth 32, on a genome of 2.2 million bases. About 12 % of it are repeats that differ
+  by up to 10 %:
+
+  | Reads | Variants | In the truth | Missed | False | Recall | Precision |
+  |---|---|---|---|---|---|---|
+  | Pairs | Single bases | 3,902 | 0 | 0 | 1.0000 | 1.0000 |
+  | Single | Single bases | 3,902 | 34 | 0 | 0.9913 | 1.0000 |
+  | Pairs | Insertions and deletions | 490 | 0 | 0 | 1.0000 | 1.0000 |
+  | Single | Insertions and deletions | 490 | 8 | 0 | 0.9837 | 1.0000 |
+
+  Simulated reads are much easier than real ones, so expect more errors of both kinds on a real genome.
+
+Not tested: single reads of a real sample, and how many false mitochondrial variants nuclear copies cause there; files that hold both pairs and single reads.
