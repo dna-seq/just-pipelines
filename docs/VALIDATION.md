@@ -18,12 +18,13 @@ human sample, compared with a result from outside this project where one exists.
 | **Methylation per CpG** | `methylation` | Bismark, run by another group | [**correlation 0.994** over 16.8 million CpGs](#methylation-one-human-em-seq-sample) | ✅ | ✅ |
 | **Open chromatin**, ATAC-seq | `chromatin` | ENCODE, GM12878 | [**84 %** of ENCODE's strict peaks found; 92 % of ours are ENCODE's](#chromatin-results-on-atac-seq-of-gm12878) | ✅ | ✅ |
 | **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
+| **Contact maps**, Hi-C | `contacts` | 4DN, GM12878 | [**correlation 0.98** at 1 Mb with 4DN's map of the same reads](#contacts-results-on-hi-c-of-gm12878) | ✅ | ✅ |
 | **Enhancer activity**, STARR-seq | `chromatin` | published fly data | [activity **correlates 0.88 to 0.90**; under half of the published peaks found](#chromatin-results-on-starr-seq-of-fly-cells) | ✅ | 🟡 |
 | **Signal tracks** per base, RNA-seq | `rna` | the reads themselves, SEQC | sums over one chromosome agree for two samples; stranded libraries not run | ✅ | 🟡 |
 | Structural variants, mitochondria, X and Y | `dna` | nothing yet | [ran on HG002; one X and one Y found](#numbers-of-x-and-y-hg002) | ✅ | 🟡 |
 | Phasing, repeats, methylation of long reads | `nanopore` | nothing yet | ran on chromosome 20 of HG002 | ✅ | 🟡 |
 | ChIP-seq, CUT&RUN, CUT&Tag | `chromatin` | | | ✅ | ⬜ |
-| 5' ends (CAGE, PRO-cap), Hi-C contacts, eCLIP | being built | | | ⬜ | ⬜ |
+| 5' ends (CAGE, PRO-cap), eCLIP | being built | | | ⬜ | ⬜ |
 
 ✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet
 
@@ -306,3 +307,46 @@ We compare with the peaks that the authors published for the same reads. They gi
   each fragment once is what the authors did too.
 - **Not independent:** the reads are the same.
 - **Not measured:** mammals, whether the peaks that only the authors have are real, and what other limits or keeping the copies would change.
+
+## `contacts`: results on Hi-C of GM12878
+
+Pipeline at commit `9a00aaa`, 2026-12-25, human reference from Ensembl 116. One public library of in situ Hi-C, cut with MboI (SRR1658606, 99 million read pairs of 101 bases).
+On 8 cores the alignment took 20 minutes, the contacts 6 and the map 8. The step for `.hic` files was still running after 55 minutes; the pipeline now makes them only on request.
+
+**Compared with** the results of 4DN on GRCh38: its contacts of the same reads (4DNFIUVGBN25), which we binned with the same program, and its published map (4DNFIW9WZRGA),
+which also holds a second, poorer library of the same experiment. Of that map we read only the bins of 1 Mb and 250 kb.
+
+```bash
+scripts/compare_contacts.py results/maps/SAMPLE.mcool 4DNFIW9WZRGA.mcool --resolution 1000000
+```
+
+**1. The maps.** Each count is divided by the average at its distance. The table has the median over chromosomes 1 to 22 and X.
+
+| Compared with | Bins | Correlation (Pearson) | By rank (Spearman) | Control: another chromosome |
+|---|---|---|---|---|
+| 4DN, same reads | 1 Mb | 0.984 | 0.981 | 0.03 |
+| 4DN, same reads | 250 kb | 0.935 | 0.928 | 0.01 |
+| 4DN, published map | 1 Mb | 0.970 | 0.968 | 0.03 |
+| 4DN, published map | 250 kb | 0.879 | 0.876 | 0.01 |
+
+At 1 Mb and with the same reads, every chromosome but one has 0.966 or more. **Chromosome 16** has 0.75, by rank 0.96. The cause is one pair of bins beside the centromere, where 4DN counts 12,170 contacts
+and we 584. Without the five most different of its 3,486 pairs of bins it has 0.954.
+
+**2. The contacts.**
+
+| | Ours | 4DN, same reads | 4DN, only mapping quality 30 or more |
+|---|---|---|---|
+| Contacts | 53,382,272 | 60,354,822 | 55,016,148 |
+| Within one chromosome | 75.0 % | 78.2 % | 79.0 % |
+| Within one chromosome, 20 kb or more apart | 57.6 % | 49.0 % | 49.3 % |
+| Between two chromosomes | 25.0 % | 21.8 % | 21.0 % |
+| Less than 1 kb apart | 5.7 % | 19.2 % | 19.6 % |
+| Slope of the frequency from 100 kb to 1 Mb | -0.992 | -0.992 | -0.992 |
+
+- **Why the shares differ:** we leave out 7.8 million pairs that lie within one piece between two sites of the enzyme, 12.8 % of the different pairs. 4DN keeps them.
+  Before this filter 50.2 % of our contacts were 20 kb or more apart and 21.8 % between chromosomes, close to 4DN.
+- **kira-pairs against pairtools 1.1.2** on the first 10 million alignments of this run: the same 2,586,481 contacts, line by line, in 11 seconds instead of 133.
+- **The virus EBV** is in these cells. About 55,000 read pairs had an end on it, and no result names it.
+- **A trap in the published file:** in this map of 2018 the bins are not sorted. hictk then reads only a part of a chromosome, without a warning. Our script reads the whole map at once.
+- **Not independent:** the reads are the same. Agreement shows that two pipelines see the same, not that both are right.
+- **Not measured:** Micro-C, domains and loops, maps finer than 250 kb, the balancing weights, deeper libraries.

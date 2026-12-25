@@ -53,19 +53,20 @@ def read_map(path: Path, resolution: int) -> dict[str, tuple[int, pl.DataFrame]]
     import hictkpy  # only here, so that the tests do not need it
 
     file = hictkpy.File(str(path), resolution)
+    # The whole map at once: maps of 4DN from 2018 have unsorted rows, and asking for one chromosome then silently
+    # leaves out most of its contacts.
+    pixels = pl.from_arrow(file.fetch(count_type="int32", join=False).to_arrow())
+    assert isinstance(pixels, pl.DataFrame)
     found = {}
     for name, length in file.chromosomes().items():
         if (short := name.removeprefix("chr")) in CHROMOSOMES:
-            pixels = pl.from_arrow(file.fetch(name, count_type="int32", join=False).to_arrow())
-            assert isinstance(pixels, pl.DataFrame)
-            offset = file.bins().get_id(name, 0)  # bins are numbered through the whole genome
-            columns = {
-                "i": pl.col("bin1_id") - offset,
-                "j": pl.col("bin2_id") - offset,
-                "count": pl.col("count"),
-            }
-            table = pixels.select(**{key: column.cast(pl.Int64) for key, column in columns.items()})
-            found[short] = (-(-length // resolution), table)
+            first, bins = file.bins().get_id(name, 0), -(-length // resolution)
+            inside = pl.all_horizontal(pl.col("bin1_id", "bin2_id").is_between(first, first + bins - 1))
+            i, j = (pl.col(column).cast(pl.Int64) - first for column in ("bin1_id", "bin2_id"))
+            found[short] = (
+                bins,
+                pixels.filter(inside).select(i=i, j=j, count=pl.col("count").cast(pl.Int64)),
+            )
     return found
 
 

@@ -131,6 +131,9 @@ ligated, circles, mitochondria, a decoy, and contacts next to a repeat. `test/ch
 - **kira-pairs against pairtools 1.1.2** on the alignments of the simulated Hi-C library: the same output, line by line, after each of the three steps
   (parsing, sorting, removing duplicates).
 
-Not tested: Micro-C on real data; all enzymes but DpnII on simulated data; species other than human; more than 100 million read pairs, and
+On **real data**, one public Hi-C library of 99 million read pairs, the map agrees with the one that 4DN made from the same reads: a correlation of 0.98 at 1 Mb after
+dividing by the average at each distance, and the same slope of the P(s) curve. See [the numbers](../../docs/VALIDATION.md#contacts-results-on-hi-c-of-gm12878).
+
+Not tested: Micro-C on real data; the `.hic` file on a whole human map; all enzymes but DpnII on simulated data; species other than human; more than 100 million read pairs, and
 the memory they need; the relatives named above; bin sizes below 1 kb; the maps in Juicebox and HiGlass. Balancing is compared with equal sums of rows and read
 with cooler, not compared with the weights of another program.
