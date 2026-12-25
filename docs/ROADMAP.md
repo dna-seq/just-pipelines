@@ -186,3 +186,13 @@ on GitHub. Left: a changed `genome.toml`, `mito_mask.bed` or `par.bed` on an old
 
 64 minutes for the reads of one chromosome, because the step goes over all 382,000 repeats of the genome. Measure a whole genome, then split by chromosome
 or leave out repeats without reads.
+
+## RM25 — accuracy beside the best pipelines, on the same reads
+
+**State:** building · **Owner:** runner
+
+D16. The precisionFDA Truth Challenge V2 gave all teams the same reads of HG002, HG003 and HG004 (Illumina, 35x) and published their calls and scores. Scores
+to compare with, HG002, 2020: DRAGEN 0.9974 and 0.9973 (single bases; insertions and deletions), Sentieon 0.9972 and 0.9968, Google's BWA with DeepVariant
+0.9968 and 0.9968, the best GATK 0.9914 and 0.9907. Step 1: our `dna` pipeline on those reads, and the calls of the best teams through our own script, so that
+all are measured alike (they used the truth set 4.2, we use 4.2.1). Step 2, if cores allow: one or two other pipelines run by us on the same reads, for time
+and memory too. The result goes into `docs/VALIDATION.md` and the table of the README, with a small chart.

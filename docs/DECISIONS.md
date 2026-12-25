@@ -86,3 +86,9 @@ for each kind of data, and changes with every new result. Rejected: results spre
 
 antonkulaga: "I see some pipelines are not yet started, but what blocks you from allocating even more Opus 5.6 agents to implement and run most of them." Each
 missing kind of data gets its own subagent with a simulated test and, where it fits, one real public sample. What limits us are the cores for real runs, not agents.
+
+## D16 — accuracy is compared with the state of the art (2026-12-25)
+
+antonkulaga: "I think we can even measure accuracy on some validation datasets like Genome in a Bottle and compare with state of the art pipelines." Our
+pipelines run on the same public reads that the best pipelines were scored on, first the reads of the precisionFDA Truth Challenge V2, and the scores stand side
+by side. Rejected: our numbers alone, or a comparison on different reads.
