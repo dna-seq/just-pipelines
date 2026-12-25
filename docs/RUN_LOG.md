@@ -2,6 +2,12 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R12, the human reference submitted again, from Ensembl 116
+
+Commit `e0bdf19`, job 7024879, a new checkout, 16 cores and 120 GB, now in `test` with its limit of 3 hours, as a node there was idle. The old build had everything but
+the index after 5 minutes; how long the index takes is not known. If the limit stops it, the folder is moved away and it goes to `requeue`. To check afterwards:
+`contigs.tsv` has 195 lines, and Y has far fewer known bases than its length.
+
 ## 2026-12-25 — R14, submitted: `nanopore` with the repeats at the right base
 
 Commit `ce73db0`, job 7024814, partition `test`, 16 cores, a new checkout and a new work folder with its own reference: `first`, `inputs`, `signal`.
