@@ -2,6 +2,15 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R9, `chromatin` again, running
+
+Commit `75a0892`, which corrects the test data, job 7024706: `first` and `inputs` with new data.
+
+## 2026-12-25 — R9, `chromatin`, stage `inputs`: no further faults
+
+Commit `735a4f5`, job 7024669, 1 min 10 s. It failed only in the same four checks of single reads as `first`. The test ended there, so its last comparison was made
+by hand: the fragments of `atac_1`, `input` and `single_input` from reused alignments are the same as those of `first`.
+
 ## 2026-12-25 — R9, `chromatin` failed in the check of `first`
 
 Commit `735a4f5`, job 7024657, 1 min 40 s, 1.0 GB of memory at most. All 39 steps ran; the peaks, the counts and the paired samples are right. Single reads
