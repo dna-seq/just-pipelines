@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 13:14 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 13:24 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -9,8 +9,7 @@ Kept by the runner. As of 2026-12-25 13:14 CET, the clock of the scheduler.
 | Trio | 7028234, 7028237 | `dna` on HG003, since 12:35; HG004 waits for a node |
 | EM-seq | 7028245 | `methylation` on SRR27696464, the newborn; the reads are complete |
 | UK genomes | 7028242 | `dna` on the first of eleven, after the parents |
-| Simulated tests at `00cacee` | 7028949, 7028950 | `rna` and `chromatin`, `first` and `inputs`, with the coverage tracks; `rna` since 13:13, then `chromatin` |
-| SEQC, coverage tracks | 7028951 | `rna` again at `00cacee`, in a new folder; after the simulated tests |
+| SEQC, coverage tracks | 7028951 | `rna` again at `00cacee`, in a new folder; since 13:19 |
 | ATAC-seq, all runs | 7028952 | `chromatin` at `00cacee`, with the coverage tracks |
 | R11 | 7029210 | download of the cats, continued; one of three is complete, and the dogs are |
 
@@ -31,6 +30,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R12 | references for `dna`: human, from Ensembl 116, dog and cat | ready, built at `71f21d7` |
 | R19 | `chromatin` on ATAC-seq of GM12878 | finished at `9e6da17`: agrees with the peaks of ENCODE |
 | R13 | `dna` on HG002 | passed at `9e6da17`: F1 0.9972 for single bases, 0.9976 for insertions and deletions |
+| after R19 | simulated tests of `rna` and `chromatin` with the coverage tracks | passed at `00cacee` |
 | after R14 | `nanopore` on chromosome 20 of HG002 | finished at `6f984ab`; misses 3 % of the single bases at 97x, 0.04 % at 48x; the limit is being built |
 | R18 | `rna` on SEQC A, B, C and D | finished at `5218a9a`: the known mixtures are found again |
 | R15 | `methylation` on human EM-seq | passed at `65e3de4`: agrees with the counts of entropy-age |
@@ -59,4 +59,5 @@ R17, a genome of Genom Austria. The dogs and cats.
 
 ## Waits on
 
+- Anton: whether the runner may use more than 16 cores on `compute`.
 - The lead: the limit of 55x for DeepVariant in `nanopore`, decided; not on `main` yet.

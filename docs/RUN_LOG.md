@@ -2,6 +2,10 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — simulated tests of `rna` and `chromatin` with the coverage tracks: passed
+
+Commit `00cacee`, 8 cores each on `compute`, the stages `first` and `inputs`. `rna`: job 7028949, 3 min 47 s. `chromatin`: job 7028950, 4 min 15 s. All checks passed in both.
+
 ## 2026-12-25 — `nanopore` on chromosome 20 of HG002: finished, the tandem repeats took an hour
 
 Commit `6f984ab`, job 7027343, 2 h 26 min on 28 cores, at most 55 GB of memory. All steps are done. The small variants are in the entries below: too many reads for DeepVariant.
