@@ -42,7 +42,7 @@ here on purpose.
 | [`rna`](pipelines/rna) | RNA-seq: FASTQ, BAM, CRAM | Gene and transcript counts, junctions, coverage tracks | works on simulated data; one real data set checked |
 | [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | works on simulated data; one real sample checked |
 | [`chromatin`](pipelines/chromatin) | ATAC-seq, ChIP-seq, CUT&RUN, CUT&Tag | Peaks, coverage tracks, counts | works on simulated data; one real data set checked |
-| [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data; small variants measured on one chromosome, a fault at high depth |
+| [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data; small variants measured on one chromosome |
 
 `just-pipelines list` shows them with their settings.
 
@@ -183,7 +183,7 @@ In the terminal by default. `just-pipelines ui` shows the same run in the web pa
 - `rna` found the known mixtures of two samples again, and 97 % of the genes that PCR sees changed twofold between them change in the same direction;
 - `chromatin` found 84 % of the peaks in ENCODE's strict set for ATAC-seq of one cell line, and ENCODE has 92 % of ours.
 - `nanopore` on chromosome 20 of HG002: F1 of 0.9995 for single-base variants at a depth of 48, but only 0.984 at 97, where DeepVariant leaves true variants
-  without a call. Until the limit that we are building is in, give it at most about 55x. Insertions and deletions reach 0.93.
+  without a call. The pipeline now gives DeepVariant at most 55x, which brings 0.9995 on the same reads. Insertions and deletions reach 0.93.
 
 On simulated data, where we know the truth because we made it:
 

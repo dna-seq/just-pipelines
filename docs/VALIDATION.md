@@ -82,10 +82,13 @@ chromosome 20, 97x together. Pipeline at commit `6f984ab`, 2026-12-25. **Truth:*
 | A random half, 48x | Single bases | 71,333 | 29 | 49 | 0.9995 |
 | All, 97x | Insertions and deletions | 11,256 | 1,176 | 506 | 0.9236 |
 | A random half, 48x | Insertions and deletions | 11,256 | 1,003 | 648 | 0.9262 |
+| The pipeline's limit of 55x | Single bases | 71,333 | 31 | 46 | 0.9995 |
+| The pipeline's limit of 55x | Insertions and deletions | 11,256 | 866 | 611 | 0.9343 |
 
 - **A fault that this run found:** at 97x DeepVariant leaves 3 % of the true single-base variants without a call, although about half of the reads show them.
-  On 2 Mb the loss began between 57x and 66x. The row with half of the reads was called with DeepVariant alone, outside the pipeline. A limit of the depth
-  for this step is being built; until it is on `main`, give the pipeline at most about 55x.
+  On 2 Mb the loss began between 57x and 66x. The row with half of the reads was called with DeepVariant alone, outside the pipeline.
+- **The fix:** the pipeline now gives DeepVariant a random share of the reads when a sample is deeper than 55x (`small_variants_max_depth`); all other steps
+  keep all reads. The last two rows are that step alone on the same reads. The whole pipeline with the limit has not run on real reads yet.
 - **Insertions and deletions** are far behind short reads (0.998). Most of the missed ones are 1 to 5 bases long, the known weakness of these reads.
 - **Tandem repeats:** 8,831 of 8,860 on chromosome 20 got a genotype; their lengths were not compared with a truth. The step took 64 minutes, as it goes
   over the repeats of the whole genome.
