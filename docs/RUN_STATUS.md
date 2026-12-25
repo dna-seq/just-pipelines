@@ -1,12 +1,11 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 00:26 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 00:37 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| Simulated test of `contacts` | 7030507 | at `d42a37a`, after the runs above |
 | UK genomes | 7034266 to 7034285 | `dna` on the other ten, one after another in two lines, five on `compute` and five on `test`; the first on `test` runs since 23:00 |
 | Why `dna` is behind Google's older entry | 7034938, 7034939 | the challenge reads aligned without our trimming, chromosome 20 |
 
@@ -17,6 +16,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | Run | What | Result |
 |---|---|---|
 | fast mode | DeepVariant 1.10 with one small graphics card | same calls on chromosome 20; the whole genome hung and was cancelled |
+| after R14 | simulated test of `contacts` at main | passed at `d42a37a` |
 | comparison | `dna` beside five teams on the reads of the Truth Challenge V2 | F1 0.9964 for single bases, 0.9957 for insertions and deletions: fifth and fourth of six, ahead of GATK in both |
 | after R14 | `nanopore` on chromosome 20 with the depth limit | passed at `202479d`: misses 31 single bases instead of 2,138 |
 | R1 | `dna` | passed |

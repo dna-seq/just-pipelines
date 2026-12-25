@@ -36,7 +36,6 @@ First seated 2026-12-25. State as of 22:50 CET that day.
   go on only after a stop by the limit, else they end at once, so nothing has to be cancelled. Check each: sex, copies, depth, numbers on chromosome 20 as in the log.
 - Comparison with five teams of the Truth Challenge V2: done and logged. Anton, 26 December: only open source counts, so the goal is Google's DeepVariant entry (0.9968 for both kinds), not DRAGEN, Sentieon or Roche; results in `.cache/validation/truth-challenge-v2/compared-*`. Open: why `dna` is behind Google's own older entry (71 single bases on chromosome 20, 31 of them `NoCall`).
   At these 71 places our reads are thin (24 against 40 at a control sample) and 11 places are mostly ambiguous. First test, no trimming: 7034938, then 7034939 (`.cache/runs/untrimmed.sbatch`, results in `.cache/validation/untrimmed`); ours to beat on chromosome 20: 322 missed, 44 false; Google's 278, 31. Next, the version of DeepVariant.
-- Simulated test of `contacts` at main, as the lead asked: 7030507, checkout `run-contacts-main`, last in the line.
 - EM-seq of the newborn: done, logged, the lead has the path. The comparison is `.cache/validation/GSM8031499/compare_bigwig.py`, for bigWig files without depth; `uv run --python 3.13 --no-build`.
 
 - Speed of DeepVariant: no Parabricks and no A100 (Anton, 25 December). Anton, 26 December: no long runs, short tests on one chromosome. The fast mode is closed and logged: no gain without a card,

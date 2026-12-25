@@ -2,6 +2,11 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — simulated test of `contacts` at main: passed
+
+Commit `d42a37a`, job 7030507 on `test`, 8 cores, 4 min 27 s, 3 GB of memory. The stages `first`, `inputs` and `broken` passed. In `broken` three errors are put in on purpose, in the pairing, the duplicates and
+the enzyme, and the check has to notice each; it did.
+
 ## 2026-12-25 — `dna` beside five teams of the precisionFDA Truth Challenge V2, on the same reads
 
 `dna` ran on the challenge's Illumina reads of HG002 (35x, 31x usable) in job 7030293, 3 h 37 min on 32 cores. Its calls and the calls that five teams submitted in 2020 went through the same
