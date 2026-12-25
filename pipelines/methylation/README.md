@@ -3,8 +3,9 @@
 FASTQ, BAM or CRAM in; methylated and unmethylated reads for every CpG out, as bedMethyl and bigWig, with CRAM and a
 quality report. For research, not for clinical use.
 
-**Status: not run yet.** The image has not been built to the end, and no sample, simulated or real, has gone through the
-whole pipeline. The limits for variants and bias come from the documentation of the tools and still have to be tested.
+**Status: tested on simulated data only.** The whole test passed on a cluster, from FASTQ, BAM and CRAM, and the levels were
+right. No real sample has gone through it. The limits for variants and bias come from the documentation of the tools
+and still have to be tested on real data.
 
 ```bash
 just-pipelines reference human methylation      # once per genome; see "Memory" below
