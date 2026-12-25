@@ -12,18 +12,20 @@ continues where it stopped.
 """
 
 import hashlib
+import http.client
 import json
 import os
 import re
 import shutil
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -51,8 +53,11 @@ ACCESSION = re.compile(r"([EDS]R[RXSP]\d+|SAM(EA|N|D)\d+|PRJ(EB|NA|DB)\d+)")
 GEO = re.compile(r"GS[EM]\d+")
 KINDS = ("fastq", "submitted")
 SOURCES = ("auto", "ebi", "ncbi")
-TRIES = 5
+TRIES = 5  # connections in a row that bring nothing
 BLOCK = 1 << 20
+SEGMENT = 16 << 20  # EBI limits each connection, so the parts of a file come over several
+PATIENCE = 20  # seconds; some connections to EBI are open and bring next to nothing
+SLOWEST = 20_000  # bytes in a second, for one connection
 SRA_ROOM = 15  # times the size of the SRA file: an estimate
 
 
@@ -259,52 +264,138 @@ def write_sheets(runs: list[Run], folder: Path) -> list[Path]:
     return sheets
 
 
-def _continue(file: RemoteFile, part: Path) -> None:
-    """Fetch what is missing of a file and check the whole."""
-    digest = hashlib.md5(usedforsecurity=False)
-    have = part.stat().st_size if part.is_file() else 0
-    if have > file.size:
-        part.unlink()
-        have = 0
-    if have:
-        with part.open("rb") as stream:
-            while block := stream.read(BLOCK):
-                digest.update(block)
-    if have < file.size:
-        request = urllib.request.Request(file.url, headers={"Range": f"bytes={have}-"} if have else {})
-        with urllib.request.urlopen(request, timeout=120) as answer:
-            if have and answer.status != 206:  # the server sends the file from its start
-                digest = hashlib.md5(usedforsecurity=False)
-                have = 0
-            with part.open("ab" if have else "wb") as stream:
-                while block := answer.read(BLOCK):
-                    stream.write(block)
-                    digest.update(block)
-    size = part.stat().st_size
-    if size < file.size:
-        raise ConnectionError(f"the connection ended after {size} of {file.size} bytes")
-    if digest.hexdigest() != file.md5:
-        part.unlink()
-        raise ConnectionError("the checksum is wrong")
+class _NoRangesError(Exception):
+    """The server can only send a file from its start."""
 
 
-def download(file: RemoteFile, folder: Path, pause: float = 10) -> bool:
+class _Part:
+    """A file that arrives in segments, and beside it the list of the segments that are complete."""
+
+    def __init__(self, file: RemoteFile, target: Path) -> None:
+        self.file = file
+        self.path = target.with_name(target.name + ".part")
+        self.list = target.with_name(target.name + ".part.json")
+        self.lock = threading.Lock()
+        self.done: set[int] = set()
+        size = self.path.stat().st_size if self.path.is_file() else 0
+        if self.list.is_file():
+            self.done = set(json.loads(self.list.read_text()))
+        elif 0 < size <= file.size:  # written from the start to the end, by one connection
+            self.done = set(range(size // SEGMENT)) | ({0} if size == file.size <= SEGMENT else set())
+
+    @property
+    def missing(self) -> list[int]:
+        return [n for n in range(-(-self.file.size // SEGMENT)) if n not in self.done]
+
+    @property
+    def missing_bytes(self) -> int:
+        return sum(min(SEGMENT, self.file.size - n * SEGMENT) for n in self.missing)
+
+    def load(self, number: int, pause: float, stop: threading.Event) -> None:
+        """Fetch one segment. Only connections in a row that bring nothing count as failures."""
+        at, end = number * SEGMENT, min((number + 1) * SEGMENT, self.file.size)
+        failures = 0
+        with self.path.open("r+b") as out:
+            while at < end:
+                if stop.is_set():
+                    return
+                before = at
+                error: Exception = ConnectionError("the server sent nothing")
+                try:
+                    request = urllib.request.Request(
+                        self.file.url, headers={"Range": f"bytes={at}-{end - 1}"}
+                    )
+                    with urllib.request.urlopen(request, timeout=PATIENCE) as answer:
+                        if answer.status != 206 and (self.file.size > SEGMENT or at):
+                            raise _NoRangesError
+                        out.seek(at)
+                        begin = time.monotonic()
+                        while at < end and (block := answer.read1(min(BLOCK, end - at))):
+                            out.write(block)
+                            at += len(block)
+                            passed = time.monotonic() - begin
+                            if stop.is_set() or (passed > PATIENCE and at - before < SLOWEST * passed):
+                                break  # a new connection is often faster
+                except (OSError, http.client.HTTPException) as problem:
+                    error = problem
+                failures = 0 if at > before else failures + 1
+                if failures == TRIES:
+                    raise EnaError(
+                        f"{self.file.path.name}: {error}. Repeat the command to continue"
+                    ) from error
+                if at < end:
+                    time.sleep(pause * max(failures, 0.1))
+        with self.lock:
+            self.done.add(number)
+            new = self.list.with_name(self.list.name + ".new")
+            new.write_text(json.dumps(sorted(self.done)))
+            new.replace(self.list)
+
+    def load_whole(self, pause: float) -> None:
+        """For a server without ranges: every try begins at the start."""
+        for attempt in range(1, TRIES + 1):
+            size, error = 0, ConnectionError("the connection ended early")
+            try:
+                with (
+                    urllib.request.urlopen(self.file.url, timeout=120) as answer,
+                    self.path.open("wb") as out,
+                ):
+                    while block := answer.read(BLOCK):
+                        out.write(block)
+                        size += len(block)
+            except (OSError, http.client.HTTPException) as problem:
+                error = problem
+            if size == self.file.size:
+                return
+            if attempt == TRIES:
+                raise EnaError(f"{self.file.path.name}: {error}. Repeat the command to continue")
+            time.sleep(pause * attempt)
+
+    def load_all(self, connections: int, pause: float) -> None:
+        self.path.touch()
+        stop = threading.Event()
+        try:
+            with ThreadPoolExecutor(max_workers=connections) as pool:
+                waiting = [pool.submit(self.load, number, pause, stop) for number in self.missing]
+                try:
+                    for segment in as_completed(waiting):
+                        segment.result()
+                except BaseException:
+                    stop.set()
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    raise
+        except _NoRangesError:
+            self.load_whole(pause)
+
+    def right(self) -> bool:
+        with self.path.open("rb") as stream:
+            return hashlib.file_digest(stream, _md5).hexdigest() == self.file.md5
+
+    def remove(self) -> None:
+        self.path.unlink(missing_ok=True)
+        self.list.unlink(missing_ok=True)
+        self.done = set()
+
+
+def _md5() -> "hashlib._Hash":
+    return hashlib.md5(usedforsecurity=False)
+
+
+def download(file: RemoteFile, folder: Path, pause: float = 10, connections: int = 4) -> bool:
     """Download one file. A file under its final name was checked before; then nothing is done."""
     target = folder / file.path
     if target.is_file() and target.stat().st_size == file.size:
         return False
     target.parent.mkdir(parents=True, exist_ok=True)
-    part = target.with_name(target.name + ".part")
-    for attempt in range(1, TRIES + 1):
-        try:
-            _continue(file, part)
-            break
-        except OSError as error:  # URLError, timeouts and lost connections
-            if attempt == TRIES:
-                raise EnaError(f"{file.path.name}: {error}. Repeat the command to continue") from error
-            time.sleep(pause * attempt)
-    part.replace(target)
-    return True
+    part = _Part(file, target)
+    for _ in range(2):  # a file with a wrong checksum is thrown away and fetched once more
+        part.load_all(connections, pause)
+        if part.right():
+            part.path.replace(target)
+            part.list.unlink(missing_ok=True)
+            return True
+        part.remove()
+    raise EnaError(f"{file.path.name}: the checksum is wrong, twice")
 
 
 def _tool(container: Container, folder: Path, command: list[str]) -> str:
@@ -376,14 +467,18 @@ def missing_bytes(files: list[RemoteFile], folder: Path) -> int:
     total = 0
     for file in files:
         target = folder / file.path
-        part = target.with_name(target.name + ".part")
-        there = next((p.stat().st_size for p in (target, part) if p.is_file()), 0)
-        total += max(file.size - there, 0)
+        if not (target.is_file() and target.stat().st_size == file.size):
+            total += _Part(file, target).missing_bytes
     return total
 
 
 def fetch(
-    runs: list[Run], folder: Path, jobs: int, tell: Callable[[str], None], threads: int = 4
+    runs: list[Run],
+    folder: Path,
+    jobs: int,
+    tell: Callable[[str], None],
+    threads: int = 4,
+    connections: int = 16,
 ) -> list[Path]:
     """Download the files of all runs, then write the sample sheets."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -397,8 +492,9 @@ def fetch(
 
     def one(file: RemoteFile) -> str | None:
         try:
-            new = download(file, folder)
+            new = download(file, folder, connections=max(1, connections // max(1, min(jobs, len(files)))))
         except EnaError as error:
+            tell(f"GIVEN UP: {error}")
             return str(error)
         tell(f"{file.path.name}: {'downloaded, checksum right' if new else 'there already'}")
         return None

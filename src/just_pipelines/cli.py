@@ -149,6 +149,7 @@ def fetch(
         str, typer.Option(help="auto: EBI, and NCBI only for what EBI does not have; or ebi, or ncbi")
     ] = "auto",
     jobs: Annotated[int, typer.Option("-j", min=1, max=8, help="Files at the same time")] = 4,
+    connections: Annotated[int, typer.Option(min=1, max=32, help="Connections, shared by these files")] = 16,
     threads: Annotated[int, typer.Option(min=1, help="Threads to convert files of NCBI")] = 4,
     dry_run: Annotated[bool, typer.Option(help="Only show what would be downloaded")] = False,
 ) -> None:
@@ -175,7 +176,7 @@ def fetch(
         typer.echo(f"To download: {needed / 1e9:.1f} GB")
         if dry_run:
             return
-        sheets = ena.fetch(runs, directory, jobs, typer.echo, threads)
+        sheets = ena.fetch(runs, directory, jobs, typer.echo, threads, connections)
     for sheet in sheets:
         typer.echo(f"Sample sheet: {sheet}")
     if any(run.files[0].path.suffix == ".cram" for run in runs):

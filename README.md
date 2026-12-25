@@ -171,7 +171,7 @@ src/               the command line: checks samples and writes run folders
 
 **No pipeline has seen real data yet.** On simulated data, where we know the truth because we made it:
 
-- all five pipelines passed their whole tests on a cluster, with our images. The results of `dna` are below;
+- all five pipelines passed their whole tests on a cluster, with our images. The simulated genome holds a decoy like the virus in the human reference, and no result may name it. The results of `dna` are below;
 - `fetch` downloaded three tiny runs, one of them from NCBI. It has not downloaded a whole genome yet.
 
 The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondrial sequence:

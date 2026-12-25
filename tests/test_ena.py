@@ -124,11 +124,13 @@ def test_sheets(tmp_path: Path) -> None:
 
 
 class Server(ThreadingHTTPServer):
-    """Sends DATA; the first answer stops halfway. Can ignore Range, or send wrong bytes once."""
+    """Sends DATA. Can break off its answers, ignore Range, or send wrong bytes at first."""
 
     asked: list[str | None]
     ranges = True
-    broken = False
+    broken = 0  # so many answers have wrong bytes
+    short = 0  # so many answers stop halfway
+    silent = False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -137,15 +139,17 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         wanted = self.headers.get("Range")
         self.server.asked.append(wanted)
-        first = len(self.server.asked) == 1
-        start = int(wanted.removeprefix("bytes=").rstrip("-")) if wanted and self.server.ranges else 0
-        data = DATA[start:]
-        if self.server.broken and first:
+        number = len(self.server.asked)
+        ranges = wanted is not None and self.server.ranges
+        first, last = map(int, wanted.removeprefix("bytes=").split("-")) if ranges else (0, len(DATA) - 1)
+        data = DATA[first : last + 1]
+        if number <= self.server.broken:
             data = b"x" * len(data)
-        self.send_response(206 if start else 200)
+        self.send_response(206 if ranges else 200)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(data[: len(data) // 2] if first and not self.server.broken else data)
+        if not self.server.silent:
+            self.wfile.write(data[: len(data) // 2] if number <= self.server.short else data)
 
     def log_message(self, *_: object) -> None:
         pass
@@ -162,25 +166,65 @@ def server(monkeypatch: pytest.MonkeyPatch):
         running.shutdown()
 
 
+def remote(server: Server, md5: str = MD5) -> ena.RemoteFile:
+    return ena.RemoteFile(f"http://127.0.0.1:{server.server_port}/x", md5, len(DATA), Path("ERR1/x.fastq.gz"))
+
+
 @pytest.mark.parametrize("ranges", [True, False])
-def test_download_continues(server: Server, tmp_path: Path, ranges: bool) -> None:
-    server.ranges = ranges
-    file = ena.RemoteFile(f"http://127.0.0.1:{server.server_port}/x", MD5, len(DATA), Path("ERR1/x.fastq.gz"))
-    assert ena.download(file, tmp_path, pause=0)
-    assert (tmp_path / file.path).read_bytes() == DATA
-    assert server.asked == [None, f"bytes={len(DATA) // 2}-"]
-    assert not ena.download(file, tmp_path)
+@pytest.mark.parametrize("segment", [100_000, 10_000_000])
+def test_download_in_segments(
+    server: Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ranges: bool, segment: int
+) -> None:
+    monkeypatch.setattr(ena, "SEGMENT", segment)
+    server.ranges, server.short = ranges, 2
+    assert ena.download(remote(server), tmp_path, pause=0)
+    assert (tmp_path / "ERR1/x.fastq.gz").read_bytes() == DATA
+    assert not ena.download(remote(server), tmp_path)
     assert [p.name for p in (tmp_path / "ERR1").iterdir()] == ["x.fastq.gz"]
 
 
+def test_many_lost_connections_are_no_reason_to_give_up(server: Server, tmp_path: Path) -> None:
+    server.short = 3 * ena.TRIES  # each brings half of what is missing
+    assert ena.download(remote(server), tmp_path, pause=0)
+
+
+def test_a_server_that_sends_nothing(server: Server, tmp_path: Path) -> None:
+    server.silent = True
+    told: list[str] = []
+    run = ena.parse_run(record("ERR1", ["ERR1.fastq.gz"]))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(ena.time, "sleep", lambda _: None)
+        object.__setattr__(run, "files", (remote(server),))
+        with pytest.raises(ena.EnaError, match="Repeat the command"):
+            ena.fetch([run], tmp_path, 1, told.append)
+    assert told[0].startswith("GIVEN UP: x.fastq.gz")
+
+
+@pytest.mark.parametrize("listed", [True, False])
+def test_finished_segments_are_not_fetched_again(
+    server: Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, listed: bool
+) -> None:
+    """Also what an older version left, which has no list: there everything up to the end is right."""
+    monkeypatch.setattr(ena, "SEGMENT", 500_000)
+    (tmp_path / "ERR1").mkdir()
+    part = tmp_path / "ERR1/x.fastq.gz.part"
+    if listed:
+        part.write_bytes(bytes(500_000) + DATA[500_000:])
+        part.with_name(part.name + ".json").write_text("[1, 2]")
+    else:
+        part.write_bytes(DATA[:1_200_000])
+    assert ena.missing_bytes([remote(server)], tmp_path) == (500_000 if listed else len(DATA) - 1_000_000)
+    assert ena.download(remote(server), tmp_path, pause=0)
+    assert server.asked == (["bytes=0-499999"] if listed else [f"bytes=1000000-{len(DATA) - 1}"])
+
+
 def test_wrong_checksum(server: Server, tmp_path: Path) -> None:
-    server.broken = True
-    url = f"http://127.0.0.1:{server.server_port}/x"
-    assert ena.download(ena.RemoteFile(url, MD5, len(DATA), Path("a/x")), tmp_path, pause=0)
-    assert server.asked == [None, None]  # the bad file was thrown away, not continued
+    server.broken = 1
+    assert ena.download(remote(server), tmp_path, pause=0)
+    assert len(server.asked) == 2  # the bad file was thrown away, not continued
     with pytest.raises(ena.EnaError, match="checksum"):
-        ena.download(ena.RemoteFile(url, "0" * 32, len(DATA), Path("b/x")), tmp_path, pause=0)
-    assert not (tmp_path / "b/x").exists()
+        ena.download(remote(server, "0" * 32), tmp_path / "other", pause=0)
+    assert not list((tmp_path / "other/ERR1").iterdir())
 
 
 def test_full_disk(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

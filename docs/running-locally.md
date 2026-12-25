@@ -15,7 +15,7 @@ For one human genome at 30x:
 | RAM | What to expect |
 |---|---|
 | 32 GB | Only with the limits [below](#set-limits), and tight. Copy a finished reference from a larger computer. |
-| 64 GB | Fits on paper with up to 16 threads. The dog and cat references can be built here, the human one cannot. |
+| 64 GB | Fits on paper with up to 16 threads. The dog and cat references can be built here; the human one may just fit (*not tested* on such a computer). |
 | 80 GB or more | Everything, including building the human reference. |
 
 Also needed:
@@ -29,8 +29,8 @@ Also needed:
 
 | Step | RAM | Disk | Source |
 |---|---|---|---|
-| Build the human reference index | 72 GB, needs a computer with 76 GB | 11 GB | [bwa-mem3](https://github.com/fg-labs/bwa-mem3/blob/v0.19.0/docs/src/user-guide/indexing.md) |
-| Build the dog or cat index | 54 GB, needs a computer with 58 GB | about 9 GB | calculated with the same formula |
+| Build the human reference index | 56 GB measured with 16 threads; the documentation says 72 GB | 11 GB | [bwa-mem3](https://github.com/fg-labs/bwa-mem3/blob/v0.19.0/docs/src/user-guide/indexing.md) |
+| Build the dog or cat index | 44 GB (dog) and 46 GB (cat), measured with 16 threads | about 9 GB | our runs |
 | Align, mark duplicates, sort (one stream) | about 27 GB with 8 threads, 34 GB with 16 | 5 GB for duplicates; sorting: unknown | sum of [bwa-mem3](https://github.com/fg-labs/bwa-mem3/tree/v0.19.0/docs), [dupblaster](https://github.com/fulcrumgenomics/dupblaster), `mako --help` |
 | DeepVariant, last stage | 2 to 3 GB **per thread**, more with the gVCF we ask for | unknown | [DeepVariant](https://github.com/google/deepvariant/blob/r1.10/docs/deepvariant-details.md) |
 | Structural variants (dysgu) | under 6 GB with one thread | over 5 GB | [dysgu](https://github.com/kcleal/dysgu#resource-requirements) |

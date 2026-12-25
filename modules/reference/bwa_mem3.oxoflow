@@ -17,5 +17,5 @@ shell = "bwa-mem3 index -t {threads} {input} 2>&1 | tee {log} && touch {output}"
 
 [rules.resources]
 threads = 16
-memory = "120G"
-time_limit = "6h"
+memory = "80G"
+time_limit = "2h"

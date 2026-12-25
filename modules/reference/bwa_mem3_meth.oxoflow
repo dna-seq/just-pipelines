@@ -1,6 +1,6 @@
 # Index of bwa-mem3 for converted reads: bisulfite, enzymatic (EM-seq) and TAPS use the same one.
 # It holds the genome twice, once with C>T and once with G>A, so building it needs about 48 bytes of memory
-# per base: 144 GB for human, 115 GB for dog and cat. Aligning to it needs far less, see pipelines/methylation.
+# per base: 144 GB for human, 115 GB for dog and cat. Measured for human: 112 GB and 18 minutes with 16 threads. Aligning to it needs far less, see pipelines/methylation.
 
 [workflow]
 name = "reference_bwa_mem3_meth"
@@ -27,4 +27,4 @@ touch index/bwa_mem3_meth.done
 [rules.resources]
 threads = 16
 memory = "160G"
-time_limit = "6h"
+time_limit = "2h"

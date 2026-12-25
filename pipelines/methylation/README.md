@@ -79,7 +79,7 @@ in mitochondria, which have next to no methylation.
 
 ## Memory
 
-- **Index**: about 48 bytes per base, once per genome. bwa-mem3 estimates 144 GB for human; dog and cat need about 115 GB
+- **Index**: about 48 bytes per base, once per genome. bwa-mem3 estimates 144 GB for human, we measured 112 GB; dog and cat need about 115 GB
   by the same formula. A computer with 64 GB cannot build it. Build it on a cluster or a rented machine and copy the
   reference folder.
 - **Alignment**: the index takes about 25 GB for human, so 64 GB should be enough. This is from the documentation of

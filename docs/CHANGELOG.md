@@ -24,3 +24,5 @@ Newest first.
 - `methylation`: the trimming report has the form that MultiQC reads. `rna` and `methylation` restore the original qualities of BAM and CRAM files.
 - Two input files that use one read group for different reads are refused. The human index is built with the threads of its rule, not with all of the computer.
 - Trimming, the filter for decoys and the rule `metrics` are shared by the pipelines.
+- `fetch` loads each file in segments over several connections (`--connections`, 16 in all). A lost connection counts as a failure only if it brought nothing, and a file that is given up is reported at once. Downloads that an older version began are continued.
+- Building an index asks for the memory and time it was measured to need: 80 GB for `bwa_mem3`, 2 hours for both.
