@@ -2,6 +2,30 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R13 finished: `dna` on HG002, not yet compared with the truth set
+
+Job 7026296, 32 min 10 s: the last two parts of DeepVariant, the final VCF and the report. All 9 steps are done, 16 output files were verified. The small variants ran at `9e6da17`, the
+steps before them at `65e3de4`.
+
+| Measure | Value |
+|---|---|
+| Depth, mean and median | 44.7 and 46 |
+| Bases with a depth of 20 or more | 95.1 % |
+| Duplicates | 11.1 % |
+| SNVs that passed, one kind only at the site | 3,977,819 |
+| Insertions and deletions that passed, one kind only at the site | 931,546 |
+| Structural variants that passed: insertions, deletions, translocations | 14,724, 12,118, 233 |
+
+| Step | Time on 40 cores |
+|---|---|
+| Alignment | 47 min |
+| Structural variants | 38 min |
+| Small variants, nine parts in two jobs | about 3 h 30 min |
+| Metrics | 11 min |
+
+DeepVariant took 35 GB of memory at most as Slurm sampled it, alignment 98 GB by the record of oxo-flow. Between positions 20 and 50 million of X, where this male sample has one copy,
+the final file has only genotypes with one allele. The comparisons, jobs 7027692 and 7027693, wait for a place in `test`; 7026297 and 7025446 were not needed and are cancelled.
+
 ## 2026-12-25 — R13: DeepVariant goes on over the time limit
 
 Job 7026295 was stopped by its limit of 3 hours at 10:28, with seven of nine parts done, 22 to 30 min each. Job 7026296 began at 10:29 on the same node, skipped the seven and went on

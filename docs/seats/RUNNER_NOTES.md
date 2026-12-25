@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 10:32 CET that day.
+First seated 2026-12-25. State as of 11:10 CET that day.
 
 ## Running or pending
 
@@ -19,13 +19,11 @@ First seated 2026-12-25. State as of 10:32 CET that day.
   `run-ont20`, sheet `data/ont-hg002-chr20/samples.tsv`. Then `validate.sbatch` with chromosome 20.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores, as two jobs at the same time with `.cache/runs/validate.sbatch CHECKOUT CALLS_VCF OUT [CHROMOSOME]` (not yet run); the true variants are the files of version 4.2.1 that just-dna-curation listed.
-- R13, HG002: 7026296 (`test`, 40 cores, 3 hours, since 10:29). Two jobs `jp-truth-whole` and `jp-truth-chr20` follow its success, into `.cache/validation/our-HG002-*`. 7026297 and then
-  7025446 (`compute`) are `afternotok`: cancel them when it succeeded. All on
-  `.cache/runs/2026-12-25-hg002`, checkout `run-r13-parts` (`9e6da17`), sheet `data/trio/hg002.tsv`. Never two jobs at once on this folder, and leave
-  `deepvariant/*.parts` alone between the jobs. When one finishes the run, cancel the ones after it. When one fails for another reason than the time limit, cancel
-  them too, and tell the lead. The folder holds copies of scripts and rules: only `small_variants.sh` is new, the old one is `small_variants.sh.at-65e3de4`.
-  A dry run on a copy (`cp -as`, with `.oxo-flow`, `rules`, `scripts` and the sheets as real files) shows what would run without touching the folder.
-  For a new run: `init`, then `tmp = "/scratch"` in `main.oxoflow`, then `.cache/runs/run.sbatch CHECKOUT RUN_DIR`; or `init-run.sbatch`, which does all three.
+- R13, HG002 is finished: folder `.cache/runs/2026-12-25-hg002`, checkout `run-r13-parts`. The comparisons are 7027692 (whole) and 7027693 (chromosome 20), into
+  `.cache/validation/our-HG002-*`. Then report to the lead, who writes VALIDATION.md.
+- A whole genome with `dna` takes more than 3 hours: queue three jobs in `test` with `.cache/runs/run.sbatch` (40 cores, 150 GB), the later ones `afternotok` of the one before.
+  Never two at once on one folder; leave `deepvariant/*.parts` alone between them. A short time limit lets the scheduler start a job in a gap.
+  For a new run: `init`, then `tmp = "/scratch"` in `main.oxoflow`; or `init-run.sbatch`, which does it all.
   HG003 and HG004 only after HG002 has passed.
 
 ## How runs are set up

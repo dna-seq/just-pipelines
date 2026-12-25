@@ -1,12 +1,12 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 10:32 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 11:10 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| R13 | 7026296; 7026297 and 7025446 only after a failure | `dna` on HG002: DeepVariant in parts, at `9e6da17`. Seven of nine parts were done at 10:28; estimated end 11:15. Then the comparison with the truth set starts |
+| after R13 | 7027692, 7027693 | HG002 against the truth set, whole and chromosome 20; wait for a place |
 | ATAC-seq, all runs | 7027318 | waits for cores; the reads are complete |
 | `nanopore`, HG002, chromosome 20 | 7027343 | runs since 10:11 |
 | R11 | 7025392 | download of the cats; the dogs are complete |
@@ -27,6 +27,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R16 | all five simulated tests with a decoy, on the branch `loop` | passed at `0cd5008`; both counter-checks failed, as they must |
 | R12 | references for `dna`: human, from Ensembl 116, dog and cat | ready, built at `71f21d7` |
 | R19 | `chromatin` on ATAC-seq of GM12878 | finished at `9e6da17`: agrees with the peaks of ENCODE |
+| R13 | `dna` on HG002 | finished at `9e6da17`; the comparison with the truth set is still to come |
 | R18 | `rna` on SEQC A, B, C and D | finished at `5218a9a`: the known mixtures are found again |
 | R15 | `methylation` on human EM-seq | passed at `65e3de4`: agrees with the counts of entropy-age |
 | R15 | methylation index, human | ready, built at `71f21d7` |
