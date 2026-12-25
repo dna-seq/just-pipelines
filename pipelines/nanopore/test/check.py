@@ -43,7 +43,9 @@ def plain(genotype: str) -> str:
     return "/".join(sorted(genotype.replace("|", "/").split("/")))
 
 
-def small_variants(checks: Checks, results: Path, truth: list[dict]) -> dict[str, tuple[bool, float]]:
+def small_variants(
+    checks: Checks, results: Path, truth: list[dict], fewer: bool
+) -> dict[str, tuple[bool, float]]:
     """Returns for each autosome if haplotype 1 of the results is the first of the truth."""
     vcf = results / f"{checks.sample}.vcf.gz"
     with gzip.open(vcf, "rt") as stream:
@@ -60,7 +62,8 @@ def small_variants(checks: Checks, results: Path, truth: list[dict]) -> dict[str
     expected = {(v["contig"], v["position"], v["ref"], v["alt"]): v for v in truth if v["kind"] == "small"}
     checks.expect(all("DP" in v for v in calls.values()), "every call has its depth")
 
-    for kind, limit in (("SNVs", 0.99), ("indels", 0.95)):
+    # With fewer reads, more errors in runs of one base look like insertions and deletions: 94 % were right at 25x, 97 % at 36x.
+    for kind, least_found, least_right in (("SNVs", 0.99, 0.99), ("indels", 0.95, 0.9 if fewer else 0.95)):
 
         def chosen(keys: object, snv: bool = kind == "SNVs") -> set:
             return {k for k in keys if k[0] != MITO and (len(k[2]) == len(k[3])) == snv}  # type: ignore[attr-defined]
@@ -69,7 +72,7 @@ def small_variants(checks: Checks, results: Path, truth: list[dict]) -> dict[str
         hits = real & found
         recall, precision = len(hits) / len(real), len(hits) / max(1, len(found))
         text = f"{len(real)} nuclear {kind}: {recall:.2%} found, {precision:.2%} of the calls are right"
-        checks.expect(min(recall, precision) >= limit, text)
+        checks.expect(recall >= least_found and precision >= least_right, text)
         right = sum(
             calls[k]["GT"] == "1" if k[0] in HAPLOID else plain(calls[k]["GT"]) == plain(expected[k]["gt"])
             for k in hits
@@ -219,7 +222,7 @@ def main() -> None:
         name, _, plain_reads = text.partition(":")
         checks = Checks(name)
         results = args.run / "results"
-        first = small_variants(checks, results, truth)
+        first = small_variants(checks, results, truth, fewer=bool(args.limit))
         structural_variants(checks, results, truth)
         repeat_lengths(checks, results, truth)
         if plain_reads:

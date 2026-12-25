@@ -1,7 +1,7 @@
 # nanopore: long-read whole genomes
 
 From nanopore reads (or PacBio HiFi) to phased variants, structural variants, methylation of each haplotype, repeat lengths
-and mitochondria, for any genome with a profile. **Not finished: it has not run as a whole yet**, see [below](#what-is-tested).
+and mitochondria, for any genome with a profile. It has not run on a whole real genome yet, see [below](#what-is-tested).
 
 ## Input
 
@@ -49,22 +49,47 @@ HiPhase, sawfish and TRGT may be used only with PacBio data, so they are left ou
 
 ## Settings
 
-See `[config]` in [workflow.oxoflow](workflow.oxoflow), or `just-pipelines list`.
+See `[config]` in [workflow.oxoflow](workflow.oxoflow), or `just-pipelines list`. One needs an explanation:
+
+| Name | Default | Meaning |
+|---|---|---|
+| `small_variants_max_depth` | 55 | If a sample is deeper, DeepVariant gets a random share of its reads: the limit divided by the depth. 0 always gives it all reads |
+
+## Good to know
+
+- **More depth is not better for DeepVariant on nanopore reads.** On chromosome 20 of HG002 (97x) it missed 2,138 of 71,333 true single-base variants with all
+  reads, and 31 with the limit of 55. In a test on 2 million bases the loss began between 57x and 66x.
+- **Only the small variants use fewer reads.** Phasing, structural variants, modified bases, repeats, mitochondria and depth use all of them. In the VCF, the
+  depth (`DP`) and the read counts (`AD`) of nuclear variants are those of the share.
+- **The same reads are chosen every time**, by their names. The report shows the share as "Reads for small variants"; depth, limit and share are in `qc/SAMPLE.read_share.tsv`.
+- **The depth** is the mean depth of a chromosome in the middle: half of all nuclear bases lie on chromosomes that are no deeper. So the limit also works if the
+  reads cover only one chromosome, but not for reads of small regions.
+- **Sites without a call:** where DeepVariant sees a possible variant but cannot decide (`./.`, filter `NoCall`), the final VCF has no line. The report counts these sites.
+  Most are errors of the reads, but true variants can be among them. They are all in `deepvariant/SAMPLE.vcf.gz`. The number does not measure how many true variants are
+  missing: on chromosome 20 of HG002 it was 56,285 with all reads and 60,118 with the limit, which misses far fewer.
+- **Space:** if a share is used, the temporary folder holds a copy of these reads for the part of the genome that is being called, up to about a sixth of them for human.
 
 ## What is tested
 
-Only single steps, by hand, on the simulated reads of [test/make_data.py](test/make_data.py) (2.1 Mb genome, 36x, 1.5 % errors):
+**Simulated reads** of [test/make_data.py](test/make_data.py) (2.1 Mb genome, 36x, 1.5 % errors), the whole workflow with `test/run.sh`:
 
-- Filter, alignment, phasing and haplotype marks, modified bases, mitochondria: the scripts of the pipeline.
-- Structural variants, repeats and copy numbers: the tools or the Python script with the same options, not the whole step.
-- Phasing started from the true variants, not from those of DeepVariant.
+- `first` and `inputs`: unaligned BAM, FASTQ, a finished alignment, an alignment that is made again, and reads with few errors as `hifi`.
+- `depth`: the finished alignment with a limit of 25. All 1,581 nuclear single-base variants were found, none too many; structural variants, repeats and methylation
+  still use all reads. 94 % of the insertions and deletions called were right, against 97 % at 36x; the test accepts 90 % here and 95 % otherwise.
 
-Not tested: the workflow as a whole, DeepVariant on these reads, HiFi reads, reuse of a finished alignment, the final VCF and the
-report of this pipeline, real data, run time and memory on a whole genome, and basecalling. The recipe of the image `dorado`
-lacks the checksum of its download and does not build yet.
+**Real reads:** chromosome 20 of HG002, R10.4.1, two flow cells, 97x, against Genome in a Bottle 4.2.1. Only the step `small_variants` ran with the limit, on 56.9 % of the reads:
 
-oxo-flow accepts the workflow and plans the right steps for FASTQ and for raw signal; that is only the plan, nothing was computed.
-`test/run.sh WORK_DIR` is written to test the workflow as a whole, but was never started.
+| Variants | Reads | In the truth | Missed | False | F1 |
+|---|---|---|---|---|---|
+| Single bases | all | 71,333 | 2,138 | 67 | 0.9843 |
+| Single bases | limit of 55 | 71,333 | 31 | 46 | 0.9995 |
+| Insertions and deletions | all | 11,256 | 1,176 | 506 | 0.9236 |
+| Insertions and deletions | limit of 55 | 11,256 | 866 | 611 | 0.9343 |
+
+**Not tested** for the limit: real HiFi reads, which get the same limit although the loss was only seen with nanopore reads; other chemistries and basecalling models;
+other samples, chromosomes and random shares; the whole workflow on real reads with the limit. In `dna`, short reads at a high depth were not tested, and there is no limit.
+
+**Not tested** at all: a whole genome, with its run time and memory, and basecalling. The recipe of the image `dorado` lacks the checksum of its download and does not build yet.
 
 ## Limits
 

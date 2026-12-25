@@ -77,6 +77,11 @@ With one X and one Y, DeepVariant calls both with one copy, except in the region
 one allele there. This works for human. For dog and cat it is switched off until the PAR border on their assemblies is
 taken from a source and checked, so males get two-copy calls on X.
 
+### Sites without a call
+
+Where DeepVariant sees a possible variant but cannot decide (genotype `./.`, filter `NoCall`), the final VCF has no line. The report
+counts these sites in the column "Sites without a call". Most are errors of the reads, but true variants can be among them. They are all in `deepvariant/SAMPLE.vcf.gz`.
+
 ## Tools and why
 
 | Step | Tool | Reason |

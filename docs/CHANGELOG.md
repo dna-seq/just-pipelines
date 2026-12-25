@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- `nanopore`: DeepVariant misses true variants when the depth is high. Samples above 55x are now called from a random share of their reads (`small_variants_max_depth`, 0 switches it off), always the same reads; all other steps use all of them. On chromosome 20 of HG002 at 97x, 31 of 71,333 true single-base variants are missed instead of 2,138. The report shows the share. Not tested: real HiFi reads, other chemistries, other samples.
+
+- `dna` and `nanopore`: the report counts the sites that the final VCF leaves out because DeepVariant gave no genotype. The number alone does not show how many true variants are missing. The calls of `dna` are unchanged on simulated reads; short reads at a high depth were not tested.
+
 - `just-pipelines ui` lifts the limit of the web page on its own server: the page adds up the threads of all steps and refused the `dna` pipeline. A refusal of the server is now shown with its text.
 
 - `dna` ran on HG002 and was compared with Genome in a Bottle 4.2.1: F1 0.9972 for single bases, 0.9976 for insertions and deletions.
