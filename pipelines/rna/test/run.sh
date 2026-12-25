@@ -15,7 +15,20 @@ shift $(( $# < 2 ? $# : 2 ))
 jp=(uv run --quiet just-pipelines)
 data=$work/data
 genome=$data/synthetic.toml
-check() { uv run --quiet python pipelines/rna/test/check.py "$data" "$@"; }
+check() { # RUN_DIR SAMPLE...; first the tracks and the alignments as text
+    local run=$1 folder=$1/coverage_test file
+    mkdir -p "$folder"
+    for file in "$run"/results/coverage/*.bw; do
+        apptainer exec --bind "$work" containers/chromatin.sif \
+            bigtools bigwigtobedgraph "$file" "$folder/$(basename "$file").bedGraph"
+    done
+    for file in "$run"/aligned/*.cram; do
+        tools bash -c "samtools view -F 4 -T $work/references/synthetic/ref.fa $file | awk -F'\t' -v OFS='\t' '
+            { hits = \"-\"; for (i = 12; i <= NF; i++) if (\$i ~ /^NH:i:/) hits = substr(\$i, 6); print \$2, \$3, \$4, \$6, hits }' \
+            > $folder/$(basename "$file" .cram).reads.tsv"
+    done
+    uv run --quiet python pipelines/rna/test/check.py "$data" "$@"
+}
 tools() { apptainer exec --bind "$work" containers/tools.sif "$@"; }
 
 if [[ $stage == first ]]; then

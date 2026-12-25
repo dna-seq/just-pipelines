@@ -225,6 +225,36 @@ def write_annotation(path: Path, genes: list[Gene]) -> None:
                     line(gene, "exon", block, f' transcript_id "{t.name}";')
 
 
+def read_blocks(fragment: Fragment) -> list[Block]:
+    """Pieces of the forward strand that the two reads of a fragment show; twice what both of them show."""
+    size = sum(b - a for a, b in fragment.blocks)
+    pieces, before = [], 0
+    for a, b in fragment.blocks:
+        for first, last in ((0, min(READ, size)), (max(0, size - READ), size)):
+            low, high = max(first, before), min(last, before + b - a)
+            if low < high:
+                pieces.append((a + low - before, a + high - before))
+        before += b - a
+    return pieces
+
+
+def write_depth(path: Path, fragments: list[Fragment]) -> None:
+    """Reads over every base for each strand of the RNA: contig, strand, start, end, reads."""
+    change: Counter[tuple[str, str, int]] = Counter()
+    for f in fragments:
+        for start, end in read_blocks(f):
+            change[f.contig, f.strand, start] += 1
+            change[f.contig, f.strand, end] -= 1
+    with path.open("w") as out:
+        out.write("contig\tstrand\tstart\tend\treads\n")
+        depth = 0
+        places = sorted(change)
+        for (contig, strand, at), (_, _, following) in zip(places, [*places[1:], ("", "", 0)], strict=True):
+            depth += change[contig, strand, at]
+            if depth:
+                out.write(f"{contig}\t{strand}\t{at}\t{following}\t{depth}\n")
+
+
 def write_truth(
     folder: Path, sample: str, genes: list[Gene], fragments: list[Fragment], paired: bool
 ) -> None:
@@ -292,6 +322,8 @@ def main() -> None:
                 gene.molecules *= rng.lognormvariate(0, 0.5) if gene.contig != "MT" else 1
         fragments = draw(rng, genes, count)
         write_truth(args.outdir, sample, genes, fragments, sample != "single")
+        if sample != "single":  # which end a single read shows is left to chance
+            write_depth(args.outdir / f"{sample}.depth.tsv", fragments)
         left, right = DECOY_INTRON
         fragments += [
             Fragment(DECOY, "+", ((left - n, left), (right, right + 250 - n)), "decoy") for n in range(30, 70)

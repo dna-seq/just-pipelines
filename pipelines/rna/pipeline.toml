@@ -9,6 +9,7 @@ modules = []
 [containers]
 tools = { build = "tools", version = "0.1.0" }
 rna = { build = "rna", version = "0.1.0" }
+chromatin = { build = "chromatin", version = "0.1.0" }  # bigtools and polars, for the coverage tracks
 
 [columns.strandedness]
 description = "How the library keeps the strand of the RNA; auto finds it from the reads"

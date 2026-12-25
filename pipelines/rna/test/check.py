@@ -3,10 +3,13 @@
 import argparse
 import csv
 import math
+import re
 import sys
+from collections import Counter, defaultdict
+from itertools import accumulate
 from pathlib import Path
 
-from synthetic import results_on_decoy
+from synthetic import DECOY, results_on_decoy
 
 LIBRARY = {
     "reverse": ("paired", "reverse"),
@@ -40,6 +43,127 @@ def junctions(path: Path) -> dict[tuple[str, int, int], int]:
     with path.open() as stream:
         rows = [line.split("\t") for line in stream]
     return {(row[0], int(row[1]), int(row[2])): int(row[6]) for row in rows}
+
+
+Depth = dict[str, list[int]]  # reads over every base of a contig
+
+
+class Changes:
+    """Collects blocks; depth() then says how many of them cover each base."""
+
+    def __init__(self, sizes: dict[str, int]) -> None:
+        self.changes = {contig: [0] * (size + 1) for contig, size in sizes.items()}
+
+    def add(self, contig: str, start: int, end: int, number: int = 1) -> None:
+        self.changes[contig][start] += number
+        self.changes[contig][end] -= number
+
+    def depth(self) -> Depth:
+        return {contig: list(accumulate(changes)) for contig, changes in self.changes.items()}
+
+
+def bases(depth: Depth) -> int:
+    return sum(map(sum, depth.values()))
+
+
+def difference(one: Depth, other: Depth) -> int:
+    return sum(abs(a - b) for contig in one for a, b in zip(one[contig], other[contig], strict=True))
+
+
+def tracks_from_reads(
+    path: Path, strandedness: str, sizes: dict[str, int]
+) -> tuple[dict[str, Depth], int, int]:
+    """The tracks as they should be, worked out from the alignments: flag, contig, position, CIGAR, NH.
+    Also the number of reads on chromosomes, each once, and of alignments on the decoy."""
+    strands = ["both"] if strandedness == "unstranded" else ["plus", "minus"]
+    tracks = {f"{place}.{strand}": Changes(sizes) for place in ("unique", "multi") for strand in strands}
+    reads = decoy = 0
+    with path.open() as stream:
+        for line in stream:
+            flag_text, contig, position, cigar, hits = line.rstrip("\n").split("\t")
+            if contig == DECOY:
+                decoy += 1
+                continue
+            flag, at = int(flag_text), int(position) - 1
+            reads += not flag & 0x100
+            strand = "both"
+            if strandedness != "unstranded":
+                # The strand that read 1, or the only read, was read from.
+                forward = bool(flag & 16) == bool(flag & 1 and flag & 128)
+                strand = "plus" if forward == (strandedness == "forward") else "minus"
+            track = tracks[f"{'unique' if hits == '1' else 'multi'}.{strand}"]
+            for size, kind in re.findall(r"(\d+)([MIDNSHP=X])", cigar):
+                if kind in "M=X":
+                    track.add(contig, at, at + int(size))
+                if kind in "MDN=X":
+                    at += int(size)
+    return {name: track.depth() for name, track in tracks.items()}, reads, decoy
+
+
+def check_tracks(sample: str, truth: str, strandedness: str, run: Path, data: Path) -> list[str]:
+    """run.sh has written the bigWig files as bedGraph, and the alignments as text, to coverage_test."""
+    problems = []
+
+    def expect(name: str, good: bool) -> None:
+        print(f"  {'ok ' if good else 'BAD'} {name}")
+        if not good:
+            problems.append(f"{sample}: {name}")
+
+    names = table(run / "results" / "coverage" / "ucsc_names.tsv")
+    wanted_names = {"1": "chr1", "2": "chr2", "X": "chrX", "Y": "chrY", "MT": "chrM"}
+    expect("names of UCSC", {row["name"]: row["ucsc"] for row in names} == wanted_names)
+    with (data / "genome.fa").open() as stream:
+        sizes: dict[str, int] = defaultdict(int)
+        contig = ""
+        for line in stream:
+            if line.startswith(">"):
+                contig = line[1:].split()[0]
+            else:
+                sizes[contig] += len(line.strip())
+
+    folder = run / "coverage_test"
+    wanted, reads, decoy = tracks_from_reads(folder / f"{sample}.reads.tsv", strandedness, sizes)
+    expect(f"{decoy} alignments on the decoy, which no track may show", decoy > 0)
+    rows = {
+        row["file"]: row
+        for row in table(run / "results" / "coverage" / "tracks.tsv")
+        if row["sample"] == sample
+    }
+    files = {file.name for file in (run / "results" / "coverage").glob(f"{sample}.*.bw")}
+    expect(
+        f"tracks {', '.join(sorted(wanted))}",
+        files == set(rows) == {f"{sample}.{name}.bw" for name in wanted},
+    )
+    expect(f"library size {reads}", {row["library_size"] for row in rows.values()} == {str(reads)})
+    expect("strandedness in the table", {row["strandedness"] for row in rows.values()} == {strandedness})
+    found = {}
+    for name, depth in wanted.items():
+        track, contigs = Changes(sizes), Counter()
+        for line in (folder / f"{sample}.{name}.bw.bedGraph").read_text().splitlines():
+            contig, start, end, number = line.split("\t")
+            contigs[contig] += 1
+            if contig in sizes:
+                track.add(contig, int(start), int(end), round(float(number)))
+        found[name] = track.depth()
+        expect(f"{name}: only chromosomes", set(contigs) <= set(sizes))
+        off = difference(found[name], depth)
+        expect(f"{name}: {bases(found[name])} aligned bases, {off} differ from the CRAM file", off == 0)
+        expect(f"{name}: not empty", bases(found[name]) > 0)
+    if truth == "single":
+        return problems
+    true = {"+": Changes(sizes), "-": Changes(sizes)}
+    for row in table(data / f"{truth}.depth.tsv"):
+        true[row["strand"]].add(row["contig"], int(row["start"]), int(row["end"]), int(row["reads"]))
+    simulated = {"plus": true["+"].depth(), "minus": true["-"].depth()}
+    if strandedness == "unstranded":
+        plus, minus = simulated["plus"], simulated["minus"]
+        simulated = {
+            "both": {c: [a + b for a, b in zip(plus[c], minus[c], strict=True)] for c in sizes},
+        }
+    for strand, depth in simulated.items():
+        share = difference(found[f"unique.{strand}"], depth) / bases(depth)
+        expect(f"unique.{strand}: {share:.4f} of the simulated bases differ, at most 0.05", share <= 0.05)
+    return problems
 
 
 def check(sample: str, truth: str, strandedness: str, results: Path, data: Path) -> list[str]:
@@ -120,7 +244,9 @@ def main() -> None:
     for entry in args.samples:
         sample, truth, strandedness, *_ = [*entry.split(":"), "", ""]
         truth = truth or sample
-        problems += check(sample, truth, strandedness or LIBRARY[truth][1], args.run / "results", args.data)
+        strandedness = strandedness or LIBRARY[truth][1]
+        problems += check(sample, truth, strandedness, args.run / "results", args.data)
+        problems += check_tracks(sample, truth, strandedness, args.run, args.data)
     problems += [f"{name} has results on the decoy" for name in results_on_decoy(args.run / "results")]
     if not (args.run / "results" / "quality_report.html").is_file():
         problems.append("no quality report")

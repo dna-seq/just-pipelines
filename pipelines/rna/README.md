@@ -30,11 +30,32 @@ have both paired and single reads. The column `strandedness` is optional:
 | `genes.tsv`, `transcripts.tsv` | Name, type and place of each gene; the gene of each transcript |
 | `salmon/SAMPLE/` | Output of salmon, for tximport, which corrects for the length of transcripts |
 | `junctions/SAMPLE.SJ.out.tab` | Splice junctions in the format of STAR |
+| `coverage/SAMPLE.unique.plus.bw`, `.unique.minus.bw`, `.multi.plus.bw`, `.multi.minus.bw` | [Coverage tracks](#coverage-tracks): raw counts of reads on every base. An unstranded library has only `.unique.both.bw` and `.multi.both.bw` |
+| `coverage/tracks.tsv` | One line per track: what is counted, strand, places, library size, strandedness, and the columns of the sample sheet |
+| `coverage/ucsc_names.tsv` | Our name and the name at UCSC of every contig |
 | `quality.tsv` | The important numbers of each library: strandedness, shares of ribosomal and mitochondrial RNA, duplicates, exonic share and others |
 | `quality_report.html` | MultiQC report |
 
 `aligned/SAMPLE.cram` has the alignments with duplicates marked. Duplicates are counted: in RNA-seq many of them come
 from strongly expressed genes, not from PCR.
+
+### Coverage tracks
+
+bigWig files with whole numbers, not divided by anything, one value per base:
+
+- **Strand** is the strand of the RNA, not of the read. It follows the strandedness that `quality.tsv` shows. An unstranded library
+  has one track for both strands; its `strand` in `tracks.tsv` is `both`.
+- **Places.** `unique`: reads with one place in the genome (`NH` is 1). `multi`: reads with 2 to 20 places, counted once at each of
+  them, so a read with five places adds to five. Reads with more places are not aligned.
+- **What counts.** Every read on each base it is aligned to: not in introns and deletions. Both reads of a pair count, so a base
+  that both show counts twice. Duplicates are kept, as in the tables of counts.
+- **Library size** in `tracks.tsv`: aligned reads, each once, of both strands and any number of places. It is the same for all tracks
+  of a sample. Divide by it and multiply by a million for reads per million.
+- Decoy sequences are left out, as everywhere. A track without any read holds a single 0 on the first base, because a bigWig file cannot be empty.
+- The contigs have the names of our reference. `ucsc_names.tsv` translates chromosomes and mitochondria, `1` to `chr1` and `MT` to `chrM`;
+  the names of unplaced sequences are left as they are, although UCSC may call them differently.
+
+`coverage/SAMPLE.tsv.gz` in the run folder, next to `results/`, holds the same numbers as text. It can be deleted when the run is finished; a later `run` in the same folder may then make it again.
 
 ## Steps and tools
 
@@ -45,6 +66,7 @@ from strongly expressed genes, not from PCR.
 | Mark duplicates, sort | [dupblaster](https://github.com/fulcrumgenomics/dupblaster) 0.3.1, mako 0.1.9 | In the same stream as the alignment |
 | Quantify | [salmon](https://github.com/COMBINE-lab/salmon) 2.14.0 | Rewritten in Rust in version 2. It turns the spliced alignments into alignments to transcripts, so nothing is aligned twice, and it finds the strandedness |
 | Quality | [RustQC](https://github.com/seqeralabs/RustQC) 1.0.0 | dupRadar, featureCounts, RSeQC and Qualimap in one pass |
+| Coverage tracks | samtools 1.25 (`depth`), [bigtools](https://github.com/jackh726/bigtools) 0.5.8 | `samtools depth` knows spliced alignments and picks strand and places with one filter, straight from the CRAM file. bigtools (Rust) writes the bigWig; it comes from the image of `chromatin`, so this pipeline needs that image too |
 | Report | [MultiQC](https://github.com/MultiQC/MultiQC) 1.35 | |
 
 Looked at and not taken:
@@ -64,7 +86,7 @@ Looked at and not taken:
   isoforms it found almost three times as many isoforms that were not there. Trust genes more than rare transcripts.
 - The ribosomal share counts reads in genes that the annotation calls rRNA. Copies missing in the reference are missed.
 - Single reads that start at the same base count as duplicates, so this share is high in deep libraries with single reads.
-- No second pass of alignment, no correction for GC content, no bigWig files.
+- No second pass of alignment, no correction for GC content.
 
 ## Memory
 
@@ -85,4 +107,9 @@ them.
 
 On real data it ran with Apptainer on a cluster, on four human samples of the project SEQC: [results](../../docs/VALIDATION.md#rna-results-on-seqc).
 
-Not tested: Docker and Podman; the dog and cat genomes; stranded, single-read and degraded real libraries; the sparse index.
+The coverage tracks are compared base by base with a count of the alignments that the test makes itself, and the unique ones also with the
+simulated reads on each strand. In December 2026 every base agreed with the CRAM file, and at most 0.3 %
+of the bases differed from the simulated reads. The check fails if plus and minus are exchanged. Reads with several places are
+compared with the CRAM file only.
+
+Not tested: the coverage tracks on real data, also their time and memory; Docker and Podman; the dog and cat genomes; stranded, single-read and degraded real libraries; the sparse index.

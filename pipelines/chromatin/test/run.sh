@@ -16,6 +16,13 @@ jp=(uv run --quiet just-pipelines)
 data=$work/data
 genome=$data/synthetic.toml
 tools() { apptainer exec --bind "$work" containers/tools.sif "$@"; }
+raw_tracks() { # RUN_DIR: the bigWig files with raw counts as text
+    mkdir -p "$1/coverage_test"
+    for file in "$1"/results/coverage/*.raw.bw; do
+        apptainer exec --bind "$work" containers/chromatin.sif \
+            bigtools bigwigtobedgraph "$file" "$1/coverage_test/$(basename "$file").bedGraph"
+    done
+}
 
 if [[ $stage == first ]]; then
     uv run --quiet python pipelines/chromatin/test/make_data.py "$data"
@@ -34,6 +41,7 @@ if [[ $stage == first ]]; then
         apptainer exec --bind "$work" containers/chromatin.sif bigtools bigwigaverageoverbed \
             "$work/first/results/coverage/${pair%%:*}.bw" "$table.bed" "$table.tsv"
     done
+    raw_tracks "$work/first"
     uv run --quiet python pipelines/chromatin/test/check.py "$data" "$work/first"
     exit
 fi
@@ -64,6 +72,7 @@ single_input	reuse
 tf_1	realign
 END
 "${jp[@]}" run "$work/inputs" "$@"
+raw_tracks "$work/inputs"
 uv run --quiet python pipelines/chromatin/test/check.py "$data" "$work/inputs" atac_1 tf_1 input single single_input
 for name in atac_1 input single_input; do
     cmp <(gzip -dc "$work/first/fragments/$name.bed.gz") <(gzip -dc "$work/inputs/fragments/$name.bed.gz")

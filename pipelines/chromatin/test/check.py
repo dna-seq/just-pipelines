@@ -10,8 +10,10 @@ import gzip
 import sys
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
+from itertools import accumulate
 from pathlib import Path
 
+from make_data import SIZES
 from synthetic import results_on_decoy
 
 HOT_CUT = ("X", 50_004)  # the middle of the 9 bases that the transposase copies
@@ -34,6 +36,19 @@ def regions(path: Path) -> list[Region]:
 
 def near(a: Region, b: Region, distance: int = 0) -> bool:
     return a[0] == b[0] and a[1] < b[2] + distance and a[2] > b[1] - distance
+
+
+def depth(regions: list[tuple[str, int, int, int]]) -> dict[str, list[int]]:
+    """Sum of the numbers of all regions at every base. What reaches over the end of a contig is cut off."""
+    changes = {contig: [0] * (size + 1) for contig, size in SIZES.items()}
+    for contig, start, end, number in regions:
+        changes[contig][max(start, 0)] += number
+        changes[contig][min(end, SIZES[contig])] -= number
+    return {contig: list(accumulate(change)) for contig, change in changes.items()}
+
+
+def difference(one: dict[str, list[int]], other: dict[str, list[int]]) -> int:
+    return sum(abs(a - b) for contig in SIZES for a, b in zip(one[contig], other[contig], strict=True))
 
 
 class Truth:
@@ -98,6 +113,7 @@ class Check:
         ]
         self.blacklist = regions(data / "blacklist.bed")
         self.quality = {row["sample"]: row for row in table(run / "results" / "quality.tsv")}
+        self.tracks = {row["sample"]: row for row in table(run / "results" / "coverage" / "tracks.tsv")}
 
     def expect(self, right: bool, text: str) -> None:
         if not right:
@@ -207,6 +223,66 @@ class Check:
                 f"{name}: coverage of {row[0]}", float(row[3]) / float(row[1]), expected, 0.06 * expected + 1
             )
 
+    def raw_tracks(self, name: str) -> None:
+        """The track must agree exactly with the fragments of the run, and nearly with those simulated."""
+        row = self.tracks[name]
+        cut, single = name.startswith("atac"), name.startswith("single")
+        found = lines(self.run / "fragments" / f"{name}.bed.gz")
+        length = int(row["reads_extended_to"]) if single else 0
+        if single:
+            self.close(f"{name}: length of the extended reads", length, 260, 20)
+            self.expect(
+                row["reads_extended_to"] == self.tracks["single"]["reads_extended_to"],
+                f"{name}: treatment and control were extended to different lengths",
+            )
+
+        def counted(fragments: list[tuple[str, int, int, str]]) -> dict[str, list[int]]:
+            spans = []
+            for contig, start, end, strand in fragments:
+                if cut:
+                    spans += [(contig, start, start + 1, 1), (contig, end - 1, end, 1)]
+                elif strand == "+":
+                    spans.append((contig, start, start + length, 1))
+                elif strand == "-":
+                    spans.append((contig, end - length, end, 1))
+                else:
+                    spans.append((contig, start, end, 1))
+            return depth(spans)
+
+        text = lines(self.run / "coverage_test" / f"{name}.raw.bw.bedGraph")
+        strange = {c[0] for c in text} - (set(SIZES) - {"MT"})
+        self.expect(not strange, f"{name}: raw track on {strange}")
+        track = depth([(c[0], int(c[1]), int(c[2]), round(float(c[3]))) for c in text if c[0] in SIZES])
+        total = sum(map(sum, track.values()))
+        off = difference(track, counted([(f[0], int(f[1]), int(f[2]), f[5]) for f in found]))
+        self.expect(off == 0, f"{name}: raw track differs from the fragments by {off}")
+        if cut:
+            self.expect(total == 2 * len(found), f"{name}: {total} cuts of {len(found)} fragments")
+        size = len(found) * (2 if cut else 1)
+        wanted = {
+            "file": f"{name}.raw.bw",
+            "counted": "cuts" if cut else "fragments",
+            "library_size": str(size),
+        }
+        self.expect(wanted.items() <= row.items(), f"{name}: tracks.tsv has {row}, expected {wanted}")
+        control = row["control"]
+        self.expect(
+            row["control_file"] == ("-" if control == "-" else f"{control}.raw.bw"),
+            f"{name}: control is {control}, its file {row['control_file']}",
+        )
+        compared = "truth not compared"
+        if not single:  # a read shows only one end of its fragment
+            true = counted([(*f, ".") for f in self.truth[name].fragments])
+            share = difference(track, true) / sum(map(sum, true.values()))
+            self.expect(share < 0.08, f"{name}: {share:.3f} of the raw track differs from the truth")
+            compared = f"{share:.4f} differs from the truth"
+        print(f"{name}: raw track of {size} {row['counted']}, sum {total}, {compared}")
+
+    def names(self) -> None:
+        names = {r["name"]: r["ucsc"] for r in table(self.run / "results" / "coverage" / "ucsc_names.tsv")}
+        wanted = {"1": "chr1", "2": "chr2", "X": "chrX", "Y": "chrY", "MT": "chrM"}
+        self.expect(names == wanted, f"names of UCSC: {names}")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
@@ -219,6 +295,8 @@ def main() -> None:
         check.fragments(name)
         if "input" not in name:
             check.signal(name)
+        check.raw_tracks(name)
+    check.names()
     if not args.samples:
         check.peaks("results/peaks/atac_1.narrowPeak", "open", ("one_replicate",))
         check.peaks("results/peaks/atac_2.narrowPeak", "open")

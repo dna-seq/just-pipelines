@@ -1,0 +1,64 @@
+"""Join the descriptions of all coverage tracks with the sample sheet, and list the names that UCSC gives the contigs.
+
+tracks_table.py SAMPLES_TSV GENOME_TOML REFERENCE_DIR OUT_TRACKS OUT_NAMES PART...
+
+A PART describes the tracks of one sample: sample, file, counted, strand, places, library_size, assay, and more if
+the pipeline knows more. Where a part and the sample sheet have the same column, the part is right: it knows
+what was found from the reads.
+"""
+
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+import polars as pl
+
+NOT_ABOUT_THE_SAMPLE = ["route", "reason"]  # what the pipeline decided to do with the files
+
+
+def read(path: Path) -> pl.DataFrame:
+    return pl.read_csv(path, separator="\t", infer_schema=False, quote_char=None)
+
+
+def describe(parts: list[pl.DataFrame], samples: pl.DataFrame) -> pl.DataFrame:
+    tracks = pl.concat(parts)
+    known = [c for c in samples.columns if c != "sample" and c in tracks.columns]
+    sheet = samples.drop(*NOT_ABOUT_THE_SAMPLE, *known, strict=False)
+    joined = tracks.join(sheet, on="sample", how="left", maintain_order="left")
+    if "control" in joined.columns:  # treatment and control are two files; this names the second one
+        files = tracks.select(control="sample", control_file="file")
+        joined = joined.join(files, on="control", how="left", maintain_order="left")
+    return joined.with_columns(pl.all().replace("", None).fill_null("-"))
+
+
+def ucsc_name(contig: str, genome: dict) -> str:
+    """Chromosomes get `chr`. The names of other sequences cannot be worked out, so they stay."""
+    if contig.startswith("chr"):
+        return contig
+    if contig == genome["mito_contig"]:
+        return "chrM"
+    if contig in (genome.get("x_contig"), genome.get("y_contig")) or re.match(
+        genome["autosome_pattern"], contig
+    ):
+        return f"chr{contig}"
+    return contig
+
+
+def main() -> None:
+    samples, genome_file, reference, out_tracks, out_names, *parts = map(Path, sys.argv[1:])
+    table = describe([read(part) for part in parts], read(samples))
+    table.write_csv(out_tracks, separator="\t")
+    genome = tomllib.loads(genome_file.read_text())
+    contigs = [
+        line.split("\t")[0]
+        for name in ("nuclear.bed", "mito.bed")
+        for line in (reference / name).read_text().splitlines()
+    ]
+    names = pl.DataFrame({"name": contigs, "ucsc": [ucsc_name(contig, genome) for contig in contigs]})
+    names.write_csv(out_names, separator="\t")
+    print(f"{len(table)} tracks, {len(names)} contigs")
+
+
+if __name__ == "__main__":
+    main()

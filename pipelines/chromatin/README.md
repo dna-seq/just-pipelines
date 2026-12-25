@@ -45,11 +45,31 @@ A sample and its control, and replicates of one group, must be all paired or all
 | `results/consensus/SET.bed` | Peaks of all groups of an assay and target, joined where they overlap |
 | `results/counts/SET.tsv` | Counts of every sample in these common peaks |
 | `results/coverage/SAMPLE.bw` | Signal for a genome browser, per million fragments (per million cuts for ATAC-seq) |
+| `results/coverage/SAMPLE.raw.bw` | [Raw counts](#raw-tracks) on every base, of controls too: cuts for ATAC-seq, fragments for the others |
+| `results/coverage/tracks.tsv` | One line per raw track: what is counted, library size, the file of its control, and the columns of the sample sheet |
+| `results/coverage/ucsc_names.tsv` | Our name and the name at UCSC of every contig |
 | `results/quality_report.html`, `quality.tsv` | Quality of all samples |
 | `fragments/SAMPLE.bed.gz` | The fragments behind all of this, indexed. ATAC-seq and CUT&Tag: shifted to the middle of the cut |
 | `aligned/SAMPLE.cram` | All alignments, with duplicates marked |
 
 SET is the assay, the target and the shape, for example `chip.CTCF.narrow`.
+
+### Raw tracks
+
+Whole numbers, not divided by anything, for those who do their own statistics. They count the lines of `fragments/SAMPLE.bed.gz`: each
+different fragment once, without duplicates, mitochondria, low mapping quality, blacklist and decoys.
+
+- **ATAC-seq**: the cuts, two per pair, one per single read, on the middle base of the cut ([shift](#decisions)), not widened.
+- **Everything else**: how many fragments cover the base. Single reads are made as long as the average fragment; `tracks.tsv` has the
+  length in `reads_extended_to`.
+- **Controls** have a track of their own, always of fragments, never subtracted or divided. The line of a treated sample names it in `control_file`.
+  Several samples can share one. Single reads of a control get the average length of the samples it belongs to, so that both tracks compare.
+- **Library size** is the number of fragments, or of cuts for ATAC-seq, in the track: divide by it and multiply by a million for a signal per million.
+- `strand` is always `both`, `places` always `unique`: fragments that fit elsewhere are left out by `min_mapq`.
+- Contigs have the names of our reference. `ucsc_names.tsv` translates chromosomes and mitochondria (`1` to `chr1`, `MT` to `chrM`) and
+  leaves the names of unplaced sequences as they are, although UCSC may call them differently.
+
+`SAMPLE.bw`, the signal for a genome browser, is not in `tracks.tsv`. For ATAC-seq it shows cuts widened to 150 bases.
 
 ## Steps
 
@@ -124,8 +144,12 @@ bases. `test/check.py` compares with numbers that it works out itself:
 - Counts of pairs agree with the truth exactly; the share of fragments in peaks, the enrichment at gene starts, the coverage and
   the fragment length of the single-end sample agree within the limits of the check.
 
+- The raw tracks are compared base by base with the fragments of the run, and those of pairs also with the simulated ones. In December 2026
+  every base agreed with the fragments, and less than 0.1 % differed from the simulated ones. Of single reads only the length they are extended to is
+  compared with the truth.
+
 The simulated data are easy: strong peaks, an even background, no repeats of real genomes. They show that the steps are right, not how
 well peaks are found in real data. For that, see the [results on ATAC-seq of GM12878](../../docs/VALIDATION.md#chromatin-results-on-atac-seq-of-gm12878).
 
-Not tested: alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
+Not tested: the raw tracks on real data, also their time and memory; a control of ATAC-seq or CUT&Tag in `tracks.tsv`; alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
 and CRAM files, ChIP-seq on real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control.

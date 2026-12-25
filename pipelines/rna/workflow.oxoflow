@@ -67,6 +67,53 @@ threads = 1
 memory = "16G"
 time_limit = "2h"
 
+# -------------------------------------------------------------------------------- coverage tracks
+
+[[rules]]
+name = "coverage"
+description = "Reads on every base, per strand of the RNA, for reads with one place and with several"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai", library = "results/salmon/{sample}/lib_format_counts.json" }
+output = { depth = "coverage/{sample}.tsv.gz", tracks = "coverage/{sample}.tracks.tsv" }
+log = "logs/{sample}.coverage.log"
+benchmark = "benchmarks/{sample}.coverage.json"
+env_group = "rna"
+shell = "bash scripts/rna_coverage.sh {sample} {input.cram} {config.reference} {input.library} {threads} {config.tmp} {output.depth} {output.tracks} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 8
+memory = "16G"
+time_limit = "6h"
+
+[[rules]]
+name = "bigwig"
+description = "The coverage as bigWig files"
+input = { depth = "coverage/{sample}.tsv.gz", tracks = "coverage/{sample}.tracks.tsv" }
+output = { finished = "qc/{sample}.tracks.tsv" }
+log = "logs/{sample}.bigwig.log"
+env_group = "chromatin"
+shell = "mkdir -p results/coverage && bash scripts/rna_bigwig.sh {sample} {input.depth} {input.tracks} {config.reference}/contigs.tsv {threads} {config.tmp} results/coverage {output.finished} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 4
+memory = "8G"
+time_limit = "4h"
+
+[[rules]]
+name = "tracks"
+description = "Table of all coverage tracks, and the names of the contigs at UCSC"
+target = true
+input = []
+expand_inputs = [{ pattern = "qc/{sample}.tracks.tsv", variables = { sample = "config.sample_names" } }]
+output = { tracks = "results/coverage/tracks.tsv", names = "results/coverage/ucsc_names.tsv" }
+log = "logs/tracks.log"
+env_group = "chromatin"
+shell = "python3 scripts/tracks_table.py samples.tsv genome.toml {config.reference} {output.tracks} {output.names} {input} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 1
+memory = "4G"
+time_limit = "1h"
+
 # --------------------------------------------------------------------------------- quality control
 
 [[rules]]

@@ -39,7 +39,7 @@ here on purpose.
 | Name | Input | Result | State |
 |---|---|---|---|
 | [`dna`](pipelines/dna) | Whole genomes, short reads: FASTQ, BAM, CRAM | Variants (nuclear and mitochondrial), structural variants, copy numbers | works on simulated data; accuracy measured on HG002 |
-| [`rna`](pipelines/rna) | RNA-seq: FASTQ, BAM, CRAM | Gene and transcript counts, junctions | works on simulated data; one real data set checked |
+| [`rna`](pipelines/rna) | RNA-seq: FASTQ, BAM, CRAM | Gene and transcript counts, junctions, coverage tracks | works on simulated data; one real data set checked |
 | [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | works on simulated data; one real sample checked |
 | [`chromatin`](pipelines/chromatin) | ATAC-seq, ChIP-seq, CUT&RUN, CUT&Tag | Peaks, coverage tracks, counts | works on simulated data; one real data set checked |
 | [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data |

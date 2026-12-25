@@ -73,6 +73,43 @@ threads = 8
 memory = "32G"
 time_limit = "6h"
 
+# The length of single reads can come from other samples, so this waits for the quality of all.
+[[rules]]
+name = "raw_tracks"
+description = "Raw counts at every base: cuts for ATAC-seq, fragments for the others and for controls"
+input = ["fragments/{sample}.bed.gz", "qc/{sample}.reads.tsv"]
+expand_inputs = [{ pattern = "qc/{every}.signal.json", variables = { every = "config.sample_names" } }]
+output = { bigwig = "results/coverage/{sample}.raw.bw", description = "qc/{sample}.tracks.tsv" }
+log = "logs/{sample}.raw_tracks.log"
+benchmark = "benchmarks/{sample}.raw_tracks.json"
+env_group = "chromatin"
+shell = """
+{ source scripts/step.sh {threads} {config.tmp}
+POLARS_MAX_THREADS="$THREADS" python3 scripts/raw_tracks.py {sample} {meta.assay} {config.reference}/contigs.tsv "$THREADS" "$WORK" {output.bigwig} {output.description}
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 8
+memory = "32G"
+time_limit = "4h"
+
+[[rules]]
+name = "tracks"
+description = "Table of all coverage tracks, and the names of the contigs at UCSC"
+target = true
+input = []
+expand_inputs = [{ pattern = "qc/{sample}.tracks.tsv", variables = { sample = "config.sample_names" } }]
+output = { tracks = "results/coverage/tracks.tsv", names = "results/coverage/ucsc_names.tsv" }
+log = "logs/tracks.log"
+env_group = "chromatin"
+shell = "python3 scripts/tracks_table.py samples.tsv genome.toml {config.reference} {output.tracks} {output.names} {input} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 1
+memory = "4G"
+time_limit = "1h"
+
 [[rules]]
 name = "consensus"
 description = "Peaks that replicates agree on, common peaks per assay and target, counts in them"
