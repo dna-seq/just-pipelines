@@ -2,6 +2,31 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R18 finished: `rna` on SEQC, the known mixtures are found again
+
+Commit `5218a9a`, job 7026293, 39 min 6 s, 49 GB of memory at most as Slurm sampled it, 20 cores, 100 GB asked. All 15 steps ran. Alignment took 2.5 to 6.5 min for each sample.
+
+| Sample | Fragments | Unique | Assigned | Duplicates | Ribosomal | Mitochondrial | Exonic | Genes found |
+|---|---|---|---|---|---|---|---|---|
+| A | 16.0 M | 87.6 % | 85.5 % | 18.9 % | 0.8 % | 5.9 % | 90.3 % | 18,934 |
+| B | 26.1 M | 91.3 % | 86.5 % | 21.4 % | 2.5 % | 11.3 % | 89.7 % | 20,742 |
+| C | 30.6 M | 90.6 % | 87.5 % | 22.6 % | 1.2 % | 7.4 % | 90.4 % | 22,356 |
+| D | 22.7 M | 91.0 % | 86.9 % | 19.4 % | 2.0 % | 9.9 % | 90.0 % | 21,290 |
+
+All four libraries were found to be unstranded.
+
+The check: C is mixed from 3 parts A and 1 part B, D from 1 part A and 3 parts B. Each was fitted as a sum of A and B, over the 13,027 protein-coding genes with a TPM of 5 or
+more in A or B, without the mitochondria.
+
+| Measure | C | D | Control: the mix of the other sample |
+|---|---|---|---|
+| Genes within a factor of 1.25 of the fitted mix | 93.9 % | 94.1 % | 34 % |
+| Median difference, log2 | 0.080 | 0.074 | 0.50 |
+
+The odds of A to B in C are 9.17 times those in D; the plan of the mix gives 9. Of the 3,708 genes that differ more than fourfold between A and B, 96.6 % lie in the right order over
+all four samples. The amounts were fitted from the same data, as A and B hold different shares of mRNA, so this tests that the values are proportional, not that each gene is
+right in absolute terms. Not compared with other pipelines or qPCR. One library of each sample, so no replicates.
+
 ## 2026-12-25 — R19 submitted: `chromatin` on ATAC-seq of GM12878
 
 The reads came with job 7025826 in 5 min 41 s, 6 GB, checksums right. The run is job 7026393 at `9e6da17`, 36 cores, 130 GB, 3 hours in `test`, after the `rna` run. Both replicates are
