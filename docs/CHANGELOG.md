@@ -42,3 +42,4 @@ Newest first.
 - `rna` writes coverage as bigWig files: raw counts of reads per base, per strand of the RNA, separately for reads with one place and with several. It now needs the image `chromatin` too, for bigtools. In a run folder made before, `init` adds the new steps.
 - `chromatin` writes raw tracks beside the signal per million: cuts for ATAC-seq, fragments for the other assays and for controls.
 - Both describe their tracks in `results/coverage/tracks.tsv`, with library sizes and the columns of the sample sheet, and give the names of the contigs at UCSC in `results/coverage/ucsc_names.tsv`. Tested on simulated data; the scripts also ran on one real sample each.
+- Pictures of the web page with the `dna` pipeline on real reads, in the README and in `docs/running-locally.md`.

@@ -167,6 +167,13 @@ src/               the command line: checks samples and writes run folders
 
 [Adding a pipeline](docs/adding-a-pipeline.md) explains the rest.
 
+## How a run looks
+
+In the terminal by default. `just-pipelines ui` shows the same run in the web page of oxo-flow
+([how, and who may use it](docs/running-locally.md#with-a-graphical-interface)). Here the `dna` pipeline on real reads of HG002:
+
+![The steps of the DNA pipeline as a graph in the web page of oxo-flow](docs/images/ui-dna-steps.jpg)
+
 ## What is tested
 
 **On real data,** four pipelines have been [measured](docs/VALIDATION.md) on human samples so far:

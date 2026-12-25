@@ -131,8 +131,15 @@ uv run just-pipelines ui runs/family
 This starts the run and opens its page. The first time it asks whether your use fits the licence and downloads the
 interface (13 MB). **Ctrl-C** stops the run and the page.
 
-The page of the run shows each step. If one fails, a red message names it, and its error text is in the
-**Logs** tab. **Retry** runs only what is missing. **Cancel** stops the steps.
+![The steps of the DNA pipeline as a graph, five of them finished](images/ui-dna-steps.jpg)
+
+The page of the run shows each step: here the `dna` pipeline on reads of HG002 from a part of chromosome 20, while the small variants are being called.
+The **Monitor** tab lists the steps with their times:
+
+![The steps of the same run with their times](images/ui-dna-progress.jpg)
+
+The red memory warning in this picture was false: the run went on and the computer had memory left. If one step fails, a red message names it, and its
+error text is in the **Logs** tab. **Retry** runs only what is missing. **Cancel** stops the steps.
 
 Know this:
 
@@ -141,7 +148,7 @@ Know this:
   run started in the terminal.
 - The Run button in the browser cannot start our runs, because it sends only one file. Use the command above.
 
-Tried with a small made-up workflow of the same shape, not with a genome. Retry and Cancel were tried through the
+Tried with the `dna` pipeline on real reads of a part of one chromosome, up to the step of the small variants, which we stopped after 50 minutes. Retry and Cancel were tried through the
 server's interface for programs, not by clicking.
 
 **Safety.** There is no login, and none is needed on your own computer: the server answers only to programs on the same
