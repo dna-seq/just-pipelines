@@ -15,8 +15,8 @@ First seated 2026-12-25. State as of 04:37 CET that day.
 - R13 needs a new checkout at `71f21d7` or later.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores; the true variants are the files of version 4.2.1 that just-dna-curation listed.
-- R13, HG002, as the lead asked: one job on `compute`, `itmz`, 14 cores, 120 GB, 3 days, `--nice=100`; `just-pipelines run` without `--profile`, `tmp` = `/scratch`
-  in the settings of the run folder. At the time limit: the same run folder again. If R8 has started no step by then, cancel its launcher and give HG002 16 cores.
+- R13, HG002, as the lead asked: one job on `compute`, `itmz`, 14 cores, 120 GB, 3 days, `--nice=100`; `just-pipelines run` without `--profile`, `tmp = "/scratch"`
+  in `main.oxoflow` of the run folder after `init` (which has no setting for it). Job script: `.cache/runs/run.sbatch CHECKOUT RUN_DIR`. At the time limit: the same run folder again. If R8 has started no step by then, cancel its launcher and give HG002 16 cores.
   HG003 and HG004 only after HG002 has passed.
 
 ## How runs are set up
