@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 22:38 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 22:48 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,7 +8,7 @@ Kept by the runner. As of 2026-12-25 22:38 CET, the clock of the scheduler.
 |---|---|---|
 | Comparison with other pipelines | 7033645; 7034059, 7034060, 7030303 to 7030305 | `dna` on the challenge's reads of HG002 is finished, 3 h 37 min; its calls and those of five teams go through our script |
 | Simulated test of `contacts` | 7030507 | at `d42a37a`, after the runs above |
-| UK genomes | 7028243, 7028244 | `dna` on the first of eleven; 7028243 goes on since 21:29 after five finished parts of DeepVariant |
+| UK genomes | 7034266 to 7034285 | `dna` on the other ten, one after another in two lines, five on `compute` and five on `test` |
 | `nanopore`, depth limit | 7029355 | chromosome 20 of HG002 again at `202479d`, since 20:10 |
 
 ## Done
@@ -30,6 +30,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R11 | `dna` on HG003 and HG004 | passed at `7f8cd93`: F1 0.9970 and 0.9971 for single bases, 0.9968 and 0.9974 for insertions and deletions; the child fits the parents at 99.85 % of the places |
 | after R19 | `chromatin` on ATAC-seq with all eight runs | finished at `00cacee`: finds 98 % of ENCODE's strict peaks |
 | after R15 | `methylation` on EM-seq of a newborn | finished at `7f8cd93`: agrees with the authors' levels |
+| R11 | `dna` on the first UK genome | finished at `7f8cd93`; plausible, no truth set |
 | R13 | `dna` on HG002 | passed at `9e6da17`: F1 0.9972 for single bases, 0.9976 for insertions and deletions |
 | after R19 | simulated tests of `rna` and `chromatin` with the coverage tracks | passed at `00cacee` |
 | after R19 | `rna` on SEQC with the coverage tracks | finished at `00cacee`: the tracks agree with the reads |

@@ -2,6 +2,24 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — `dna` on the first UK genome, uk35C650: finished and plausible, no truth set
+
+Commit `7f8cd93`, reads ERR1726424 of the Personal Genome Project UK. Jobs 7028242, stopped by its limit of 3 hours, and 7028243, 1 h 13 min; 32 cores, 106 GB of memory at most. The five
+finished parts of DeepVariant were kept. All steps ran.
+
+No truth is known for this person, so the calls were only set beside those of the checked genomes:
+
+| | uk35C650 | HG002 | HG003 | HG004 |
+|---|---|---|---|---|
+| Single bases on chromosome 20 | 82,726 | 88,073 | 86,777 | 88,437 |
+| Insertions and deletions on chromosome 20 | 18,595 | 20,406 | 20,221 | 20,683 |
+| Transitions per transversion | 2.10 | 2.04 | 2.04 | 2.03 |
+| Two different alleles per two equal ones | 1.65 | 1.60 | 1.80 | 1.68 |
+| Structural variants, whole genome | 16,008 | 27,306 | 23,815 | 26,460 |
+
+Mean depth 31.0, 99.4 % of the reads aligned; 1.01 copies of X and 1.00 of Y, as the sheet says XY. The other three had reads of 250 bases; HG002 with reads of 150 bases and the same depth
+has 17,807 structural variants, so the lower number comes from the reads. The calls were not compared with those that the project itself published.
+
 ## 2026-12-25 — simulated tests at main, with eCLIP: passed
 
 Commit `984c8ce`, on `test`, 8 cores each, the stages `first` and `inputs` of each.

@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 22:38 CET that day.
+First seated 2026-12-25. State as of 22:48 CET that day.
 
 ## Running or pending
 
@@ -30,8 +30,9 @@ First seated 2026-12-25. State as of 22:38 CET that day.
 - A whole genome with `dna` takes more than 3 hours: queue three jobs in `test` with `.cache/runs/run.sbatch` (40 cores, 150 GB), the later ones `afternotok` of the one before.
   Never two at once on one folder; leave `deepvariant/*.parts` alone between them. A short time limit lets the scheduler start a job in a gap.
   For a new run: `init`, then `tmp = "/scratch"` in `main.oxoflow`; or `init-run.sbatch`, which does it all.
-- First UK genome, uk35C650: 7028243, then 7028244 (`afternotok`); cancel the second when the first succeeds, or when it fails for another reason than the limit.
-  Folder `.cache/runs/2026-12-25-uk35C650`, checkout `run-uk1`. The other ten UK people are in `data/pgp-uk/samples.tsv`.
+- UK genomes: uk35C650 is finished and logged. The other ten, checkout `run-uk1` (`7f8cd93`), folders `.cache/runs/2026-12-25-uk...`, one sheet each in `data/pgp-uk`, by
+  `.cache/runs/genome.sbatch`: 7034266 to 7034270 on `compute`, after the comparisons 7034059 and 7034060; 7034271 to 7034285 on `test`, three jobs for each genome. The second and third
+  go on only after a stop by the limit, else they end at once, so nothing has to be cancelled. Check each: sex, copies, depth, numbers on chromosome 20 as in the log.
 - Comparison with other pipelines on the reads of the precisionFDA Truth Challenge V2, in the plan as RM25: `dna` on HG002 is finished (job 7030293, 3 h 37 min, depth 31), folder
   `.cache/runs/2026-12-25-challenge-hg002`. The comparisons, by `validate-any.sbatch`, write into `.cache/validation/truth-challenge-v2/compared-*`: ours 7033645, W607K (DRAGEN) 7034059,
   KXBR8 (Sentieon) 7034060, S7K7S (Google) 7030303, 60Z59 (Roche) 7030304, UYMUW (GATK) 7030305. They need 64 GB: two were killed at 40 GB. The teams' own scores and
