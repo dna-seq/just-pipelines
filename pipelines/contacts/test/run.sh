@@ -26,7 +26,9 @@ compare() { # RUN_DIR [SAMPLE ...]
         name=$1/maps_as_text/$(basename "$map" .mcool)
         contacts hictk dump --join --resolution 10000 "$map" > "$name.raw.tsv"
         contacts hictk dump --join --resolution 10000 --balance weight "$map" > "$name.balanced.tsv"
-        contacts hictk dump --join --resolution 10000 "${map%.mcool}.hic" > "$name.hic.tsv"
+        if [[ -f ${map%.mcool}.hic ]]; then
+            contacts hictk dump --join --resolution 10000 "${map%.mcool}.hic" > "$name.hic.tsv"
+        fi
     done
     uv run --quiet python pipelines/contacts/test/check.py "$data" "$@"
 }
@@ -38,9 +40,10 @@ if [[ $stage == first ]]; then
     "${jp[@]}" reference "$genome" contacts --dir "$work/references"
     sed 's/DpnII/DpnIII/' "$data/first.tsv" > "$data/wrong.tsv"
     if init "$work/wrong" "$data/wrong.tsv"; then echo "init accepted an unknown enzyme"; exit 1; fi
-    init "$work/first" "$data/first.tsv"
+    init "$work/first" "$data/first.tsv" --set hic=yes
     "${jp[@]}" run "$work/first" "$@"
     compare "$work/first"
+    [[ -f $work/first/results/maps/hic.hic && -f $work/first/results/maps/microc.hic ]]
     # The index finds the contacts of a region.
     pairs=$work/first/results/pairs/hic.pairs.gz
     found=$(contacts pairix "$pairs" '1:1-400000|2:1-400000' | wc -l)
@@ -58,6 +61,7 @@ elif [[ $stage == inputs ]]; then
     [[ $(cut -f2 "$work/inputs/samples.tsv" | sort | uniq -c | awk '$2 == "realign" { print $1 }') == 2 ]]
     "${jp[@]}" run "$work/inputs" "$@"
     compare "$work/inputs"
+    if ls "$work"/inputs/results/maps/*.hic 2> /dev/null; then echo "nobody asked for .hic files"; exit 1; fi
     for name in hic microc; do
         cmp <(places "$work/first/results/pairs/$name.pairs.gz") <(places "$work/inputs/results/pairs/$name.pairs.gz")
     done

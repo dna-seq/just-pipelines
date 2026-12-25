@@ -9,7 +9,7 @@ version = "0.1.0"
 # Settings. Change them with `just-pipelines init --set NAME=VALUE`.
 [config]
 min_mapq = 30     # leave out reads that fit almost as well somewhere else
-hic = true        # also write the map in the .hic format of Juicer
+hic = "no"        # yes: also write the maps in the format of Juicer, .hic. This takes longer than all the rest of the maps
 # Bin sizes of the maps. All must be multiples of the smallest.
 resolutions = "1000,2000,5000,10000,25000,50000,100000,250000,500000,1000000,2500000"
 
@@ -53,7 +53,24 @@ output = { map = "results/maps/{sample}.mcool" }
 log = "logs/{sample}.contact_map.log"
 benchmark = "benchmarks/{sample}.contact_map.json"
 env_group = "contacts"
-shell = "bash scripts/contact_map.sh {input.pairs} {config.assembly} {config.resolutions} {threads} {config.tmp} {output.map} {config.hic} 2>&1 | tee {log}"
+shell = "bash scripts/contact_map.sh {input.pairs} {config.assembly} {config.resolutions} {threads} {config.tmp} {output.map} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 16
+memory = "48G"
+time_limit = "24h"
+
+[[rules]]
+name = "juicer_map"
+description = "The same map in the format of Juicer"
+target = true
+when = "config.hic == 'yes'"
+input = { map = "results/maps/{sample}.mcool" }
+output = { hic = "results/maps/{sample}.hic" }
+log = "logs/{sample}.juicer_map.log"
+benchmark = "benchmarks/{sample}.juicer_map.json"
+env_group = "contacts"
+shell = "bash scripts/juicer_map.sh {input.map} {config.assembly} {threads} {config.tmp} {output.hic} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 16

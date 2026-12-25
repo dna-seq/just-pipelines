@@ -4,8 +4,6 @@ Newest first.
 
 ## Unreleased
 
-- New pipeline `contacts`: Hi-C and Micro-C to pairs of contacts and maps (`.mcool` and `.hic`), with raw counts and balancing weights. New image `contacts` with kira-pairs, hictk and pairix. `modules/scripts/align.sh` can align the two reads of a pair on their own; the other pipelines do as before. `scripts/compare_contacts.py` compares a map with a published one.
-
 - `dna`: a chromosome without any read has 0 copies in `copies.json`, for example Y of a woman; before, the number was missing. For `dna` and `nanopore`, autosomes without reads do not count for the usual depth, and fewer than 0.5 copies of X leave the sex unknown, because then the reads of X are missing.
 
 - `rna`: reads on a decoy, such as the virus EBV, no longer count as mapped in `quality.tsv`. They lowered the ribosomal and mitochondrial shares a little, by a factor of 0.9996 on simulated reads.
@@ -25,6 +23,10 @@ Newest first.
 - `chromatin` takes whole-genome STARR-seq (`assay` = `starr` for the RNA, `control` for the DNA of the library): two raw tracks of fragment coverage, never a ratio, and peaks of RNA over DNA. `init` refuses it without its control. On the first STARR-seq of fly cells the activity agrees with the published one (correlation 0.88 to 0.90), and we find fewer than half as many peaks. Not tested on mammals.
 
 - Columns `note_...` of the sample sheet hold free notes about a sample, such as `note_treatment`, in every pipeline. Every run has its sheet in `results/samples.tsv`, and `rna` and `chromatin` write the notes into `tracks.tsv`. Other unknown columns are still refused, and now also a column that is there twice.
+
+- The validation table leads with the result and links each number to its evidence. The coverage step of `rna` asks for 4 threads instead of 8: it used about two.
+
+- New pipeline `contacts`: Hi-C and Micro-C to pairs of contacts and maps (`.mcool`, and `.hic` on request), with raw counts and balancing weights. New image `contacts` with kira-pairs, hictk and pairix. `modules/scripts/align.sh` can align the two reads of a pair on their own; the other pipelines do as before. `scripts/compare_contacts.py` compares a map with a published one.
 
 - `chromatin` takes DNase-seq (`assay` = `dnase`), pairs and single reads: peaks and raw tracks from the cuts, without the shift of ATAC-seq. `init` refuses a control, a target and broad peaks for it. On two K562 libraries the peaks agree with ENCODE's, and 96 % of the cuts lie at the same base as in its alignment. `scripts/compare_cuts.py` makes this comparison.
 
@@ -72,4 +74,3 @@ Newest first.
 - Both describe their tracks in `results/coverage/tracks.tsv`, with library sizes and the columns of the sample sheet, and give the names of the contigs at UCSC in `results/coverage/ucsc_names.tsv`. Tested on simulated data; the scripts also ran on one real sample each.
 - Pictures of the web page with the `dna` pipeline on real reads, in the README and in `docs/running-locally.md`.
 - `nanopore` ran on chromosome 20 of HG002. It showed that DeepVariant misses 3 % of the single-base variants at a depth of 97, and almost none at 48.
-- The validation table leads with the result and links each number to its evidence. The coverage step of `rna` asks for 4 threads instead of 8: it used about two.

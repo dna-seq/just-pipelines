@@ -41,7 +41,7 @@ tested. Not for Pore-C (long reads), ChIA-PET with linkers, or capture methods t
 |---|---|
 | `results/pairs/SAMPLE.pairs.gz` | One line per contact, in the [.pairs format](https://github.com/4dn-dcic/pairix/blob/master/pairs_format_specification.md) of 4DN; `.px2` is the index of pairix |
 | `results/maps/SAMPLE.mcool` | Map at all bin sizes, for cooler, cooltools, HiGlass |
-| `results/maps/SAMPLE.hic` | The same map for Juicebox and Juicer (`--set hic=false` leaves it out) |
+| `results/maps/SAMPLE.hic` | The same map for Juicebox and Juicer, only with `--set hic=yes` |
 | `results/quality.tsv` | One line per sample, explained [below](#quality) |
 | `results/decay.tsv` | How often two bases touch, by their distance: the P(s) curve |
 | `results/quality_report.html` | All of this as plots, with the trimming |
@@ -91,6 +91,7 @@ Bin sizes: 1, 2, 5, 10, 25, 50, 100, 250 and 500 kb, 1 and 2.5 Mb. Change them w
 - **The enzyme is only a filter.** The aligner finds the junctions by itself, so the enzyme is not needed to cut the reads. It only serves to remove pairs
   within one piece, which were never ligated or are circles. They are at most a few kb apart. Without `enzyme` they stay in, near the diagonal.
 - **Raw counts and weights, never balanced counts**, so that users can choose their own scale.
+- **No `.hic` by default.** Writing it takes longer than everything else after the alignment. All tools of the cooler family read `.mcool`.
 - **5 kb and 100 kb** are among the bin sizes because our models of DNA learn from maps at these two.
 
 ### Tools and why
