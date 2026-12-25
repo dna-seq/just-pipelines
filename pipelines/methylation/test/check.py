@@ -22,11 +22,14 @@ class Expected:
     duplicates: float | None  # percent
 
 
+# The conversion counts all molecules, also the 1 % that escaped it: 0.99 * 99.5.
+# The library "emseq" has single reads. 5 % are copies, and so many start at the same base of the same strand by
+# chance that 11.8 % look like duplicates (without the other end, nothing tells them apart).
 EXPECTED = {
-    "wgbs": Expected(1.0, 0.005, 99.5, 0.95, 10),
-    "emseq": Expected(1.0, 0.005, 99.5, 0.90, 5),
+    "wgbs": Expected(1.0, 0.005, 98.5, 0.95, 10),
+    "emseq": Expected(1.0, 0.005, 98.5, 0.90, 11),
     "taps": Expected(0.97, 0.003, 0.3, 0.90, 5),
-    "rrbs": Expected(1.0, 0.005, 99.5, 0.05, None),
+    "rrbs": Expected(1.0, 0.005, 98.5, 0.05, None),
 }
 
 
@@ -105,7 +108,8 @@ def check(sample: str, run: Path, truth: list[dict[str, str]], summary: dict[str
         return problems
     controls = dict(item.split(" ") for item in summary["conversion_controls"].split(", "))
     methylation = dict(item.split(" ") for item in summary["cpg_methylation_controls"].split(", "))
-    near = 0.15
+    # Molecules escape as a whole, and the spike-in has only some 4000 of them: three standard errors are 0.47.
+    near = 0.5 if expected.conversion > 50 else 0.15
     expect(
         "conversion, lambda",
         float(controls["lambda"]),

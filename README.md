@@ -170,10 +170,10 @@ src/               the command line: checks samples and writes run folders
 
 **No pipeline has seen real data yet.** On simulated data, where we know the truth because we made it:
 
-- `dna` ran from reads to results on a cluster, with the results below. Shared scripts changed after that (single-end reads in
-  `align.sh`, and a move to `modules/scripts`), so its test has to run once more;
-- `rna` passed its whole test on a laptop, from FASTQ, BAM and CRAM, with the programs of our image but without Apptainer;
-- `chromatin`, `nanopore` and `methylation` have never run as a whole. Single steps were checked; their READMEs say which.
+- `dna` and `rna` passed their whole tests on a cluster, with our images, from FASTQ, BAM and CRAM. The results of `dna` are below;
+- `methylation` ran once from FASTQ to the report, and its levels were right; from BAM and CRAM it has not run yet;
+- `chromatin` and `nanopore` have never run to the end. Their first runs stopped at a fault that is now fixed, and they have to run again;
+- `fetch` downloaded three tiny runs, one of them from NCBI. It has not downloaded a whole genome yet.
 
 The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondrial sequence:
 

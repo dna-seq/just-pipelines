@@ -11,3 +11,6 @@ Newest first.
 - `just-pipelines fetch` downloads public reads from EBI, or else from NCBI, and writes their sample sheet. Tried on three tiny runs, one of
   them converted from NCBI and equal to the copy at EBI; not yet on a whole genome.
 - The command line reads a file `.env`.
+- Fixed after the first runs: `chromatin` stopped at a number that samtools does not read; `nanopore` stopped while phasing, and a long header
+  could make a sorted file look unsorted; a reused alignment now carries the name of the sample in the sheet.
+- The test of `methylation` expected the wrong conversion rate and too few duplicates among single reads.

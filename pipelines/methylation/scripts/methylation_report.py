@@ -13,7 +13,7 @@ from pathlib import Path
 COLUMNS = {
     "library": "Library",
     "cpg_methylation": "Methylated reads at CpGs, %. Variants, duplicates and unconverted molecules are left out",
-    "conversion": "Cytosines outside CpGs that were read as T, %. Near 100, but near 0 for TAPS",
+    "conversion": "Cytosines outside CpGs that were read as T, %, unconverted molecules included. Near 100, but near 0 for TAPS",
     "conversion_mitochondria": "The same for the mitochondrial genome, which has next to no methylation",
     "conversion_controls": "The same for each spike-in, %",
     "cpg_methylation_controls": "Methylated reads at the CpGs of each spike-in, %",

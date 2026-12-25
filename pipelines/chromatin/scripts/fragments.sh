@@ -19,7 +19,7 @@ tn5=0
 if [[ $assay == atac || $assay == cuttag ]]; then tn5=4; fi
 
 reads() { # without bases and qualities, which CRAM then does not have to decode
-    samtools view -@ "$helpers" -T "$reference/ref.fa" --input-fmt-option required_fields=0x1ff "$@" "$cram"
+    samtools view -@ "$helpers" -T "$reference/ref.fa" --input-fmt-option required_fields=511 "$@" "$cram"
 }
 by_position() { sort -t $'\t' -S "$(( MEMORY_GB / 4 + 1 ))G" --parallel="$helpers" -T "$WORK" "$@"; }
 

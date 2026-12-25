@@ -76,7 +76,8 @@ while IFS=$'\t' read -r kind lane file other; do
     tag="RG:Z:$lane"
     if [[ $kind == fastq ]]; then
         trimmed "$lane" "$file" "$other" | awk -v t="$tag" 'NR % 4 == 1 { print $1 "\t" t; next } { print }'
-    elif samtools view -H "$file" | grep -q '^@RG'; then
+    # Not with grep -q: it ends at the first match, and a long header then breaks the pipe, which counts as "no".
+    elif [[ -n $(samtools view -H "$file" | sed -n '/^@RG/p') ]]; then
         restored "$lane" "$file" "$other"
     else
         restored "$lane" "$file" "$other" | awk -v t="$tag" 'NR % 4 == 1 { print $1 "\t" t; next } { print }'

@@ -14,7 +14,13 @@ samtools view -H -T "$reference" "$file" > "$WORK/header.sam"
 
 read_all() { # uncompressed BAM on standard output, always with a read group
     if grep -q '^@RG' "$WORK/header.sam"; then
-        samtools view -u -T "$reference" -@ "$helpers" "$file"
+        # Its read groups get the name of our sample, because later steps take the name from there.
+        awk -v s="$sample" -F'\t' -v OFS='\t' '
+            /^@RG/ { found = 0
+                     for (i = 2; i <= NF; i++) if ($i ~ /^SM:/) { $i = "SM:" s; found = 1 }
+                     if (!found) $0 = $0 OFS "SM:" s }
+            { print }' "$WORK/header.sam" > "$WORK/renamed.sam"
+        samtools reheader "$WORK/renamed.sam" "$file" | samtools view -u -T "$reference" -@ "$helpers" -
     else
         samtools addreplacerg -u --reference "$reference" -@ "$helpers" \
             -r "@RG\tID:$sample\tSM:$sample\tLB:$sample\tPL:ILLUMINA" -o - "$file"

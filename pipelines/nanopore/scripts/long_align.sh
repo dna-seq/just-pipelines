@@ -33,7 +33,7 @@ if [[ $route == reuse ]]; then
     # Haplotypes are assigned again later, with the variants found here.
     kept=(samtools view -u -T "$reference" -@ "$helpers" -x HP -x PS -x PC "$file")
     grouped=(samtools addreplacerg -u -@ 2 -w -m overwrite_all -r "$group" -o - -)
-    if samtools view -H -T "$reference" "$file" | grep -q '^@HD.*SO:coordinate'; then
+    if [[ -n $(samtools view -H -T "$reference" "$file" | sed -n '/^@HD.*SO:coordinate/p') ]]; then
         echo "$sample: sorted already: alignment kept as it is"
         "${kept[@]}" | "${grouped[@]}" | samtools view -C -T "$reference" -@ "$helpers" --write-index -o "$cram##idx##$cram.crai" -
     else
