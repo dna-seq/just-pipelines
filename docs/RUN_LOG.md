@@ -2,6 +2,16 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R10 passed: `dna` again
+
+Commit `735a4f5`, job 7024658, 8 min 52 s, 11.4 GB of memory at most, 16 cores. All 176 small variants and no problem, in `first` and in the four samples of `inputs`.
+The MultiQC report of `inputs` has the rows `ready` and `unmarked`, and every VCF, `ready.sv.vcf.gz` included, holds the name of its sample.
+
+## 2026-12-25 — R9, `chromatin` passed
+
+Commit `75a0892`, job 7024706, 2 min 44 s, 1.0 GB of memory at most, 16 cores. `first` and `inputs` passed with the corrected test data; reused alignments
+gave the same fragments.
+
 ## 2026-12-25 — R9, `nanopore` failed in the check of `first`: repeats one base off
 
 Commit `735a4f5`, job 7024655, 5 min 58 s, 11.6 GB of memory at most, 16 cores. All 23 steps ran. Small variants, phasing, structural variants, methylation and
@@ -10,10 +20,6 @@ genotypes, but begin one base too early.
 
 The cause is `$2 - 1` in `modules/reference/repeats.oxoflow`: with `-f bed`, pytrf 1.5.0 already counts from zero. Tested by hand on the files of this run:
 without the `- 1`, STRdust gives all four at the expected place in both samples. The stages `signal` and `inputs` follow as job 7024707, to find further faults.
-
-## 2026-12-25 — R9, `chromatin` again, running
-
-Commit `75a0892`, which corrects the test data, job 7024706: `first` and `inputs` with new data.
 
 ## 2026-12-25 — R9, `chromatin`, stage `inputs`: no further faults
 
