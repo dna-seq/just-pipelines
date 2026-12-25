@@ -17,3 +17,8 @@ its `check.py` reports no difference from the truth, for `first` and for `inputs
 | R6 | `pipelines/methylation/test/run.sh WORK first`, then `inputs` | RM3: first run, after R3 | |
 | R7 | `pipelines/chromatin/test/run.sh WORK first`, then `inputs` | RM3: first run, after R4 | |
 | R8 | R1 with `--profile haumea-requeue` at the end of the command | RM2, after R1 | a step that was requeued starts again cleanly |
+| R9 | R5, R6 and R7 again, with the commit "Fix the faults of the first runs" or later | RM3 | R6: both stages |
+| R10 | R1 again, stage `inputs`, same commit | RM3 | the MultiQC report has the rows `ready` and `unmarked`, and `ready.sv.vcf.gz` holds the sample `ready` |
+| R11 | `just-pipelines fetch` of the runs in RM14, one folder for the trio, one for the dogs, one for the cats, in jobs in `requeue` | RM14 | 100 GB, 198 GB and 198 GB; repeating the command continues. Fill in the sex in the sheets |
+| R12 | RM4 for `dna`: human, dog, cat | RM4 | |
+| R13 | `dna` on HG002 with `--profile haumea-requeue`, after R10, R11 and R12; then stop and report | RM5, RM14 | the variants against the truth set of Genome in a Bottle |

@@ -90,9 +90,22 @@ antonkulaga, 2026-12-25: the public genomes that just-dna-lite is tested with ar
 too. Align them again on our references (human GRCh38, dog ROS_Cfam_1.0, cat F.catus_Fca126_mat1.0), give the VCF and the gVCF of each, and
 tell the leads of just-dna-lite and just-dna-curation to test with them.
 
-1. Get the list of genomes from both leads: accession, species, which file holds the reads, licence. A genome published only as a VCF
-   cannot be aligned again.
-2. The `dna` test passes (R1), and the references with their indexes are built (RM4).
-3. One human first, best HG002, as its variants are known (RM5); then the rest; then one dog and one cat.
+Both leads answered. The files are FASTQ at EBI (`just-pipelines fetch`), in this order:
+
+| Genomes | Runs | Reference | Why |
+|---|---|---|---|
+| HG002, HG003 (male), HG004 (female): a son and his parents | SRR11321732, SRR11321731, SRR11321730 | GRCh38 | known variants; relatedness in just-dna-lite |
+| Dog E419 (female) | SRR34539791 | ROS_Cfam_1.0 | just-dna-lite has its old calls on CanFam3.1 |
+| Cat FcatDNA1 (male) | ERR14064517 | F.catus_Fca126_mat1.0 | its published calls are on this reference, so they check ours |
+| Dogs: a Dalmatian and three Collies (female, female, female, male) | SRR7120157, SRR5190660, SRR5190663, SRR5190662 | ROS_Cfam_1.0 | expected carriers of changes in the dog module |
+| Cats: a Russian Blue (sex unknown) and Toothless (female) | DRR488561, SRR31633376 | F.catus_Fca126_mat1.0 | expected difference in coat |
+
+Take the trio from this one series: in the archive several other libraries named after the father are filed under the mother.
+
+The 43 people of the Personal Genome Project are known only as VCF files on hg19. They can follow if their reads are found. The other people of
+Genome in a Bottle come after the trio.
+
+1. The tests pass (RM3), and the references with their indexes are built (RM4).
+2. HG002 first, against its known variants (RM5); then its parents, one dog and one cat; then the rest.
 
 DeepVariant is trained on humans, so the calls of dogs and cats have an unknown accuracy, and the files say so.
