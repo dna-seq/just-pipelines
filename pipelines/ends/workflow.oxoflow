@@ -1,0 +1,103 @@
+# CAGE, RAMPAGE, PRO-cap and other assays that read the 5' end of RNA, for any genome with genes.
+# `just-pipelines init` adds the containers, the samples and the genome.
+
+[workflow]
+name = "ends"
+version = "0.1.0"
+
+# Settings. Change them with `just-pipelines init --set NAME=VALUE`.
+[config]
+max_clip = 3   # leave out reads with more bases at their start that do not fit the genome
+
+[[rules]]
+name = "align"
+description = "Trim, align to genome and splice junctions, mark duplicates, sort, in one stream"
+input = { lanes = "lanes/{sample}.tsv" }
+output = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai", junctions = "qc/{sample}.SJ.out.tab", summary = "qc/{sample}.Log.final.out", duplicates = "qc/{sample}.duplicate-metrics.tsv" }
+log = "logs/{sample}.align.log"
+benchmark = "benchmarks/{sample}.align.json"
+env_group = "rna"
+shell = "bash scripts/ends_align.sh {meta.assay} {meta.trim1} {meta.trim2} {meta.umi} {meta.adapter1} {meta.adapter2} {sample} {input.lanes} {config.reference} {threads} {config.tmp} {output.cram} {output.junctions} qc/{sample} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 20
+memory = "48G"
+time_limit = "12h"
+
+[[rules]]
+name = "genes"
+description = "Places of ribosomal RNA"
+output = { genes = "qc/genes.tsv", transcripts = "qc/transcripts.tsv", rrna = "qc/rrna.bed" }
+log = "logs/genes.log"
+env_group = "tools"
+shell = "python3 scripts/rna_genes.py {config.reference}/genes.gtf {output.genes} {output.transcripts} {output.rrna} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 4
+memory = "16G"
+time_limit = "1h"
+
+[[rules]]
+name = "ends"
+description = "RNAs that start on every base, per strand, for reads with one place and with several"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai", rrna = "qc/rrna.bed" }
+output = { depth = "coverage/{sample}.tsv.gz", tracks = "coverage/{sample}.tracks.tsv", counts = "qc/{sample}.ends.tsv" }
+log = "logs/{sample}.ends.log"
+benchmark = "benchmarks/{sample}.ends.json"
+env_group = "rna"
+shell = "bash scripts/ends_tracks.sh {sample} {input.cram} {config.reference} {meta.assay} {meta.start_read} {meta.umi} {config.max_clip} {input.rrna} {threads} {config.tmp} {output.depth} {output.tracks} {output.counts} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 4
+memory = "16G"
+time_limit = "6h"
+
+[[rules]]
+name = "bigwig"
+description = "The counts as bigWig files"
+input = { depth = "coverage/{sample}.tsv.gz", tracks = "coverage/{sample}.tracks.tsv" }
+output = { finished = "qc/{sample}.tracks.tsv" }
+log = "logs/{sample}.bigwig.log"
+env_group = "chromatin"
+shell = "mkdir -p results/coverage && bash scripts/rna_bigwig.sh {sample} {input.depth} {input.tracks} {config.reference}/contigs.tsv {threads} {config.tmp} results/coverage {output.finished} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 4
+memory = "8G"
+time_limit = "4h"
+
+[[rules]]
+name = "tracks"
+description = "Table of all tracks, and the names of the contigs at UCSC"
+target = true
+input = ["results/samples.tsv"]
+expand_inputs = [{ pattern = "qc/{sample}.tracks.tsv", variables = { sample = "config.sample_names" } }]
+output = { tracks = "results/coverage/tracks.tsv", names = "results/coverage/ucsc_names.tsv" }
+log = "logs/tracks.log"
+env_group = "chromatin"
+shell = "python3 scripts/tracks_table.py genome.toml {config.reference} {output.tracks} {output.names} {input} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 1
+memory = "4G"
+time_limit = "1h"
+
+[[rules]]
+name = "report"
+description = "Table of the important numbers, and one quality report for all samples (MultiQC)"
+target = true
+input = []
+expand_inputs = [{ pattern = "qc/{sample}.ends.tsv", variables = { sample = "config.sample_names" } }]
+output = { report = "results/quality_report.html", numbers = "results/quality.tsv" }
+log = "logs/report.log"
+env_group = "tools"
+shell = """
+{ python3 scripts/ends_numbers.py {config.reference}/genes.gtf {output.numbers} qc/ends_numbers_mqc.tsv {config.sample_names}
+multiqc --force --no-version-check --filename quality_report --outdir results qc
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 4
+memory = "16G"
+time_limit = "1h"

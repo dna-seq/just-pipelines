@@ -1,0 +1,126 @@
+"""Count at every base how many RNAs start there, from alignments in the order of the genome.
+
+samtools view FILE | count_ends.py SAMPLE REFERENCE_FA OUTDIR [--cap-g] [--umi] [--max-clip 3]
+
+Reads SAM lines without a header: only the read that begins at the 5' end of the RNA, so its strand is that of the RNA.
+Writes OUTDIR/SAMPLE.{unique,multi}.{plus,minus}.bw.tsv, the lines of a bedGraph, and OUTDIR/SAMPLE.counts.tsv.
+
+The start is the first base of the read, also if the aligner left it out (soft clip) because it differs from the genome.
+More than MAX_CLIP such bases mean that nobody knows where the RNA began: the read is not counted.
+
+--cap-g  Reverse transcription adds a G opposite the cap. If the first base of the read is a G and the genome has
+         another base there, the RNA starts one base later. If the genome has a G there as well, nothing can be seen,
+         and the start stays.
+--umi    The last part of the read name, after ":", is a random barcode. Reads with the same one, the same start
+         and the same end of the fragment are copies and count once.
+"""
+
+import argparse
+import re
+import sys
+from collections import Counter
+from collections.abc import Iterable, Iterator
+from pathlib import Path
+
+CIGAR = re.compile(r"(\d+)([MIDNSHP=X])")
+TRACKS = [f"{place}.{strand}" for place in ("unique", "multi") for strand in ("plus", "minus")]
+SECONDARY, REVERSE, PAIRED = 0x100, 0x10, 0x1
+
+
+class Genome:
+    """One contig in memory at a time, found with the index of samtools."""
+
+    def __init__(self, path: Path) -> None:
+        self.file = path.open("rb")
+        lines = (line.split("\t") for line in Path(f"{path}.fai").read_text().splitlines())
+        self.index = {name: tuple(map(int, numbers)) for name, *numbers in lines}
+
+    def contig(self, name: str) -> bytes:
+        size, start, bases, width = self.index[name]
+        self.file.seek(start)
+        text = self.file.read(size + (size // bases + 1) * (width - bases))
+        return text.replace(b"\n", b"").replace(b"\r", b"")[:size].upper()
+
+
+def first_base(position: int, cigar: str, reverse: bool) -> tuple[int, int]:
+    """0-based place of the first base of the read on the genome, clipped or not, and how many bases are clipped."""
+    parts = CIGAR.findall(cigar)
+    if not reverse:
+        clipped = int(parts[0][0]) if parts[0][1] == "S" else 0
+        return position - 1 - clipped, clipped
+    clipped = int(parts[-1][0]) if parts[-1][1] == "S" else 0
+    covered = sum(int(size) for size, kind in parts if kind in "MDN=X")
+    return position - 1 + covered - 1 + clipped, clipped
+
+
+def count(
+    lines: Iterable[str], genome: Genome, cap_g: bool, umi: bool, max_clip: int, numbers: Counter[str]
+) -> Iterator[tuple[str, dict[str, Counter[int]]]]:
+    """The starts of one contig after the other. `numbers` gets the sums, each read once."""
+    contig, sequence = "", b""
+    tracks: dict[str, Counter[int]] = {}
+    seen: set[tuple] = set()
+    for line in lines:
+        name, flag_text, here, position, _, cigar, _, _, length, bases, _, *tags = line.rstrip("\n").split(
+            "\t"
+        )
+        if here != contig:
+            if contig:
+                yield contig, tracks
+            contig, sequence, seen = here, genome.contig(here), set()
+            tracks = {track: Counter() for track in TRACKS}
+        flag = int(flag_text)
+        reverse, once = bool(flag & REVERSE), not flag & SECONDARY
+        at, clipped = first_base(int(position), cigar, reverse)
+        numbers["reads"] += once
+        if clipped > max_clip or not 0 <= at < len(sequence):
+            numbers["unclear"] += once
+            continue
+        if cap_g and clipped:
+            # A first base that fits is never clipped alone, so only clipped reads can have a G too many.
+            read, wanted = (bases[-1], b"C") if reverse else (bases[0], b"G")
+            if read == wanted.decode() and sequence[at : at + 1] != wanted:
+                at += -1 if reverse else 1
+                numbers["cap_g"] += once
+        if umi:
+            key = (at, reverse, length if flag & PAIRED else "", name.rpartition(":")[2])
+            if key in seen:
+                numbers["copies"] += once
+                continue
+            seen.add(key)
+        hits = next(tag for tag in tags if tag.startswith("NH:i:"))
+        place = "unique" if hits == "NH:i:1" else "multi"
+        numbers["counted"] += once
+        numbers[f"counted_{place}"] += once
+        tracks[f"{place}.{'minus' if reverse else 'plus'}"][at] += 1
+    if contig:
+        yield contig, tracks
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("sample")
+    parser.add_argument("reference", type=Path)
+    parser.add_argument("outdir", type=Path)
+    parser.add_argument("--cap-g", action="store_true")
+    parser.add_argument("--umi", action="store_true")
+    parser.add_argument("--max-clip", type=int, default=3)
+    args = parser.parse_args()
+
+    names = ("reads", "unclear", "cap_g", "copies", "counted", "counted_unique", "counted_multi")
+    numbers = Counter(dict.fromkeys(names, 0))
+    files = {track: (args.outdir / f"{args.sample}.{track}.bw.tsv").open("w") for track in TRACKS}
+    found = count(sys.stdin, Genome(args.reference), args.cap_g, args.umi, args.max_clip, numbers)
+    for contig, tracks in found:
+        for track, starts in tracks.items():
+            files[track].writelines(f"{contig}\t{at}\t{at + 1}\t{starts[at]}\n" for at in sorted(starts))
+    for file in files.values():
+        file.close()
+    lines = [f"{name}\t{number}\n" for name, number in numbers.items()]
+    (args.outdir / f"{args.sample}.counts.tsv").write_text("".join(lines))
+
+
+if __name__ == "__main__":
+    main()

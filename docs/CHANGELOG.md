@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- New pipeline `ends` for CAGE, RAMPAGE and PRO-cap: raw counts of RNA starts on their exact base, per strand, for reads with one place and with several. Passed on simulated data; two real PRO-cap libraries agree with ENCODE's tracks. The scripts it shares with `rna` moved to `modules/scripts/`, and `scripts/compare_ends.py` makes the comparison.
+
 - `dna` takes single reads, from FASTQ, BAM or CRAM: small variants, mitochondria, copies of X and Y. Structural variants need pairs and are not called; the report says so.
   `dna` and `chromatin` refuse a sample with both paired and single reads, and a file of interleaved pairs given as single reads. The coverage in the
   report of `methylation` was 0 for single reads; it is counted now.

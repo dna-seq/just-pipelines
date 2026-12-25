@@ -1,0 +1,39 @@
+name = "ends"
+title = "CAGE, RAMPAGE and PRO-cap to raw counts of RNA starts on every base"
+inputs = ["paired", "single", "alignment"]
+reuse_alignment = false
+needs = ["annotation"]
+indexes = ["rustar"]
+modules = []
+
+[containers]
+tools = { build = "tools", version = "0.1.0" }
+rna = { build = "rna", version = "0.1.0" }
+chromatin = { build = "chromatin", version = "0.1.0" }  # bigtools and polars, for the tracks
+
+[columns.assay]
+description = "cage, rampage or procap"
+required = true
+choices = ["cage", "rampage", "procap"]
+
+[columns.start_read]
+description = "the read that begins at the 5' end of the RNA; auto: read 2 of paired PRO-cap, read 1 of all others"
+choices = ["auto", "read1", "read2"]
+default = "auto"
+
+[columns.trim1]
+description = "bases of the library, not of the RNA, at the start of read 1, for example a barcode; auto: 6 for rampage, else 0"
+default = "auto"
+
+[columns.trim2]
+description = "the same for read 2; auto: 15 for rampage, else 0"
+default = "auto"
+
+[columns.umi]
+description = "a random barcode (UMI) at the start of a read, as READ-LENGTH, for example read2-6"
+
+[columns.adapter1]
+description = "adapter that read 1 runs into; found from the reads if left out"
+
+[columns.adapter2]
+description = "the same for read 2"
