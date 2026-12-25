@@ -9,6 +9,7 @@ Kept by the runner. As of 2026-12-25 23:58 CET, the clock of the scheduler.
 | Simulated test of `contacts` | 7030507 | at `d42a37a`, after the runs above |
 | UK genomes | 7034266 to 7034285 | `dna` on the other ten, one after another in two lines, five on `compute` and five on `test`; the first on `test` runs since 23:00 |
 | Fast mode of DeepVariant 1.10 | 7034633 | the whole genome of the challenge run, with one small graphics card; chromosome 20 gave the same calls as the default mode |
+| Why `dna` is behind Google's older entry | 7034938, 7034939 | the challenge reads aligned without our trimming, chromosome 20 |
 
 ## Done
 
