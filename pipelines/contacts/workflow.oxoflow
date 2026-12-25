@@ -9,9 +9,11 @@ version = "0.1.0"
 # Settings. Change them with `just-pipelines init --set NAME=VALUE`.
 [config]
 min_mapq = 30     # leave out reads that fit almost as well somewhere else
-hic = "no"        # yes: also write the maps in the format of Juicer, .hic. This takes longer than all the rest of the maps
+hic = "yes"       # no: do not write the maps in the format of Juicer, .hic, as well
 # Bin sizes of the maps. All must be multiples of the smallest.
 resolutions = "1000,2000,5000,10000,25000,50000,100000,250000,500000,1000000,2500000"
+# The same for the .hic file. Every further size costs time, those below 5000 most of all.
+hic_resolutions = "5000,10000,25000,100000,250000,1000000"
 
 [[rules]]
 name = "align_contacts"
@@ -62,15 +64,15 @@ time_limit = "24h"
 
 [[rules]]
 name = "juicer_map"
-description = "The same map in the format of Juicer"
+description = "The map between chromosomes in the format of Juicer"
 target = true
 when = "config.hic == 'yes'"
-input = { map = "results/maps/{sample}.mcool" }
+input = { pairs = "results/pairs/{sample}.pairs.gz" }
 output = { hic = "results/maps/{sample}.hic" }
 log = "logs/{sample}.juicer_map.log"
 benchmark = "benchmarks/{sample}.juicer_map.json"
 env_group = "contacts"
-shell = "bash scripts/juicer_map.sh {input.map} {config.assembly} {threads} {config.tmp} {output.hic} 2>&1 | tee {log}"
+shell = "bash scripts/juicer_map.sh {input.pairs} genome.toml {config.reference} {config.assembly} {config.hic_resolutions} {threads} {config.tmp} {output.hic} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 16

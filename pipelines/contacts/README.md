@@ -41,7 +41,7 @@ tested. Not for Pore-C (long reads), ChIA-PET with linkers, or capture methods t
 |---|---|
 | `results/pairs/SAMPLE.pairs.gz` | One line per contact, in the [.pairs format](https://github.com/4dn-dcic/pairix/blob/master/pairs_format_specification.md) of 4DN; `.px2` is the index of pairix |
 | `results/maps/SAMPLE.mcool` | Map at all bin sizes, for cooler, cooltools, HiGlass |
-| `results/maps/SAMPLE.hic` | The same map for Juicebox and Juicer, only with `--set hic=yes` |
+| `results/maps/SAMPLE.hic` | The map between chromosomes for Juicebox and Juicer, format version 9, with [fewer bin sizes](#the-hic-file). `--set hic=no` leaves it out |
 | `results/quality.tsv` | One line per sample, explained [below](#quality) |
 | `results/decay.tsv` | How often two bases touch, by their distance: the P(s) curve |
 | `results/quality_report.html` | All of this as plots, with the trimming |
@@ -56,6 +56,12 @@ tested. Not for Pore-C (long reads), ChIA-PET with linkers, or capture methods t
 - Chromosomes have the names of our reference, `1` and not `chr1`.
 
 Bin sizes: 1, 2, 5, 10, 25, 50, 100, 250 and 500 kb, 1 and 2.5 Mb. Change them with `--set resolutions=5000,10000`; all must be multiples of the smallest.
+
+### The .hic file
+
+- **Bin sizes:** 5, 10, 25, 100 and 250 kb, 1 Mb. Change them with `--set hic_resolutions=5000,100000`; all must be multiples of the smallest.
+- **Without unplaced sequences**, only the numbered chromosomes, X and Y. Between these the counts are the same as in `.mcool`. In our human library 0.06 % of the contacts had an end on an unplaced sequence.
+- **The weights** (`ICE`) are worked out without the unplaced sequences, so they can differ a little from those in `.mcool`.
 
 ### Quality
 
@@ -91,7 +97,8 @@ Bin sizes: 1, 2, 5, 10, 25, 50, 100, 250 and 500 kb, 1 and 2.5 Mb. Change them w
 - **The enzyme is only a filter.** The aligner finds the junctions by itself, so the enzyme is not needed to cut the reads. It only serves to remove pairs
   within one piece, which were never ligated or are circles. They are at most a few kb apart. Without `enzyme` they stay in, near the diagonal.
 - **Raw counts and weights, never balanced counts**, so that users can choose their own scale.
-- **No `.hic` by default.** Writing it takes longer than everything else after the alignment. All tools of the cooler family read `.mcool`.
+- **A smaller `.hic`.** hictk writes the index of the whole file again after each pair of sequences and each bin size. The 170 unplaced sequences of the human reference
+  make 2,174 pairs out of 300, and with all of them and 11 bin sizes it was stopped unfinished after 65 minutes. Without them it takes [38 minutes with 11 bin sizes and 8 with our six](../../docs/VALIDATION.md#contacts-results-on-hi-c-of-gm12878).
 - **5 kb and 100 kb** are among the bin sizes because our models of DNA learn from maps at these two.
 
 ### Tools and why
@@ -123,7 +130,7 @@ ligated, circles, mitochondria, a decoy, and contacts next to a repeat. `test/ch
 - **Contacts:** none at a wrong place, none counted twice, 0.01 % missed. In a quarter to a third of them a junction inside a read had to be resolved.
 - **Numbers:** the shares of duplicates, of pairs within one piece, within and between chromosomes and above 1 and 20 kb agree with the truth to 0.1 percentage points.
 - **Maps:** the counts per pair of 10 kb bins differ from the simulated ones by 0.01 %. The contacts fall with the distance to the power of -1.11 (simulated: -1.1), the
-  boundary lies in its bin, the loop stands out, and the balanced rows have equal sums. `.hic` holds the same counts as `.mcool`.
+  boundary lies in its bin, the loop stands out, and the balanced rows have equal sums. `.hic` holds the same counts as `.mcool`, has version 9 in its header, and leaves out a sequence that the genome profile does not call a chromosome.
 - **Inputs:** the same reads from a CRAM and a BAM file give the same contacts.
 - **Decoy:** no result names it.
 - **Counter-checks** (`run.sh WORK_DIR broken`): the comparison fails, as it must, if the reads are aligned as ordinary pairs (265 contacts at the wrong copy of
@@ -132,8 +139,8 @@ ligated, circles, mitochondria, a decoy, and contacts next to a repeat. `test/ch
   (parsing, sorting, removing duplicates).
 
 On **real data**, one public Hi-C library of 99 million read pairs, the map agrees with the one that 4DN made from the same reads: a correlation of 0.98 at 1 Mb after
-dividing by the average at each distance, and the same slope of the P(s) curve. See [the numbers](../../docs/VALIDATION.md#contacts-results-on-hi-c-of-gm12878).
+dividing by the average at each distance, and the same slope of the P(s) curve. Its `.hic` file holds the same counts between chromosomes as `.mcool` at 5 and 100 kb. See [the numbers](../../docs/VALIDATION.md#contacts-results-on-hi-c-of-gm12878).
 
-Not tested: Micro-C on real data; the `.hic` file on a whole human map; all enzymes but DpnII on simulated data; species other than human; more than 100 million read pairs, and
+Not tested: Micro-C on real data; all enzymes but DpnII on simulated data; species other than human; more than 100 million read pairs, and
 the memory they need; the relatives named above; bin sizes below 1 kb; the maps in Juicebox and HiGlass. Balancing is compared with equal sums of rows and read
 with cooler, not compared with the weights of another program.

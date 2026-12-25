@@ -40,10 +40,20 @@ if [[ $stage == first ]]; then
     "${jp[@]}" reference "$genome" contacts --dir "$work/references"
     sed 's/DpnII/DpnIII/' "$data/first.tsv" > "$data/wrong.tsv"
     if init "$work/wrong" "$data/wrong.tsv"; then echo "init accepted an unknown enzyme"; exit 1; fi
-    init "$work/first" "$data/first.tsv" --set hic=yes
+    init "$work/first" "$data/first.tsv"
     "${jp[@]}" run "$work/first" "$@"
     compare "$work/first"
-    [[ -f $work/first/results/maps/hic.hic && -f $work/first/results/maps/microc.hic ]]
+    for map in hic microc; do  # the file begins with HIC, a zero byte and the version of the format
+        version=$(od -An -j4 -N4 -t d4 "$work/first/results/maps/$map.hic" | tr -d ' ')
+        [[ $version == 8 || $version == 9 ]] || { echo "$map.hic has version $version"; exit 1; }
+    done
+    # With a profile that takes only 1, X and Y for chromosomes, 2 counts as unplaced: no .hic file may have it.
+    sed "s/^autosome_pattern.*/autosome_pattern = '^1$'/" "$work/first/genome.toml" > "$data/without_2.toml"
+    contacts bash "$work/first/scripts/juicer_map.sh" "$work/first/results/pairs/hic.pairs.gz" "$data/without_2.toml" \
+        "$work/references/synthetic" synthetic 10000,100000 4 "$work/first/maps_as_text/tmp" "$work/first/maps_as_text/without_2.hic"
+    contacts hictk dump --join --resolution 10000 "$work/first/maps_as_text/without_2.hic" | LC_ALL=C sort > "$data/without_2.tsv"
+    awk '$1 != "2" && $4 != "2"' "$work/first/maps_as_text/hic.raw.tsv" | LC_ALL=C sort | cmp - "$data/without_2.tsv"
+    echo "a sequence that is no chromosome stays out of the .hic file, the other counts are the same"
     # The index finds the contacts of a region.
     pairs=$work/first/results/pairs/hic.pairs.gz
     found=$(contacts pairix "$pairs" '1:1-400000|2:1-400000' | wc -l)
@@ -57,7 +67,7 @@ elif [[ $stage == inputs ]]; then
         printf 'hic\tDpnII\t%s\n' "$work/first/aligned/hic.cram"
         printf 'microc\t\tmicroc.bam\n'
     } > "$data/inputs.tsv"
-    init "$work/inputs" "$data/inputs.tsv"
+    init "$work/inputs" "$data/inputs.tsv" --set hic=no
     [[ $(cut -f2 "$work/inputs/samples.tsv" | sort | uniq -c | awk '$2 == "realign" { print $1 }') == 2 ]]
     "${jp[@]}" run "$work/inputs" "$@"
     compare "$work/inputs"

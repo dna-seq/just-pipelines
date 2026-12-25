@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `contacts` writes a `.hic` file by default again (`--set hic=no` turns it off): between chromosomes only and with six bin sizes (`hic_resolutions`), which takes 8 minutes instead of more than an hour on a human library of 99 million read pairs.
+
 - `chromatin`: the raw track of DNase-seq (`SAMPLE.raw.bw`) now counts duplicates, as ENCODE's signal does; `SAMPLE.raw.once.bw` is the track as it was before. ATAC-seq and DNase-seq also get `SAMPLE.raw.smoothed.bw`, in which
   each cut counts on the 150 bases around it (`cut_window`). `scripts/compare_cuts.py` compares the numbers of reads at each base as well.
 

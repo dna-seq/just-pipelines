@@ -375,7 +375,20 @@ We compare with the peaks that the authors published for the same reads. They gi
 ## `contacts`: results on Hi-C of GM12878
 
 Pipeline at commit `a9343f3`, 2026-12-25, human reference from Ensembl 116. One public library of in situ Hi-C, cut with MboI (SRR1658606, 99 million read pairs of 101 bases).
-On 8 cores the alignment took 20 minutes, the contacts 6 and the map 8. The step for `.hic` files was still running after 55 minutes; the pipeline now makes them only on request.
+On 8 cores the alignment took 20 minutes, the contacts 6 and the map 8. The step for `.hic` files was still running after 65 minutes.
+
+**The `.hic` file** (2026-12-26, hictk 2.2.0, 8 cores, local disk). hictk writes the index of the file again after each pair of sequences and each bin size, so the number of pairs decides, not the disk:
+with all sequences each of these steps took 0.13 seconds on the shared disk of one computer and 0.24 on the local disk of another. Times are from the contacts to the finished file, without waiting for `.mcool`:
+
+| Sequences | Bin sizes | Minutes | Memory |
+|---|---|---|---|
+| All 193 | 11, from 1 kb | stopped after 29, with 7,190 matrices written | 1.9 GB |
+| 24 chromosomes | 11, from 1 kb | 38 | 1.9 GB |
+| 24 chromosomes | 9, from 5 kb | 11 | 1.7 GB |
+| 24 chromosomes | **6, the default** | **8** | 1.5 GB |
+| 24 chromosomes | 5, 10 and 100 kb | 6 | 1.3 GB |
+
+The file with 9 sizes holds the same counts between chromosomes as our `.mcool`: 53,348,567 contacts, equal in every pair of bins at 5 and at 100 kb. Its header says version 9. It was read with hictk, not with Juicer or Juicebox.
 
 **Compared with** the results of 4DN on GRCh38: its contacts of the same reads (4DNFIUVGBN25), which we binned with the same program, and its published map (4DNFIW9WZRGA),
 which also holds a second, poorer library of the same experiment. Of that map we read only the bins of 1 Mb and 250 kb.

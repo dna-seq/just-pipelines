@@ -2,6 +2,7 @@
 # From the contacts of one sample to its map: how many contacts lie in each pair of bins, at several bin sizes.
 #   contact_map.sh PAIRS_GZ ASSEMBLY RESOLUTIONS THREADS TMP MCOOL
 #
+# PAIRS_GZ can be - for standard input, then not compressed.
 # RESOLUTIONS are bin sizes, separated by commas; each must be a multiple of the smallest. The counts are raw. Beside
 # them each bin size has the weights of an iterative correction (ICE) over the whole genome: count x weight of one bin x
 # weight of the other.
