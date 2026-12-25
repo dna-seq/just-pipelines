@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 22:48 CET that day.
+First seated 2026-12-25. State as of 22:50 CET that day.
 
 ## Running or pending
 
@@ -47,7 +47,9 @@ First seated 2026-12-25. State as of 22:48 CET that day.
 - An image is built in the checkout `.worktrees/run-images`, then copied to `containers/`.
 - A test takes 2 to 9 minutes and at most 12 GB. A DeepVariant container takes about 3 minutes to start the first time on a node.
 - To give a waiting job fewer cores: `scontrol update JobId=ID NumCPUs=32 MinCPUsNode=32 CPUsPerTask=32`. Without the last one it still waits for the old number.
-- DeepVariant needs about 25 minutes for each of nine parts, with 32 cores as with 40. All of `dna` takes about 5 hours for a genome.
+- `dna` at a depth of 31 with 32 cores takes 3 h 37 min: alignment 33 min, DeepVariant 160 min in nine parts (candidates 122, network 32, writing 6), the rest 24. The candidates
+  keep 28 of 32 cores busy, so no setting is wrong. At a depth of 45 it takes about 5 hours. Anton asked why it is slow on 25 December, 22:50, and has this answer (topic runs).
+- `scripts/validate_variants.py` needs 64 GB for a whole genome and uses two cores on average: 5 cores are enough, 16 to 25 minutes.
 - `requeue` has a default limit of 14 days, which keeps small jobs out of the gaps: set a limit from the steps' own values.
 
 ## Kept
