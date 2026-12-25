@@ -42,7 +42,7 @@ here on purpose.
 | [`rna`](pipelines/rna) | RNA-seq: FASTQ, BAM, CRAM | Gene and transcript counts, junctions, coverage tracks | works on simulated data; one real data set checked |
 | [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | works on simulated data; one real sample checked |
 | [`chromatin`](pipelines/chromatin) | ATAC-seq, ChIP-seq, CUT&RUN, CUT&Tag | Peaks, coverage tracks, counts | works on simulated data; one real data set checked |
-| [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data |
+| [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data; small variants measured on one chromosome, a fault at high depth |
 
 `just-pipelines list` shows them with their settings.
 
@@ -176,12 +176,14 @@ In the terminal by default. `just-pipelines ui` shows the same run in the web pa
 
 ## What is tested
 
-**On real data,** four pipelines have been [measured](docs/VALIDATION.md) on human samples so far:
+**On real data,** all five pipelines have been [measured](docs/VALIDATION.md) on human samples, each on one data set:
 
 - `dna` on HG002 against Genome in a Bottle: F1 of 0.997 for single-base variants and 0.998 for insertions and deletions, in the trusted regions of chromosomes 1 to 22;
 - `methylation` agrees with Bismark on one EM-seq sample, with a correlation of 0.994 over 16.8 million CpGs;
 - `rna` found the known mixtures of two samples again, and 97 % of the genes that PCR sees changed twofold between them change in the same direction;
 - `chromatin` found 84 % of the peaks in ENCODE's strict set for ATAC-seq of one cell line, and ENCODE has 92 % of ours.
+- `nanopore` on chromosome 20 of HG002: F1 of 0.9995 for single-base variants at a depth of 48, but only 0.984 at 97, where DeepVariant leaves true variants
+  without a call. Until the limit that we are building is in, give it at most about 55x. Insertions and deletions reach 0.93.
 
 On simulated data, where we know the truth because we made it:
 
@@ -200,7 +202,7 @@ The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondria
 [docs/VALIDATION.md](docs/VALIDATION.md) collects the measurements on real data. [What to do next](docs/ROADMAP.md) is a list of its own. Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
 
 - variants of dogs and cats, structural variants, and variants on X, Y and in mitochondria of real samples;
-- `nanopore`, ChIP-seq, CUT&RUN and CUT&Tag on real data;
+- ChIP-seq, CUT&RUN and CUT&Tag on real data; `nanopore` beyond the small variants of one chromosome;
 - the border between X and Y (PAR) of the dog, which is provisional. The one of the cat is missing: X of male cats is called with two copies;
 - small variants in dogs and cats: DeepVariant is trained on humans;
 - Docker and Podman as the engine that runs the steps, ARM processors, macOS and Windows.

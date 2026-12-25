@@ -156,7 +156,9 @@ D12. Their training tracks come from files that ENCODE, FANTOM5 and GTEx process
   ChIP: a plain ratio to the input mirrored the control. Reads with several places matter less.
 - **Output they need:** bigWig per base with raw counts, the library size as a number beside it, one file per strand, unique and multi-placed reads apart, treatment
   and control as two files, the names of UCSC or a map, and the annotation of the sample beside every track. Being built for `rna` and `chromatin`.
-- **Assays to add, in their order:** stranded RNA-seq coverage, 5' end assays (CAGE, PRO-cap), DNase-seq; later eCLIP and STARR-seq. Also alignment straight to T2T-CHM13.
+- **Their kinds of data, and where we stand (2026-12-25):** RNA-seq signal, splice junctions, ATAC-seq, ChIP-seq and methylation are covered; the raw tracks of
+  `rna` and `chromatin` are on `main`. Being built: DNase-seq in `chromatin`, and a new pipeline for 5' end assays (CAGE, RAMPAGE, PRO-cap). Not started: eCLIP,
+  STARR-seq, Hi-C contacts, and runs aligned straight to T2T-CHM13. Free columns of the sample sheet (tissue, treatment, age) do not reach `tracks.tsv` yet.
 - **Pilot:** GM12878 ATAC-seq (ENCSR637XSC), one stranded polyA RNA-seq of their list, CTCF and H3K4me3 with inputs in K562, GM12878 and HepG2, K562 DNase-seq
   (ENCSR828ZUY), K562 PRO-cap (ENCSR114HGS).
 - **Judging without training:** a redone track against the published one, per channel; then an existing frozen model scored against both on chromosomes 8 and 9.
@@ -168,3 +170,19 @@ D12. Their training tracks come from files that ENCODE, FANTOM5 and GTEx process
 D10. Known so far: another path of the same image counts as a changed rule and repeats finished steps (limits of time and memory do not, as we first thought); `{config.x}` in a `when` condition is always true;
 `{config.x}` is not replaced in `[env_groups]`; the web page adds up the threads of all steps and refuses our `dna` run. Filed on 2026-12-25 with small examples as
 issues 1717 to 1720 of Traitome/oxo-flow. Next: follow their answers, and offer a pull request where a fix is small.
+
+## RM23 — new code on an old run folder
+
+**State:** unattended · **Owner:** lead
+
+Found by the retrospective of 2026-12-25 and confirmed with a tiny workflow: oxo-flow does not see a changed script, so `init` with corrected code on a finished
+run folder keeps the old results without a word. `init` should say which scripts changed since the finished steps ran, and which steps they belong to. The
+same for an index: a `.done` mark should carry the version of its recipe. Also: `fetch` overwrites a sample sheet that the user filled in; the downloader of
+references still gives up after five broken connections; pytest and ruff do not run on GitHub.
+
+## RM24 — tandem repeats of `nanopore` take too long
+
+**State:** unattended · **Owner:** lead
+
+64 minutes for the reads of one chromosome, because the step goes over all 382,000 repeats of the genome. Measure a whole genome, then split by chromosome
+or leave out repeats without reads.

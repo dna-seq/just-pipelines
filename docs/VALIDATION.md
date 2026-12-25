@@ -11,7 +11,7 @@ A number goes in here only with the sample, the commit of the pipeline and the w
 | `rna` | passed | finds known mixtures again; agrees with PCR on differences between samples, see below |
 | `methylation` | passed | agrees with Bismark on one human EM-seq sample, see below |
 | `chromatin` | passed | ATAC-seq agrees with the peaks of ENCODE, see below; ChIP-seq not measured yet |
-| `nanopore` | passed | not measured yet |
+| `nanopore` | passed | HG002, chromosome 20: F1 of 0.984 for single bases at 97x, 0.9995 at 48x; 0.92 to 0.93 for insertions and deletions, see below |
 
 ## `dna`: small variants
 
@@ -71,9 +71,25 @@ large differences would show a fault.
 
 We compare the level at CpGs with at least 10 reads in both. The other counts are no truth either: agreement shows that two methods see the same.
 
-## `nanopore`
+## `nanopore`: HG002, chromosome 20
 
-To be measured: HG002 against the same truth as above, and against the truth set for structural variants.
+**Reads:** two public flow cells of HG002 from Oxford Nanopore (R10.4.1, basecalled with the model sup 5.0.0), only the reads that the makers had placed on
+chromosome 20, 97x together. Pipeline at commit `6f984ab`, 2026-12-25. **Truth:** as for `dna`, chromosome 20.
+
+| Reads given to DeepVariant | Variants | In the truth | Missed | False | F1 |
+|---|---|---|---|---|---|
+| All, 97x | Single bases | 71,333 | 2,138 | 67 | 0.9843 |
+| A random half, 48x | Single bases | 71,333 | 29 | 49 | 0.9995 |
+| All, 97x | Insertions and deletions | 11,256 | 1,176 | 506 | 0.9236 |
+| A random half, 48x | Insertions and deletions | 11,256 | 1,003 | 648 | 0.9262 |
+
+- **A fault that this run found:** at 97x DeepVariant leaves 3 % of the true single-base variants without a call, although about half of the reads show them.
+  On 2 Mb the loss began between 57x and 66x. The row with half of the reads was called with DeepVariant alone, outside the pipeline. A limit of the depth
+  for this step is being built; until it is on `main`, give the pipeline at most about 55x.
+- **Insertions and deletions** are far behind short reads (0.998). Most of the missed ones are 1 to 5 bases long, the known weakness of these reads.
+- **Tandem repeats:** 8,831 of 8,860 on chromosome 20 got a genotype; their lengths were not compared with a truth. The step took 64 minutes, as it goes
+  over the repeats of the whole genome.
+- **Not measured:** structural variants against their truth set, phasing, methylation, a whole genome, PacBio HiFi, other chemistries, raw signal.
 
 ## `rna`: samples chosen
 
