@@ -5,6 +5,7 @@ raw_tracks.py SAMPLE ASSAY CONTIGS THREADS WORK_DIR BIGWIG DESCRIPTION
     ATAC-seq, DNase    cuts: both ends of a pair, the first base of a single read
     everything else    fragments that cover the base, controls included. Single reads are made as long as the
                        fragments; those of a control as long as those of the samples it belongs to.
+                       For STARR-seq: fragments among the RNA; those among the DNA are the track of its control.
 
 Reads samples.tsv, fragments/SAMPLE.bed.gz, and qc/NAME.reads.tsv and qc/NAME.signal.json.
 """

@@ -20,7 +20,7 @@ from just_pipelines.pipelines import (
     default_settings,
 )
 from just_pipelines.routing import Decision, Route, route_alignment
-from just_pipelines.samples import Row, SheetError, read_sheet
+from just_pipelines.samples import FILES, Row, SheetError, read_sheet
 
 REGISTRY = "ghcr.io/dna-seq/just-pipelines-"
 ENGINES = ("apptainer", "docker")
@@ -253,6 +253,24 @@ def _lanes(rows: list[Row], reference_fasta: Path) -> str:
     return "".join(lines)
 
 
+def _sheet_of_results(samples: dict[str, list[Row]], pipeline: Pipeline) -> str:
+    """The sample sheet as a part of the results: one line per sample, with all columns and the names of its files.
+
+    Without folders, because results are passed on. The notes are only here and not in the samples.tsv that
+    oxo-flow reads, so that free text cannot get into a command.
+    """
+    rows = [row for lanes in samples.values() for row in lanes]
+    files = [name for name in FILES if any(getattr(row, name) for row in rows)]
+    lines = [["sample", "sex", *pipeline.columns, *rows[0].notes, *files]]
+    for name, lanes in samples.items():
+        first = lanes[0]
+        named = [",".join(p.name for row in lanes if (p := getattr(row, kind))) or "-" for kind in files]
+        lines.append(
+            [name, first.sex, *(first.extra[c] for c in pipeline.columns), *first.notes.values(), *named]
+        )
+    return "".join("\t".join(line) + "\n" for line in lines)
+
+
 def init_run(
     pipeline: Pipeline,
     genome: Genome,
@@ -289,6 +307,8 @@ def init_run(
         extra = [first.extra[column] for column in pipeline.columns]
         table.append("\t".join([name, decision.route, first.sex, *extra, decision.reason]) + "\n")
     (run_dir / "samples.tsv").write_text("".join(table))
+    (run_dir / "results").mkdir(exist_ok=True)
+    (run_dir / "results" / "samples.tsv").write_text(_sheet_of_results(samples, pipeline), encoding="utf-8")
     (run_dir / "groups.tsv").write_text(f"name\tsamples\nall\t{','.join(samples)}\n")
 
     folders = {str(f if f.is_dir() else f.parent) for rows in samples.values() for r in rows for f in r.files}

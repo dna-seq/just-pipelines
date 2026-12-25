@@ -1,4 +1,4 @@
-# ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN and CUT&Tag, for any genome with a profile.
+# ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN, CUT&Tag and STARR-seq, for any genome with a profile.
 # The alignment comes from modules/short_reads.oxoflow. From it one file of fragments is made per sample,
 # and every later step reads only that.
 
@@ -98,12 +98,12 @@ time_limit = "4h"
 name = "tracks"
 description = "Table of all coverage tracks, and the names of the contigs at UCSC"
 target = true
-input = []
+input = ["results/samples.tsv"]
 expand_inputs = [{ pattern = "qc/{sample}.tracks.tsv", variables = { sample = "config.sample_names" } }]
 output = { tracks = "results/coverage/tracks.tsv", names = "results/coverage/ucsc_names.tsv" }
 log = "logs/tracks.log"
 env_group = "chromatin"
-shell = "python3 scripts/tracks_table.py samples.tsv genome.toml {config.reference} {output.tracks} {output.names} {input} 2>&1 | tee {log}"
+shell = "python3 scripts/tracks_table.py genome.toml {config.reference} {output.tracks} {output.names} {input} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 1

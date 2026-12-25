@@ -24,6 +24,11 @@ from synthetic import (
 )
 
 READ, SPREAD, ERROR = 100, 40, 0.002
+NOTES = {
+    "reverse": "heat, 42 °C for 30 min",
+    "forward": "",
+    "single": "none (it's the control)",
+}  # free text in the sheet
 SIZES = {"1": 260_000, "2": 200_000, "X": 100_000, "Y": 30_000, "MT": 16_600}
 BACKGROUND, DUPLICATES = 0.03, 0.05
 
@@ -310,7 +315,7 @@ def main() -> None:
     write_annotation(args.outdir / "genes.gtf", genes)
     write_profile(args.outdir, annotation="genes.gtf")
 
-    rows = ["sample\treads1\treads2\n"]
+    rows = ["sample\treads1\treads2\tnote_treatment\n"]
     for sample, library, count in (
         ("reverse", "reverse", args.fragments),
         ("forward", "forward", args.fragments // 2),
@@ -340,7 +345,7 @@ def main() -> None:
             if sample == "single":
                 (args.outdir / second).unlink()
                 second = ""
-            rows.append(f"{sample}\t{prefix}_R1.fastq.gz\t{second}\n")
+            rows.append(f"{sample}\t{prefix}_R1.fastq.gz\t{second}\t{NOTES[sample]}\n")
     (args.outdir / "samples.tsv").write_text("".join(rows))
     known = sum(t.annotated for g in genes for t in g.transcripts)
     print(f"{len(genes)} genes, {known} annotated transcripts")

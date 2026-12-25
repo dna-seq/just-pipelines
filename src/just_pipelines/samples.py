@@ -11,6 +11,8 @@ A tab-separated table with a header. Every row gives one kind of input:
     reference  FASTA the CRAM was written with; needed only if it is not our reference
 
 A pipeline accepts some of these kinds and may add columns of its own (see its pipeline.toml).
+Columns whose name begins with note_ hold anything else worth knowing about a sample, such as note_treatment. No step
+uses them; they are written beside the results. Every other unknown column is refused, as it may be a typing mistake.
 Relative paths start at the folder of the sheet.
 """
 
@@ -25,6 +27,7 @@ from just_pipelines.pipelines import Pipeline
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 VALUE = re.compile(r"^[A-Za-z0-9_.+-]+$")
 FILES = ("reads1", "reads2", "alignment", "signal", "reference")
+NOTE = re.compile(r"^note_[A-Za-z0-9_]+$")
 
 
 class SheetError(ValueError):
@@ -42,6 +45,7 @@ class Row(BaseModel):
     signal: Path | None = None
     reference: Path | None = None
     extra: dict[str, str] = Field(default_factory=dict)
+    notes: dict[str, str] = Field(default_factory=dict)
 
     @field_validator("sample")
     @classmethod
@@ -96,7 +100,30 @@ def _extra_columns(cells: dict[str, str], pipeline: Pipeline) -> dict[str, str]:
         for other, values in column.not_with.items():
             if extra[name] != column.default and extra[other] in values:
                 raise SheetError(f"{name} {extra[name]!r} does not go with {other} {extra[other]!r}")
+        for other, values in column.needed_with.items():
+            if extra[name] == column.default and extra[other] in values:
+                raise SheetError(f"{other} {extra[other]!r} needs the column {name} ({column.description})")
     return extra
+
+
+def _notes(cells: dict[str, str], columns: list[str]) -> dict[str, str]:
+    """Take the note_ columns of the sheet out of `cells`. Free text, but it must fit into a plain table."""
+    notes = {}
+    for name in columns:
+        value = cells.pop(name, "-")
+        if '"' in value or not value.isprintable():
+            raise SheetError(f"{name} may not hold quotation marks or line breaks: {value!r}")
+        notes[name] = value
+    return notes
+
+
+def _columns(names: list[str], sheet: str) -> list[str]:
+    """Check the header; return its note_ columns."""
+    names = [name.strip() for name in names if name]
+    twice = sorted({name for name in names if names.count(name) > 1})
+    if twice:
+        raise SheetError(f"{sheet}: column {', '.join(twice)} is there more than once")
+    return [name for name in names if NOTE.match(name)]
 
 
 def _locate(row: Row, folder: Path) -> None:
@@ -119,13 +146,15 @@ def read_sheet(path: Path, pipeline: Pipeline) -> dict[str, list[Row]]:
     """Return the rows of each sample, in the order of the sheet."""
     samples: dict[str, list[Row]] = {}
     used: dict[Path, int] = {}
-    with path.open(newline="") as stream:
+    with path.open(newline="", encoding="utf-8") as stream:
         lines = [line for line in stream if line.strip() and not line.startswith("#")]
-    for number, raw in enumerate(csv.DictReader(lines, delimiter="\t"), start=1):
+    reader = csv.DictReader(lines, delimiter="\t")
+    noted = _columns(list(reader.fieldnames or []), path.name)
+    for number, raw in enumerate(reader, start=1):
         cells = {k.strip(): v.strip() for k, v in raw.items() if k and v and v.strip()}
         try:
-            extra = _extra_columns(cells, pipeline)
-            row = Row.model_validate(cells | {"extra": extra})
+            extra, notes = _extra_columns(cells, pipeline), _notes(cells, noted)
+            row = Row.model_validate(cells | {"extra": extra, "notes": notes})
             _locate(row, path.parent)
         except ValidationError as error:
             details = "; ".join(
@@ -149,9 +178,9 @@ def read_sheet(path: Path, pipeline: Pipeline) -> dict[str, list[Row]]:
     if not samples:
         raise SheetError(f"{path.name} names no samples")
     for name, rows in samples.items():
-        for what in ("sex", "extra"):
+        for what, called in (("sex", "sex"), ("extra", "their columns"), ("notes", "their notes")):
             if any(getattr(r, what) != getattr(rows[0], what) for r in rows):
-                raise SheetError(f"{name}: its rows differ in {'sex' if what == 'sex' else 'their columns'}")
+                raise SheetError(f"{name}: its rows differ in {called}")
         for column, details in pipeline.columns.items():
             other = rows[0].extra[column]
             if details.names_sample and other != details.default and (other not in samples or other == name):

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Run the chromatin pipeline on simulated ATAC-seq, DNase-seq, ChIP-seq and CUT&Tag samples and compare with the truth.
+# Run the chromatin pipeline on simulated ATAC-seq, DNase-seq, ChIP-seq, CUT&Tag and STARR-seq samples and compare with the truth.
 #   pipelines/chromatin/test/run.sh WORK_DIR [first|inputs] [options for just-pipelines run]
 #
-# first   twelve samples from FASTQ files, pairs and single reads
+# first   fifteen samples from FASTQ files, pairs and single reads
 # inputs  some of them again from BAM and CRAM files: alignments that are reused, and reads that are aligned
 #         again. Needs a finished `first`.
 set -euo pipefail
@@ -37,16 +37,26 @@ if [[ $stage == first ]]; then
     if "${jp[@]}" init chromatin "$work/wrong" --samples "$data/wrong.tsv" --genome "$genome" --references "$work/references"; then
         echo "init accepted a control of DNase-seq"; exit 1
     fi
+    # STARR-seq needs the DNA of its library.
+    sed 's/\tstarr_input\t/\t\t/' "$data/first.tsv" > "$data/wrong.tsv"
+    if "${jp[@]}" init chromatin "$work/wrong" --samples "$data/wrong.tsv" --genome "$genome" --references "$work/references"; then
+        echo "init accepted STARR-seq without its input"; exit 1
+    fi
     "${jp[@]}" init chromatin "$work/first" --samples "$data/first.tsv" --genome "$genome" --references "$work/references"
     "${jp[@]}" run "$work/first" "$@"
     mkdir -p "$work/first/coverage_test"
-    for pair in atac_1:atac.narrow dnase_1:dnase.narrow dnase_single:dnase.narrow tf_1:chip.TF.narrow; do
+    for pair in atac_1:atac.narrow dnase_1:dnase.narrow dnase_single:dnase.narrow tf_1:chip.TF.narrow starr_1:starr.narrow; do
         table=$work/first/coverage_test/${pair%%:*}
         awk -v OFS='\t' '{ print $1, $2, $3, $1 "_" $2 "_" $3 }' "$work/first/results/consensus/${pair#*:}.bed" > "$table.bed"
         apptainer exec --bind "$work" containers/chromatin.sif bigtools bigwigaverageoverbed \
             "$work/first/results/coverage/${pair%%:*}.bw" "$table.bed" "$table.tsv"
     done
     raw_tracks "$work/first"
+    # STARR-seq called without its input, as a counter-check.
+    mkdir -p "$work/first/coverage_test/tmp"
+    (cd "$work/first" && apptainer exec --bind "$work" "$OLDPWD/containers/chromatin.sif" python3 scripts/peaks.py \
+        starr_1 - starr narrow 0.01 "$work/references/synthetic/contigs.tsv" 4 coverage_test/tmp \
+        coverage_test/starr_without_input.narrowPeak coverage_test/tmp/table.xls coverage_test/tmp/signal.bw)
     uv run --quiet python pipelines/chromatin/test/check.py "$data" "$work/first"
     exit
 fi

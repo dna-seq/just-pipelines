@@ -1,7 +1,7 @@
-"""Make a tiny genome with genes, and reads of ATAC-seq, DNase-seq, ChIP-seq and CUT&Tag with peaks at known places.
+"""Make a tiny genome with genes, and reads of ATAC-seq, DNase-seq, ChIP-seq, CUT&Tag and STARR-seq with peaks at known places.
 
 Samples: two ATAC replicates, two DNase replicates of pairs and one of single reads, all of 36 bases, two ChIP replicates with input, a broad mark, a single-end ChIP with its own
-input, CUT&Tag without control. Traps: mitochondrial reads, PCR duplicates, adapters in short fragments,
+input, CUT&Tag without control, two STARR-seq replicates (RNA) with the DNA of their library. Traps: mitochondrial reads, PCR duplicates, adapters in short fragments,
 a repeat, a blacklisted region, regions that are high in the input too, peaks in only one replicate.
 """
 
@@ -20,6 +20,12 @@ DOMAINS = [("2", 400_000, 430_000), ("2", 600_000, 612_000)]
 HOT_CUT = ("X", 50_000)  # many fragments begin or end at exactly this cut
 ADAPTERS = {"tn5": "CTGTCTCTTATACACATCTCCGAGCCCACGAGAC", "truseq": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCA"}
 BACKGROUND = 40_000
+# Free text in the sample sheet, treatment and age. Signs that a shell or a table could take for something else.
+NOTES = {
+    "starr_1": ("dexamethasone, 100 nM; 4 h & 'fresh' $HOME", "52 years"),
+    "starr_2": ("dexamethasone 1 µM", ""),
+    "tf_1": ("", "3 months"),
+}
 Fragment = tuple[str, int, int]
 
 
@@ -30,7 +36,7 @@ def slots(contig: str) -> range:
 def places() -> dict[str, list[tuple[str, int, int]]]:
     """Centres of peaks with their number of fragments, and gene starts with their strand."""
     found: dict[str, list[tuple[str, int, int]]] = {
-        k: [] for k in ("genes", "open", "one_replicate", "sites")
+        k: [] for k in ("genes", "open", "one_replicate", "sites", "active")
     }
     for contig in ("1", "2"):
         for number, at in enumerate(slots(contig)):
@@ -41,6 +47,8 @@ def places() -> dict[str, list[tuple[str, int, int]]]:
                 found["open"].append((contig, at, (60, 150, 400)[number % 3]))
             if contig == "1" and kind == 5 and number < 60:
                 found["one_replicate"].append((contig, at, 150))
+            if contig == "1" and kind == 1:
+                found["active"].append((contig, at, (60, 120, 300)[number % 3]))
             if kind == 7 and number < 100 and not (contig == "2" and 390_000 < at < 620_000):
                 found["sites"].append((contig, at, (50, 100, 300)[number % 3]))
     return found
@@ -75,6 +83,11 @@ def sheared(rng: random.Random, contig: str, site: int, average: int = 200) -> F
 
 def longer(rng: random.Random, contig: str, site: int) -> Fragment:
     return sheared(rng, contig, site, 260)
+
+
+def cloned(rng: random.Random, contig: str, site: int) -> Fragment:
+    """A fragment of a STARR-seq library that holds the site."""
+    return sheared(rng, contig, site, 400)
 
 
 def background(rng: random.Random, number: int, make) -> list[Fragment]:
@@ -168,6 +181,11 @@ def main() -> None:
     samples["mark"] += within(rng, DOMAINS, 0.08, sheared)
     near = lambda r, c, at: tn5(r, c, at + r.randrange(-60, 60))
     samples["tag"] = background(rng, 8_000, tn5) + bound(known["sites"], near)
+    # The library holds more of some regions. More RNA comes from them as well, but they are not active.
+    for name in ("starr_1", "starr_2", "starr_input"):
+        samples[name] = background(rng, BACKGROUND, cloned) + within(rng, everywhere, 0.15, cloned)
+        if name != "starr_input":
+            samples[name] += bound(known["active"], cloned)
 
     for name, fragments in samples.items():
         transposase = name.startswith(("atac", "tag"))
@@ -184,7 +202,8 @@ def main() -> None:
         molecules += [(DECOY, at, at + 180) for at in range(5_000, 5_300)]  # would be a peak
         # Which end is read first belongs to the molecule: its copies begin at the same end.
         turned = {molecule: rng.random() < 0.5 for molecule in molecules}
-        molecules += rng.sample(molecules, len(molecules) // 7)  # duplicates
+        copied = rng.sample(molecules, len(molecules) // (3 if name.startswith("starr") else 7))  # duplicates
+        molecules += copied
         with gzip.open(out / "truth" / f"{name}.bed.gz", "wt") as truth:
             if name == "dnase_single":  # one read shows one cut; the strand tells which end of the read it is
                 cuts = Counter(first_cut(m, turned[m]) for m in molecules if m[0] in SIZES and m[0] != "MT")
@@ -192,6 +211,9 @@ def main() -> None:
                     read = (contig, at, at + length) if strand == "+" else (contig, at + 1 - length, at + 1)
                     if not any(overlaps(read, region) for region in lost):
                         truth.write(f"{contig}\t{at}\t{at + 1}\t.\t{copies}\t{strand}\n")
+            elif name.startswith("starr"):  # with the number of copies, which no track may count
+                copies = Counter(copied)
+                truth.writelines(f"{c}\t{s}\t{e}\t.\t{1 + copies[c, s, e]}\t.\n" for c, s, e in sorted(kept))
             else:
                 truth.writelines(f"{c}\t{s + move}\t{e - move}\n" for c, s, e in sorted(kept))
         rng.shuffle(molecules)
@@ -213,15 +235,15 @@ def main() -> None:
 
     with (out / "truth" / "peaks.tsv").open("w") as table:
         table.write("kind\tcontig\tstart\tend\tfragments\n")
-        for kind, half in (("open", 125), ("one_replicate", 125), ("sites", 1)):
+        for kind, half in (("open", 125), ("one_replicate", 125), ("sites", 1), ("active", 1)):
             table.writelines(f"{kind}\t{c}\t{at - half}\t{at + half}\t{n}\n" for c, at, n in known[kind])
         table.write(f"open\t{HOT_CUT[0]}\t{HOT_CUT[1]}\t{HOT_CUT[1] + 9}\t{len(hot)}\n")
         table.writelines(f"domain\t{c}\t{s}\t{e}\t0\n" for c, s, e in DOMAINS)
         table.writelines(f"in_input_too\t{c}\t{s}\t{e}\t0\n" for c, s, e in IN_INPUT_TOO)
 
-    sheet = ["sample\tassay\ttarget\tgroup\tcontrol\tpeaks\treads1\treads2"]
+    sheet = ["sample\tassay\ttarget\tgroup\tcontrol\tpeaks\treads1\treads2\tnote_treatment\tnote_age"]
     for lane in ("L1", "L2"):
-        sheet.append(f"atac_1\tatac\t\tcells\t\t\tatac_1_{lane}_R1.fastq.gz\tatac_1_{lane}_R2.fastq.gz")
+        sheet.append(f"atac_1\tatac\t\tcells\t\t\tatac_1_{lane}_R1.fastq.gz\tatac_1_{lane}_R2.fastq.gz\t\t")
     for name, design in {
         "atac_2": "atac\t\tcells\t\t",
         "dnase_1": "dnase\t\tcells\t\t",
@@ -231,11 +253,15 @@ def main() -> None:
         "mark": "chip\tMARK\t\tinput\tbroad",
         "tag": "cuttag\tTF\t\t\t",
         "input": "control\t\t\t\t",
+        "starr_1": "starr\t\tcells\tstarr_input\t",
+        "starr_2": "starr\t\tcells\tstarr_input\t",
+        "starr_input": "control\t\t\t\t",
     }.items():
-        sheet.append(f"{name}\t{design}\t{name}_R1.fastq.gz\t{name}_R2.fastq.gz")
-    sheet.append("single\tchip\tTF\tother\tsingle_input\t\tsingle.fastq.gz\t")
-    sheet.append("single_input\tcontrol\t\t\t\t\tsingle_input.fastq.gz\t")
-    sheet.append("dnase_single\tdnase\t\tsingle\t\t\tdnase_single.fastq.gz\t")
+        notes = "\t".join(NOTES.get(name, ("", "")))
+        sheet.append(f"{name}\t{design}\t{name}_R1.fastq.gz\t{name}_R2.fastq.gz\t{notes}")
+    sheet.append("single\tchip\tTF\tother\tsingle_input\t\tsingle.fastq.gz\t\t\t")
+    sheet.append("single_input\tcontrol\t\t\t\t\tsingle_input.fastq.gz\t\t\t")
+    sheet.append("dnase_single\tdnase\t\tsingle\t\t\tdnase_single.fastq.gz\t\t\t")
     (out / "first.tsv").write_text("\n".join(sheet) + "\n")
 
 

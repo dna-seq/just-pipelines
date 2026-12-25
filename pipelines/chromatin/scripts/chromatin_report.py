@@ -5,12 +5,13 @@ import csv
 import json
 from pathlib import Path
 
-NO_STRAND_CORRELATION = ("atac", "dnase")  # it is made for reads on both sides of a bound protein
+NO_STRAND_CORRELATION = ("atac", "dnase", "starr")  # it is made for reads on both sides of a bound protein
 COLUMNS = {
     "assay": "Assay",
     "fragments": "Different fragments or single reads that all later steps use",
     "mitochondrial": "Share of the mapped reads that are mitochondrial",
-    "duplicates": "Share of the nuclear reads that are duplicates",
+    "duplicates": "Share of the nuclear reads that are duplicates. For STARR-seq these are also several RNA molecules of one plasmid, "
+    "so there is no limit for it, nor for the three below",
     "nrf": "Library complexity, NRF: different / all fragments. ENCODE wants 0.9 or more",
     "pbc1": "Library complexity, PBC1: seen once / different. ENCODE wants 0.9 or more",
     "pbc2": "Library complexity, PBC2: seen once / seen twice. ENCODE wants 3 (ATAC) or 10 (ChIP) or more",

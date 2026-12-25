@@ -1,6 +1,8 @@
 """Join the descriptions of all coverage tracks with the sample sheet, and list the names that UCSC gives the contigs.
 
-tracks_table.py SAMPLES_TSV GENOME_TOML REFERENCE_DIR OUT_TRACKS OUT_NAMES PART...
+tracks_table.py GENOME_TOML REFERENCE_DIR OUT_TRACKS OUT_NAMES SHEET PART...
+
+SHEET is results/samples.tsv, which has the notes about the samples (columns note_...).
 
 A PART describes the tracks of one sample: sample, file, counted, strand, places, library_size, assay, and more if
 the pipeline knows more. Where a part and the sample sheet have the same column, the part is right: it knows
@@ -14,7 +16,7 @@ from pathlib import Path
 
 import polars as pl
 
-NOT_ABOUT_THE_SAMPLE = ["route", "reason"]  # what the pipeline decided to do with the files
+NOT_ABOUT_THE_SAMPLE = ["reads1", "reads2", "alignment", "signal", "reference"]  # its files
 
 
 def read(path: Path) -> pl.DataFrame:
@@ -46,7 +48,7 @@ def ucsc_name(contig: str, genome: dict) -> str:
 
 
 def main() -> None:
-    samples, genome_file, reference, out_tracks, out_names, *parts = map(Path, sys.argv[1:])
+    genome_file, reference, out_tracks, out_names, samples, *parts = map(Path, sys.argv[1:])
     table = describe([read(part) for part in parts], read(samples))
     table.write_csv(out_tracks, separator="\t")
     genome = tomllib.loads(genome_file.read_text())

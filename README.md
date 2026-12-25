@@ -41,7 +41,7 @@ here on purpose.
 | [`dna`](pipelines/dna) | Whole genomes, short reads: FASTQ, BAM, CRAM | Variants (nuclear and mitochondrial), structural variants, copy numbers | works on simulated data; accuracy measured on HG002 |
 | [`rna`](pipelines/rna) | RNA-seq: FASTQ, BAM, CRAM | Gene and transcript counts, junctions, coverage tracks | works on simulated data; one real data set checked |
 | [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | works on simulated data; one real sample checked |
-| [`chromatin`](pipelines/chromatin) | ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN, CUT&Tag | Peaks, coverage tracks, counts | works on simulated data; ATAC-seq and DNase-seq checked on real data |
+| [`chromatin`](pipelines/chromatin) | ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN, CUT&Tag, STARR-seq | Peaks, coverage tracks, counts | works on simulated data; ATAC-seq and DNase-seq checked on real data |
 | [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data; small variants measured on one chromosome |
 
 `just-pipelines list` shows them with their settings.
@@ -124,6 +124,7 @@ A tab-separated table. Paths may be relative to the table. All samples of one ru
 | `alignment` | Instead of FASTQ: a BAM or CRAM file, aligned or not |
 | `signal` | Instead of FASTQ: a folder of raw nanopore signal |
 | `reference` | Only for a CRAM file written with another reference: that FASTA file |
+| `note_...` | [Notes about the sample](#notes-about-a-sample), as many columns as you like |
 
 ```text
 sample	sex	reads1	reads2	alignment
@@ -131,6 +132,16 @@ mother	XX	mother_L1_R1.fastq.gz	mother_L1_R2.fastq.gz
 mother	XX	mother_L2_R1.fastq.gz	mother_L2_R2.fastq.gz	
 father	XY			father.cram
 ```
+
+Some pipelines have columns of their own, see their README. Any other column is refused, because it may be a typing mistake.
+
+#### Notes about a sample
+
+Treatment, age, tissue: what no file name tells goes into columns whose names begin with `note_`, such as `note_treatment` or `note_age`. Every pipeline takes them.
+The names may hold letters, digits and `_`. The text is free, except for tabs, line breaks and `"`. All rows of a sample need the same notes.
+
+No step uses the notes. They are written, with the rest of the sheet, to `results/samples.tsv` of every run, one line per sample, and `rna` and `chromatin` write them beside every
+coverage track in `results/coverage/tracks.tsv`. Files are named there without their folders. An empty note becomes `-`. To correct a note, change the sheet, then repeat `init` and `run`.
 
 ## What we want to build
 

@@ -29,8 +29,12 @@ rules/           workflow.oxoflow and the modules it names
 scripts/         all scripts of the pipeline and of modules/scripts, in one folder
 genome.toml      the genome profile
 samples.tsv      one row per sample: sample, route, sex and the pipeline's own columns
+results/samples.tsv  the sample sheet for the reader of the results, with the columns note_...
 lanes/SAMPLE.tsv one row per input: kind, lane, file, second file
 ```
+
+The notes are left out of `samples.tsv` on purpose: they are free text, and what is in `samples.tsv` can get into a command. In `pipeline.toml` a column of the
+sheet can say which other sample it names (`names_sample`), what it does not go with (`not_with`), and when it must be filled (`needed_with`).
 
 oxo-flow refuses to include a file from outside the folder of the main file. That is why everything is copied, and
 it also keeps a record of what was run.

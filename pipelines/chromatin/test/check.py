@@ -13,7 +13,7 @@ from collections import Counter, defaultdict
 from itertools import accumulate
 from pathlib import Path
 
-from make_data import SIZES
+from make_data import NOTES, SIZES
 from synthetic import results_on_decoy
 
 # Where the left and the right ends of fragments pile up at the cut that many share. The transposase copies 9
@@ -121,7 +121,7 @@ class Truth:
 class Check:
     def __init__(self, data: Path, run: Path) -> None:
         self.problems: list[str] = []
-        self.run = run
+        self.run, self.data = run, data
         self.truth = {
             f.name.removesuffix(".bed.gz"): Truth(f.parent, f.name[:-7]) for f in data.glob("truth/*.gz")
         }
@@ -300,6 +300,9 @@ class Check:
             "library_size": str(size),
         }
         self.expect(wanted.items() <= row.items(), f"{name}: tracks.tsv has {row}, expected {wanted}")
+        notes = tuple(row[column] for column in ("note_treatment", "note_age")) if "note_age" in row else None
+        expected = tuple(note or "-" for note in NOTES.get(name, ("", "")))
+        self.expect(notes in (None, expected), f"{name}: tracks.tsv has the notes {notes}, not {expected}")
         control = row["control"]
         self.expect(
             row["control_file"] == ("-" if control == "-" else f"{control}.raw.bw"),
@@ -316,7 +319,70 @@ class Check:
                 shifted = difference(track, counted(moved(simulated, 4))) / sum(map(sum, true.values()))
                 self.expect(shifted > 1, f"{name}: the track fits cuts moved by 4 bases ({shifted:.3f})")
                 compared += f", {shifted:.4f} from the truth moved by 4 bases"
+            if name.startswith(
+                "starr"
+            ):  # the same comparison must notice copies, and RNA in the place of DNA
+                rows = lines(self.data / "truth" / f"{name}.bed.gz")
+                copies = [f for f, r in zip(simulated, rows, strict=True) for _ in range(int(r[4]))]
+                other = "starr_1" if name == "starr_input" else "starr_input"
+                for what, wrong in (("all copies", copies), (other, self.truth[other].fragments)):
+                    away = difference(track, counted(wrong)) / sum(map(sum, true.values()))
+                    self.expect(away > 0.1, f"{name}: the track also fits {what} ({away:.3f})")
+                    compared += f", {away:.4f} from {what}"
         print(f"{name}: raw track of {size} {row['counted']}, sum {total}, {compared}")
+
+    def activity(self, name: str) -> None:
+        """RNA over DNA, both per million, from the two raw tracks that tracks.tsv names."""
+
+        def per_million(row: dict[str, str]) -> dict[str, list[float]]:
+            text = lines(self.run / "coverage_test" / f"{row['file']}.bedGraph")
+            track = depth([(c[0], int(c[1]), int(c[2]), round(float(c[3]))) for c in text])
+            return {
+                contig: [n / int(row["library_size"]) * 1e6 for n in values]
+                for contig, values in track.items()
+            }
+
+        treated = self.tracks[name]
+        own = next(row for row in self.tracks.values() if row["file"] == treated["control_file"])
+        rna, dna = per_million(treated), per_million(own)
+        found = {}
+        for kind in ("active", "in_input_too"):
+            places = [(c, (s + e) // 2) for c, s, e in self.known[kind]]
+            sums = [
+                (sum(t[c][at - 100 : at + 100]), sum(t[c][at - 100 : at + 100]))
+                for t in (rna, dna)
+                for c, at in places
+            ]
+            half = len(places)
+            found[kind] = [a[0] / b[0] for a, b in zip(sums[:half], sums[half:], strict=True)]
+        low, high = min(found["active"]), max(found["in_input_too"])
+        print(
+            f"{name}: RNA over DNA is {low:.1f} or more at active places, {high:.2f} or less where the library has more"
+        )
+        self.expect(low > 3, f"{name}: RNA over DNA is only {low:.1f} at an active place")
+        self.expect(high < 1.5, f"{name}: RNA over DNA is {high:.1f} where only the library has more")
+
+    def input_matters(self) -> None:
+        """Called without the DNA, peaks appear where only the library has more. So the DNA was used in the run."""
+        called = regions(self.run / "coverage_test" / "starr_without_input.narrowPeak")
+        found = [p for p in self.known["in_input_too"] if any(near(p, c) for c in called)]
+        print(
+            f"starr_1 without its input: false peaks at {len(found)} of {len(self.known['in_input_too'])} such places"
+        )
+        self.expect(
+            len(found) == len(self.known["in_input_too"]), "the input of STARR-seq makes no difference"
+        )
+
+    def sheet(self) -> None:
+        rows = {row["sample"]: row for row in table(self.run / "results" / "samples.tsv")}
+        self.expect(set(rows) == set(self.truth), f"results/samples.tsv has {sorted(rows)}")
+        for name, row in rows.items():
+            wanted = tuple(note or "-" for note in NOTES.get(name, ("", "")))
+            self.expect((row["note_treatment"], row["note_age"]) == wanted, f"results/samples.tsv: {row}")
+        self.expect(
+            rows["atac_1"]["reads1"] == "atac_1_L1_R1.fastq.gz,atac_1_L2_R1.fastq.gz",
+            f"results/samples.tsv has the files {rows['atac_1']['reads1']}",
+        )
 
     def names(self) -> None:
         names = {r["name"]: r["ucsc"] for r in table(self.run / "results" / "coverage" / "ucsc_names.tsv")}
@@ -350,9 +416,23 @@ def main() -> None:
             check.summits(name, "sites", 60)
         check.peaks("results/consensus/chip.TF.narrow.cells.narrowPeak", "sites")
         check.domains("mark")
-        for name in ("atac.narrow", "dnase.narrow", "chip.TF.narrow", "chip.MARK.broad", "cuttag.TF.narrow"):
+        for name in ("starr_1", "starr_2"):
+            check.peaks(f"results/peaks/{name}.narrowPeak", "active")
+            check.summits(name, "active", 120)
+            check.activity(name)
+        check.peaks("results/consensus/starr.narrow.cells.narrowPeak", "active")
+        check.input_matters()
+        check.sheet()
+        for name in (
+            "starr.narrow",
+            "atac.narrow",
+            "dnase.narrow",
+            "chip.TF.narrow",
+            "chip.MARK.broad",
+            "cuttag.TF.narrow",
+        ):
             check.counts(name)
-        for name in ("atac_1", "dnase_1", "dnase_single", "tf_1"):
+        for name in ("atac_1", "dnase_1", "dnase_single", "tf_1", "starr_1"):
             check.coverage(name)
     for folder in ("fragments", "results"):
         for name in results_on_decoy(args.run / folder):

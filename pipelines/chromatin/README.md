@@ -1,7 +1,7 @@
-# chromatin: ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN and CUT&Tag
+# chromatin: ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN, CUT&Tag and STARR-seq
 
 Reads in; peaks, coverage tracks, a table of counts and a quality report out. For any genome with a profile. All assays share
-one pipeline, because only two things differ: what is counted (cuts or fragments) and whether there is a control.
+one pipeline, because only two things differ: what is counted (cuts or fragments) and whether there is a control. STARR-seq is not about chromatin, but it is counted in the same way.
 
 For research use. Differential analysis and motif search are not part of it: the tables of counts go into DESeq2, edgeR
 or limma, the peaks into any motif tool.
@@ -19,11 +19,12 @@ reused. Besides the [usual columns](../../README.md#sample-sheet):
 
 | Column | Meaning |
 |---|---|
-| `assay` | `atac`, `dnase`, `chip`, `cutrun`, `cuttag`, or `control` for an input or IgG sample. Needed. |
-| `control` | Name of the input or IgG sample of this sample. `init` refuses a name that is not in the sheet, and any control of `dnase`. |
-| `target` | What the antibody binds; not for `dnase`. Samples of one assay and target share one table of counts. |
+| `assay` | `atac`, `dnase`, `chip`, `cutrun`, `cuttag`, `starr` for the RNA of STARR-seq, or `control` for an input or IgG sample, and for the DNA of a STARR-seq library. Needed. |
+| `control` | Name of the input or IgG sample of this sample. `init` refuses a name that is not in the sheet, any control of `dnase`, and `starr` without one. |
+| `target` | What the antibody binds; not for `dnase` and `starr`. Samples of one assay and target share one table of counts. |
 | `group` | Samples with the same assay, target and group are biological replicates. |
-| `peaks` | `narrow` (default) for open chromatin, transcription factors, H3K4me3 and H3K27ac; `broad` for H3K27me3, H3K9me3 and H3K36me3. `dnase` is always narrow. |
+| `peaks` | `narrow` (default) for open chromatin, transcription factors, H3K4me3 and H3K27ac; `broad` for H3K27me3, H3K9me3 and H3K36me3. `dnase` and `starr` are always narrow. |
+| `note_...` | Anything else about the sample, such as `note_treatment`; see [notes](../../README.md#notes-about-a-sample). |
 
 ```text
 sample	assay	target	group	control	peaks	reads1	reads2
@@ -33,6 +34,8 @@ k562	dnase		k562			k562.fastq.gz
 ctcf_1	chip	CTCF	liver	input		ctcf_1_R1.fastq.gz	ctcf_1_R2.fastq.gz
 k27_1	chip	H3K27me3	liver	input	broad	k27_1_R1.fastq.gz	k27_1_R2.fastq.gz
 input	control					input_R1.fastq.gz	input_R2.fastq.gz
+enh_1	starr		k562	plasmids		enh_1_R1.fastq.gz	enh_1_R2.fastq.gz
+plasmids	control					plasmids_R1.fastq.gz	plasmids_R2.fastq.gz
 ```
 
 A sample and its control, and replicates of one group, must be all paired or all single-end.
@@ -47,7 +50,8 @@ A sample and its control, and replicates of one group, must be all paired or all
 | `results/counts/SET.tsv` | Counts of every sample in these common peaks |
 | `results/coverage/SAMPLE.bw` | Signal for a genome browser, per million fragments (per million cuts for ATAC-seq and DNase-seq) |
 | `results/coverage/SAMPLE.raw.bw` | [Raw counts](#raw-tracks) on every base, of controls too: cuts for ATAC-seq and DNase-seq, fragments for the others |
-| `results/coverage/tracks.tsv` | One line per raw track: what is counted, library size, the file of its control, and the columns of the sample sheet |
+| `results/coverage/tracks.tsv` | One line per raw track: what is counted, library size, the file of its control, and the columns of the sample sheet with your notes |
+| `results/samples.tsv` | The sample sheet, one line per sample |
 | `results/coverage/ucsc_names.tsv` | Our name and the name at UCSC of every contig |
 | `results/quality_report.html`, `quality.tsv` | Quality of all samples |
 | `fragments/SAMPLE.bed.gz` | The fragments behind all of this, indexed. ATAC-seq and CUT&Tag: shifted to the middle of the cut |
@@ -64,6 +68,8 @@ different fragment once, without duplicates, mitochondria, low mapping quality, 
 - **DNase-seq**: the cuts, two per pair, one per single read, on the first base of the read, not moved and not widened. DNase I cuts *between* two bases.
   Of a fragment that begins at the cut this is the base to the right of it, of one that ends there the base to the left. So one cut can count on two
   neighbouring bases. Hotspot2, the program of ENCODE, counts reads of the reverse strand one base further to the right. Move them if you compare.
+- **STARR-seq**: how many different fragments among the RNA cover the base. The track of its control is the same for the DNA of the library. Activity is
+  RNA over DNA, each divided by its library size; we write both and never the ratio. See [what is counted](#starr-seq).
 - **Everything else**: how many fragments cover the base. Single reads are made as long as the average fragment; `tracks.tsv` has the
   length in `reads_extended_to`.
 - **Controls** have a track of their own, always of fragments, never subtracted or divided. The line of a treated sample names it in `control_file`.
@@ -117,6 +123,32 @@ different fragment once, without duplicates, mitochondria, low mapping quality, 
 - **Genome size** for the statistics: all known nuclear bases of the reference without the blacklist. There is no table of species.
 - **Duplicates** are left out for CUT&RUN and CUT&Tag too. For very narrow targets this can cost some signal.
 
+### STARR-seq
+
+A library of plasmids with pieces of the genome is brought into cells. A piece that is an enhancer makes RNA of itself. Its activity is how much more
+of it there is in the RNA than in the DNA of the library. This part is for **whole-genome** STARR-seq.
+
+- **What is counted: whole fragments**, from the first base of one read to the last base of the other, not cuts and not reads. The enhancer can lie anywhere in the
+  piece. The makers of [STARRPeaker](https://doi.org/10.1186/s13059-020-02194-x), the program behind
+  [ENCODE's pipeline](https://www.encodeproject.org/pipelines/ENCPL408LAJ/), compared the two: counting where reads begin gave broader peaks with less enrichment.
+  They count each fragment at its middle, in windows of 500 bases; we count every base that it covers. So the numbers in ENCODE's files are not ours, even for the same reads.
+- **The DNA is needed.** Some pieces are far more common in the library than others and give more RNA without being active. `init` refuses `starr` without a `control`.
+- **Copies count once**, in RNA and DNA, as in ENCODE's pipeline, in the [first STARR-seq](https://doi.org/10.1126/science.1232542) and in
+  [the one of LNCaP cells](https://doi.org/10.1186/s13059-017-1345-5). Without a molecular barcode nothing tells copies made by PCR from several RNA molecules of one plasmid. Leaving out copies
+  [weakens strong enhancers](https://doi.org/10.1101/gr.277204.122), the more so the fewer different plasmids the library has. A whole-genome library has hundreds of
+  millions, so this costs little there. The [glucocorticoid study](https://doi.org/10.1038/s41467-018-07607-x) kept all copies when it called peaks.
+- **Libraries made in several PCR reactions with an index each:** ENCODE and the study of LNCaP cells leave out copies within each reaction and then add up the reactions, because
+  the same fragment in two reactions comes from two molecules. Several rows of one sample are *not* that: they are taken for one library, and copies are found across them. Give each
+  reaction as a sample of its own, all with the same `group`, and add up their raw tracks. Their fragments are joined for the consensus peaks.
+- **Barcodes (UMI)** in the reads are not used.
+- **Peaks: MACS3 with the DNA as control**, the same call as for ChIP-seq, at a false discovery rate of 0.01. The studies of LNCaP cells and of glucocorticoids did it this way (MACS2), and the
+  [protocol of the laboratory that invented STARR-seq](https://doi.org/10.1002/cpmb.105) names it. The paper on STARRPeaker warns that MACS2 finds more places that are not confirmed, because
+  the counts vary more than it assumes. STARRPeaker corrects for this and for GC content and folding of the RNA, but it is written for Python 2 and needs prepared tracks for each genome, so it cannot serve any genome.
+  **Take the peaks as candidates and the two tracks as the result.** Places with less RNA than DNA (silencers) are not reported.
+- **Mapping quality** 30 or more, as in the text of ENCODE's document; its commands use 40. `--set min_mapq=40` does the same.
+- **Not for** libraries of selected regions (capture, ATAC-STARR-seq) or designed sequences: there the background of a whole genome is missing, so the peaks mean little, and in small libraries many molecules look like copies.
+- **Quality:** strand correlation is not reported. The limits of ENCODE for library complexity are not made for this assay.
+
 ### Tools and why
 
 | Step | Tool | Reason |
@@ -166,6 +198,13 @@ bases. `test/check.py` compares with numbers that it works out itself:
   false peak, and nothing on the decoy. The raw tracks of the pairs differ from the simulated cuts by 0.02 %, those of the single reads by 1.2 %, because some short reads
   find no place. Counter-check: with the shift of ATAC-seq the same test fails for all three.
 
+- **STARR-seq**, added in December 2026 and run with the whole test: RNA of two replicates and the DNA of their library, pairs of 75 bases, fragments of about 400 bases, a third
+  of them sequenced twice. All 20 active places were found in both replicates, without a false peak. At 3 places only the library has more; RNA over DNA is at most 1.1 there
+  and at least 4.6 at the active places. The raw tracks differ from the simulated fragments by less than 0.1 %. Counter-checks: called without the DNA, the 3 places become false peaks; the same
+  comparison notices when copies are counted (33 % differ) and when RNA and DNA are exchanged (49 % or more). The simulation takes a library in which hardly any fragment is there twice.
+- **Notes** of the sample sheet reach `results/samples.tsv` and `tracks.tsv` unchanged, also with signs that mean something to a shell. After a correction and a second `init`, only the table
+  of the tracks is made again.
+
 The simulated data are easy: strong peaks, an even background, no repeats of real genomes. They show that the steps are right, not how
 well peaks are found in real data. For that, see the results on [ATAC-seq of GM12878](../../docs/VALIDATION.md#chromatin-results-on-atac-seq-of-gm12878) and
 [DNase-seq of K562](../../docs/VALIDATION.md#chromatin-results-on-dnase-seq-of-k562).
@@ -173,5 +212,5 @@ well peaks are found in real data. For that, see the results on [ATAC-seq of GM1
 The script of the raw tracks also ran on its own on one real ATAC-seq sample with 26 million fragments: under a minute, 13 GB of memory, and as many
 cuts as twice the fragments. How the memory grows with deeper samples was not measured; the step asks for 32 GB.
 
-Not tested: DNase-seq with reads longer than 36 bases, replicates of single DNase-seq reads, DNase-seq of other species; raw tracks of real ChIP-seq, CUT&RUN and CUT&Tag; a control of ATAC-seq or CUT&Tag in `tracks.tsv`; alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
+Not tested: STARR-seq with single reads, of mammals, with several PCR reactions per sample, or with a library that is too small; DNase-seq with reads longer than 36 bases, replicates of single DNase-seq reads, DNase-seq of other species; raw tracks of real ChIP-seq, CUT&RUN and CUT&Tag; a control of ATAC-seq or CUT&Tag in `tracks.tsv`; alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
 and CRAM files, ChIP-seq on real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control.

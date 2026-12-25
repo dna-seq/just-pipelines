@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- `chromatin` takes whole-genome STARR-seq (`assay` = `starr` for the RNA, `control` for the DNA of the library): two raw tracks of fragment coverage, never a ratio, and peaks of RNA over DNA. `init` refuses it without its control.
+
+- Columns `note_...` of the sample sheet hold free notes about a sample, such as `note_treatment`, in every pipeline. Every run has its sheet in `results/samples.tsv`, and `rna` and `chromatin` write the notes into `tracks.tsv`. Other unknown columns are still refused, and now also a column that is there twice.
+
 - `chromatin` takes DNase-seq (`assay` = `dnase`), pairs and single reads: peaks and raw tracks from the cuts, without the shift of ATAC-seq. `init` refuses a control, a target and broad peaks for it. On two K562 libraries the peaks agree with ENCODE's, and 96 % of the cuts lie at the same base as in its alignment. `scripts/compare_cuts.py` makes this comparison.
 
 - `nanopore`: DeepVariant misses true variants when the depth is high. Samples above 55x are now called from a random share of their reads (`small_variants_max_depth`, 0 switches it off), always the same reads; all other steps use all of them. On chromosome 20 of HG002 at 97x, 31 of 71,333 true single-base variants are missed instead of 2,138. The report shows the share. Not tested: real HiFi reads, other chemistries, other samples.

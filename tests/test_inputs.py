@@ -8,9 +8,10 @@ import pytest
 from just_pipelines.cli import launch_environment
 from just_pipelines.genomes import load_genome
 from just_pipelines.headers import read_header
-from just_pipelines.pipelines import Column, Container, Pipeline, load_pipeline
+from just_pipelines.pipelines import Column, Container, Pipeline, known_pipelines, load_pipeline
 from just_pipelines.rundir import _genome_toml, init_reference, init_run
 from just_pipelines.samples import SheetError, read_sheet
+from just_pipelines.ui import run_as_message
 
 ANY = Pipeline(
     name="any",
@@ -133,6 +134,54 @@ def test_dnase_has_no_control_no_target_and_no_broad_peaks(
             read_sheet(sheet, chromatin)
 
 
+def test_starr_needs_its_input_and_no_antibody(tmp_path: Path) -> None:
+    head, chromatin = "sample\tassay\tcontrol\ttarget\tpeaks\treads1\n", load_pipeline("chromatin")
+    for cells, message in (
+        ("starr\tB\t\t", None),
+        ("starr\t\t\t", "assay 'starr' needs the column control"),
+        ("starr\tC\t\t", "control must name another sample"),
+        ("starr\tB\tCTCF\t", "target 'CTCF' does not go with assay 'starr'"),
+        ("starr\tB\t\tbroad", "peaks 'broad' does not go with assay 'starr'"),
+        ("chip\t\tCTCF\t", None),
+    ):
+        sheet = _sheet(tmp_path, f"{head}A\t{cells}\ta1.fq\nB\tcontrol\t\t\t\ta2.fq\n")
+        if message is None:
+            assert list(read_sheet(sheet, chromatin)) == ["A", "B"]
+        else:
+            with pytest.raises(SheetError, match=message):
+                read_sheet(sheet, chromatin)
+    without = _sheet(tmp_path, "sample\tassay\treads1\nA\tstarr\ta1.fq\n")
+    with pytest.raises(SheetError, match="needs the column control"):
+        read_sheet(without, chromatin)
+
+
+@pytest.mark.parametrize("name", known_pipelines())
+def test_every_pipeline_takes_notes(tmp_path: Path, name: str) -> None:
+    pipeline = load_pipeline(name)
+    assert not any(column.startswith("note_") for column in pipeline.columns)
+    needed = {c: d.choices[0] for c, d in pipeline.columns.items() if d.required}
+    head = "\t".join(["sample", "alignment", *needed, "note_age", "note_treatment"])
+    row = "\t".join(["A", "b.bam", *needed.values(), "", "dexamethasone, 1 µM; it's $HOME"])
+    text = f"{head}\n{row}\n"
+    [found] = read_sheet(_sheet(tmp_path, text), pipeline)["A"]
+    assert found.notes == {"note_age": "-", "note_treatment": "dexamethasone, 1 µM; it's $HOME"}
+    assert not any(column.startswith("note_") for column in found.extra)
+    for mistake, message in (
+        (text.replace("note_age", "not_age").replace("\t\tdex", "\t5\tdex"), "unknown column not_age"),
+        (text.replace("note_age", "note_treatment"), "note_treatment is there more than once"),
+        (text.replace("it's", '5"'), "may not hold quotation marks"),
+    ):
+        with pytest.raises(SheetError, match=message):
+            read_sheet(_sheet(tmp_path, mistake), pipeline)
+
+
+def test_lanes_of_a_sample_have_the_same_notes(tmp_path: Path) -> None:
+    text = "sample\treads1\treads2\talignment\tnote_age\nA\ta1.fq\ta2.fq\t\t5\nA\t\t\tb.bam\t{}\n"
+    assert len(read_sheet(_sheet(tmp_path, text.format(5)), ANY)["A"]) == 2
+    with pytest.raises(SheetError, match="A: its rows differ in their notes"):
+        read_sheet(_sheet(tmp_path, text.format("")), ANY)
+
+
 def _reference(folder: Path) -> Path:
     genome, _ = load_genome("human")
     folder.mkdir()
@@ -202,3 +251,23 @@ def test_basecalling_gets_the_gpu(tmp_path: Path) -> None:
     assert init_run(pipeline, genome, file, sheet, *where, engine="docker")["A"].route == "signal"
     assert 'gpus = "all"' in (run / "main.oxoflow").read_text()
     assert launch_environment(run, None)["APPTAINER_NV"] == "1"
+
+
+def test_the_results_have_the_sheet_and_no_command_sees_the_notes(tmp_path: Path) -> None:
+    genome, file = load_genome("human")
+    for name in ("a", "b", "c"):
+        write_bam(tmp_path / f"{name}.bam")
+    sheet, run = tmp_path / "s.tsv", tmp_path / "run"
+    where = (_reference(tmp_path / "ref"), run)
+    pipeline = ANY.model_copy(update={"name": "dna"})
+    text = "sample\tsex\tgroup\talignment\tnote_age\nA\tXX\ttreated\ta.bam\t{}\nA\tXX\ttreated\tb.bam\t{}\nB\t\t\tc.bam\t\n"
+    for age in ("52 years; µ", "53"):  # a second `init` brings a corrected note into the results
+        sheet.write_text(text.format(age, age), encoding="utf-8")
+        init_run(pipeline, genome, file, sheet, *where)
+        assert (run / "results/samples.tsv").read_text(encoding="utf-8") == (
+            "sample\tsex\tgroup\tnote_age\talignment\n"
+            f"A\tXX\ttreated\t{age}\ta.bam,b.bam\n"
+            "B\tunknown\t-\t-\tc.bam\n"
+        )
+        assert "note" not in (run / "samples.tsv").read_text() + (run / "main.oxoflow").read_text()
+    assert "results/samples.tsv" in run_as_message(run, 1)["include_files"]

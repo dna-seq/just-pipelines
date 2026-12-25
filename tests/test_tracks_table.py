@@ -14,18 +14,19 @@ def test_tracks_get_the_columns_of_the_sample_sheet() -> None:
     samples = pl.DataFrame(
         {
             "sample": ["a", "b"],
-            "route": ["fastq", "reuse"],
             "sex": ["XX", None],
             "strandedness": ["auto", "auto"],
             "control": ["-", "a"],
-            "reason": ["", "x"],
+            "note_treatment": ["dexamethasone, 4 h", "-"],
+            "reads1": ["a_1.fq", "b_1.fq"],
+            "alignment": ["-", "-"],
         }
     )
     found = tracks_table.describe(parts, samples)
-    assert found.columns == [*head, "sex", "control", "control_file"]
+    assert found.columns == [*head, "sex", "control", "note_treatment", "control_file"]
     assert found.rows() == [
-        ("b", "b.bw", "5", "reverse", "-", "a", "a.bw"),
-        ("a", "a.bw", "7", "forward", "XX", "-", "-"),
+        ("b", "b.bw", "5", "reverse", "-", "a", "-", "a.bw"),
+        ("a", "a.bw", "7", "forward", "XX", "-", "dexamethasone, 4 h", "-"),
     ]
 
 

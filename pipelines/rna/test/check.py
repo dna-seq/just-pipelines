@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from itertools import accumulate
 from pathlib import Path
 
+from make_data import NOTES
 from synthetic import DECOY, results_on_decoy
 
 LIBRARY = {
@@ -136,6 +137,13 @@ def check_tracks(sample: str, truth: str, strandedness: str, run: Path, data: Pa
     )
     expect(f"library size {reads}", {row["library_size"] for row in rows.values()} == {str(reads)})
     expect("strandedness in the table", {row["strandedness"] for row in rows.values()} == {strandedness})
+    if run.name == "first":  # the other run has no notes
+        note = NOTES[truth] or "-"
+        sheet = {row["sample"]: row for row in table(run / "results" / "samples.tsv")}
+        expect(
+            f"note {note!r} in both tables",
+            {r["note_treatment"] for r in [sheet[sample], *rows.values()]} == {note},
+        )
     found = {}
     for name, depth in wanted.items():
         track, contigs = Changes(sizes), Counter()

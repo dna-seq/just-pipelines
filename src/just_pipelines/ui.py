@@ -29,7 +29,17 @@ https://github.com/Traitome/oxo-flow/blob/v{VERSION}/LICENSE-ACADEMIC
 AR_MAGIC = b"!<arch>\n"
 FOLDER = REPO / ".tools" / "ui"
 SERVER = FOLDER / "usr" / "bin" / "oxo-flow"
-COPIED = ("*.oxoflow", "*.tsv", "*.toml", "*.bed", "rules/*", "lanes/*", "scripts/*", "profiles/*")
+COPIED = (
+    "*.oxoflow",
+    "*.tsv",
+    "*.toml",
+    "*.bed",
+    "rules/*",
+    "lanes/*",
+    "scripts/*",
+    "profiles/*",
+    "results/samples.tsv",
+)
 
 
 def install() -> None:
