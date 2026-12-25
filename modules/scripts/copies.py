@@ -10,7 +10,8 @@ from statistics import median
 
 def summarise(density: dict[str, float], profile: dict, stated_sex: str) -> dict[str, str | float | None]:
     """`density` holds the reads, or the read bases, per base of each sequence."""
-    autosomes = [d for name, d in density.items() if re.search(profile["autosome_pattern"], name)]
+    # An autosome without reads was not sequenced, for example when only one chromosome was taken from a file.
+    autosomes = [d for name, d in density.items() if d and re.search(profile["autosome_pattern"], name)]
     typical = median(autosomes) if autosomes else 0.0
 
     def copies(contig: str | None) -> float | None:
@@ -19,7 +20,7 @@ def summarise(density: dict[str, float], profile: dict, stated_sex: str) -> dict
         return round(2 * density[contig] / typical, 3)
 
     x, y = copies(profile.get("x_contig")), copies(profile.get("y_contig"))
-    if x is None or 1.3 <= x < 1.7:
+    if x is None or x < 0.5 or 1.3 <= x < 1.7:  # no cell lives without X, so below 0.5 its reads are missing
         inferred = "unknown"
     else:
         inferred = "XX" if x >= 1.7 else "XY"

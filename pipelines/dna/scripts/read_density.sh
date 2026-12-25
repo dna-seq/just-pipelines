@@ -23,11 +23,16 @@ samtools view -@ "$(( threads - 1 ))" -T "$reference/ref.fa" --input-fmt-option 
     | awk -F'\t' -v OFS='\t' -v mito="$mito" '
         function put(    windows) {
             if (contig == "") return
+            seen[contig]
             windows = int(known[contig] / 10000 + 0.5)  # a window without reads counts as 0, unknown sequence does not count
             if (contig == mito || windows < 5) print contig, total / known[contig]
             else print contig, (reads[int((windows + 1) / 2)] + reads[int(windows / 2) + 1]) / 2 / 10000
         }
-        NR == FNR { known[$1] = $3; next }
+        NR == FNR { known[$1] = $3; names[++all] = $1; next }
         $1 != contig { put(); split("", reads); contig = $1; found = total = 0 }
         { reads[++found] = $3; total += $3 }
-        END { put() }' "$reference/contigs.tsv" - > "$density"
+        END {
+            put()
+            for (i = 1; i <= all; i++)  # no reads at all, for example Y of a woman
+                if (!(names[i] in seen) && known[names[i]] > 0) print names[i], 0
+        }' "$reference/contigs.tsv" - > "$density"

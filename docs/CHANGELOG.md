@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `dna`: a chromosome without any read has 0 copies in `copies.json`, for example Y of a woman; before, the number was missing. For `dna` and `nanopore`, autosomes without reads do not count for the usual depth, and fewer than 0.5 copies of X leave the sex unknown, because then the reads of X are missing.
+
 - `rna`: reads on a decoy, such as the virus EBV, no longer count as mapped in `quality.tsv`. They lowered the ribosomal and mitochondrial shares a little, by a factor of 0.9996 on simulated reads.
 
 - GitHub checks the style of the code and runs the unit tests on every push and pull request (`.github/workflows/test.yml`). The simulated tests of the pipelines still run by hand.
