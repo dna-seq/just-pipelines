@@ -36,8 +36,10 @@ export HOME="$T/home" XDG_RUNTIME_DIR="$T/run" TMPDIR="$T/tmp" APPTAINER_TMPDIR=
 export PATH="$T/podman/usr/local/bin:$PATH"
 settings="$HOME/.config/containers"
 cp "$T"/podman/etc/containers/{policy.json,registries.conf} "$settings/"
+# File locks: the default ones are shared by all jobs of a user on a node, and jobs could block each other.
 cat > "$settings/containers.conf" <<END
 [engine]
+lock_type = "file"
 cgroup_manager = "cgroupfs"
 events_logger = "file"
 helper_binaries_dir = ["$T/podman/usr/local/lib/podman", "$T/podman/usr/local/bin"]
@@ -58,8 +60,10 @@ ignore_chown_errors = "true"
 END
 
 # The network of the host is used because the proxy of a cluster is often only reachable from there.
+# Podman fails on files whose group is not the main group of the user, so it gets a plain copy of the folder.
+cp -r --no-preserve=all "containers/$NAME" "$T/context"
 podman build --network host --jobs 4 --build-arg JOBS="${SLURM_CPUS_PER_TASK:-4}" \
-    -t "just-pipelines-$NAME" "containers/$NAME"
+    -t "just-pipelines-$NAME" "$T/context"
 podman save -o "$T/image.tar" "just-pipelines-$NAME"
 apptainer build --disable-cache --force "$T/image.sif" "docker-archive:$T/image.tar"
 mv "$T/image.sif" "containers/$NAME.sif"
