@@ -9,7 +9,7 @@ A number goes in here only with the sample, the commit of the pipeline and the w
 |---|---|---|
 | `dna` | passed | not measured yet; HG002 comes first |
 | `rna` | passed | not measured yet; samples chosen |
-| `methylation` | passed | not measured yet; samples chosen |
+| `methylation` | passed | agrees with Bismark on one human EM-seq sample, see below |
 | `chromatin` | passed | not measured yet; sample for ATAC-seq chosen, ChIP-seq still open |
 | `nanopore` | passed | not measured yet |
 
@@ -77,3 +77,34 @@ Four samples of the public project SEQC (GSE47774): two reference RNAs, **A** an
 Two replicates of the cell line GM12878 from [ENCODE](https://www.encodeproject.org/experiments/ENCSR637XSC/). We compare our peaks with the peaks that ENCODE
 published for GRCh38. That shows agreement with another pipeline, not truth: ENCODE used all twelve runs, we use two. The cells carry the virus EBV,
 so the run also shows on real data that nothing of it gets into the results.
+
+## `methylation`: one human EM-seq sample
+
+**Sample:** SRR27696463, 220 million read pairs of enzymatic methyl sequencing, public (GSE253985). Pipeline at commit `65e3de4`, human reference from Ensembl 116.
+The run took 41 minutes on 36 cores, 2026-12-25.
+
+**Compared with** the counts that the project entropy-age had made from the same reads with Bismark 3.6.0, on NCBI's reference. No truth is known for this sample:
+the table shows that two independent pipelines agree, not that both are right.
+
+```bash
+scripts/compare_methylation.py results/SAMPLE.CpG.bedmethyl.gz BISMARK.CpG_report.txt.gz comparison.tsv --places promoters.bed
+```
+
+| CpGs with 10 reads or more in both | Autosomes, X and Y | Gene promoters |
+|---|---|---|
+| CpGs compared | 16,779,672 | 461,702 |
+| Correlation of the levels | 0.9941 | 0.9974 |
+| Mean level, ours and Bismark's | 69.33 % and 68.60 % | 22.42 % and 22.37 % |
+| Mean difference of a CpG, in percentage points | 2.07 | 1.09 |
+| CpGs within 10 points | 97.9 % | 99.1 % |
+| CpGs more than 30 points apart | 0.015 % | 0.002 % |
+| Reads per CpG, ours and Bismark's | 17.6 and 16.5 | 21.5 and 19.9 |
+| 10 reads or more only in ours | 3,600 | 37 |
+| 10 reads or more only in Bismark's | 249,298 | 2,920 |
+
+- **Quality of the library:** 99.4 % of the cytosines outside CpGs were converted, 14.4 % of the reads are duplicates, 94 % of the CpGs of the genome are covered.
+- **Biased read ends:** the pipeline masked the first three bases of read 2. entropy-age had found the same three on their own. The Bismark counts
+  in this table still contain them, which may explain a part of the difference.
+- **CpGs only in Bismark's result:** we leave out 352,672 positions where the reads show a variant instead of a conversion. That is the likely reason,
+  not checked one by one.
+- **Not measured:** bisulfite, RRBS and TAPS on real data, single reads, and accuracy against another method.

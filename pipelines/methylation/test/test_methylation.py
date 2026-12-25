@@ -25,7 +25,7 @@ def test_report_of_pairs_and_of_single_rrbs_reads(tmp_path, monkeypatch) -> None
     conversion = [dict(zip(CONVERSION, ("a", scope, *v), strict=True)) for scope, v in scopes.items()]
     write(
         qc / "a.methylsieve.summary.tsv",
-        [r | dict(zip(MASKS, (0, 9, "", ""), strict=True)) for r in conversion],
+        [r | dict(zip(MASKS, (0, 9, 0, 0), strict=True)) for r in conversion],
     )
     write(qc / "b.methylsieve.summary.tsv", [conversion[0] | dict.fromkeys(MASKS, "")])
     counts = {

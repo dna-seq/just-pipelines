@@ -26,3 +26,5 @@ Newest first.
 - Trimming, the filter for decoys and the rule `metrics` are shared by the pipelines.
 - `fetch` loads each file in segments over several connections (`--connections`, 16 in all). A lost connection counts as a failure only if it brought nothing, and a file that is given up is reported at once. Downloads that an older version began are continued.
 - Building an index asks for the memory and time it was measured to need: 80 GB for `bwa_mem3`, 2 hours for both.
+- `methylation` ran on a real human EM-seq sample and agrees with Bismark: correlation 0.994 over 16.8 million CpGs. `scripts/compare_methylation.py` makes the comparison.
+- `methylation`: the summary showed 0 masked bases for read pairs although the masking worked. The counts were right.

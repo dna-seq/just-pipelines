@@ -48,7 +48,8 @@ def summarize(library: str, mito: str, qc: Path, sample: str) -> dict[str, str]:
     mitochondria = scopes.pop(mito, {})
     counts = rows(qc / f"{sample}.cpgs.tsv")[0]
     duplicates = rows(qc / f"{sample}.duplicate-metrics.tsv")
-    ends = ("se_mask_5p", "se_mask_3p") if genome["se_mask_5p"] else ("r1_mask_5p", "r2_mask_5p")
+    single = any(int(genome[end] or 0) for end in ("se_mask_5p", "se_mask_3p"))
+    ends = ("se_mask_5p", "se_mask_3p") if single else ("r1_mask_5p", "r2_mask_5p")
     return {
         "library": library,
         "cpg_methylation": share(counts["methylated_reads"], counts["reads_on_cpgs"]),

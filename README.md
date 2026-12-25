@@ -40,7 +40,7 @@ here on purpose.
 |---|---|---|---|
 | [`dna`](pipelines/dna) | Whole genomes, short reads: FASTQ, BAM, CRAM | Variants (nuclear and mitochondrial), structural variants, copy numbers | works on simulated data |
 | [`rna`](pipelines/rna) | RNA-seq: FASTQ, BAM, CRAM | Gene and transcript counts, junctions | works on simulated data |
-| [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | works on simulated data |
+| [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | works on simulated data; one real sample checked |
 | [`chromatin`](pipelines/chromatin) | ATAC-seq, ChIP-seq, CUT&RUN, CUT&Tag | Peaks, coverage tracks, counts | works on simulated data |
 | [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data |
 
@@ -169,10 +169,11 @@ src/               the command line: checks samples and writes run folders
 
 ## What is tested
 
-**No pipeline has seen real data yet.** On simulated data, where we know the truth because we made it:
+**On real data, only `methylation` has run so far:** on one human sample it [agrees with Bismark](docs/VALIDATION.md), with a correlation of 0.994
+over 16.8 million CpGs. On simulated data, where we know the truth because we made it:
 
 - all five pipelines passed their whole tests on a cluster, with our images. The simulated genome holds a decoy like the virus in the human reference, and no result may name it. The results of `dna` are below;
-- `fetch` downloaded three tiny runs, one of them from NCBI. It has not downloaded a whole genome yet.
+- `fetch` downloaded whole human samples from EBI, and one tiny run from NCBI. The indexes for human, dog and cat were built with our commands.
 
 The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondrial sequence:
 
@@ -185,9 +186,9 @@ The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondria
 
 [docs/VALIDATION.md](docs/VALIDATION.md) collects the measurements on real data. [What to do next](docs/ROADMAP.md) is a list of its own. Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
 
-- real human, dog or cat data, and the accuracy on a sample with known variants such as HG002;
-- building the indexes of the real genomes with our commands. The profiles are checked against their sources, but the border
-  between X and Y (PAR) of the dog is provisional, and the one of the cat is missing: X of male cats is called with two copies;
+- variants from real human, dog or cat data, and the accuracy on a sample with known variants such as HG002;
+- `rna`, `chromatin` and `nanopore` on real data;
+- the border between X and Y (PAR) of the dog, which is provisional. The one of the cat is missing: X of male cats is called with two copies;
 - small variants in dogs and cats: DeepVariant is trained on humans;
 - Docker and Podman as the engine that runs the steps, ARM processors, macOS and Windows.
 
