@@ -81,3 +81,18 @@ The option has not been run to the end; its last run was stopped halfway.
 
 Everyone has to build them now, and `.github/workflows/image.yml` has never run. Publishing is the maintainers' decision: once every simulated test
 has passed, the lead asks them.
+
+## RM14 — public genomes called again on modern references, to test just-dna-lite
+
+**State:** building · **Owner:** lead
+
+antonkulaga, 2026-12-25: the public genomes that just-dna-lite is tested with are on hg19, and most public dogs and cats are on old assemblies
+too. Align them again on our references (human GRCh38, dog ROS_Cfam_1.0, cat F.catus_Fca126_mat1.0), give the VCF and the gVCF of each, and
+tell the leads of just-dna-lite and just-dna-curation to test with them.
+
+1. Get the list of genomes from both leads: accession, species, which file holds the reads, licence. A genome published only as a VCF
+   cannot be aligned again.
+2. The `dna` test passes (R1), and the references with their indexes are built (RM4).
+3. One human first, best HG002, as its variants are known (RM5); then the rest; then one dog and one cat.
+
+DeepVariant is trained on humans, so the calls of dogs and cats have an unknown accuracy, and the files say so.
