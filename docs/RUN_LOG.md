@@ -2,6 +2,13 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R12: the human reference is ready, the dog moved to `test`
+
+- Human, from Ensembl 116: commit `71f21d7`, job 7024907, 13 min 48 s in all, 56.1 GB of memory at most, 16 cores. The index of bwa-mem3 took 7 minutes of that; the step
+  allows 120 GB. Both checks of the sequence had passed.
+- Dog: 7024665 was cancelled in `requeue` before it began. The same build at `71f21d7` is job 7025008 in `test`, with 64 GB, after R16, at the lead's request.
+- The methylation index 7024957 now waits for R16 as well: no node had its 170 GB free, and it held back the jobs of R16.
+
 ## 2026-12-25 — R16, submitted: no results on the decoy
 
 Commit `0cd5008` of the branch `loop`, partition `test`, 16 cores each, a new checkout and a new work folder for every job. The simulated genome now has a decoy with
