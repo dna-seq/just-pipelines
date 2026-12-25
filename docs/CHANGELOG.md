@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `fetch` no longer overwrites a sample sheet that was filled in. It adds only the runs that the sheet lacks, or writes `samples.2.tsv` beside it and says so.
+
 - Indexes carry the number of the recipe that built them. `reference` and `init` warn in one line when an index is from another recipe, or from before the recipes had numbers, and go on with it. `just-pipelines reference GENOME PIPELINE --rebuild NAME` deletes that index and builds it again; nothing is rebuilt unasked.
 
 - `init` on a folder with finished steps no longer keeps results of old scripts without a word: it names the changed scripts and the steps that used them, and stops. `--rerun-changed` deletes the results of these steps, so that they run again; `--keep-results` keeps them and lists them in `kept_results.tsv`. `init` also names files of samples that left the sheet, refuses a folder that is running, and does not replace the folders `rules`, `scripts` or `profiles` of a folder that it did not make.

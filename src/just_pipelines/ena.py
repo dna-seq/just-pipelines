@@ -11,6 +11,7 @@ Both archives give the MD5 checksum of every file, so each download is checked. 
 continues where it stopped.
 """
 
+import csv
 import hashlib
 import http.client
 import json
@@ -246,21 +247,93 @@ def reads_of(run: Run, folder: Path) -> list[Path]:
     return pair if (folder / pair[0]).is_file() else [here / f"{run.accession}.fastq.gz"]
 
 
-def write_sheets(runs: list[Run], folder: Path) -> list[Path]:
+SHEET_COLUMNS = ("sample", "sex", "reads1", "reads2", "alignment")
+READS = ("reads1", "reads2", "alignment")
+
+
+def _sheet_rows(runs: list[Run], folder: Path) -> list[dict[str, str]]:
+    names, rows = sample_names(runs), []
+    for run in runs:
+        paths = [str(path) for path in reads_of(run, folder)]
+        columns = ("alignment",) if run.is_alignment else ("reads1", "reads2")
+        rows.append({"sample": names[run.sample_accession], **dict(zip(columns, paths, strict=False))})
+    return rows
+
+
+def _merged(sheet: Path, runs: list[Run], folder: Path) -> tuple[str, list[str]] | None:
+    """The text of an existing sheet with the runs that it lacks, and these runs. Its own rows stay as they are.
+    None if this is not safe: a row that is not about files of these runs, or a sheet of another form."""
+    text = sheet.read_text()
+    lines = [line for line in text.splitlines() if line.strip() and not line.startswith("#")]
+    table = list(csv.reader(lines, delimiter="\t"))
+    if not table or not {"sample", "sex"} <= set(table[0]) or len(set(table[0])) < len(table[0]):
+        return None
+    header = table[0]
+    new_rows = dict(zip((run.accession for run in runs), _sheet_rows(runs, folder), strict=True))
+    files = {
+        (folder / row[column]).resolve(): accession
+        for accession, row in new_rows.items()
+        for column in READS
+        if column in row
+    }
+    accession_of = {run.accession: run.sample_accession for run in runs}
+    there: set[str] = set()
+    own: dict[str, dict[str, str]] = {}  # what the user wrote for each sample, without the files
+    for cells in table[1:]:
+        row = dict(zip(header, cells, strict=False))
+        about = {files.get((folder / row[c].strip()).resolve()) for c in READS if row.get(c, "").strip()}
+        accession = about.pop() if len(about) == 1 else None
+        if accession is None:
+            return None
+        there.add(accession)
+        mine = {column: row.get(column, "") for column in header if column not in READS}
+        if own.setdefault(accession_of[accession], mine) != mine:
+            return None  # the runs of a sample were told apart
+    missing = [accession for accession in new_rows if accession not in there]
+    if not missing:
+        return text, []
+    if any(set(new_rows[accession]) - set(header) for accession in missing):
+        return None
+    taken = {row["sample"]: sample for sample, row in own.items()}
+    added = []
+    for accession in missing:
+        row, sample = new_rows[accession], accession_of[accession]
+        if taken.get(row["sample"], sample) != sample:
+            row["sample"] = sample  # the user gave this name to another sample
+        row |= own.get(sample, {})
+        added.append("\t".join(row.get(column, "") for column in header) + "\n")
+    return text + ("" if text.endswith("\n") else "\n") + "".join(added), missing
+
+
+def _write_sheet(sheet: Path, runs: list[Run], folder: Path, tell: Callable[[str], None]) -> Path:
+    """Write a new sheet, or add runs to the one that is there. What the user filled in is never overwritten."""
+    first, number = sheet, 1
+    while sheet.exists():
+        merged = _merged(sheet, runs, folder)
+        if merged is not None:
+            text, added = merged
+            if added:
+                tell(f"{sheet}: added {', '.join(added)}; the other rows stay as they were")
+                sheet.write_text(text)
+            return sheet
+        number += 1
+        sheet = first.with_name(f"{first.stem}.{number}.tsv")
+    if sheet != first:
+        tell(f"{first} is about other files or was changed too much to add these runs. It stays as it is")
+    rows = _sheet_rows(runs, folder)
+    lines = ["\t".join(row.get(column, "") for column in SHEET_COLUMNS) + "\n" for row in rows]
+    sheet.write_text("\t".join(SHEET_COLUMNS) + "\n" + "".join(lines))
+    return sheet
+
+
+def write_sheets(runs: list[Run], folder: Path, tell: Callable[[str], None] = print) -> list[Path]:
     """Write a sample sheet for `init`; one per species, because all samples of a run folder share a genome."""
-    names = sample_names(runs)
     species = sorted({run.species for run in runs})
     sheets = []
     for one in species:
         suffix = "" if len(species) == 1 else "." + re.sub(r"[^A-Za-z0-9]+", "_", one)
-        sheet = folder / f"samples{suffix}.tsv"
-        lines = ["sample\tsex\treads1\treads2\talignment\n"]
-        for run in (r for r in runs if r.species == one):
-            paths = [str(path) for path in reads_of(run, folder)]
-            cells = ["", "", *paths] if run.is_alignment else [*paths, "", ""][:3]
-            lines.append("\t".join([names[run.sample_accession], "", *cells]) + "\n")
-        sheet.write_text("".join(lines))
-        sheets.append(sheet)
+        chosen = [run for run in runs if run.species == one]
+        sheets.append(_write_sheet(folder / f"samples{suffix}.tsv", chosen, folder, tell))
     return sheets
 
 
@@ -507,4 +580,4 @@ def fetch(
         if run.is_sra:
             tell(f"{run.accession}: converting to FASTQ")
             convert(run, folder, threads)
-    return write_sheets(runs, folder)
+    return write_sheets(runs, folder, tell)

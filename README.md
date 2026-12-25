@@ -100,6 +100,8 @@ uv run just-pipelines fetch SRR34539791 --dir data/dogs
 It takes runs, experiments, samples and projects (`ERR...`, `SRR...`, `SAMEA...`, `PRJEB...`) and names of GEO (`GSM...`, `GSE...`). The archive at EBI (ENA)
 comes first; NCBI is asked only for what EBI does not have, and its files are converted. `--dry-run` shows the files and their size.
 Repeating the command continues an interrupted download. Then use `data/dogs/samples.tsv` with `init`; the sex is left empty, fill it in if you know it.
+What you changed in the sheet stays when the command is repeated: only runs that it lacks are added. If that is not possible, for example because the sheet lists
+other files, the new sheet is written beside it as `samples.2.tsv`, and `fetch` says so.
 
 Settings of your computer, such as `https_proxy` or `APPTAINER_CACHEDIR`, can be put into a file `.env` in this folder.
 

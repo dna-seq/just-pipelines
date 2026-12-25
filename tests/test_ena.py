@@ -123,6 +123,65 @@ def test_sheets(tmp_path: Path) -> None:
     assert list(read_sheet(cats, load_pipeline("dna"))) == ["Tom"]
 
 
+def _dogs(*numbers: int, **more: str) -> list[ena.Run]:
+    """Runs of two dogs: odd numbers belong to one, even numbers to the other."""
+    return [
+        ena.parse_run(
+            record(
+                f"ERR{n}",
+                [f"ERR{n}_1.fastq.gz", f"ERR{n}_2.fastq.gz"],
+                [f"ERR{n}.bam"],
+                sample_alias=f"dog{n % 2}",
+            )
+            | {"sample_accession": f"SAMEA{n % 2}"},
+            **more,
+        )
+        for n in numbers
+    ]
+
+
+def test_what_the_user_filled_in_stays(tmp_path: Path) -> None:
+    told: list[str] = []
+    (sheet,) = ena.write_sheets(_dogs(1, 2), tmp_path, told.append)
+    filled = (
+        "# my dogs\nsample\tsex\treads1\treads2\talignment\ttissue\n"
+        "Rex\tXY\tERR1/ERR1_1.fastq.gz\tERR1/ERR1_2.fastq.gz\t\tblood\n"
+        f"dog0\tXX\t{tmp_path}/ERR2/ERR2_1.fastq.gz\t{tmp_path}/ERR2/ERR2_2.fastq.gz\n"
+    )
+    sheet.write_text(filled)
+    assert ena.write_sheets(_dogs(1, 2), tmp_path, told.append) == [sheet]
+    assert sheet.read_text() == filled and not told
+    # A new run of a known sample gets the name and the sex that the user gave it.
+    assert ena.write_sheets(_dogs(1, 2, 3), tmp_path, told.append) == [sheet]
+    added = "Rex\tXY\tERR3/ERR3_1.fastq.gz\tERR3/ERR3_2.fastq.gz\t\tblood\n"
+    assert sheet.read_text() == filled + added
+    assert len(told) == 1 and "added ERR3" in told[0]
+
+
+def test_a_name_that_the_user_gave_to_another_sample_is_not_used(tmp_path: Path) -> None:
+    (sheet,) = ena.write_sheets(_dogs(1), tmp_path)
+    sheet.write_text(sheet.read_text().replace("dog1", "dog0"))
+    ena.write_sheets(_dogs(1, 2), tmp_path)
+    assert [line.split("\t")[0] for line in sheet.read_text().splitlines()] == ["sample", "dog0", "SAMEA0"]
+
+
+@pytest.mark.parametrize("case", ["other runs", "other files", "own table", "own row"])
+def test_a_sheet_that_cannot_be_merged_stays(tmp_path: Path, case: str) -> None:
+    (sheet,) = ena.write_sheets(_dogs(1), tmp_path)
+    runs = {"other runs": _dogs(2), "other files": _dogs(1, kind="submitted")}.get(case, _dogs(1))
+    if case == "own table":
+        sheet.write_text("name,sex\nRex,XY\n")
+    if case == "own row":
+        sheet.write_text(sheet.read_text() + "Tom\tXY\t/home/tom_1.fq.gz\t/home/tom_2.fq.gz\t\n")
+    before = sheet.read_text()
+    told: list[str] = []
+    for _ in range(2):  # the second time, the new sheet is found again
+        assert ena.write_sheets(runs, tmp_path, told.append) == [tmp_path / "samples.2.tsv"]
+    assert sheet.read_text() == before
+    assert len(told) == 1 and "stays as it is" in told[0]
+    assert len((tmp_path / "samples.2.tsv").read_text().splitlines()) == 2
+
+
 class Server(ThreadingHTTPServer):
     """Sends DATA. Can break off its answers, ignore Range, or send wrong bytes at first."""
 
