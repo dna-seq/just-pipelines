@@ -38,11 +38,8 @@ First seated 2026-12-25. State as of 22:50 CET that day.
 - Simulated test of `contacts` at main, as the lead asked: 7030507, checkout `run-contacts-main`, last in the line.
 - EM-seq of the newborn: done, logged, the lead has the path. The comparison is `.cache/validation/GSM8031499/compare_bigwig.py`, for bigWig files without depth; `uv run --python 3.13 --no-build`.
 
-- Speed of DeepVariant: no Parabricks and no A100 for it, Anton decided on 25 December (topic runs), also because it has the older 1.9. The test of the fast mode of 1.10 goes on, on the
-  same sample, the challenge genome, on one 2080 Ti: 7034633 (`.cache/runs/fast-deepvariant.sbatch`, on `GPUrequeue`), results in `.cache/validation/fast-mode`. Stop it if Anton says so.
-  The first try, 7034363, failed in the last step: the name `c.tfrecord.gz` made DeepVariant pick up `call.ini` too. On chromosome 20 the candidates took 172 s, the network ended 2 s later.
-  Chromosome 20 of the second try is done; its calls are identical to the default mode's. Left: the genome, time and F1.
-  Compare with 160 min on 32 cores without a card, and with the truth by `validate-any.sbatch`; report time and F1. A pipeline option is the lead's.
+- Speed of DeepVariant: no Parabricks and no A100 (Anton, 25 December). Anton, 26 December: no long runs, short tests on one chromosome. The fast mode is closed and logged: no gain without a card,
+  and the whole genome hung (7034633, cancelled). The lead's agent measures the settings, in `.cache/validation/faster-dv`. A job that runs long: check after minutes that its log still grows.
   The slow stage on 1 Mb, one core: pictures 30 %, aligning again 28 %, candidates 22 %, reading 11 %, small model 8 % (`.cache/validation/deepvariant-speed/measure.sh`).
   `deepvariant-rs` is only a skeleton.
 

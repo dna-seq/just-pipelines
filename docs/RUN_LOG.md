@@ -28,7 +28,10 @@ DeepVariant 1.10.0, image for graphics cards, one RTX 2080 Ti and 30 processes, 
 job 7034363, the search for candidates ended after 172 s and the network 2 s later. That try failed in the last step, through a file name in the test's own script.
 
 All 200,253 records have the same place, alleles, filter and genotype as in the calls of the default mode, so the accuracy is the same: 322 single bases missed and 44 false, 68 insertions and deletions
-missed and 23 false. The whole genome is still running. The default mode was not timed on chromosome 20 alone.
+missed and 23 false. The default mode was not timed on this chromosome and computer.
+
+The whole genome, in the same job, hung and was cancelled after an hour: the network's process ended after 8 seconds with "Wrote 0 examples", before a picture had arrived, and the 30 other processes waited for it.
+Why it did not wait is not known. It is not repeated: Anton wants short tests, and the lead's measurement on chromosome 20 of HG003, 16 cores without a card, gave 607 s for the fast mode and 611 s for the default.
 
 ## 2026-12-25 — `nanopore` on chromosome 20 of HG002 with the depth limit: the missed variants are found
 
