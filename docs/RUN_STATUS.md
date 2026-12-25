@@ -1,15 +1,15 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 14:46 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 14:59 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| Trio | 7028234, 7028237 | `dna` on HG003, since 12:35, and on HG004, since 13:30 |
+| Trio | 7028234, then 7028235; 7028237 | `dna` on HG003, since 12:35, and on HG004, since 13:30 |
 | EM-seq | 7028245 | `methylation` on SRR27696464, the newborn; the reads are complete |
 | UK genomes | 7028242 | `dna` on the first of eleven, after the parents |
-| `nanopore`, depth limit | 7029355 | chromosome 20 of HG002 again at `202479d`, after the simulated tests |
+| `nanopore`, depth limit | 7029355 | chromosome 20 of HG002 again at `202479d`, after one of the parents |
 | All five simulated tests | 7029894 to 7029898 | at `92ee9a6`, since 14:40 |
 | ATAC-seq, all runs | 7028952 | `chromatin` at `00cacee`, with the coverage tracks |
 | R11 | 7029210 | download of the cats, continued; one of three is complete, and the dogs are |

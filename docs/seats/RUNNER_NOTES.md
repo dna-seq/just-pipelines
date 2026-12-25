@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 14:46 CET that day.
+First seated 2026-12-25. State as of 14:59 CET that day.
 
 ## Running or pending
 
@@ -30,7 +30,7 @@ First seated 2026-12-25. State as of 14:46 CET that day.
 - A whole genome with `dna` takes more than 3 hours: queue three jobs in `test` with `.cache/runs/run.sbatch` (40 cores, 150 GB), the later ones `afternotok` of the one before.
   Never two at once on one folder; leave `deepvariant/*.parts` alone between them. A short time limit lets the scheduler start a job in a gap.
   For a new run: `init`, then `tmp = "/scratch"` in `main.oxoflow`; or `init-run.sbatch`, which does it all.
-- HG003 7028234 to 7028236, uk35C650 7028242 to 7028244: three jobs each, HG004 7028237 alone on `compute`, limit 8 hours; `afternotok`; cancel the rest when one succeeds, or when one fails for another
+- HG003 7028234, stopped by its limit at 15:36, then 7028235 on `compute` with 16 cores; uk35C650 7028242 to 7028244: three jobs each, HG004 7028237 alone on `compute`, limit 8 hours; `afternotok`; cancel the rest when one succeeds, or when one fails for another
   reason than the limit. Folders `.cache/runs/2026-12-25-{hg003,hg004,uk35C650}`, checkouts `run-hg003`, `run-hg004`, `run-uk1`. The other ten UK people are in `data/pgp-uk/samples.tsv`.
 - EM-seq of the newborn: 7028245, folder `.cache/runs/2026-12-25-emseq-newborn`. Tell the lead the path of `results/GSM8031499.CpG.left_out.tsv.gz`; entropy-age waits for it.
 
@@ -41,6 +41,7 @@ First seated 2026-12-25. State as of 14:46 CET that day.
 - An image is built in the checkout `.worktrees/run-images`, then copied to `containers/`.
 - A test takes 2 to 9 minutes and at most 12 GB. A DeepVariant container takes about 3 minutes to start the first time on a node.
 - To give a waiting job fewer cores: `scontrol update JobId=ID NumCPUs=32 MinCPUsNode=32 CPUsPerTask=32`. Without the last one it still waits for the old number.
+- DeepVariant needs about 25 minutes for each of nine parts, with 32 cores as with 40. All of `dna` takes about 5 hours for a genome.
 - `requeue` has a default limit of 14 days, which keeps small jobs out of the gaps: set a limit from the steps' own values.
 
 ## Kept
