@@ -1,0 +1,17 @@
+name = "nanopore"
+title = "Whole-genome sequencing (long reads) to variants, haplotypes and modified bases, mitochondria included"
+inputs = ["single", "alignment", "signal"]
+reuse_alignment = true
+indexes = ["mito", "repeats"]
+
+[containers]
+nanopore = { build = "nanopore", version = "0.1.0" }
+tools = { build = "tools", version = "0.1.0" }
+deepvariant = { image = "docker.io/google/deepvariant@sha256:962e5a83b1d76aae6990625d47102785f791603f2138aa1fa9aa4fb6a2eecbe6", version = "1.10.0" }
+# Only needed if the sample sheet has raw signal
+dorado = { build = "dorado", version = "0.1.0", gpu = true }
+
+[columns.platform]
+description = "ont (nanopore R10.4.1) or hifi (PacBio HiFi)"
+choices = ["ont", "hifi"]
+default = "ont"

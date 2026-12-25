@@ -1,0 +1,253 @@
+# Long-read whole genomes to variants, haplotypes and modified bases, for any genome with a profile.
+# `just-pipelines init` adds the containers, the samples and the genome.
+
+[workflow]
+name = "nanopore"
+version = "0.1.0"
+
+# Settings. Change them with `just-pipelines init --set NAME=VALUE`.
+[config]
+min_read_quality = 10                   # leave out reads with a lower mean quality
+min_read_length = 500                   # and shorter reads
+mito_min_fraction = 0.05                # report mitochondrial variants from this share of the reads
+repeats = "yes"                         # yes or no: measure short tandem repeats
+basecall_model = "sup"                  # raw signal only: sup is the most accurate model, hac is faster
+basecall_modified_bases = "5mCG_5hmCG"  # raw signal only: 5mCG_5hmCG, 5mC_5hmC (all contexts) or none
+
+# -------------------------------------------------------------------------------- reads and alignment
+
+[[rules]]
+name = "basecall"
+description = "Raw signal to reads with modified bases (Dorado, needs a GPU)"
+when = "{meta.route} == 'signal'"
+input = { lanes = "lanes/{sample}.tsv" }
+output = { lanes = "basecalled/{sample}.lanes.tsv" }
+log = "logs/{sample}.basecall.log"
+benchmark = "benchmarks/{sample}.basecall.json"
+env_group = "dorado"
+shell = "bash scripts/basecall.sh {input.lanes} {config.basecall_model} {config.basecall_modified_bases} {threads} {config.tmp} basecalled/{sample} {output.lanes} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 16
+memory = "64G"
+gpu = 1
+time_limit = "72h"
+
+[[rules]]
+name = "long_align"
+description = "Filter, align, sort and compress in one stream, or keep a finished alignment"
+when = "{meta.route} != 'signal'"
+input = { lanes = "lanes/{sample}.tsv" }
+output = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai" }
+temporary = true
+log = "logs/{sample}.long_align.log"
+benchmark = "benchmarks/{sample}.long_align.json"
+env_group = "nanopore"
+shell = "mkdir -p qc && bash scripts/long_align.sh {meta.route} {meta.platform} {sample} {input.lanes} {config.reference}/ref.fa {config.min_read_quality} {config.min_read_length} {threads} {config.tmp} {output.cram} qc/{sample} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 32
+memory = "64G"
+time_limit = "24h"
+
+[[rules]]
+name = "long_align_basecalled"
+description = "The same for reads that were just basecalled"
+when = "{meta.route} == 'signal'"
+input = { lanes = "basecalled/{sample}.lanes.tsv" }
+output = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai" }
+temporary = true
+log = "logs/{sample}.long_align.log"
+benchmark = "benchmarks/{sample}.long_align.json"
+env_group = "nanopore"
+shell = "mkdir -p qc && bash scripts/long_align.sh {meta.route} {meta.platform} {sample} {input.lanes} {config.reference}/ref.fa {config.min_read_quality} {config.min_read_length} {threads} {config.tmp} {output.cram} qc/{sample} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 32
+memory = "64G"
+time_limit = "24h"
+
+[[rules]]
+name = "long_coverage"
+description = "Depth, copy numbers in windows, mitochondrial copies, X and Y count (mosdepth)"
+input = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai" }
+output = { copies = "qc/{sample}.copies.json", depth = "qc/{sample}.depth.tsv", summary = "qc/{sample}.mosdepth.summary.txt", windows = "results/{sample}.depth.bed.gz", segments = "results/{sample}.copy_number.bed" }
+log = "logs/{sample}.long_coverage.log"
+env_group = "nanopore"
+shell = "bash scripts/long_coverage.sh {input.cram} {config.reference} {meta.sex} {threads} {config.tmp} qc/{sample} {output.windows} {output.segments} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 4
+memory = "16G"
+time_limit = "4h"
+
+# ------------------------------------------------------------------------ small variants, haplotypes
+
+[[rules]]
+name = "small_variants"
+description = "SNVs and indels on the nuclear chromosomes (DeepVariant)"
+input = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai", copies = "qc/{sample}.copies.json" }
+output = { vcf = "deepvariant/{sample}.vcf.gz", gvcf = "deepvariant/{sample}.g.vcf.gz" }
+log = "logs/{sample}.small_variants.log"
+benchmark = "benchmarks/{sample}.small_variants.json"
+env_group = "deepvariant"
+shell = """
+if [[ {meta.platform} == ont ]]; then model=ONT_R104; else model=PACBIO; fi
+bash scripts/small_variants.sh {sample} {input.cram} {config.reference} {input.copies} {config.haploid_contigs} {config.par_bed} {threads} {config.tmp} {output.vcf} {output.gvcf} $model 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 40
+memory = "120G"
+time_limit = "36h"
+
+[[rules]]
+name = "phase"
+description = "Phase the small variants and mark each read with its haplotype (LongPhase)"
+input = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai", vcf = "deepvariant/{sample}.vcf.gz" }
+output = { vcf = "phased/{sample}.vcf.gz", cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+log = "logs/{sample}.phase.log"
+env_group = "nanopore"
+shell = "bash scripts/long_phase.sh {meta.platform} {input.vcf} {input.cram} {config.reference}/ref.fa {threads} {config.tmp} {output.vcf} {output.cram} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 16
+memory = "48G"
+time_limit = "6h"
+
+[[rules]]
+name = "read_stats"
+description = "Read lengths, identity and phase blocks (cramino)"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = ["qc/{sample}.cramino.json"]
+log = "logs/{sample}.read_stats.log"
+env_group = "nanopore"
+shell = "{ cramino --threads 4 --reference {config.reference}/ref.fa --phased --has-tags MM --format json {input.cram} > {output}; } 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 4
+memory = "8G"
+time_limit = "4h"
+
+# ----------------------------------------------------- structural variants, modified bases, repeats
+
+[[rules]]
+name = "long_structural_variants"
+description = "Deletions, insertions, inversions, duplications, translocations, phased (Sniffles)"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = { vcf = "results/{sample}.sv.vcf.gz", index = "results/{sample}.sv.vcf.gz.tbi" }
+log = "logs/{sample}.long_structural_variants.log"
+env_group = "nanopore"
+shell = "sniffles --input {input.cram} --reference {config.reference}/ref.fa --regions {config.reference}/nuclear.bed --all-contigs --phase --sample-id {sample} --threads {threads} --allow-overwrite --vcf {output.vcf} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 8
+memory = "32G"
+time_limit = "6h"
+
+[[rules]]
+name = "modified_bases"
+description = "5mC and 5hmC at every CpG, for all reads and for each haplotype (modkit)"
+target = true
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = { all = "results/{sample}.methylation.all.bed.gz", first = "results/{sample}.methylation.haplotype1.bed.gz", second = "results/{sample}.methylation.haplotype2.bed.gz", summary = "qc/{sample}.methylation.tsv" }
+log = "logs/{sample}.modified_bases.log"
+env_group = "nanopore"
+shell = "bash scripts/modified_bases.sh {input.cram} {config.reference}/ref.fa {threads} {config.tmp} results/{sample}.methylation {output.summary} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 16
+memory = "48G"
+time_limit = "6h"
+
+[[rules]]
+name = "repeats"
+description = "Lengths of short tandem repeats on both haplotypes (STRdust)"
+when = "config.repeats == 'yes'"
+target = true
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai", copies = "qc/{sample}.copies.json" }
+output = { vcf = "results/{sample}.repeats.vcf.gz", index = "results/{sample}.repeats.vcf.gz.tbi" }
+log = "logs/{sample}.repeats.log"
+env_group = "nanopore"
+shell = "bash scripts/long_repeats.sh {sample} {input.cram} {config.reference} {input.copies} {config.haploid_contigs} {threads} {config.tmp} {output.vcf} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 16
+memory = "32G"
+time_limit = "12h"
+
+# -------------------------------------------------------------------------------------- mitochondria
+
+[[rules]]
+name = "long_mito_align"
+description = "Align mitochondrial reads to the plain and the rotated copy of the circle"
+input = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai" }
+output = { plain = "mito/{sample}.plain.bam", rotated = "mito/{sample}.rotated.bam" }
+log = "logs/{sample}.long_mito_align.log"
+env_group = "nanopore"
+shell = "bash scripts/long_mito_align.sh {meta.platform} {sample} {input.cram} {config.reference}/ref.fa {config.reference}/mito {config.mito_contig} {threads} {config.tmp} mito/{sample} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 8
+memory = "16G"
+time_limit = "4h"
+
+# Nanopore reads have many small errors in runs of one base. Insertions and deletions are therefore counted
+# only from a tenth of the reads on, and the caller marks those in such runs.
+[[rules]]
+name = "long_mito_call"
+description = "Mitochondrial variants with their share of molecules, from read counts on both copies"
+input = { plain = "mito/{sample}.plain.bam", rotated = "mito/{sample}.rotated.bam", coverage = "qc/{sample}.depth.tsv" }
+output = { vcf = "mito/{sample}.vcf.gz", index = "mito/{sample}.vcf.gz.tbi" }
+log = "logs/{sample}.long_mito_call.log"
+env_group = "tools"
+shell = "bash scripts/mito_call.sh {sample} mito/{sample} {config.reference}/mito {config.mito_contig} mito_mask.bed {input.coverage} {config.mito_min_fraction} {threads} {config.tmp} {output.vcf} --no-BAQ --min-BQ 10 --gap-frac 0.1 --min-ireads 5 --indels-cns 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 2
+memory = "8G"
+time_limit = "4h"
+
+# ------------------------------------------------------------------------------------------- results
+
+[[rules]]
+name = "final_vcf"
+description = "Nuclear and mitochondrial variants in one VCF for just-dna-lite"
+target = true
+input = { nuclear = "phased/{sample}.vcf.gz", mito = "mito/{sample}.vcf.gz", copies = "qc/{sample}.copies.json" }
+output = { vcf = "results/{sample}.vcf.gz", index = "results/{sample}.vcf.gz.tbi" }
+log = "logs/{sample}.final_vcf.log"
+env_group = "tools"
+shell = "bash scripts/final_vcf.sh {sample} {input.nuclear} {input.mito} {config.reference}/ref.fa {config.assembly} {input.copies} {config.haploid_contigs} {config.par_bed} {config.tmp} {output.vcf} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 4
+memory = "8G"
+time_limit = "2h"
+
+[[rules]]
+name = "report"
+description = "One quality report for all samples (MultiQC)"
+target = true
+input = []
+expand_inputs = [
+  { pattern = "qc/{sample}.mosdepth.summary.txt", variables = { sample = "config.sample_names" } },
+  { pattern = "qc/{sample}.copies.json", variables = { sample = "config.sample_names" } },
+  { pattern = "qc/{sample}.cramino.json", variables = { sample = "config.sample_names" } },
+  { pattern = "qc/{sample}.methylation.tsv", variables = { sample = "config.sample_names" } },
+  { pattern = "results/{sample}.vcf.gz", variables = { sample = "config.sample_names" } },
+  { pattern = "results/{sample}.sv.vcf.gz", variables = { sample = "config.sample_names" } },
+]
+output = ["results/quality_report.html"]
+log = "logs/report.log"
+env_group = "tools"
+shell = """
+{ python3 scripts/long_report.py qc qc/long_reads_mqc.json $(tail -n +2 samples.tsv | cut -f1)
+multiqc --force --no-version-check --filename quality_report --outdir results qc
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 2
+memory = "8G"
+time_limit = "1h"
