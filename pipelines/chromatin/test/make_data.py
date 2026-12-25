@@ -79,7 +79,9 @@ def within(rng: random.Random, regions: list[Fragment], per_base: float, make) -
     return [make(rng, c, rng.randrange(s, e)) for c, s, e in regions for _ in range(int((e - s) * per_base))]
 
 
-def read_pair(rng: random.Random, genome: dict[str, str], fragment: Fragment, length: int, adapter: str):
+def read_pair(
+    rng: random.Random, genome: dict[str, str], fragment: Fragment, turned: bool, length: int, adapter: str
+):
     contig, start, end = fragment
     molecule = genome[contig][start:end]
     pair = []
@@ -89,7 +91,7 @@ def read_pair(rng: random.Random, genome: dict[str, str], fragment: Fragment, le
             at = rng.randrange(length)
             read = read[:at] + rng.choice("ACGT") + read[at + 1 :]
         pair.append(read)
-    if rng.random() < 0.5:
+    if turned:
         pair.reverse()
     return pair
 
@@ -161,12 +163,14 @@ def main() -> None:
         if transposase:
             mito = SIZES["MT"]
             molecules += [tn5(rng, "MT", rng.randrange(600, mito - 600)) for _ in range(len(unique) // 3)]
+        # Which end is read first belongs to the molecule: its copies begin at the same end.
+        turned = {molecule: rng.random() < 0.5 for molecule in molecules}
         molecules += rng.sample(molecules, len(molecules) // 7)  # duplicates
         rng.shuffle(molecules)
         length, adapter = 50 if single else 75, ADAPTERS["tn5" if transposase else "truseq"]
         pairs = []
         for number, fragment in enumerate(molecules):
-            first, second = read_pair(rng, genome, fragment, length, adapter)
+            first, second = read_pair(rng, genome, fragment, turned[fragment], length, adapter)
             pairs.append((f"SIM:1:{name}:1:{1101 + number % 78}:{number % 30000}:{number}", first, second))
         if single:
             with gzip.open(out / f"{name}.fastq.gz", "wt", compresslevel=1) as fastq:
