@@ -2,6 +2,16 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — `nanopore` on chromosome 20 of HG002: finished, the tandem repeats took an hour
+
+Commit `6f984ab`, job 7027343, 2 h 26 min on 28 cores, at most 55 GB of memory. All steps are done. The small variants are in the entries below: too many reads for DeepVariant.
+
+The step `repeats` (STRdust, 16 threads) took 64 minutes, from 11:33 to 12:37, although the reads are of one chromosome. It goes over the 381,934 repeats of the whole genome. Of the 8,860 repeats of chromosome
+20, 8,831 have a genotype; the first and the second haplotype carry the changed length alone about equally often (1,045 and 1,183). Elsewhere 4,975 repeats have a genotype, from reads that align outside of
+chromosome 20. How long the step takes with reads of the whole genome was not measured.
+
+Not checked against a truth: the lengths of the repeats, the structural variants, and the methylation.
+
 ## 2026-12-25 — `nanopore`, chromosome 20 at half depth: the single bases are found
 
 Job 7028711, 14 min 4 s, 20 cores: a random half of the reads of the pipeline's own alignment, about 48x, called with the same DeepVariant and compared with the truth set.
