@@ -162,11 +162,16 @@ bases. `test/check.py` compares with numbers that it works out itself:
   every base agreed with the fragments, and less than 0.1 % differed from the simulated ones. Of single reads only the length they are extended to is
   compared with the truth.
 
+- **DNase-seq**, added in December 2026 and run with the whole test: two replicates of pairs and one sample of single reads, all of 36 bases. All 61 open places were found without a
+  false peak, and nothing on the decoy. The raw tracks of the pairs differ from the simulated cuts by 0.02 %, those of the single reads by 1.2 %, because some short reads
+  find no place. Counter-check: with the shift of ATAC-seq the same test fails for all three.
+
 The simulated data are easy: strong peaks, an even background, no repeats of real genomes. They show that the steps are right, not how
-well peaks are found in real data. For that, see the [results on ATAC-seq of GM12878](../../docs/VALIDATION.md#chromatin-results-on-atac-seq-of-gm12878).
+well peaks are found in real data. For that, see the results on [ATAC-seq of GM12878](../../docs/VALIDATION.md#chromatin-results-on-atac-seq-of-gm12878) and
+[DNase-seq of K562](../../docs/VALIDATION.md#chromatin-results-on-dnase-seq-of-k562).
 
 The script of the raw tracks also ran on its own on one real ATAC-seq sample with 26 million fragments: under a minute, 13 GB of memory, and as many
 cuts as twice the fragments. How the memory grows with deeper samples was not measured; the step asks for 32 GB.
 
-Not tested: raw tracks of real ChIP-seq, CUT&RUN and CUT&Tag; a control of ATAC-seq or CUT&Tag in `tracks.tsv`; alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
+Not tested: DNase-seq with reads longer than 36 bases, replicates of single DNase-seq reads, DNase-seq of other species; raw tracks of real ChIP-seq, CUT&RUN and CUT&Tag; a control of ATAC-seq or CUT&Tag in `tracks.tsv`; alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
 and CRAM files, ChIP-seq on real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control.

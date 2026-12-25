@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `chromatin` takes DNase-seq (`assay` = `dnase`), pairs and single reads: peaks and raw tracks from the cuts, without the shift of ATAC-seq. `init` refuses a control, a target and broad peaks for it. On two K562 libraries the peaks agree with ENCODE's, and 96 % of the cuts lie at the same base as in its alignment. `scripts/compare_cuts.py` makes this comparison.
+
 - `nanopore`: DeepVariant misses true variants when the depth is high. Samples above 55x are now called from a random share of their reads (`small_variants_max_depth`, 0 switches it off), always the same reads; all other steps use all of them. On chromosome 20 of HG002 at 97x, 31 of 71,333 true single-base variants are missed instead of 2,138. The report shows the share. Not tested: real HiFi reads, other chemistries, other samples.
 
 - `dna` and `nanopore`: the report counts the sites that the final VCF leaves out because DeepVariant gave no genotype. The number alone does not show how many true variants are missing. The calls of `dna` are unchanged on simulated reads; short reads at a high depth were not tested.

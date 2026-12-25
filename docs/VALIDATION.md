@@ -10,7 +10,7 @@ A number goes in here only with the sample, the commit of the pipeline and the w
 | `dna` | passed | HG002: F1 of 0.997 for single bases and 0.998 for insertions and deletions, see below |
 | `rna` | passed | finds known mixtures again; agrees with PCR on differences between samples, see below |
 | `methylation` | passed | agrees with Bismark on one human EM-seq sample, see below |
-| `chromatin` | passed | ATAC-seq agrees with the peaks of ENCODE, see below; ChIP-seq not measured yet |
+| `chromatin` | passed | ATAC-seq and DNase-seq agree with the peaks of ENCODE, see below; ChIP-seq not measured yet |
 | `nanopore` | passed | HG002, chromosome 20: F1 of 0.984 for single bases at 97x, 0.9995 at 48x; 0.92 to 0.93 for insertions and deletions, see below |
 
 ## `dna`: small variants
@@ -211,3 +211,55 @@ scripts/compare_peaks.py results/consensus/atac.narrow.bed ENCFF654BVB.bed.gz
 - **Quality:** 46 % of the fragments lie in peaks, the enrichment at gene starts is about 12, and the replicates correlate with 0.98 over the common peaks.
 - **The virus EBV** in these cells got about 95,000 reads in each replicate. No result names it.
 - **Not measured:** ChIP-seq, CUT&RUN, CUT&Tag, and which of the peaks that only one side has are real.
+
+## `chromatin`: results on DNase-seq of K562
+
+Pipeline at commit `0e31e87`, 2026-12-25, human reference from Ensembl 116. Two public libraries of ENCODE with reads of 36 bases: single reads
+(ENCSR000EOT, replicate 2: SRR14304989 to SRR14304991, 46.1 million) and pairs (ENCSR828ZUY: SRR37410509 to SRR37410511, 65.9 million pairs). The run took 12 minutes on 16 cores.
+
+**1. Peaks.** ENCODE called them with Hotspot2 (single reads) and Hotspot3 (pairs).
+
+```bash
+scripts/compare_peaks.py results/peaks/SAMPLE.narrowPeak ENCFF784DIM.bed.gz
+```
+
+| Our peaks | Peaks of ENCODE | Ours that ENCODE has (by chance) | ENCODE's that we have (by chance) |
+|---|---|---|---|
+| Single, 76,747 | same reads, 5 % false, ENCFF784DIM | 70.8 % (2.0 %) | 86.7 % (2.4 %) |
+| Single, 76,747 | same reads, 0.1 % false, ENCFF807ICZ | 52.3 % (1.5 %) | 95.0 % (2.5 %) |
+| Pairs, 130,853 | same reads, 1 % false, ENCFF007GBG | 86.0 % (4.5 %) | 82.8 % (4.4 %) |
+| Pairs, 130,853 | same reads, 0.1 % false, ENCFF923DYD | 76.3 % (3.7 %) | 89.8 % (4.4 %) |
+| Single, 76,747 | the other library, 1 % false, ENCFF007GBG | 89.6 % (5.0 %) | 51.7 % (2.8 %) |
+
+- **More peaks than ENCODE in the single reads:** 29 % of ours are not in its set for these reads. But 90 % of ours are in its set for the other, deeper library, so
+  most of them are probably real.
+
+**2. The exact base.** ENCODE's alignment of the same single reads (ENCFF425WDA, made with BWA) shows where each read begins:
+
+```bash
+scripts/compare_cuts.py fragments/SAMPLE.bed.gz ENCFF425WDA.bam
+```
+
+| Our cuts moved by | -4 | -1 | 0 | 1 | 4 |
+|---|---|---|---|---|---|
+| Found at the same base and strand in ENCODE's alignment | 8.0 % | 7.5 % | 96.4 % | 7.5 % | 8.0 % |
+
+ENCODE's alignment has 92.3 % of its places in ours; 97.7 % of those with a mapping quality of 30 or more.
+
+**3. Quality.**
+
+| | Single | Pairs |
+|---|---|---|
+| Reads kept by the trimming | 97.5 % | 84.1 % |
+| Of these, mapped | 95.0 % | 87.5 % |
+| Mapped reads on mitochondria | 39 % | 30 % |
+| Nuclear reads that are duplicates | 28 % | 18 % |
+| Nuclear reads with a mapping quality below 30 | 34 % | 20 % |
+| Cuts in the raw track | 14,440,598 | 43,996,482 |
+| Share of the cuts in our peaks | 0.32 | 0.33 |
+| Enrichment at gene starts | 14.7 | 15.7 |
+
+- **Short reads cost much:** about a third of the nuclear single reads fit almost as well somewhere else. Of the pairs, 16 % of the reads were left out for low quality before the alignment.
+- **Duplicates of single reads** are only a guess: two cells cut at the same base look like copies. We did not measure how many true cuts are lost.
+- **Not independent:** the reads are ENCODE's own.
+- **Not measured:** other widths of the window, other read lengths, biological replicates, footprints, the exact base of the cuts of pairs, and which of the peaks that only one side has are real.
