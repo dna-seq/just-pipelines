@@ -1,0 +1,21 @@
+# Index of rustar-aligner, STAR in Rust, with the splice junctions of genes.gtf. In index/rustar.
+
+[workflow]
+name = "reference_rustar"
+version = "0.1.0"
+
+[[rules]]
+name = "rustar"
+description = "rustar-aligner index of genome and genes"
+target = true
+input = { fasta = "ref.fa", contigs = "contigs.tsv", genes = "genes.gtf" }
+output = ["index/rustar.done"]
+log = "logs/rustar.log"
+benchmark = "benchmarks/rustar.json"
+env_group = "rna"
+shell = "bash scripts/rustar_index.sh {input.fasta} {input.contigs} {input.genes} {threads} {config.tmp} index/rustar 2>&1 | tee {log} && touch {output}"
+
+[rules.resources]
+threads = 16
+memory = "48G"
+time_limit = "6h"

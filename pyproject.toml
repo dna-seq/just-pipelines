@@ -14,7 +14,7 @@ dependencies = [
 just-pipelines = "just_pipelines.cli:app"
 
 [dependency-groups]
-dev = ["pytest>=9", "ruff>=0.14"]
+dev = ["polars>=2,<2.2", "pytest>=9", "ruff>=0.14"]
 
 [build-system]
 requires = ["hatchling"]
