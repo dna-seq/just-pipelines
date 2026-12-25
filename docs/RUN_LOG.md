@@ -15,6 +15,9 @@ Oxford Nanopore published for one of the two flow cells, over the whole genome a
 single bases are too low here. 2,041 of the 2,138 missed ones are in the output of DeepVariant with the filter `NoCall` and the genotype `./.`, at a median depth of 100 and with 46 % of the
 reads carrying the variant. They lie all over the chromosome, and the kinds of base changes are as in the variants that were found. The false calls are few.
 
+The quality of the genotype (`GQ`) at these 2,041 sites is 2 to 19, with a median of 5; 80 % are below 10. None of the 56,285 `NoCall` sites of the chromosome has 20 or more. So DeepVariant is
+unsure at these sites, although half of the reads carry the variant.
+
 Job 7028553 tests it on 2 Mb: both flow cells, one of them, both at half depth, and both without the small model of DeepVariant.
 
 ## 2026-12-25 — R13: `dna` on HG002 against the truth set, passed
