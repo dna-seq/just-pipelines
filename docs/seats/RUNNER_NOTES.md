@@ -40,6 +40,7 @@ First seated 2026-12-25. State as of 22:50 CET that day.
 - EM-seq of the newborn: done, logged, the lead has the path. The comparison is `.cache/validation/GSM8031499/compare_bigwig.py`, for bigWig files without depth; `uv run --python 3.13 --no-build`.
 
 - Speed of DeepVariant: no Parabricks and no A100 (Anton, 25 December). Anton, 26 December: no long runs, short tests on one chromosome. The fast mode is closed and logged: no gain without a card,
+  Read in the code, 26 December: `make_gvcfs` in `variant_caller.py` is Python for every base, 16 % of the candidate stage (526 s without gVCF, 611 s with it); proposed to the lead as a small Rust piece.
   and the whole genome hung (7034633, cancelled). The lead's agent measures the settings, in `.cache/validation/faster-dv`. A job that runs long: check after minutes that its log still grows.
   The slow stage on 1 Mb, one core: pictures 30 %, aligning again 28 %, candidates 22 %, reading 11 %, small model 8 % (`.cache/validation/deepvariant-speed/measure.sh`).
   `deepvariant-rs` is only a skeleton.
