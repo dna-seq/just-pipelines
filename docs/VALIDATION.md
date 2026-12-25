@@ -19,13 +19,15 @@ human sample, compared with a result from outside this project where one exists.
 | **Open chromatin**, ATAC-seq | `chromatin` | ENCODE, GM12878 | [**84 %** of ENCODE's strict peaks found; 92 % of ours are ENCODE's](#chromatin-results-on-atac-seq-of-gm12878) | ✅ | ✅ |
 | **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
 | **Contact maps**, Hi-C | `contacts` | 4DN, GM12878 | [**correlation 0.98** at 1 Mb with 4DN's map of the same reads](#contacts-results-on-hi-c-of-gm12878) | ✅ | ✅ |
+| **5' ends of RNA**, PRO-cap | `ends` | ENCODE, K562 | [**correlation 0.95 to 0.98** per base with ENCODE's tracks of the same reads](#ends-results-on-pro-cap-of-k562) | ✅ | ✅ |
 | **Enhancer activity**, STARR-seq | `chromatin` | published fly data | [activity **correlates 0.88 to 0.90**; under half of the published peaks found](#chromatin-results-on-starr-seq-of-fly-cells) | ✅ | 🟡 |
 | **Signal tracks** per base, RNA-seq | `rna` | the reads themselves, SEQC | sums over one chromosome agree for two samples; stranded libraries not run | ✅ | 🟡 |
 | Structural variants, mitochondria, X and Y | `dna` | nothing yet | [ran on HG002; one X and one Y found](#numbers-of-x-and-y-hg002) | ✅ | 🟡 |
 | Phasing, repeats, methylation of long reads | `nanopore` | nothing yet | ran on chromosome 20 of HG002 | ✅ | 🟡 |
 | Small variants from **single reads** | `dna` | the simulated truth | 99.1 % of single bases found, against 100 % with pairs | ✅ | ⬜ |
+| 5' ends of RNA, CAGE and RAMPAGE | `ends` | | | ✅ | ⬜ |
 | ChIP-seq, CUT&RUN, CUT&Tag | `chromatin` | | | ✅ | ⬜ |
-| 5' ends (CAGE, PRO-cap), eCLIP | being built | | | ⬜ | ⬜ |
+| eCLIP | being built | | | ⬜ | ⬜ |
 
 ✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet
 
@@ -351,3 +353,37 @@ and we 584. Without the five most different of its 3,486 pairs of bins it has 0.
 - **A trap in the published file:** in this map of 2018 the bins are not sorted. hictk then reads only a part of a chromosome, without a warning. Our script reads the whole map at once.
 - **Not independent:** the reads are the same. Agreement shows that two pipelines see the same, not that both are right.
 - **Not measured:** Micro-C, domains and loops, maps finer than 250 kb, the balancing weights, deeper libraries.
+
+## `ends`: results on PRO-cap of K562
+
+Two libraries of the CoPRO experiments of ENCODE, 2026-12-25, human reference from Ensembl 116, scripts as in commit `e5c6b0d`. The run took 17 minutes on 20 cores, with 45 GB of memory.
+
+- **ENCSR261KBX**, replicate 2 (ENCFF888KHD, ENCFF271IZL): RNA **with** a cap.
+- **ENCSR114HGS**, replicate 1 (ENCFF067GQB, ENCFF565NGO): by ENCODE's description, RNA **without** a cap.
+
+Sheet: `assay` procap, `trim1` 7 for the barcode, and the adapters that ENCODE names. Comparison on chromosome 1, one strand at a time, with ENCODE's signal of unique reads:
+
+```bash
+bigtools bigwigtobedgraph --chrom 1 results/coverage/SAMPLE.unique.plus.bw ours.txt
+bigtools bigwigtobedgraph --chrom chr1 ENCFF580QEK.bigWig theirs.txt
+scripts/compare_ends.py ours.txt theirs.txt
+```
+
+| Library | Strand | Our ends | ENCODE's | Same count, of all bases | Correlation per base | After a move by one base |
+|---|---|---|---|---|---|---|
+| With a cap | plus | 979,079 | 1,020,469 | 78.6 % | 0.966 | 0.14 and 0.16 |
+| With a cap | minus | 971,885 | 1,021,038 | 78.4 % | 0.979 | 0.07 and 0.05 |
+| Without a cap | plus | 672,510 | 700,641 | 92.3 % | 0.949 | -0.05 and -0.04 |
+| Without a cap | minus | 699,415 | 729,422 | 92.0 % | 0.976 | -0.04 and -0.05 |
+
+| Library | Pairs sequenced | After trimming | One place | 2 to 20 places | Ends counted | Within 50 bases of an annotated start | On the right strand there | Plus strand | Ribosomal |
+|---|---|---|---|---|---|---|---|---|---|
+| With a cap | 24,040,621 | 21,141,789 | 79.2 % | 7.8 % | 17,926,622 | 48.8 % | 85.4 % | 50.1 % | 0.2 % |
+| Without a cap | 31,350,692 | 18,563,372 | 70.5 % | 16.4 % | 15,756,527 | 4.4 % | 80.5 % | 52.1 % | 2.1 % |
+
+- **The starts lie on the exact base:** the agreement is gone after a move by one base.
+- **Not independent:** the reads are the same. This tests our processing, not the assay.
+- **3 to 5 % fewer ends than ENCODE.** We leave out reads of low quality and starts with more than three bases that do not fit; ENCODE names no such filters. We did not measure how much each of them
+  explains.
+- **ENCSR114HGS hardly shows starts of genes:** 4 % of its ends lie near one, against 49 % in the library with a cap. This fits its description. For a signal of starts, ENCSR261KBX is the better choice.
+- **Not measured:** other chromosomes, the tracks with several places, CAGE, RAMPAGE and other cells.
