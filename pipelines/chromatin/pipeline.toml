@@ -1,0 +1,30 @@
+name = "chromatin"
+title = "ATAC-seq, ChIP-seq, CUT&RUN and CUT&Tag to peaks, coverage tracks and counts"
+inputs = ["paired", "single", "alignment"]
+reuse_alignment = true
+indexes = ["bwa_mem3"]
+modules = ["short_reads"]
+
+[containers]
+tools = { build = "tools", version = "0.1.0" }
+chromatin = { build = "chromatin", version = "0.1.0" }
+
+[columns.assay]
+description = "atac, chip, cutrun, cuttag, or control for the input or IgG sample of the others"
+required = true
+choices = ["atac", "chip", "cutrun", "cuttag", "control"]
+
+[columns.control]
+description = "name of the input or IgG sample, if there is one"
+names_sample = true
+
+[columns.target]
+description = "what the antibody binds, for example CTCF; samples of one assay and target share one table of counts"
+
+[columns.group]
+description = "samples with the same assay, target and group are biological replicates"
+
+[columns.peaks]
+description = "narrow (open chromatin, transcription factors, H3K4me3, H3K27ac) or broad (H3K27me3, H3K9me3, H3K36me3)"
+choices = ["narrow", "broad"]
+default = "narrow"

@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Run the chromatin pipeline on simulated ATAC-seq, ChIP-seq and CUT&Tag samples and compare with the truth.
+#   pipelines/chromatin/test/run.sh WORK_DIR [first|inputs] [options for just-pipelines run]
+#
+# first   nine samples from FASTQ files, pairs and single reads
+# inputs  some of them again from BAM and CRAM files: alignments that are reused, and reads that are aligned
+#         again. Needs a finished `first`.
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+export PYTHONPATH=tests
+mkdir -p "$1"
+work=$(cd "$1" && pwd)
+stage=${2:-first}
+shift $(( $# < 2 ? $# : 2 ))
+jp=(uv run --quiet just-pipelines)
+data=$work/data
+genome=$data/synthetic.toml
+tools() { apptainer exec --bind "$work" containers/tools.sif "$@"; }
+
+if [[ $stage == first ]]; then
+    uv run --quiet python pipelines/chromatin/test/make_data.py "$data"
+    "${jp[@]}" reference "$genome" chromatin --dir "$work/references"
+    # A control that is not in the sheet is found before anything runs.
+    sed 's/\tinput\t/\tinptu\t/' "$data/first.tsv" > "$data/wrong.tsv"
+    if "${jp[@]}" init chromatin "$work/wrong" --samples "$data/wrong.tsv" --genome "$genome" --references "$work/references"; then
+        echo "init accepted a control that does not exist"; exit 1
+    fi
+    "${jp[@]}" init chromatin "$work/first" --samples "$data/first.tsv" --genome "$genome" --references "$work/references"
+    "${jp[@]}" run "$work/first" "$@"
+    mkdir -p "$work/first/coverage_test"
+    for pair in atac_1:atac.narrow tf_1:chip.TF.narrow; do
+        table=$work/first/coverage_test/${pair%%:*}
+        awk -v OFS='\t' '{ print $1, $2, $3, $1 "_" $2 "_" $3 }' "$work/first/results/consensus/${pair#*:}.bed" > "$table.bed"
+        apptainer exec --bind "$work" containers/chromatin.sif bigtools bigwigaverageoverbed \
+            "$work/first/results/coverage/${pair%%:*}.bw" "$table.bed" "$table.tsv"
+    done
+    uv run --quiet python pipelines/chromatin/test/check.py "$data" "$work/first"
+    exit
+fi
+
+ref=$work/references/synthetic/ref.fa
+aligned=$work/first/aligned
+# Pairs that were never aligned.
+tools samtools import -1 "$data/tf_1_R1.fastq.gz" -2 "$data/tf_1_R2.fastq.gz" -o "$data/tf_1.bam"
+# Aligned single reads without checksums in the header: nothing proves the reference, so they are aligned again.
+tools samtools view -H "$aligned/single.cram" | sed 's/\tM5:[0-9a-f]*//' > "$data/header.sam"
+tools bash -c "samtools view -b -T $ref $aligned/single.cram | samtools reheader $data/header.sam - > $data/single.bam"
+{
+    printf 'sample\tassay\ttarget\tcontrol\talignment\n'
+    printf 'atac_1\tatac\t\t\t%s\n' "$aligned/atac_1.cram"
+    printf 'tf_1\tchip\tTF\tinput\ttf_1.bam\n'
+    printf 'input\tcontrol\t\t\t%s\n' "$aligned/input.cram"
+    printf 'single\tchip\tTF\tsingle_input\tsingle.bam\n'
+    printf 'single_input\tcontrol\t\t\t%s\n' "$aligned/single_input.cram"
+} > "$data/inputs.tsv"
+"${jp[@]}" init chromatin "$work/inputs" --samples "$data/inputs.tsv" --genome "$genome" --references "$work/references"
+cut -f1,2 "$work/inputs/samples.tsv" | LC_ALL=C sort > "$work/routes.txt"
+diff "$work/routes.txt" - <<'END'
+atac_1	reuse
+input	reuse
+sample	route
+single	realign
+single_input	reuse
+tf_1	realign
+END
+"${jp[@]}" run "$work/inputs" "$@"
+uv run --quiet python pipelines/chromatin/test/check.py "$data" "$work/inputs" atac_1 tf_1 input single single_input
+for name in atac_1 input single_input; do
+    cmp <(gzip -dc "$work/first/fragments/$name.bed.gz") <(gzip -dc "$work/inputs/fragments/$name.bed.gz")
+done
+echo "the reused alignments gave the same fragments"

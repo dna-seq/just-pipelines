@@ -1,0 +1,63 @@
+# The image `chromatin`: MACS3 for peaks, bigtools for bigWig files, and numpy and pandas for our own scripts.
+# Reads are handled in the image `tools`; this one only sees fragments (BED).
+# How to build it: containers/README.md.
+#
+# No conda. Versions are pinned here; downloads are checked by SHA-256, base images by digest.
+
+ARG JOBS=4
+
+# python:3.13-slim-trixie
+FROM docker.io/library/python@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS runtime
+
+FROM runtime AS venv
+ARG JOBS
+# ghcr.io/astral-sh/uv:0.14.0
+COPY --from=ghcr.io/astral-sh/uv@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /usr/local/bin/uv
+COPY requirements.txt build.txt /build/
+RUN set -eu; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends gcc libc6-dev zlib1g-dev >/dev/null; \
+    rm -rf /var/lib/apt/lists/*
+# PyPI has MACS3 only as source code, so it is compiled here, with the locked compilers of build.txt.
+# Bytecode is compiled because the image is read-only for the user who runs it.
+RUN export UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1 UV_LINK_MODE=copy; \
+    printf '[build_ext]\nparallel = %s\n' "$JOBS" > "$HOME/.pydistutils.cfg"; \
+    uv venv --python /usr/local/bin/python3 /opt/venv \
+    && uv pip install --python /opt/venv/bin/python --require-hashes --only-binary :all: -r /build/build.txt \
+    && uv pip install --python /opt/venv/bin/python --require-hashes --only-binary :all: --no-binary macs3 \
+        --no-build-isolation-package macs3 --compile-bytecode -r /build/requirements.txt \
+    && uv pip uninstall --python /opt/venv/bin/python cython setuptools wheel
+
+# Published binary of bigtools (Rust).
+FROM runtime AS bigtools
+RUN python3 -c "import hashlib, io, urllib.request, zipfile; \
+data = urllib.request.urlopen('https://github.com/jackh726/bigtools/releases/download/v0.5.8/bigtools-linux-gnu-noremote.zip').read(); \
+assert hashlib.sha256(data).hexdigest() == '9dff216a9d9089f6b05871016d96396cf1fc5562c87c3019a6f5db00dfab9664'; \
+zipfile.ZipFile(io.BytesIO(data)).extract('release/bigtools', '/build')" \
+    && mkdir -p /opt/tools/bin && install -m 755 /build/release/bigtools /opt/tools/bin/
+
+FROM runtime
+LABEL org.opencontainers.image.source="https://github.com/dna-seq/just-pipelines" \
+      org.opencontainers.image.title="just-pipelines-chromatin" \
+      org.opencontainers.image.description="Tools of the just-pipelines chromatin pipeline" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
+RUN set -eu; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends libgomp1 procps >/dev/null; \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=venv /opt/venv /opt/venv
+COPY --from=bigtools /opt/tools /opt/tools
+ENV PATH=/opt/tools/bin:/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LC_ALL=C.UTF-8
+
+# Every tool must start, or the build fails. oxo-flow runs rule commands with bash.
+RUN set -eu; \
+    for t in bash ps gzip awk sort macs3 bigtools; do \
+        command -v "$t" >/dev/null || { echo "missing: $t" >&2; exit 1; }; \
+    done; \
+    macs3 --version; macs3 callpeak --help >/dev/null; bigtools --version; \
+    python3 -c 'import numpy, pandas; print("numpy", numpy.__version__, "pandas", pandas.__version__)'; \
+    rm -rf /tmp/* "$HOME/.config" "$HOME/.cache"
+CMD ["bash"]

@@ -1,0 +1,238 @@
+"""Compare a run on the simulated samples with the truth. All expected numbers are worked out here from
+the true fragments with simple loops, not with the code of the pipeline.
+
+    check.py DATA_DIR RUN_DIR [SAMPLE ...]
+"""
+
+import argparse
+import csv
+import gzip
+import sys
+from bisect import bisect_left, bisect_right
+from collections import Counter, defaultdict
+from pathlib import Path
+
+HOT_CUT = ("X", 50_004)  # the middle of the 9 bases that the transposase copies
+Region = tuple[str, int, int]
+
+
+def table(path: Path) -> list[dict[str, str]]:
+    with path.open() as stream:
+        return list(csv.DictReader(stream, delimiter="\t"))
+
+
+def lines(path: Path) -> list[list[str]]:
+    with gzip.open(path, "rt") if path.suffix == ".gz" else path.open() as stream:
+        return [line.rstrip("\n").split("\t") for line in stream]
+
+
+def regions(path: Path) -> list[Region]:
+    return [(c[0], int(c[1]), int(c[2])) for c in lines(path)]
+
+
+def near(a: Region, b: Region, distance: int = 0) -> bool:
+    return a[0] == b[0] and a[1] < b[2] + distance and a[2] > b[1] - distance
+
+
+class Truth:
+    """The fragments of one sample as they were simulated."""
+
+    def __init__(self, folder: Path, sample: str) -> None:
+        self.fragments = regions(folder / f"{sample}.bed.gz")
+        self.by_cut = sample.startswith("atac")
+        self.places: dict[str, list[Region]] = defaultdict(list)
+        for fragment in self.fragments:
+            self.places[fragment[0]].append(fragment)
+        self.starts = {contig: [f[1] for f in found] for contig, found in self.places.items()}
+
+    def around(self, region: Region) -> list[Region]:
+        """Fragments that may touch the region; none is longer than 600 bases."""
+        starts = self.starts.get(region[0], [])
+        found = slice(bisect_left(starts, region[1] - 600), bisect_right(starts, region[2]))
+        return self.places[region[0]][found]
+
+    def inside(self, region: Region) -> set[Region]:
+        if not self.by_cut:
+            return {f for f in self.around(region) if near(f, region)}
+        return {
+            f for f in self.around(region) if any(region[1] <= cut < region[2] for cut in (f[1], f[2] - 1))
+        }
+
+    def share_in(self, peaks: list[Region]) -> float:
+        return len(set().union(*(self.inside(peak) for peak in peaks))) / len(self.fragments)
+
+    def coverage(self, region: Region) -> float:
+        """Average depth per million fragments, or of cuts widened to 150 bases per million cuts."""
+        depth = 0
+        for _, start, end in self.around((region[0], region[1] - 100, region[2] + 100)):
+            spans = [(cut - 75, cut + 75) for cut in (start, end - 1)] if self.by_cut else [(start, end)]
+            depth += sum(max(0, min(e, region[2]) - max(s, region[1])) for s, e in spans)
+        number = len(self.fragments) * (2 if self.by_cut else 1)
+        return depth / (region[2] - region[1]) / number * 1e6
+
+    def enrichment(self, genes: list[tuple[str, int, int]]) -> float:
+        profile: Counter[int] = Counter()
+        for contig, at, strand in genes:
+            for _, start, end in self.around((contig, at - 2100, at + 2100)):
+                for point in (start, end - 1) if self.by_cut else ((start + end) // 2,):
+                    profile[(point - at) * strand] += 1
+        flank = sum(profile[d] + profile[-d] for d in range(1901, 2001)) / 200
+        return max(sum(profile[d + i] for i in range(100)) for d in range(-2000, 1901, 5)) / 100 / flank
+
+
+class Check:
+    def __init__(self, data: Path, run: Path) -> None:
+        self.problems: list[str] = []
+        self.run = run
+        self.truth = {
+            f.name.removesuffix(".bed.gz"): Truth(f.parent, f.name[:-7]) for f in data.glob("truth/*.gz")
+        }
+        self.known: dict[str, list[Region]] = defaultdict(list)
+        for row in table(data / "truth" / "peaks.tsv"):
+            self.known[row["kind"]].append((row["contig"], int(row["start"]), int(row["end"])))
+        self.genes = [
+            (c[0], int(c[3]) - 1 if c[6] == "+" else int(c[4]) - 1, 1 if c[6] == "+" else -1)
+            for c in lines(data / "genes.gtf")
+        ]
+        self.blacklist = regions(data / "blacklist.bed")
+        self.quality = {row["sample"]: row for row in table(run / "results" / "quality.tsv")}
+
+    def expect(self, right: bool, text: str) -> None:
+        if not right:
+            self.problems.append(text)
+
+    def close(self, what: str, found: float, expected: float, distance: float) -> None:
+        self.expect(abs(found - expected) <= distance, f"{what} is {found:.3f}, expected {expected:.3f}")
+
+    def fragments(self, name: str) -> None:
+        found = lines(self.run / "fragments" / f"{name}.bed.gz")
+        self.expect(
+            not any(near((f[0], int(f[1]), int(f[2])), b) for f in found for b in self.blacklist),
+            f"{name}: blacklist",
+        )
+        truth = self.truth[name].fragments
+        if name.startswith("single"):  # a read shows one end of its fragment
+            left, right = {(c, s) for c, s, _ in truth}, {(c, e) for c, _, e in truth}
+            good = sum(
+                (f[0], int(f[1])) in left if f[5] == "+" else (f[0], int(f[2])) in right for f in found
+            )
+        else:
+            good = len({(f[0], int(f[1]), int(f[2])) for f in found} & set(truth))
+        recall, precision = good / len(truth), good / len(found)
+        self.expect(recall > 0.95 and precision > 0.96, f"{name}: fragments {recall=:.3f} {precision=:.3f}")
+        transposase = name.startswith(("atac", "tag"))
+        row = self.quality[name]
+        self.close(
+            f"{name}: mitochondrial share", float(row["mitochondrial"]), 0.25 if transposase else 0, 0.02
+        )
+        self.close(f"{name}: duplicates", float(row["duplicates"]), 1 / 8, 0.02)
+        self.close(f"{name}: NRF", float(row["nrf"]), 7 / 8, 0.02)
+        if name.startswith("atac"):
+            left = Counter(int(f[1]) for f in found if f[0] == HOT_CUT[0])
+            right = Counter(int(f[2]) - 1 for f in found if f[0] == HOT_CUT[0])
+            for ends in (left, right):
+                at, number = max(ends.items(), key=lambda item: item[1])
+                self.expect(
+                    at == HOT_CUT[1] and number > 30, f"{name}: the cut at {HOT_CUT[1]} was found at {at}"
+                )
+        print(
+            f"{name}: {len(found)} fragments, {recall=:.3f}, {precision=:.3f}, enrichment {row['tss_enrichment']}, FRiP {row['frip']}"
+        )
+
+    def signal(self, name: str) -> None:
+        row, truth = self.quality[name], self.truth[name]
+        own = regions(next((self.run / "results" / "peaks").glob(f"{name}.*Peak")))
+        self.close(f"{name}: FRiP", float(row["frip"]), truth.share_in(own), 0.02)
+        expected = truth.enrichment(self.genes)
+        self.close(f"{name}: TSS enrichment", float(row["tss_enrichment"]), expected, 0.12 * expected)
+        if name.startswith("single"):
+            self.close(f"{name}: fragment length", float(row["fragment_length"]), 260, 20)
+
+    def peaks(self, file: str, wanted: str, allowed: tuple[str, ...] = ()) -> None:
+        """Every wanted place has a peak, and every peak lies at a wanted or an allowed place."""
+        called = regions(self.run / file)
+        places = [place for kind in (wanted, *allowed) for place in self.known[kind]]
+        missed = [p for p in self.known[wanted] if not any(near(p, c) for c in called)]
+        extra = [c for c in called if not any(near(p, c) for p in places)]
+        print(
+            f"{file}: {len(called)} peaks, {len(missed)} of {len(self.known[wanted])} missed, {len(extra)} false"
+        )
+        self.expect(not missed, f"{file}: missed {missed[:5]}")
+        self.expect(len(extra) <= 0.03 * len(called), f"{file}: false {extra[:5]}")
+
+    def summits(self, name: str, kind: str, distance: int) -> None:
+        rows = lines(self.run / "results" / "peaks" / f"{name}.narrowPeak")
+        found = [(r[0], int(r[1]) + int(r[9])) for r in rows]
+        for contig, start, end in self.known[kind]:
+            away = min((abs(at - (start + end) // 2) for c, at in found if c == contig), default=9**9)
+            self.expect(away <= distance, f"{name}: summit is {away} bases from {contig}:{start}")
+
+    def domains(self, name: str) -> None:
+        called = regions(self.run / "results" / "peaks" / f"{name}.broadPeak")
+        inside = 0
+        for domain in self.known["domain"]:
+            shared = sum(min(c[2], domain[2]) - max(c[1], domain[1]) for c in called if near(c, domain))
+            inside += shared
+            self.expect(shared > 0.9 * (domain[2] - domain[1]), f"{name}: {shared} bases of {domain} found")
+        total = sum(c[2] - c[1] for c in called)
+        print(f"{name}: {len(called)} broad peaks, {inside / total:.1%} of their bases in the domains")
+        self.expect(inside > 0.95 * total, f"{name}: {total - inside} bases outside of the domains")
+
+    def counts(self, name: str) -> None:
+        rows = table(self.run / "results" / "counts" / f"{name}.tsv")
+        samples = [column for column in rows[0] if column in self.truth]
+        worst = 0.0
+        for row in rows:
+            region = (row["contig"], int(row["start"]), int(row["end"]))
+            for sample in samples:
+                if sample.startswith("single"):  # its reads are widened by an estimated length
+                    continue
+                expected = len(self.truth[sample].inside(region))
+                away = abs(int(row[sample]) - expected)
+                worst = max(worst, away / max(expected, 1))
+                self.expect(
+                    away <= max(4, 0.06 * expected),
+                    f"{name} {region} {sample}: {row[sample]}, not {expected}",
+                )
+        print(f"{name}: counts of {len(rows)} peaks in {', '.join(samples)}, largest difference {worst:.1%}")
+
+    def coverage(self, name: str) -> None:
+        """bigWig averages from `bigtools bigwigaverageoverbed`, made by run.sh: name, size, covered, sum, mean"""
+        for row in lines(self.run / "coverage_test" / f"{name}.tsv"):
+            contig, start, end = row[0].split("_")
+            expected = self.truth[name].coverage((contig, int(start), int(end)))
+            self.close(
+                f"{name}: coverage of {row[0]}", float(row[3]) / float(row[1]), expected, 0.06 * expected + 1
+            )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    parser.add_argument("data", type=Path)
+    parser.add_argument("run", type=Path)
+    parser.add_argument("samples", nargs="*", help="only these, for a run without the others")
+    args = parser.parse_args()
+    check = Check(args.data, args.run)
+    for name in args.samples or check.truth:
+        check.fragments(name)
+        if "input" not in name:
+            check.signal(name)
+    if not args.samples:
+        check.peaks("results/peaks/atac_1.narrowPeak", "open", ("one_replicate",))
+        check.peaks("results/peaks/atac_2.narrowPeak", "open")
+        check.peaks("results/consensus/atac.narrow.cells.narrowPeak", "open")
+        for name in ("tf_1", "tf_2", "single", "tag"):
+            check.peaks(f"results/peaks/{name}.narrowPeak", "sites")
+            check.summits(name, "sites", 60)
+        check.peaks("results/consensus/chip.TF.narrow.cells.narrowPeak", "sites")
+        check.domains("mark")
+        for name in ("atac.narrow", "chip.TF.narrow", "chip.MARK.broad", "cuttag.TF.narrow"):
+            check.counts(name)
+        for name in ("atac_1", "tf_1"):
+            check.coverage(name)
+    print("\n".join(check.problems) or "everything as expected")
+    sys.exit(bool(check.problems))
+
+
+if __name__ == "__main__":
+    main()

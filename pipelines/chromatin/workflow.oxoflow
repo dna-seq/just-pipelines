@@ -1,0 +1,115 @@
+# ATAC-seq, ChIP-seq, CUT&RUN and CUT&Tag, for any genome with a profile.
+# The alignment comes from modules/short_reads.oxoflow. From it one file of fragments is made per sample,
+# and every later step reads only that.
+
+[workflow]
+name = "chromatin"
+version = "0.1.0"
+
+# Settings. Change them with `just-pipelines init --set NAME=VALUE`.
+[config]
+min_mapq = 30       # leave out reads that fit almost as well somewhere else
+max_qvalue = 0.01   # false discovery rate of the peaks (MACS3)
+
+[[rules]]
+name = "fragments"
+description = "Good, different, nuclear fragments outside the blacklist"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = { bed = "fragments/{sample}.bed.gz", index = "fragments/{sample}.bed.gz.tbi", counts = "qc/{sample}.reads.tsv" }
+log = "logs/{sample}.fragments.log"
+benchmark = "benchmarks/{sample}.fragments.json"
+env_group = "tools"
+shell = "bash scripts/fragments.sh {input.cram} {config.reference} {config.mito_contig} {meta.assay} {config.min_mapq} {threads} {config.tmp} {output.bed} {output.counts} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 8
+memory = "24G"
+time_limit = "6h"
+
+[[rules]]
+name = "signal_quality"
+description = "Library complexity, fragment sizes, enrichment at gene starts, strand correlation"
+input = { bed = "fragments/{sample}.bed.gz", counts = "qc/{sample}.reads.tsv" }
+output = ["qc/{sample}.signal.json"]
+log = "logs/{sample}.signal_quality.log"
+env_group = "chromatin"
+shell = "python3 scripts/signal_quality.py {sample} {meta.assay} {input.bed} {input.counts} {config.reference}/genes.gtf {output} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 2
+memory = "24G"
+time_limit = "2h"
+
+[[rules]]
+name = "no_control"
+description = "Stands for the control of samples that have none"
+output = ["fragments/-.bed.gz"]
+log = "logs/no_control.log"
+env_group = "chromatin"
+shell = "gzip < /dev/null > {output} 2> {log}"
+
+[rules.resources]
+threads = 1
+memory = "1G"
+time_limit = "10m"
+
+[[rules]]
+name = "peaks"
+description = "Peaks and coverage of one sample (MACS3, bigtools)"
+target = true
+input = { bed = "fragments/{sample}.bed.gz", signal = "qc/{sample}.signal.json", control = "fragments/{meta.control}.bed.gz" }
+output = { peaks = "results/peaks/{sample}.{meta.peaks}Peak", bigwig = "results/coverage/{sample}.bw", table = "qc/{sample}_peaks.xls" }
+log = "logs/{sample}.peaks.log"
+benchmark = "benchmarks/{sample}.peaks.json"
+env_group = "chromatin"
+shell = """
+{ source scripts/step.sh {threads} {config.tmp}
+python3 scripts/peaks.py {sample} {meta.control} {meta.assay} {meta.peaks} {config.max_qvalue} {config.reference}/contigs.tsv "$THREADS" "$WORK" {output.peaks} {output.table} {output.bigwig}
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 8
+memory = "32G"
+time_limit = "6h"
+
+[[rules]]
+name = "consensus"
+description = "Peaks that replicates agree on, common peaks per assay and target, counts in them"
+target = true
+input = []
+expand_inputs = [
+  { pattern = "qc/{sample}_peaks.xls", variables = { sample = "config.sample_names" } },
+]
+output = ["results/peak_summary.tsv"]
+log = "logs/consensus.log"
+env_group = "chromatin"
+shell = """
+{ source scripts/step.sh {threads} {config.tmp}
+python3 scripts/consensus.py samples.tsv {config.max_qvalue} "$THREADS" "$WORK" {output}
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 8
+memory = "48G"
+time_limit = "12h"
+
+[[rules]]
+name = "report"
+description = "One quality report for all samples (MultiQC)"
+target = true
+input = ["results/peak_summary.tsv"]
+output = { report = "results/quality_report.html", table = "results/quality.tsv" }
+log = "logs/report.log"
+env_group = "tools"
+shell = """
+{ python3 scripts/chromatin_report.py {input} qc {output.table}
+multiqc --force --no-version-check --filename quality_report --outdir results qc
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 2
+memory = "8G"
+time_limit = "1h"
