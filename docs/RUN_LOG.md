@@ -2,6 +2,15 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — Submitted: the parents, X and Y again, EM-seq of the newborn, the first UK genome
+
+All at `7f8cd93`, in the order of the lead. A `dna` run has up to three jobs of 3 hours; a later one starts only if the one before it fails or reaches its limit.
+
+- HG003: jobs 7028234 to 7028236. HG004: jobs 7028237 to 7028239. A run folder and a checkout for each.
+- X and Y of HG002 with the new scripts: job 7028241, written beside the run, which stays as it was.
+- `methylation` on SRR27696464, sample GSM8031499: job 7028240 downloads, then job 7028245 runs.
+- The first of the eleven people of the Personal Genome Project UK with recorded traits, uk35C650, ERR1726424: jobs 7028242 to 7028244. All 22 files have their mark of a checked checksum.
+
 ## 2026-12-25 — R13 finished: `dna` on HG002, not yet compared with the truth set
 
 Job 7026296, 32 min 10 s: the last two parts of DeepVariant, the final VCF and the report. All 9 steps are done, 16 output files were verified. The small variants ran at `9e6da17`, the
@@ -135,7 +144,7 @@ as job 7025825.
 ## 2026-12-25 — R18: the index for `rna` stopped, as it began to build the human reference again
 
 Job 7025824, `just-pipelines reference human rna chromatin` at `65e3de4`, was cancelled after 3 minutes. oxo-flow said "rule definition changed: bwa_mem3, describe, fetch" and began
-again with the download, in the folder that HG002 was reading. The changed limits of time and memory seem to be enough for that. No file of the reference was replaced:
+again with the download, in the folder that HG002 was reading. The cause, found later by the lead in a small test: oxo-flow repeats a step when the path of its image changes, and the two jobs ran from two checkouts. No file of the reference was replaced:
 sizes and times are the old ones. But the record of oxo-flow in `references/human` no longer lists `fetch`, `describe` and `bwa_mem3` as finished, so the next `reference human ...`
 there starts from the download again.
 

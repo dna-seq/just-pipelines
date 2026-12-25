@@ -1,12 +1,16 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 11:10 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 11:29 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| after R13 | 7027692, 7027693 | HG002 against the truth set, whole and chromosome 20; wait for a place |
+| after R13 | 7027692, 7027693 | HG002 against the truth set, whole and chromosome 20, since 11:24 |
+| after R13 | 7028241 | X and Y of HG002 counted again |
+| Trio | 7028234, 7028237 | `dna` on HG003 and HG004; wait for nodes |
+| EM-seq | 7028240, then 7028245 | `methylation` on SRR27696464, the newborn |
+| UK genomes | 7028242 | `dna` on the first of eleven, after the parents |
 | ATAC-seq, all runs | 7027318 | waits for cores; the reads are complete |
 | `nanopore`, HG002, chromosome 20 | 7027343 | runs since 10:11 |
 | R11 | 7025392 | download of the cats; the dogs are complete |

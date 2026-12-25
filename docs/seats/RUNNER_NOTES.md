@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 11:10 CET that day.
+First seated 2026-12-25. State as of 11:29 CET that day.
 
 ## Running or pending
 
@@ -24,7 +24,10 @@ First seated 2026-12-25. State as of 11:10 CET that day.
 - A whole genome with `dna` takes more than 3 hours: queue three jobs in `test` with `.cache/runs/run.sbatch` (40 cores, 150 GB), the later ones `afternotok` of the one before.
   Never two at once on one folder; leave `deepvariant/*.parts` alone between them. A short time limit lets the scheduler start a job in a gap.
   For a new run: `init`, then `tmp = "/scratch"` in `main.oxoflow`; or `init-run.sbatch`, which does it all.
-  HG003 and HG004 only after HG002 has passed.
+- HG003 7028234 to 7028236, HG004 7028237 to 7028239, uk35C650 7028242 to 7028244: three jobs each, `afternotok`; cancel the rest when one succeeds, or when one fails for another
+  reason than the limit. Folders `.cache/runs/2026-12-25-{hg003,hg004,uk35C650}`, checkouts `run-hg003`, `run-hg004`, `run-uk1`. The other ten UK people are in `data/pgp-uk/samples.tsv`.
+- EM-seq of the newborn: 7028245, folder `.cache/runs/2026-12-25-emseq-newborn`. Tell the lead the path of `results/GSM8031499.CpG.left_out.tsv.gz`; entropy-age waits for it.
+- X and Y of HG002 again: 7028241, into `.cache/validation/our-HG002-copies`; the lead expects about 0.96 copies of Y.
 
 ## How runs are set up
 
