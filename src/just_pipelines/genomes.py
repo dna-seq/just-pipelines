@@ -20,6 +20,8 @@ class Source(BaseModel):
     only: list[str] = Field(default_factory=list)  # take only these sequences, by their names in the file
     rename: dict[str, str] = Field(default_factory=dict)
     length: int | None = None
+    # Parts to replace by N: name in the reference, start and end as in a BED file.
+    mask: list[tuple[str, int, int]] = Field(default_factory=list)
 
 
 class Genome(BaseModel):

@@ -163,7 +163,7 @@ def test_a_new_mask_does_not_need_a_new_reference(tmp_path: Path) -> None:
         _reference(tmp_path / "ref"),
         tmp_path / "run",
     )
-    assert (tmp_path / "run/mito_mask.bed").read_text() == "chrM\t6\t7\n"
+    assert (tmp_path / "run/mito_mask.bed").read_text() == "MT\t6\t7\n"
     assert "mito_mask = [7]" in (tmp_path / "run/genome.toml").read_text()
 
 

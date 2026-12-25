@@ -72,6 +72,22 @@ def test_a_sequence_named_in_only_must_exist(tmp_path: Path, monkeypatch: pytest
         _build(_profile(tmp_path, text), monkeypatch)
 
 
+def test_masked_parts_become_n(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    text = f'[[sources]]\nurl = "nuclear.fa"\nmask = [["1", 1, 3], ["Y", 0, 1]]\n{MITO}'
+    out = _build(_profile(tmp_path, text), monkeypatch)
+    assert (out / "ref.fa").read_text() == ">1\nANNTN\n>Y\nNC\n>MT\nACGTACGT\n"
+    assert (out / "contigs.tsv").read_text() == "1\t5\t2\nY\t2\t1\nMT\t8\t8\n"
+
+
+@pytest.mark.parametrize("part", ['["1", 3, 6]', '["Z", 0, 1]'])
+def test_a_mask_outside_of_the_sequences_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, part: str
+) -> None:
+    text = f'[[sources]]\nurl = "nuclear.fa"\nmask = [{part}]\n{MITO}'
+    with pytest.raises(SystemExit, match=r"mask: 1 has no part|does not hold Z"):
+        _build(_profile(tmp_path, text), monkeypatch)
+
+
 def test_a_wrong_checksum_stops_the_download(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     text = f'[[sources]]\nurl = "nuclear.fa"\nmd5 = "{"0" * 32}"\n{MITO}'
     with pytest.raises(SystemExit, match="the profile expects"):

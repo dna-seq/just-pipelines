@@ -1,31 +1,51 @@
 name = "human"
 scientific_name = "Homo sapiens"
 assembly = "GRCh38"
-mito_contig = "chrM"
-x_contig = "chrX"
-y_contig = "chrY"
-autosome_pattern = '^chr[0-9]+$'
+mito_contig = "MT"
+x_contig = "X"
+y_contig = "Y"
+autosome_pattern = '^[0-9]+$'
 
 # In samples with one X and one Y these are called with one copy, except in the PAR regions.
-haploid_contigs = ["chrX", "chrY"]
+haploid_contigs = ["X", "Y"]
 par_bed = "human.par.bed"
 
 # Positions of rCRS where homopolymers and the 3107 placeholder base cause false calls.
 # Same list as Broad's blacklist_sites.hg38.chrM.bed.
 mito_mask = [301, 302, 310, 316, 3107, 16182]
 
-# GRCh38 without ALT contigs, chrM is rCRS, chrY PAR masked. NCBI's file for alignment pipelines.
-# All 195 sequences are the same (name, length, MD5) as in the 1000 Genomes high-coverage CRAMs.
+# Ensembl's sequence, without ALT contigs. Masked are the copies of a sequence that the assembly holds twice: on Y the PAR,
+# which is the same as on X, and copies of centromeres. Otherwise their reads fit in two places, and no variant is found there.
+# These are the parts that are masked in the "no_alt_analysis_set" of the Genome Reference Consortium. Compared base by base on
+# 2026-12-25: with this mask all 194 sequences are the same as there, except for 94 letters such as R or Y, which are N here.
 [[sources]]
-url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs_for_alignment_pipelines.ucsc_ids/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz"
-md5 = "a08035b6a6e31780e96a34008ff21bd6"
+url = "https://ftp.ensembl.org/pub/release-116/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz"
+md5 = "1c8c1d3ebfa7e615cd9ac2cf00853423"
+mask = [
+    ["5", 47309184, 49591369],
+    ["14", 16000000, 16022537],
+    ["14", 16140627, 16400063],
+    ["14", 16404448, 18173523],
+    ["19", 24498980, 24891256],
+    ["19", 24908689, 27190874],
+    ["21", 10864560, 12915808],
+    ["22", 12954788, 15054318],
+    ["Y", 10000, 2781479],
+    ["Y", 56887902, 57217415],
+]
 
-# GENCODE 50, genes on the chromosomes (the names of the scaffolds differ from our reference).
+# The Epstein-Barr virus, which is in most cell lines, takes its own reads. Ensembl's file does not have it.
+[[sources]]
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_007605.1&rettype=fasta&retmode=text"
+rename = { "NC_007605.1" = "EBV" }
+length = 171823
+
 [[annotation]]
-url = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.annotation.gtf.gz"
-md5 = "2d273848c6068682fabea72fae4896a9"
+url = "https://ftp.ensembl.org/pub/release-116/gtf/homo_sapiens/Homo_sapiens.GRCh38.116.gtf.gz"
+md5 = "d6cc2d7afb36bc0040c640cba65c2217"
 
 # ENCODE's unified exclusion list of 2020 (910 regions, 71.6 Mb), which replaced the older v2 list.
 [[blacklist]]
 url = "https://www.encodeproject.org/files/ENCFF356LFX/@@download/ENCFF356LFX.bed.gz"
 md5 = "393688b4f06c9ce26165d47433dd8c37"
+rename = { "chr1" = "1", "chr2" = "2", "chr3" = "3", "chr4" = "4", "chr5" = "5", "chr6" = "6", "chr7" = "7", "chr8" = "8", "chr9" = "9", "chr10" = "10", "chr11" = "11", "chr12" = "12", "chr13" = "13", "chr14" = "14", "chr15" = "15", "chr16" = "16", "chr17" = "17", "chr18" = "18", "chr19" = "19", "chr20" = "20", "chr21" = "21", "chr22" = "22", "chrX" = "X", "chrY" = "Y" }

@@ -16,3 +16,6 @@ Newest first.
 - The test of `methylation` expected the wrong conversion rate and too few duplicates among single reads.
 - `nanopore`: tandem repeats were reported one base too far left.
 - `scripts/validate_variants.py` compares calls with Genome in a Bottle; results are collected in `docs/VALIDATION.md`.
+- `human` now takes its sequence and genes from Ensembl 116, so chromosomes are called `1` and `MT`, not `chr1` and `chrM`. A reference built before has to be
+  built again. BAM and CRAM files made on NCBI's file, such as those of the 1000 Genomes project, are aligned again and no longer reused.
+- A genome profile can mask parts of a sequence (`mask`).

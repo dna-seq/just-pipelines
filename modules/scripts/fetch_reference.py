@@ -87,10 +87,15 @@ def join_sequences(
                     raise SystemExit(f"Two sequences are called {name}")
                 if source.get("length", len(sequence)) != len(sequence):
                     raise SystemExit(f"{name} has {len(sequence)} bases, not {source['length']}")
+                for _, start, end in [part for part in source.get("mask", []) if part[0] == name]:
+                    if not 0 <= start < end <= len(sequence):
+                        raise SystemExit(f"mask: {name} has no part {start}-{end}")
+                    sequence = sequence[:start] + "N" * (end - start) + sequence[end:]
                 unknown = sequence.count("N") + sequence.count("n")
                 contigs[name] = (len(sequence), len(sequence) - unknown)
                 write_record(out, name, sequence)
         missing = {names.get(name, name) for name in only} - set(contigs)
+        missing |= {name for name, *_ in source.get("mask", [])} - set(contigs)
         if missing or len(contigs) == before:
             raise SystemExit(f"{source['url']} does not hold {', '.join(sorted(missing)) or 'any sequence'}")
     return contigs

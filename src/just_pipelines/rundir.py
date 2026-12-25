@@ -139,8 +139,9 @@ def _genome_toml(genome: Genome) -> str:
     for name, entries in tables.items():
         for entry in entries:
             rename = entry.pop("rename", {})
-            if not entry["only"]:
-                del entry["only"]
+            for optional in ("only", "mask"):
+                if not entry[optional]:
+                    del entry[optional]
             lines += ["", f"[[{name}]]", *_toml(entry)]
             if rename:
                 pairs = ", ".join(f"{json.dumps(k)} = {json.dumps(v)}" for k, v in rename.items())
