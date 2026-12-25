@@ -13,8 +13,8 @@ The index is now built in a folder of its own, `.cache/runs/references-rna`, job
 
 ## 2026-12-25 — R15 finished: `methylation` on a human EM-seq sample
 
-Commit `65e3de4`, job 7025822, 40 min 53 s, 101.1 GB of memory at most, 36 cores. All 4 steps ran: alignment 32 min, counting 5 min, metrics 7.5 min. Not yet compared with
-the counts of entropy-age, which is the lead's part.
+Commit `65e3de4`, job 7025822, 40 min 53 s, 101.1 GB of memory at most, 36 cores. All 4 steps ran: alignment 32 min, counting 5 min, metrics 7.5 min. The lead compared the
+counts with those of entropy-age: they agree well, see [VALIDATION.md](VALIDATION.md).
 
 | Measure | Value |
 |---|---|
@@ -33,6 +33,7 @@ No spike-in controls were found in the sample, so the conversion rests on non-Cp
 
 Job 7025445. The alignment took 46 min 53 s on 40 cores and at most 105.6 GB; mean coverage 44.7. DeepVariant starts only when the structural variants are finished, and cannot go on in
 the middle, so job 7026106 gives it 3 hours of its own in `test`; 7025446 on `compute` comes after that.
+The structural variants took 37 min 38 s on 8 cores. Then 7025445 was cancelled on purpose, and 7026106 began at 06:59 CET, keeping the five finished steps.
 
 `qc/*.copies.json` says 2.196 copies of Y, expected 1. Cause: the count takes all reads. Of the reads of Y (without duplicates), 2.13 million lie in the single megabase
 56, a repeat, where most megabases have about 100,000. X is right, 0.972, and so is the sex, which is taken from X.

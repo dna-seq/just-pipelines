@@ -1,12 +1,12 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 06:54 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 07:01 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| R13 | 7025445, 7026106, then 7025446 | `dna` on HG002: structural variants, then DeepVariant, both in `test`; what is left on `compute` |
+| R13 | 7026106, then 7025446 | `dna` on HG002: DeepVariant in `test` since 06:59, limit 3 hours; what is left on `compute` |
 | R18 | 7026108 | index for `rna`, human, in its own folder |
 | R11, R18, R19 | 7025390, 7025825, 7025826, 7025391, 7025392 | downloads, one after the other: HG003 and HG004, SEQC, ATAC-seq, dogs, cats |
 
@@ -25,7 +25,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R7 | `chromatin` | failed in the step `fragments`; passed in R9 at `75a0892` |
 | R16 | all five simulated tests with a decoy, on the branch `loop` | passed at `0cd5008`; both counter-checks failed, as they must |
 | R12 | references for `dna`: human, from Ensembl 116, dog and cat | ready, built at `71f21d7` |
-| R15 | `methylation` on human EM-seq | ran to its end at `65e3de4`; the comparison is the lead's |
+| R15 | `methylation` on human EM-seq | passed at `65e3de4`: agrees with the counts of entropy-age |
 | R15 | methylation index, human | ready, built at `71f21d7` |
 | R8 | `dna` with each step as a job in `requeue` | cancelled, no step ever began; not tested |
 | R10 | `dna` again | passed at `735a4f5` |
