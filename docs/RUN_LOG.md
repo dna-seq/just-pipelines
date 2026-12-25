@@ -2,6 +2,14 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R15, download and index submitted
+
+Both in `test`, each with its limit of 3 hours, both waiting for an earlier job:
+
+- The reads of SRR27696463 (29.0 GB), commit `735a4f5`, job 7024956, after the trio, so that the two do not share the line.
+- `just-pipelines reference human methylation`, commit `71f21d7`, job 7024957, 16 cores and 170 GB, after the human reference 7024907 has succeeded. The step
+  asks for 160 GB and up to 6 hours; its true time is not known yet. If the limit stops it, `meth/` in the reference is removed and it goes to `requeue`.
+
 ## 2026-12-25 — `dna` on simulated data once more, submitted
 
 Commit `71f21d7`, job 7024908, partition `test`, 16 cores, a new checkout and a new work folder: `first` and `inputs`. The lead asked for it before R13, as the step for
@@ -11,6 +19,7 @@ structural variants changed.
 
 Job 7024879 was stopped while it downloaded, at the lead's request: a reference built at `e0bdf19` is refused by later commits. The same build runs again from
 the start at `71f21d7`, job 7024907, in `test`, with the same limit and the same checks afterwards.
+Download and preparation took 6 minutes. Both checks passed: `contigs.tsv` has 195 lines, and 23.6 of the 57.2 million bases of Y are known. The index is being built.
 
 ## 2026-12-25 — R14 passed: `nanopore`, all three stages
 

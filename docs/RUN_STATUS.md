@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 04:00 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 04:03 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -10,6 +10,7 @@ Kept by the runner. As of 2026-12-25 04:00 CET, the clock of the scheduler.
 | R11 | 7024760, then 7024761 if needed | download the trio (100.5 GB), in `test`; ready about 07:00 |
 | R11 | 7024662, 7024663 | download the dogs and the cats (396 GB) |
 | R12 | 7024907 | reference and indexes for `dna`: human, from Ensembl 116, at `71f21d7`, in `test` |
+| R15 | 7024956, 7024957 | human EM-seq reads, after the trio; methylation index, after the human reference |
 | before R13 | 7024908 | `dna` on simulated data once more, at `71f21d7` |
 | R12 | 7024665, 7024666 | references and indexes for `dna`: dog, cat |
 
@@ -44,7 +45,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-R13, `dna` on HG002, after R11 and R12. The first samples do not need all downloads: HG002 only needs the trio.
+R13, `dna` on HG002, after the trio, the human reference and the simulated `dna` test. Then the run of R15, `methylation` with `library` = `emseq`.
 
 ## Waits on
 
