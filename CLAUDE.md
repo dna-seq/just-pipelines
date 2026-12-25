@@ -7,7 +7,7 @@ Read [README.md](README.md) first: "Our philosophy" and "What we want to build" 
 
 - `uv sync`, `scripts/get-oxo-flow.sh`, `uv run pytest`, `uv run ruff check .`, `uv run ruff format .`
 - Try a change with `pipelines/NAME/test/run.sh WORK_DIR`: simulated data with a known truth, minutes on 16 cores. Unit tests alone are not enough.
-- No conda in any form, no WDL, no annotation here. Look up versions with `scripts/check_versions.py` and on the project pages.
+- No conda in any form, no WDL, no annotation here. Python only through `uv` (`uv run`, `uvx`, and `uv pip install --require-hashes` in images), never bare `pip`. Look up versions with `scripts/check_versions.py` and on the project pages.
 - The repository is public. No private paths, names, e-mail addresses or sample data. Test data is simulated or public.
 - Never commit genomes, indexes, reads, images or results. `.gitignore` and a test (nothing over 1 MB) guard this; do not use `git add -f`.
 - Say what was not tested. Update "What is tested" in the README when that changes.

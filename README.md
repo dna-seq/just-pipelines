@@ -132,6 +132,7 @@ This is the specification. If the code disagrees with it, one of them has to cha
 | Tools | As modern as possible, preferably Rust, even if a bit rough. Legacy tools such as GATK are left out, or optional and off by default. Versions are checked at the source with `scripts/check_versions.py`, not from memory |
 | Workflow runner | [oxo-flow](https://github.com/Traitome/oxo-flow). No WDL |
 | Installation | Containers only. No conda, Bioconda, mamba or pixi, and no images built from them |
+| Python | Only with [uv](https://docs.astral.sh/uv/): `uv sync` and `uv run` for our command line, locked `uv` installs inside the images, `uvx` for a tool needed once |
 | Containers | Apptainer or Podman rather than Docker. A few images: one with our small tools that work in one stream, one more per pipeline where needed, and official images of big tools |
 | Where it runs | Command line on the Haumea cluster (Slurm, Apptainer). Command line or graphical interface on a Linux computer |
 | Speed | Tools pass reads on in streams. Steps that do not depend on each other run at the same time |
