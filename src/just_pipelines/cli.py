@@ -11,6 +11,7 @@ from typing import Annotated
 
 import typer
 
+from just_pipelines import ui as web
 from just_pipelines.genomes import REPO, known_genomes, load_genome
 from just_pipelines.pipelines import default_settings, known_pipelines, load_pipeline
 from just_pipelines.rundir import ENGINES, init_reference, init_run
@@ -168,6 +169,22 @@ def run(
 ) -> None:
     """Run, or continue, a run folder. Further options are passed on to oxo-flow."""
     start(run_dir, profile, jobs, dry_run, context.args)
+
+
+@app.command()
+def ui(
+    run_dir: Annotated[Path, typer.Argument(help="Folder made by init", exists=True)],
+    port: Annotated[int, typer.Option(help="Port of the page on this computer")] = 18080,
+    jobs: Annotated[int, typer.Option("-j", help="Steps at the same time")] = 4,
+    browser: Annotated[bool, typer.Option(help="Open the page")] = True,
+) -> None:
+    """Run a run folder and watch it in the browser. Works on a copy; not for shared computers."""
+    with explained():
+        if not web.SERVER.is_file():
+            typer.echo(web.LICENCE)
+            typer.confirm("Does your use fit, and should the interface be downloaded now?", abort=True)
+            web.install()
+        web.show(run_dir.resolve(), launch_environment(run_dir, None), port, jobs, browser)
 
 
 if __name__ == "__main__":

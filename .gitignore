@@ -232,3 +232,4 @@ references/
 .cache/
 logs/
 runs/
+.claude/worktrees/

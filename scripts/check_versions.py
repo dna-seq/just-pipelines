@@ -81,13 +81,14 @@ def is_stable(version: str) -> bool:
 
 
 def container_pins(path: Path) -> list[Pin]:
-    """Downloads, crates and base images of a Containerfile or an Apptainer definition."""
+    """Downloads, crates and base images of a Containerfile."""
+    where = f"{path.parent.name}/{path.name}"
     text = path.read_text()
-    pins = [Pin(repo.split("/")[1], v, path.name, "github", repo) for repo, v in RELEASE_URL.findall(text)]
+    pins = [Pin(repo.split("/")[1], v, where, "github", repo) for repo, v in RELEASE_URL.findall(text)]
     comment = ""
     for line in text.splitlines():
         if "cargo install" in line:
-            pins += [Pin(name, v, path.name, "crates", name) for name, v in CRATE.findall(line)]
+            pins += [Pin(name, v, where, "crates", name) for name, v in CRATE.findall(line)]
         image = BASE_IMAGE.match(line)
         if image and "/" in image[1]:
             # A digest says nothing to a reader, so the line above it names the tag.
@@ -98,7 +99,7 @@ def container_pins(path: Path) -> list[Pin]:
                 ("github", name.removeprefix("ghcr.io/")) if name.startswith("ghcr.io/") else ("hub", name)
             )
             digest = (image[3] or "") if source == "hub" else ""
-            pins.append(Pin(f"{name.split('/')[-1]} image", tag, path.name, source, name, digest))
+            pins.append(Pin(f"{name.split('/')[-1]} image", tag, where, source, name, digest))
         comment = line.strip()
     return pins
 
@@ -123,12 +124,11 @@ def read_pins(repo: Path) -> tuple[list[Pin], list[str]]:
     pins: list[Pin] = []
     notes: list[str] = []
 
-    recipes = [repo / "containers" / name for name in ("Containerfile", "tools.def")]
-    recipe = next((path for path in recipes if path.is_file()), None)
-    if recipe:
+    recipes = sorted((repo / "containers").glob("*/Containerfile"))
+    for recipe in recipes:
         pins += container_pins(recipe)
-    else:
-        notes.append("containers/: neither Containerfile nor tools.def found, skipped")
+    if not recipes:
+        notes.append("containers/: no NAME/Containerfile found, skipped")
 
     runner = repo / "scripts" / "get-oxo-flow.sh"
     if runner.is_file():
@@ -142,13 +142,17 @@ def read_pins(repo: Path) -> tuple[list[Pin], list[str]]:
     else:
         notes.append("scripts/get-oxo-flow.sh not found, skipped")
 
-    groups = tomllib.loads((repo / "pyproject.toml").read_text()).get("dependency-groups", {})
-    for requirement in groups.get("container", []):
-        exact = re.fullmatch(r"([\w.-]+)==([\w.]+)", requirement)
-        if exact:
-            pins.append(Pin(exact[1], exact[2], "pyproject.toml", "pypi", exact[1]))
-        else:
-            notes.append(f"pyproject.toml: {requirement!r} is not pinned with ==, skipped")
+    for listed in sorted((repo / "containers").glob("*/requirements.in")):
+        where = f"{listed.parent.name}/{listed.name}"
+        for line in listed.read_text().splitlines():
+            requirement = line.split("#")[0].strip()
+            if not requirement:
+                continue
+            exact = re.fullmatch(r"([\w.-]+)(?:\[[\w,.-]+\])?==([\w.]+)", requirement)
+            if exact:
+                pins.append(Pin(exact[1], exact[2], where, "pypi", exact[1]))
+            else:
+                notes.append(f"{where}: {requirement!r} is not pinned with ==, skipped")
 
     for genome in sorted((repo / "genomes").glob("*.toml")):
         for release in sorted(set(re.findall(r"ensembl\.org/pub/release-(\d+)/", genome.read_text()))):
