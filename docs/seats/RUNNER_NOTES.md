@@ -1,12 +1,11 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 07:32 CET that day.
+First seated 2026-12-25. State as of 07:31 CET that day.
 
 ## Running or pending
 
 - R8 is cancelled: `requeue` started none of our jobs in over two hours. `test` has mostly an idle node, `itmz` is often at its 320 cores.
-- Downloads, one after the other in `test` (3 hours each), with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: SEQC 7025825,
-  ATAC-seq 7025826, dogs 7025391, cats 7025392. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
+- Downloads, one after the other in `test` (3 hours each), with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: ATAC-seq 7025826, dogs 7025391, cats 7025392. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
   `du`, not by its length. Then fill in the sex in the sample sheets, from RM14.
 - R12 is finished: human, dog and cat are ready for `dna`, the human one for `methylation` too.
 - R15 is finished, results in `.cache/runs/2026-12-25-emseq/results`.
@@ -16,10 +15,12 @@ First seated 2026-12-25. State as of 07:32 CET that day.
   If the index or the reads fail, it never starts: cancel it and submit it again with `.cache/runs/init-run.sbatch`.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores, as two jobs at the same time with `.cache/runs/validate.sbatch CHECKOUT CALLS_VCF OUT [CHROMOSOME]` (not yet run); the true variants are the files of version 4.2.1 that just-dna-curation listed.
-- R13, HG002: DeepVariant is 7026106 (`test`, 3 hours from 06:59, 40 cores). It cannot go on in the middle: if the limit stops it, the whole step starts again. It will not fit: about 2 h 45 min for the first of three stages. The lead is testing a step in parts
-  that goes on after the last finished part, and writes when it is ready; until then 7026106 stays. Then bring the new scripts and rules into the run folder, which holds copies. Then 7025446 on `compute` (`itmz`, 16 cores, 3 days), both on `.cache/runs/2026-12-25-hg002`, checkout `run-r13`, sheet
-  `data/trio/hg002.tsv`. It continues after the last finished step. Never two jobs at once on this folder. For a new run: `init`, then `tmp = "/scratch"` in
-  `main.oxoflow`, then `.cache/runs/run.sbatch CHECKOUT RUN_DIR`.
+- R13, HG002: 7026295, then 7026296 and 7026297 (`test`, 40 cores, 3 hours), then 7025446 on `compute` (`itmz`, 16 cores), each `afterany` of the one before, all on
+  `.cache/runs/2026-12-25-hg002`, checkout `run-r13-parts` (`9e6da17`), sheet `data/trio/hg002.tsv`. Never two jobs at once on this folder, and leave
+  `deepvariant/*.parts` alone between the jobs. When one finishes the run, cancel the ones after it. When one fails for another reason than the time limit, cancel
+  them too, and tell the lead. The folder holds copies of scripts and rules: only `small_variants.sh` is new, the old one is `small_variants.sh.at-65e3de4`.
+  A dry run on a copy (`cp -as`, with `.oxo-flow`, `rules`, `scripts` and the sheets as real files) shows what would run without touching the folder.
+  For a new run: `init`, then `tmp = "/scratch"` in `main.oxoflow`, then `.cache/runs/run.sbatch CHECKOUT RUN_DIR`; or `init-run.sbatch`, which does all three.
   HG003 and HG004 only after HG002 has passed.
 
 ## How runs are set up

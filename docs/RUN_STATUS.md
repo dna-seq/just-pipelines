@@ -1,14 +1,14 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 07:32 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 07:31 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| R13 | 7026106, then 7025446 | `dna` on HG002: DeepVariant in `test` since 06:59, will probably not fit into its 3 hours; what is left on `compute` |
+| R13 | 7026295, then 7026296, 7026297, 7025446 | `dna` on HG002: DeepVariant in parts, at `9e6da17`, in `test` since 07:28; each job goes on where the one before stopped |
 | R18 | 7026108, then 7026293 | index for `rna`, human, in its own folder; then `rna` on SEQC A, B, C and D, which starts by itself once the index and the reads are there |
-| R18, R19, R11 | 7025825, 7025826, 7025391, 7025392 | downloads, one after the other: SEQC, ATAC-seq, dogs, cats |
+| R19, R11 | 7025826, 7025391, 7025392 | downloads, one after the other: ATAC-seq, dogs, cats |
 
 ## Done
 
@@ -51,4 +51,4 @@ The comparison of HG002 with the truth set, after R13. R19, ATAC-seq on real dat
 
 ## Waits on
 
-- The lead: DeepVariant in parts by chromosomes, being tested (R13).
+Nothing.

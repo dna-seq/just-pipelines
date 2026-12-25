@@ -2,6 +2,19 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R13 goes on: DeepVariant in parts
+
+Job 7026106 was stopped after 27 min 16 s in the first stage of DeepVariant; nothing of that step was kept. Job 7026295 (`test`, 40 cores, 150 GB, 3 hours) continues
+the same run folder with `small_variants.sh` of `9e6da17`, which calls the genome in up to about ten parts and goes on after the last finished one. All other steps ran at
+`65e3de4`, and their scripts and rules in the folder are unchanged. So `y_copies` of this sample is still the old count, 2.196; the sex, XY, is right.
+
+A dry run on a copy showed the six finished steps skipped, and only `small_variants`, `final_vcf` and `report` to run. After it wait 7026296 and 7026297 in `test`, then
+7025446 on `compute`, each after the end of the one before. The mitochondrial calls were finished by 7026106.
+
+## 2026-12-25 — R18: the reads of SEQC are complete
+
+Job 7025825, 21 min 30 s: 17 runs, 15 GB, all checksums right. The run `rna` is job 7026293 and waits for the index, 7026108.
+
 ## 2026-12-25 — R11, the trio is complete
 
 Job 7025390, 59 min 4 s: HG003 and HG004 are there with the right checksums, 100.5 GB for all three. The sheet is `data/trio/samples.tsv`; the sex is still to be filled in. SEQC follows
