@@ -15,7 +15,7 @@ human sample, compared with a result from outside this project where one exists.
 | **Small variants**, short reads | `dna` | Genome in a Bottle, HG002 | [**F1 0.997** single bases, **0.998** insertions and deletions](#dna-small-variants) | ✅ | ✅ |
 | **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions, variant step alone](#nanopore-hg002-chromosome-20) | ✅ | ✅ |
 | **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](#rna-results-on-seqc) | ✅ | ✅ |
-| **Methylation per CpG** | `methylation` | Bismark, run by another group | [**correlation 0.994** over 16.8 million CpGs](#methylation-one-human-em-seq-sample) | ✅ | ✅ |
+| **Methylation per CpG** | `methylation` | Bismark, run by two other groups, two samples | [**correlation 0.994** and **0.984** over 16.8 and 26.7 million CpGs](#methylation-one-human-em-seq-sample) | ✅ | ✅ |
 | **Open chromatin**, ATAC-seq | `chromatin` | ENCODE, GM12878 | [**84 %** of ENCODE's strict peaks found; 92 % of ours are ENCODE's](#chromatin-results-on-atac-seq-of-gm12878) | ✅ | ✅ |
 | **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
 | **Contact maps**, Hi-C | `contacts` | 4DN, GM12878 | [**correlation 0.98** at 1 Mb with 4DN's map of the same reads](#contacts-results-on-hi-c-of-gm12878) | ✅ | ✅ |
@@ -159,6 +159,17 @@ scripts/compare_methylation.py results/SAMPLE.CpG.bedmethyl.gz BISMARK.CpG_repor
 - **CpGs only in Bismark's result:** we leave out 352,672 positions where the reads show a variant instead of a conversion. That is the likely reason,
   not checked one by one.
 - **Not measured:** bisulfite, RRBS and TAPS on real data, single reads, and accuracy against another method.
+
+**A second sample, 2026-12-25:** SRR27696464 (GSM8031499), EM-seq of the newborn's cell line of the same series, pipeline at commit `7f8cd93` or later, compared
+with the levels per CpG that the authors published for this sample (they also used Bismark).
+
+| Compared with the authors' levels | Correlation | Mean difference of a CpG, points |
+|---|---|---|
+| This sample, 26.7 million CpGs | 0.984 | 3.5 |
+| Counter-check: our other EM-seq sample | 0.850 | 13.1 |
+
+The authors' file gives no depth, and the two strands were averaged without weights, which lowers the correlation a little. The list of CpGs left out as
+variants has 615,913 entries for this sample.
 
 ## Numbers of X and Y: HG002
 

@@ -83,3 +83,4 @@ Newest first.
 - Both describe their tracks in `results/coverage/tracks.tsv`, with library sizes and the columns of the sample sheet, and give the names of the contigs at UCSC in `results/coverage/ucsc_names.tsv`. Tested on simulated data; the scripts also ran on one real sample each.
 - Pictures of the web page with the `dna` pipeline on real reads, in the README and in `docs/running-locally.md`.
 - `nanopore` ran on chromosome 20 of HG002. It showed that DeepVariant misses 3 % of the single-base variants at a depth of 97, and almost none at 48.
+- `methylation` on a second EM-seq sample agrees with the levels its authors published: correlation 0.984 over 26.7 million CpGs.

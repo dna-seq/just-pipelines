@@ -209,7 +209,7 @@ project. The samples, commands and limits behind each number are in [docs/VALIDA
 | **Small variants**, short reads | `dna` | Genome in a Bottle, HG002 | [**F1 0.997** single bases, **0.998** insertions and deletions](docs/VALIDATION.md#dna-small-variants) | ✅ | ✅ |
 | **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions, variant step alone](docs/VALIDATION.md#nanopore-hg002-chromosome-20) | ✅ | ✅ |
 | **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](docs/VALIDATION.md#rna-results-on-seqc) | ✅ | ✅ |
-| **Methylation per CpG** | `methylation` | Bismark, run by another group | [**correlation 0.994** over 16.8 million CpGs](docs/VALIDATION.md#methylation-one-human-em-seq-sample) | ✅ | ✅ |
+| **Methylation per CpG** | `methylation` | Bismark, run by two other groups, two samples | [**correlation 0.994** and **0.984** over 16.8 and 26.7 million CpGs](docs/VALIDATION.md#methylation-one-human-em-seq-sample) | ✅ | ✅ |
 | **Open chromatin**, ATAC-seq | `chromatin` | ENCODE, GM12878 | [**84 %** of ENCODE's strict peaks found; 92 % of ours are ENCODE's](docs/VALIDATION.md#chromatin-results-on-atac-seq-of-gm12878) | ✅ | ✅ |
 | **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](docs/VALIDATION.md#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
 | **Contact maps**, Hi-C | `contacts` | 4DN, GM12878 | [**correlation 0.98** at 1 Mb with 4DN's map of the same reads](docs/VALIDATION.md#contacts-results-on-hi-c-of-gm12878) | ✅ | ✅ |
