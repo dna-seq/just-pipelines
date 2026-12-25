@@ -84,6 +84,8 @@ uv run just-pipelines run runs/family
 - Steps ask for the size of a cluster node (40 threads, 120 GB). On a smaller computer oxo-flow warns, gives the step
   what is there, and runs such steps one after another.
 - **Ctrl-C** stops the run. The same command continues it: finished steps are skipped, the interrupted one starts again.
+- **After an update of this repository** a finished run keeps its results. To renew them, repeat `init` on the same folder. It names the finished
+  steps whose scripts changed, and `--rerun-changed` or `--keep-results` says what to do with them.
 - Do **not** add `--max-threads` or `--max-memory`. Below the size a step asks for, oxo-flow refuses to start.
 
 ### Set limits

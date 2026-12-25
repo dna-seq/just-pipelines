@@ -194,7 +194,9 @@ def fetch(
 @app.command()
 def init(
     pipeline: Annotated[str, typer.Argument(help="Name of the pipeline, see `just-pipelines list`")],
-    run_dir: Annotated[Path, typer.Argument(help="New folder for this run")],
+    run_dir: Annotated[
+        Path, typer.Argument(help="Folder for this run: a new one, or one made by init, which is renewed")
+    ],
     samples: Annotated[Path, typer.Option(help="Sample sheet (tab-separated)", exists=True)],
     genome: Annotated[str, typer.Option(help=GENOME_HELP)],
     directory: Annotated[Path, typer.Option("--references", help="Folder of the references")] = Path(
@@ -203,9 +205,20 @@ def init(
     settings: Annotated[list[str] | None, typer.Option("--set", help="NAME=VALUE, may be repeated")] = None,
     realign: Annotated[bool, typer.Option(help="Align again even if the alignment could be reused")] = False,
     engine: EngineOption = "apptainer",
+    keep_results: Annotated[
+        bool, typer.Option("--keep-results", help="Scripts changed: keep the results of the old ones")
+    ] = False,
+    rerun_changed: Annotated[
+        bool,
+        typer.Option(
+            "--rerun-changed", help="Scripts changed: delete the results of the old ones, to run again"
+        ),
+    ] = False,
 ) -> None:
     """Check the inputs and write a run folder. Nothing is computed yet."""
     _check_engine(engine)
+    if keep_results and rerun_changed:
+        raise typer.BadParameter("--keep-results and --rerun-changed exclude each other")
     pairs = [text.partition("=") for text in settings or []]
     if any(not separator for _, separator, _ in pairs):
         raise typer.BadParameter("--set needs NAME=VALUE")
@@ -222,6 +235,8 @@ def init(
             changes,
             realign,
             engine,
+            "keep" if keep_results else "rerun" if rerun_changed else "stop",
+            typer.echo,
         )
     for name, decision in decisions.items():
         typer.echo(f"{name}: {decision.route} ({decision.reason})")

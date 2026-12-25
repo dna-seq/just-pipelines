@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `init` on a folder with finished steps no longer keeps results of old scripts without a word: it names the changed scripts and the steps that used them, and stops. `--rerun-changed` deletes the results of these steps, so that they run again; `--keep-results` keeps them and lists them in `kept_results.tsv`. `init` also names files of samples that left the sheet, refuses a folder that is running, and does not replace the folders `rules`, `scripts` or `profiles` of a folder that it did not make.
+
 - One joint table of all validation, in the README and in `docs/VALIDATION.md`.
 
 - `chromatin` takes whole-genome STARR-seq (`assay` = `starr` for the RNA, `control` for the DNA of the library): two raw tracks of fragment coverage, never a ratio, and peaks of RNA over DNA. `init` refuses it without its control. On the first STARR-seq of fly cells the activity agrees with the published one (correlation 0.88 to 0.90), and we find fewer than half as many peaks. Not tested on mammals.

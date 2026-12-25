@@ -9,6 +9,15 @@ import shutil
 import tomllib
 from pathlib import Path
 
+from just_pipelines.changes import (
+    RECORD,
+    Code,
+    OldResults,
+    Tell,
+    check_not_running,
+    leftovers,
+    settle_old_results,
+)
 from just_pipelines.genomes import REPO, Genome
 from just_pipelines.headers import Sequence, parse_sam_header, read_header
 from just_pipelines.pipelines import (
@@ -93,6 +102,10 @@ def _main_file(
 
 
 def _copy_code(run_dir: Path, files: list[Path], script_folders: list[Path], genome_file: Path) -> None:
+    ours = (run_dir / "main.oxoflow").is_file() or (run_dir / RECORD).is_file()
+    foreign = [name for name in ("rules", "scripts", "profiles") if (run_dir / name).exists()]
+    if foreign and not ours:  # they would be replaced
+        raise ValueError(f"{run_dir} is no run folder, but has {', '.join(foreign)}. Choose a new folder")
     for name in ("rules", "scripts", "profiles"):
         shutil.rmtree(run_dir / name, ignore_errors=True)
         (run_dir / name).mkdir(parents=True)
@@ -281,8 +294,10 @@ def init_run(
     changes: dict[str, str] | None = None,
     realign: bool = False,
     engine: str = "apptainer",
+    old_results: OldResults = "stop",
+    tell: Tell = print,
 ) -> dict[str, Decision]:
-    """Create the run folder and return the route chosen for each sample."""
+    """Create or renew the run folder and return the route chosen for each sample."""
     reference_dir = reference_dir.resolve()
     reference = _load_reference(reference_dir, genome, pipeline)
     files = pipeline.rule_files
@@ -290,8 +305,22 @@ def init_run(
     samples = read_sheet(sheet, pipeline)
     decisions = {name: decide(rows, reference, pipeline, realign) for name, rows in samples.items()}
 
-    (run_dir / "lanes").mkdir(parents=True, exist_ok=True)
-    _copy_code(run_dir, files, [pipeline.folder / "scripts"], reference_dir / "genome.toml")
+    script_folders = [pipeline.folder / "scripts"]
+    code = Code.read(files, [MODULES_DIR / "scripts", *script_folders])
+    if (run_dir / "main.oxoflow").is_file():
+        check_not_running(run_dir)
+        old_rules = Code.of_run(run_dir).rules
+        settle_old_results(run_dir, code, set(samples), old_results, tell)
+        for name, left in leftovers(
+            run_dir, [*old_rules.values(), *code.rules.values()], set(samples)
+        ).items():
+            tell(f"{name} is not in the sheet any more. Its files stay:" + "".join(f"\n  {f}" for f in left))
+            tell("The quality report reads all of qc/, so it can still show this sample.")
+
+    run_dir.mkdir(parents=True, exist_ok=True)
+    _copy_code(run_dir, files, script_folders, reference_dir / "genome.toml")
+    (run_dir / RECORD).write_text(json.dumps(code.checksums, indent=2) + "\n")
+    (run_dir / "lanes").mkdir(exist_ok=True)
     (run_dir / "genome.toml").write_text(_genome_toml(genome))  # the masks may be newer than the reference
     par_bed = "-"
     if genome.haploid_contigs and genome.par_bed:

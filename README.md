@@ -81,6 +81,11 @@ uv run just-pipelines run runs/family
 `init` computes nothing. It checks the files, says for each sample what will be done and why, and writes a run folder with
 the workflow, its scripts and all settings. `run --dry-run` shows every command. Repeating `run` continues where it stopped.
 
+`init` can be repeated on the same folder, for example after an update of this repository or with more samples. A finished step does not run again
+because a script changed. So if finished steps used scripts that are different now, `init` names them, changes nothing and asks you to choose:
+`--rerun-changed` deletes their results, so that they run again, and `--keep-results` keeps them and lists them in `kept_results.tsv` in the run folder.
+Files of samples that are no longer in the sheet stay; `init` lists them.
+
 ### Public reads
 
 `fetch` downloads public reads, checks every file against its checksum, and writes the sample sheet:
