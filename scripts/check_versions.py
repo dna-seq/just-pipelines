@@ -23,7 +23,9 @@ from pathlib import Path
 
 GITHUB = "https://api.github.com/repos"
 HUB = "https://hub.docker.com/v2/repositories"
-RELEASE_URL = re.compile(r"github\.com/([\w.-]+/[\w.-]+)/releases/download/v?(\d+(?:\.\d+)+)/")
+RELEASE_URL = re.compile(
+    r"github\.com/([\w.-]+/[\w.-]+)/(?:releases/download/|archive/refs/tags/)v?(\d+(?:\.\d+)+)(?:/|\.tar)"
+)
 CRATE = re.compile(r"\b([a-z][\w-]*)@(\d+(?:\.\d+)+)")
 BASE_IMAGE = re.compile(
     r"^(?:FROM|From:|COPY --from=)\s*([\w./-]+)(?::([\w.-]+))?(?:@(sha256:[0-9a-f]{64}))?"

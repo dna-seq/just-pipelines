@@ -1,0 +1,13 @@
+name = "contacts"
+title = "Hi-C and Micro-C to pairs of contacts and contact maps"
+inputs = ["paired", "alignment"]
+reuse_alignment = false  # an alignment made for whole read pairs puts the ends of contacts in wrong places
+indexes = ["bwa_mem3"]
+
+[containers]
+tools = { build = "tools", version = "0.1.0" }
+contacts = { build = "contacts", version = "0.1.0" }
+
+[columns.enzyme]
+description = "restriction enzyme of the library; empty for Micro-C and other libraries without one"
+choices = ["DpnII", "MboI", "HindIII", "NcoI", "Arima", "DpnII+DdeI"]

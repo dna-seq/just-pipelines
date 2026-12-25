@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- New pipeline `contacts`: Hi-C and Micro-C to pairs of contacts and maps (`.mcool` and `.hic`), with raw counts and balancing weights. New image `contacts` with kira-pairs, hictk and pairix. `modules/scripts/align.sh` can align the two reads of a pair on their own; the other pipelines do as before. `scripts/compare_contacts.py` compares a map with a published one.
+
 - `dna`: a chromosome without any read has 0 copies in `copies.json`, for example Y of a woman; before, the number was missing. For `dna` and `nanopore`, autosomes without reads do not count for the usual depth, and fewer than 0.5 copies of X leave the sex unknown, because then the reads of X are missing.
 
 - `rna`: reads on a decoy, such as the virus EBV, no longer count as mapped in `quality.tsv`. They lowered the ribosomal and mitochondrial shares a little, by a factor of 0.9996 on simulated reads.

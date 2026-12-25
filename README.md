@@ -43,6 +43,7 @@ here on purpose.
 | [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | works on simulated data; one real sample checked |
 | [`chromatin`](pipelines/chromatin) | ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN, CUT&Tag, STARR-seq | Peaks, coverage tracks, counts | works on simulated data; ATAC-seq, DNase-seq and STARR-seq (fly) checked on real data |
 | [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data; small variants measured on one chromosome |
+| [`contacts`](pipelines/contacts) | Hi-C and Micro-C: FASTQ, BAM, CRAM | Pairs of contacts, contact maps (`.mcool`, `.hic`) | works on simulated data; Hi-C checked on real data |
 
 `just-pipelines list` shows them with their settings.
 

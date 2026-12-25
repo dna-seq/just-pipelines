@@ -1,0 +1,84 @@
+# Hi-C, Micro-C and similar methods, for any genome with a profile.
+# The two reads of a pair are aligned on their own. From them comes one file of contacts per sample, and from that
+# its map.
+
+[workflow]
+name = "contacts"
+version = "0.1.0"
+
+# Settings. Change them with `just-pipelines init --set NAME=VALUE`.
+[config]
+min_mapq = 30     # leave out reads that fit almost as well somewhere else
+hic = true        # also write the map in the .hic format of Juicer
+# Bin sizes of the maps. All must be multiples of the smallest.
+resolutions = "1000,2000,5000,10000,25000,50000,100000,250000,500000,1000000,2500000"
+
+[[rules]]
+name = "align_contacts"
+description = "Trim and align, each read of a pair on its own"
+input = { lanes = "lanes/{sample}.tsv" }
+output = { cram = "aligned/{sample}.cram" }
+log = "logs/{sample}.align.log"
+benchmark = "benchmarks/{sample}.align.json"
+env_group = "tools"
+shell = "mkdir -p qc && bash scripts/align.sh {sample} {input.lanes} {config.reference}/ref.fa {threads} {config.tmp} {output.cram} qc/{sample} contacts 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 40
+memory = "120G"
+time_limit = "24h"
+
+[[rules]]
+name = "pairs"
+description = "Contacts of one sample: different pairs of places, sorted and indexed"
+target = true
+input = { cram = "aligned/{sample}.cram" }
+output = { pairs = "results/pairs/{sample}.pairs.gz", index = "results/pairs/{sample}.pairs.gz.px2", library = "qc/{sample}.library.txt", contacts = "qc/{sample}.contacts.json", left_out = "qc/{sample}.left_out.tsv" }
+log = "logs/{sample}.pairs.log"
+benchmark = "benchmarks/{sample}.pairs.json"
+env_group = "contacts"
+shell = "bash scripts/contacts_pairs.sh {input.cram} {config.reference} {config.mito_contig} {meta.enzyme} {config.min_mapq} {threads} {config.tmp} {output.pairs} qc/{sample} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 16
+memory = "48G"
+time_limit = "12h"
+
+[[rules]]
+name = "contact_map"
+description = "Map of the contacts at several bin sizes, raw counts and weights that balance them"
+target = true
+input = { pairs = "results/pairs/{sample}.pairs.gz" }
+output = { map = "results/maps/{sample}.mcool" }
+log = "logs/{sample}.contact_map.log"
+benchmark = "benchmarks/{sample}.contact_map.json"
+env_group = "contacts"
+shell = "bash scripts/contact_map.sh {input.pairs} {config.assembly} {config.resolutions} {threads} {config.tmp} {output.map} {config.hic} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 16
+memory = "48G"
+time_limit = "24h"
+
+[[rules]]
+name = "report"
+description = "One quality report for all samples (MultiQC), and how contacts get rarer with distance"
+target = true
+input = []
+expand_inputs = [
+  { pattern = "qc/{sample}.library.txt", variables = { sample = "config.sample_names" } },
+  { pattern = "qc/{sample}.contacts.json", variables = { sample = "config.sample_names" } },
+]
+output = { report = "results/quality_report.html", table = "results/quality.tsv", decay = "results/decay.tsv" }
+log = "logs/report.log"
+env_group = "tools"
+shell = """
+{ python3 scripts/contacts_report.py samples.tsv qc {output.table} {output.decay}
+multiqc --force --no-version-check --cl-config "extra_fn_clean_exts: ['.library']" --filename quality_report --outdir results qc
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 2
+memory = "8G"
+time_limit = "1h"

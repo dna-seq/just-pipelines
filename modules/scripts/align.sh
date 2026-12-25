@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Align the reads of one sample, mark duplicates, sort, and write CRAM, all in one stream.
-#   align.sh SAMPLE LANES REFERENCE THREADS TMP CRAM QC_PREFIX
+#   align.sh SAMPLE LANES REFERENCE THREADS TMP CRAM QC_PREFIX [contacts]
+#
+# With `contacts` (Hi-C and its relatives) the two reads of a pair are aligned on their own, because they come from
+# places that can be far apart. The CRAM then keeps the order of the reads, without duplicate marks and without an index.
 #
 # LANES is a table with one line per FASTQ file or pair of files, or per BAM or CRAM file:
 #   fastq      LANE_ID  READS_1  READS_2 (or - for single-end reads)
 #   alignment  LANE_ID  FILE     REFERENCE_OF_THE_FILE (or -)
 source "$(dirname "$0")/step.sh" "$4" "$5"
-sample=$1 lanes=$2 reference=$3 cram=$6 qc=$7
+sample=$1 lanes=$2 reference=$3 cram=$6 qc=$7 library=${8:-fragments}
 groups=$WORK/read_groups.sam
 : > "$groups"
 
@@ -33,10 +36,15 @@ restored() { # lane file its_reference
 
 # With -p, neighbours of the same name are aligned as a pair and all other reads as single-end reads.
 align() { # further options for bwa-mem3; reads on standard input
+    if [[ $library == contacts ]]; then set -- --hic "$@"; fi  # no pairing, no search near the mate
     bwa-mem3 mem --bam=0 -t "$THREADS" -K 100000000 -Y -p "$@" "$reference" - 2> "$qc.bwa-mem3.log"
 }
 
 finish() {
+    if [[ $library == contacts ]]; then
+        samtools view -C -T "$reference" -@ "$(( THREADS < 8 ? THREADS : 8 ))" -o "$cram" -
+        return
+    fi
     dupblaster "${DUPBLASTER_OPTIONS[@]}" --metrics-prefix "$qc" --sample "$sample" --tmp-dir "$WORK" -o - 2> "$qc.dupblaster.log" \
         | mako -i /dev/stdin -o /dev/stdout --order coordinate --compression-level 0 \
             --memory-per-thread false --max-memory "$(( MEMORY_GB / 5 + 1 ))G" \
