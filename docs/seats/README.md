@@ -7,3 +7,5 @@ D1). The seat table is `.blueprints.toml` at the root. A session takes a seat wi
 |---|---|---|---|
 | `lead` | the plan, the code, the documents | [LEAD.md](LEAD.md) | [LEAD_NOTES.md](LEAD_NOTES.md) |
 | `runner` | the cluster runs and their log | [RUNNER.md](RUNNER.md) | [RUNNER_NOTES.md](RUNNER_NOTES.md) |
+
+Both seats run on the login node of the Haumea cluster. Heavy work goes through Slurm.
