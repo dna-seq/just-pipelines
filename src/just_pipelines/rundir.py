@@ -134,6 +134,8 @@ def _genome_toml(genome: Genome) -> str:
     for name, entries in tables.items():
         for entry in entries:
             rename = entry.pop("rename", {})
+            if not entry["only"]:
+                del entry["only"]
             lines += ["", f"[[{name}]]", *_toml(entry)]
             if rename:
                 pairs = ", ".join(f"{json.dumps(k)} = {json.dumps(v)}" for k, v in rename.items())
@@ -230,7 +232,7 @@ def init_run(
     if genome.haploid_contigs and genome.par_bed:
         par_bed = "par.bed"
         shutil.copy2(genome_file.parent / genome.par_bed, run_dir / par_bed)
-    mask = [f"{genome.mito_contig}\t{p - 1}\t{p}\n" for p in genome.mito_mask]
+    mask = [f"{genome.mito_contig}\t{p - 1}\t{p}\n" for p in genome.mito_mask_positions]
     (run_dir / "mito_mask.bed").write_text("".join(mask))
 
     table = ["\t".join(["sample", "route", "sex", *pipeline.columns, "reason"]) + "\n"]
