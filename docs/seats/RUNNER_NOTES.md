@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 15:33 CET that day.
+First seated 2026-12-25. State as of 15:59 CET that day.
 
 ## Running or pending
 
@@ -33,10 +33,11 @@ First seated 2026-12-25. State as of 15:33 CET that day.
 - HG003 7028234, stopped by its limit at 15:36, then 7028235 on `compute` with 16 cores; uk35C650 7028242 to 7028244: three jobs each, HG004 7028237 alone on `compute`, limit 8 hours; `afternotok`; cancel the rest when one succeeds, or when one fails for another
   reason than the limit. Folders `.cache/runs/2026-12-25-{hg003,hg004,uk35C650}`, checkouts `run-hg003`, `run-hg004`, `run-uk1`. The other ten UK people are in `data/pgp-uk/samples.tsv`.
 - RM25, comparison with other pipelines, Anton's idea of 15:14: the precisionFDA Truth Challenge V2 (NIST, `data.nist.gov`, mds2-2336) has the same reads for all teams, their 64 call
-  sets and scores. The scores and `submission_methods.txt` are in `.cache/validation/truth-challenge-v2`. The reads of HG002 (61 GB): 7030193, `.cache/runs/fetch-nist.sbatch`, into
-  `data/challenge`. Then `dna` on them (7030293, after HG004), and `validate-any.sbatch` (it takes the
+  sets and scores. The scores and `submission_methods.txt` are in `.cache/validation/truth-challenge-v2`. The reads of HG002 (61 GB, MD5 right) are in
+  `data/challenge`, by `.cache/runs/fetch-nist.sbatch`. Then `dna` on them (7030293, after HG004), and `validate-any.sbatch` (it takes the
   person: HG002, HG003 or HG004). The calls of five teams go through the same script: 7030301 W607K (DRAGEN), 7030302 KXBR8 (Sentieon), 7030303 S7K7S (Google), 7030304 60Z59 (Roche), 7030305 UYMUW
   (GATK), into `compared-ID` there. Order on `compute`: parents, their comparisons 7030299 and 7030300, `nanopore`, the teams. A job waits forever when the one before it failed: look.
+- Simulated test of `contacts` at main, as the lead asked: 7030507, checkout `run-contacts-main`, last in the line.
 - EM-seq of the newborn: 7028245, folder `.cache/runs/2026-12-25-emseq-newborn`. Tell the lead the path of `results/GSM8031499.CpG.left_out.tsv.gz`; entropy-age waits for it.
 
 ## How runs are set up
