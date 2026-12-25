@@ -1,0 +1,34 @@
+name = "human-t2t"
+scientific_name = "Homo sapiens"
+assembly = "T2T-CHM13v2.0"
+mito_contig = "chrM"
+x_contig = "chrX"
+y_contig = "chrY"
+autosome_pattern = '^chr[0-9]+$'
+
+haploid_contigs = ["chrX", "chrY"]
+par_bed = "human-t2t.par.bed"
+
+# chrM is rCRS here too, so this is the list of human.toml.
+mito_mask = [301, 302, 310, 316, 3107, 16182]
+
+# The T2T consortium's file for calling variants: chrY of HG002 with the PAR masked, chrM replaced by rCRS.
+[[sources]]
+url = "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies/analysis_set/chm13v2.0_maskedY_rCRS.fa.gz"
+md5 = "b17cd2bdd8eb5544e195d6a8882e417b"
+
+# RefSeq genes carried over by JHU with LiftOn, the annotation that the T2T consortium lists first.
+[[annotation]]
+url = "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies/annotation/chm13v2.0_RefSeq_LiftOn_v5.31.gtf.gz"
+md5 = "5bbf8bbfb1eca4b25f4ddcaf6ec7b999"
+
+# It has no mitochondrial genes. rCRS is the same in GRCh38, so they come from GENCODE.
+[[annotation]]
+url = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.annotation.gtf.gz"
+md5 = "2d273848c6068682fabea72fae4896a9"
+only = ["chrM"]
+
+# T2T.excluderanges (3565 regions, 275 Mb) of Ogata et al. 2023, doi.org/10.1093/bioinformatics/btad198.
+# Converted to BED from T2T.excluderanges.rds, doi.org/10.5281/zenodo.21480958, CC-BY 4.0.
+[[blacklist]]
+url = "human-t2t.blacklist.bed"

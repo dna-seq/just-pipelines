@@ -1,0 +1,42 @@
+name = "dog-canfam4"
+scientific_name = "Canis lupus familiaris"
+# canFam4 of UCSC with the Y of ROS_Cfam_1.0, meant to equal the reference of the Dog10K project. Checked so far: the
+# three Y sequences have the MD5 of Dog10K's dictionary. Not yet checked: the sequences from UCSC. For new data take `dog`.
+assembly = "UU_Cfam_GSD_1.0"
+mito_contig = "chrM"
+x_contig = "chrX"
+y_contig = "chrY_NC_051844.1"
+autosome_pattern = '^chr[0-9]+$'
+
+# The PAR of the Dog10K data release note, and its copy at the end of the first Y scaffold.
+haploid_contigs = ["chrX", "chrY_NC_051844.1", "chrY_unplaced_NW_024010443.1", "chrY_unplaced_NW_024010444.1"]
+par_bed = "dog-canfam4.par.bed"
+
+# chrM is the mitochondrion of this German Shepherd, CM022001.1. It starts at another base and has the other
+# strand than NC_002008.4, so positions of the literature and of `dog` do not fit, and no mask is known.
+mito_mask = []
+
+[[sources]]
+url = "https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.fa.gz"
+md5 = "b9add450e533b3e3d49e467e044de98a"
+
+# The assembly comes from a female dog. Names as in Dog10K's reference.
+[[sources]]
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_051844.1&rettype=fasta&retmode=text"
+rename = { "NC_051844.1" = "chrY_NC_051844.1" }
+length = 3937623
+
+[[sources]]
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NW_024010443.1&rettype=fasta&retmode=text"
+rename = { "NW_024010443.1" = "chrY_unplaced_NW_024010443.1" }
+length = 1569522
+
+[[sources]]
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NW_024010444.1&rettype=fasta&retmode=text"
+rename = { "NW_024010444.1" = "chrY_unplaced_NW_024010444.1" }
+length = 1221461
+
+# RefSeq genes, prepared by the Dog10K project for exactly this reference. No mitochondrial genes.
+[[annotation]]
+url = "https://kiddlabshare.med.umich.edu/dog10K/annotation/UU_Cfam_GSD_1.0_ROSY.refSeq.ensformat.gtf"
+md5 = "42a118acc9d5a3a4093d6c896f8fb3dc"

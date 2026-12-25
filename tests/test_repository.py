@@ -4,6 +4,7 @@ import re
 import subprocess
 import tomllib
 from collections import Counter
+from pathlib import Path
 
 import pytest
 
@@ -27,6 +28,14 @@ def test_genome_profiles(name: str) -> None:
     assert genome.name == name
     if genome.haploid_contigs:
         assert genome.par_bed and (file.parent / genome.par_bed).is_file()
+        regions = [line.split("\t") for line in (file.parent / genome.par_bed).read_text().splitlines()]
+        assert {name for name, *_ in regions} <= set(genome.haploid_contigs)
+        assert all(int(start) < int(end) for _, start, end in regions)
+    for source in (*genome.sources, *genome.annotation, *genome.blacklist):
+        if "://" in source.url:
+            assert source.md5 or source.length, f"{source.url} cannot be checked"
+        else:
+            assert Path(source.url).is_file()
 
 
 @pytest.mark.parametrize("name", known_pipelines())

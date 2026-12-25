@@ -15,6 +15,7 @@ par_bed = "human.par.bed"
 mito_mask = [301, 302, 310, 316, 3107, 16182]
 
 # GRCh38 without ALT contigs, chrM is rCRS, chrY PAR masked. NCBI's file for alignment pipelines.
+# All 195 sequences are the same (name, length, MD5) as in the 1000 Genomes high-coverage CRAMs.
 [[sources]]
 url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs_for_alignment_pipelines.ucsc_ids/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz"
 md5 = "a08035b6a6e31780e96a34008ff21bd6"
@@ -22,3 +23,9 @@ md5 = "a08035b6a6e31780e96a34008ff21bd6"
 # GENCODE 50, genes on the chromosomes (the names of the scaffolds differ from our reference).
 [[annotation]]
 url = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.annotation.gtf.gz"
+md5 = "2d273848c6068682fabea72fae4896a9"
+
+# ENCODE's unified exclusion list of 2020 (910 regions, 71.6 Mb), which replaced the older v2 list.
+[[blacklist]]
+url = "https://www.encodeproject.org/files/ENCFF356LFX/@@download/ENCFF356LFX.bed.gz"
+md5 = "393688b4f06c9ce26165d47433dd8c37"
