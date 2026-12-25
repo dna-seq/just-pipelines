@@ -17,6 +17,7 @@ class Source(BaseModel):
 
     url: str
     md5: str | None = None
+    only: list[str] = Field(default_factory=list)  # take only these sequences, by their names in the file
     rename: dict[str, str] = Field(default_factory=dict)
     length: int | None = None
 
