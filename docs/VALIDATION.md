@@ -8,9 +8,9 @@ A number goes in here only with the sample, the commit of the pipeline and the w
 | Pipeline | Simulated data | Real data |
 |---|---|---|
 | `dna` | passed | not measured yet; HG002 comes first |
-| `rna` | passed | not measured yet; samples chosen |
+| `rna` | passed | finds known mixtures again; agrees with PCR on differences between samples, see below |
 | `methylation` | passed | agrees with Bismark on one human EM-seq sample, see below |
-| `chromatin` | passed | not measured yet; sample for ATAC-seq chosen, ChIP-seq still open |
+| `chromatin` | passed | ATAC-seq agrees with the peaks of ENCODE, see below; ChIP-seq not measured yet |
 | `nanopore` | passed | not measured yet |
 
 ## `dna`: small variants
@@ -58,11 +58,9 @@ large differences would show a fault.
 
 We compare the level at CpGs with at least 10 reads in both. The other counts are no truth either: agreement shows that two methods see the same.
 
-## `rna`, `chromatin`, `nanopore`
+## `nanopore`
 
-- `rna`: a sample with known amounts of added RNA (ERCC) or with qPCR values is to be chosen.
-- `chromatin`: samples from ENCODE with reads and accepted peaks are to be chosen.
-- `nanopore`: HG002 against the same truth as above, and against the truth set for structural variants.
+To be measured: HG002 against the same truth as above, and against the truth set for structural variants.
 
 ## `rna`: samples chosen
 
@@ -70,7 +68,7 @@ Four samples of the public project SEQC (GSE47774): two reference RNAs, **A** an
 **D** is one part A and three parts B. This gives a truth without another program:
 
 - Each gene in C and D must lie between A and B, at the place that the mixture predicts, after a correction for the different amounts of mRNA in A and B.
-- The differences between A and B are compared with the TaqMan PCR measurements of the older project MAQC.
+- The differences between the samples are compared with PCR measurements of 20,801 genes, which SEQC published for the same four (GSE56457).
 
 ## `chromatin`: ATAC-seq sample chosen
 
@@ -120,3 +118,64 @@ HG002 is a man with one X and one Y. The first real run (commit `65e3de4`, 45x) 
 | Y | 1 | 2.20 | 0.96 |
 
 The variants of that run are not affected: the sex was found rightly before, too. Counting takes 2 minutes on 8 cores. The same change in `nanopore` has only been tried on simulated reads.
+
+## `rna`: results on SEQC
+
+Pipeline at commit `5218a9a`, 2026-12-25, one library of each sample, 16 to 31 million read pairs, human reference from Ensembl 116. The run took 39 minutes on 20 cores.
+
+**1. The mixtures.** A and B were fitted as two amounts that are the same for all 13,027 protein-coding genes with 5 TPM or more:
+
+```bash
+scripts/check_mixture.py results
+```
+
+| Check | C | D | Control: the mixture of the other sample |
+|---|---|---|---|
+| Genes within a factor of 1.25 of the mixture | 93.9 % | 94.1 % | 34 % |
+
+The odds of A to B in C are 9.17 times those in D; 9 was planned. Of the 3,708 genes that differ more than fourfold between A and B, 96.6 % are in the right order
+in all four samples. This shows that the values are proportional, not that each gene is right.
+
+**2. PCR.** It is an independent method. We compare how much more of a gene there is in one sample than in another, for 10,192 genes that both methods
+measured well (30 cycles at most, 1 TPM or more, in all samples):
+
+```bash
+scripts/compare_expression.py results/gene_tpm.tsv GSE56457_SEQC_qPCR_GEOSub.txt.gz pcr.tsv --prefix SEQC_RTPCR_
+```
+
+| Samples | Correlation of the log2 differences | Genes within a factor of 2 | Genes that PCR sees changed twofold or more | Of these, same direction in ours |
+|---|---|---|---|---|
+| B against A | 0.901 | 89.9 % | 5,385 | 97.1 % |
+| D against A | 0.870 | 93.1 % | 3,639 | 96.1 % |
+| C against B | 0.843 | 92.7 % | 4,190 | 96.9 % |
+| D against C | 0.744 | 96.7 % | 1,850 | 95.7 % |
+| D against B | 0.708 | 96.6 % | 1,195 | 94.1 % |
+| C against A | 0.681 | 95.5 % | 951 | 86.8 % |
+
+- **Weaker correlations** belong to samples that are more alike: there is less to see, and the noise stays the same.
+- **Errors of the PCR** are in these numbers, too. Three of the genes that disagree most have 4 cycles in B and 15 or more in the other samples, which cannot be right.
+- **Levels within one sample** agree less, with a rank correlation of 0.66 to 0.71. That is expected in part, as each pair of primers works with its own strength.
+- **Genes that we miss:** 87 of 12,615 genes that PCR found in all samples have no reads in ours. The table is from 2014. The two that we looked up, STRADA and NDUFA7,
+  have reads under the id they have today. We did not look up the others.
+- **Not measured:** replicates, stranded libraries, single reads, degraded RNA, single transcripts, and other pipelines on the same reads.
+
+## `chromatin`: results on ATAC-seq of GM12878
+
+Pipeline at commit `9e6da17`, 2026-12-25, two replicates with 26.2 and 22.6 million fragments. The run took 13 minutes on 36 cores.
+
+```bash
+scripts/compare_peaks.py results/consensus/atac.narrow.bed ENCFF654BVB.bed.gz
+```
+
+| Our peaks | Peaks of ENCODE | Ours that ENCODE has (by chance) | ENCODE's that we have (by chance) |
+|---|---|---|---|
+| In both replicates | strict set, ENCFF654BVB | 92.3 % (7.3 %) | 83.9 % (6.9 %) |
+| In both replicates | default set, ENCFF748UZH | 99.2 % (10.0 %) | 54.5 % (5.9 %) |
+| Replicate 1 | replicate 1, ENCFF764XLY | 96.9 % (7.9 %) | 71.6 % (6.3 %) |
+| Replicate 2 | replicate 2, ENCFF078VWH | 98.1 % (8.0 %) | 67.5 % (5.9 %) |
+
+- **Fewer peaks than ENCODE:** probably because it had more reads, four runs for each replicate and a third replicate. This was not tested with all runs.
+- **Not independent:** our reads are a part of ENCODE's.
+- **Quality:** 46 % of the fragments lie in peaks, the enrichment at gene starts is about 12, and the replicates correlate with 0.98 over the common peaks.
+- **The virus EBV** in these cells got about 95,000 reads in each replicate. No result names it.
+- **Not measured:** ChIP-seq, CUT&RUN, CUT&Tag, and which of the peaks that only one side has are real.

@@ -16,12 +16,12 @@ step that was stopped and requeued starts again cleanly. The earlier run with ea
 
 HG002 or HG003 against the truth set of Genome in a Bottle; then a dog and a cat.
 
-## RM6 — `nanopore`, `chromatin`, `methylation` on real data
+## RM6 — `nanopore` on real data
 
 **State:** unattended · **Owner:** runner
 
-`nanopore`: HG002, chromosome 20, which also checks the choice of Sniffles over dysgu. `chromatin` and `methylation`: one public sample each.
-Time and memory of the steps are estimates, and so are the limits for variants in `methylation`.
+`nanopore`: HG002, chromosome 20, which also checks the choice of Sniffles over dysgu.
+Time and memory of the steps are estimates.
 
 ## RM7 — references from files that are already on the disk
 
@@ -115,9 +115,8 @@ Done on 2026-12-25: the human sequence and genes come from Ensembl 116. The part
 
 D6. The samples and results are in [VALIDATION.md](VALIDATION.md). Still to choose: a ChIP-seq sample, and the truth set for structural variants.
 
-- `methylation`: compare with entropy-age's counts for SRR27696463 first at the promoter CpGs of the 450k array, housekeeping genes before others. They leave out
-  bases 1 to 3 and base 150 of read 2.
-- The PCR measurements for `rna` still have to be found and checked.
+- `rna`, `methylation` and ATAC-seq have their first results. Open for `methylation`: entropy-age's masked counts, by gene set.
+- `chromatin`: the same ATAC-seq replicates with all four runs each, to see whether the depth explains the peaks that only ENCODE has.
 
 ## RM17 — describe a methylation result in a small file beside it
 

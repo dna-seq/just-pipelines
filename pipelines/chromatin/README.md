@@ -126,8 +126,7 @@ bases. `test/check.py` compares with numbers that it works out itself:
   the fragment length of the single-end sample agree within the limits of the check.
 
 The simulated data are easy: strong peaks, an even background, no repeats of real genomes. They show that the steps are right, not how
-well peaks are found in real data.
+well peaks are found in real data. For that, see the [results on ATAC-seq of GM12878](../../docs/VALIDATION.md#chromatin-results-on-atac-seq-of-gm12878).
 
-Not tested: alignment of single-end reads, making fragments from CRAM (`fragments.sh`), the MultiQC report, reuse and realignment of BAM
-and CRAM files, real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control, a genome as large as the human one. The
-time and memory asked for each step are estimates.
+Not tested: alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
+and CRAM files, ChIP-seq on real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control.

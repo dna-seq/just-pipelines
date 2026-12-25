@@ -68,9 +68,9 @@ Looked at and not taken:
 
 ## Memory
 
-The index of the human genome takes about 30 GB, by the measurements of the authors of rustar-aligner, and is held in memory
-while aligning, so a computer with 64 GB aligns one sample at a time. With less than about 35 GB, `just-pipelines reference`
-builds a sparse index, which by our calculation takes about 19 GB. We have not measured either ourselves.
+The index of the human genome takes 26 GB and is held in memory while aligning. Four human samples needed 49 GB at most, so a computer with 64 GB
+aligns one sample at a time. Building the index took 43 minutes on 16 cores and 22 GB. With less than about 35 GB, `just-pipelines reference`
+builds a sparse index, which by our calculation takes about 19 GB. We have not measured that one.
 
 ## What is tested
 
@@ -83,5 +83,6 @@ the fragments went to a wrong transcript.
 That run was on one computer with oxo-flow and the programs of our images, but with another program than Apptainer to start
 them.
 
-Not tested: Apptainer, Docker and Slurm; the human, dog and cat genomes and their indexes; real libraries; degraded RNA; the
-sparse index.
+On real data it ran with Apptainer on a cluster, on four human samples of the project SEQC: [results](../../docs/VALIDATION.md#rna-results-on-seqc).
+
+Not tested: Docker and Podman; the dog and cat genomes; stranded, single-read and degraded real libraries; the sparse index.
