@@ -102,8 +102,9 @@ Both leads answered. The files are FASTQ at EBI (`just-pipelines fetch`), in thi
 
 Take the trio from this one series: in the archive several other libraries named after the father are filed under the mother.
 
-After the trio come HG005, HG006 and HG007, then ten people of the Personal Genome Project UK (PRJEB17529, HiSeq X). The 43 people of the Harvard project are
-known only as VCF files on hg19; no public reads were found. If reads turn up, they come before HG005.
+After the trio come HG005, HG006 and HG007. Then, with the go of antonkulaga (2026-12-25), the people of the Personal Genome Project UK (101 with reads,
+PRJEB17529; the 11 with answers about their traits first) and the 23 of Genom Austria (BAM files on hg19). just-dna-lite downloads these and checks
+the terms. The 43 people of the Harvard project are known only as VCF files on hg19; no public reads were found.
 
 1. The tests pass (RM3), and the references with their indexes are built (RM4).
 2. HG002 first, against its known variants (RM5); then its parents, one dog and one cat; then the rest.
