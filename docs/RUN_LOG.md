@@ -2,6 +2,14 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R12 finished with the cat; the methylation index of R15 is ready
+
+Both at commit `71f21d7`, 16 cores, in `test`:
+
+- Cat reference for `dna`: job 7025146, 10 min 11 s in all, 45.8 GB of memory at most. The index of bwa-mem3 took 5 minutes. All 15 files are there.
+- Human methylation index: job 7024957, 17 min 58 s, 112.0 GB of memory at most, with 170 GB allowed. `meth/cpgs.tsv` has the 195 sequences and 29.3 million CpGs. The step
+  asks for 160 GB and 6 hours.
+
 ## 2026-12-25 — R12: the dog reference is ready, the cat moved to `test`
 
 - Dog: commit `71f21d7`, job 7025008, 9 min 27 s in all, 43.9 GB of memory at most, 16 cores. The index of bwa-mem3 took 4 min 22 s. All 15 files are there.

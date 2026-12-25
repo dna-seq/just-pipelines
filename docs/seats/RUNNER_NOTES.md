@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 04:37 CET that day.
+First seated 2026-12-25. State as of 04:51 CET that day.
 
 ## Running or pending
 
@@ -8,9 +8,8 @@ First seated 2026-12-25. State as of 04:37 CET that day.
 - R11: the trio is 7025060 in `test` (3 hours), continued by 7025061 if the limit stops it. `fetch` gives up on a file after 5 lost connections and says so only at
   the end, so use `.cache/runs/fetch-retry.sbatch`, and compare the times of the `.part` files with the clock. The dogs
   7024662 and the cats 7024663 are in `requeue`. Into `data/trio`, `data/dogs`, `data/cats`. They continue after a stop. Then fill in the sex in the sample sheets, from RM14.
-- R12: human and dog are ready. Cat 7025146 in `test`, 64 GB, checkout `run-ref-cat-2`. If a build is stopped,
-  move its folder in `references/` away and submit it again.
-- R15: reads 7024956 into `data/emseq`, methylation index 7024957; the reads start after the trio, the index after R16.
+- R12 is finished: human, dog and cat are ready for `dna`, the human one for `methylation` too.
+- R15: reads 7024956 into `data/emseq`, after the trio. The index is ready.
 - R16 passed. The run of R15 waits until the branch `loop` is on `main`.
 - R13 needs a new checkout at `71f21d7` or later.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
