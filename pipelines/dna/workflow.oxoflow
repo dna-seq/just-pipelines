@@ -119,7 +119,8 @@ log = "logs/{sample}.structural_variants.log"
 env_group = "tools"
 shell = """
 { source scripts/step.sh {threads} {config.tmp}
-dysgu run -p "$THREADS" --clean --exclude {config.reference}/mito.bed -o "$WORK/sv.vcf" {config.reference}/ref.fa "$WORK/dysgu" {input.cram}
+awk -F'\\t' -v OFS='\\t' 'NR == FNR { nuclear[$1]; next } !($1 in nuclear) { print $1, 0, $2 }' {config.reference}/nuclear.bed {config.reference}/contigs.tsv > "$WORK/exclude.bed"
+dysgu run -p "$THREADS" --clean --exclude "$WORK/exclude.bed" -o "$WORK/sv.vcf" {config.reference}/ref.fa "$WORK/dysgu" {input.cram}
 bcftools sort -T "$WORK/sort" -Oz -o {output.vcf} --write-index=tbi "$WORK/sv.vcf"
 } 2>&1 | tee {log}
 """

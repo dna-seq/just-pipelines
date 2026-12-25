@@ -22,6 +22,9 @@ class Source(BaseModel):
     length: int | None = None
     # Parts to replace by N: name in the reference, start and end as in a BED file.
     mask: list[tuple[str, int, int]] = Field(default_factory=list)
+    decoy: bool = (
+        False  # only takes reads that belong nowhere else, such as those of a virus; no variants are called
+    )
 
 
 class Genome(BaseModel):

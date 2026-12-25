@@ -139,7 +139,7 @@ def _genome_toml(genome: Genome) -> str:
     for name, entries in tables.items():
         for entry in entries:
             rename = entry.pop("rename", {})
-            for optional in ("only", "mask"):
+            for optional in ("only", "mask", "decoy"):
                 if not entry[optional]:
                     del entry[optional]
             lines += ["", f"[[{name}]]", *_toml(entry)]

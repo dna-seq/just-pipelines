@@ -79,6 +79,14 @@ def test_masked_parts_become_n(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     assert (out / "contigs.tsv").read_text() == "1\t5\t2\nY\t2\t1\nMT\t8\t8\n"
 
 
+def test_no_variants_are_called_on_decoys(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    text = f'[[sources]]\nurl = "nuclear.fa"\nonly = ["1"]\n{MITO}'
+    text += '[[sources]]\nurl = "nuclear.fa"\nonly = ["Y"]\nrename = { "Y" = "EBV" }\ndecoy = true\n'
+    out = _build(_profile(tmp_path, text), monkeypatch)
+    assert (out / "contigs.tsv").read_text() == "1\t5\t4\nMT\t8\t8\nEBV\t2\t2\n"
+    assert (out / "nuclear.bed").read_text() == "1\t0\t5\n"
+
+
 @pytest.mark.parametrize("part", ['["1", 3, 6]', '["Z", 0, 1]'])
 def test_a_mask_outside_of_the_sequences_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, part: str

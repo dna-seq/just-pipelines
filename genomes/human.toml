@@ -39,6 +39,7 @@ mask = [
 url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_007605.1&rettype=fasta&retmode=text"
 rename = { "NC_007605.1" = "EBV" }
 length = 171823
+decoy = true
 
 [[annotation]]
 url = "https://ftp.ensembl.org/pub/release-116/gtf/homo_sapiens/Homo_sapiens.GRCh38.116.gtf.gz"

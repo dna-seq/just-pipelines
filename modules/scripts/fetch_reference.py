@@ -72,9 +72,10 @@ def fetch(source: dict, folder: Path, record: list[dict]) -> TextIO:
 
 def join_sequences(
     sources: list[dict], folder: Path, record: list[dict], out: TextIO
-) -> dict[str, tuple[int, int]]:
-    """Write all sequences to `out`; return length and number of known bases of each."""
+) -> tuple[dict[str, tuple[int, int]], set[str]]:
+    """Write all sequences to `out`; return length and number of known bases of each, and the names of decoys."""
     contigs: dict[str, tuple[int, int]] = {}
+    decoys: set[str] = set()
     for source in sources:
         names, only = source.get("rename", {}), source.get("only", [])
         before = len(contigs)
@@ -93,12 +94,14 @@ def join_sequences(
                     sequence = sequence[:start] + "N" * (end - start) + sequence[end:]
                 unknown = sequence.count("N") + sequence.count("n")
                 contigs[name] = (len(sequence), len(sequence) - unknown)
+                if source.get("decoy"):
+                    decoys.add(name)
                 write_record(out, name, sequence)
         missing = {names.get(name, name) for name in only} - set(contigs)
         missing |= {name for name, *_ in source.get("mask", [])} - set(contigs)
         if missing or len(contigs) == before:
             raise SystemExit(f"{source['url']} does not hold {', '.join(sorted(missing)) or 'any sequence'}")
-    return contigs
+    return contigs, decoys
 
 
 def join_regions(
@@ -143,7 +146,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(dir=args.outdir) as tmp:
         folder = Path(tmp)
         with part.open("w") as out:
-            contigs = join_sequences(profile["sources"], folder, record, out)
+            contigs, decoys = join_sequences(profile["sources"], folder, record, out)
         if mito_contig not in contigs:
             raise SystemExit(
                 f"The reference has no mitochondrial sequence {mito_contig}. Add it as one more [[sources]], "
@@ -152,10 +155,11 @@ def main() -> None:
         for key, name in (("annotation", "genes.gtf"), ("blacklist", "blacklist.bed")):
             join_regions(profile.get(key, []), folder, record, set(contigs), args.outdir / name)
 
+    left_out = {mito_contig, *decoys}
     rows = [f"{name}\t{length}\t{known}\n" for name, (length, known) in contigs.items()]
     (args.outdir / "contigs.tsv").write_text("".join(rows))
     beds = {name: f"{name}\t0\t{length}\n" for name, (length, _) in contigs.items()}
-    (args.outdir / "nuclear.bed").write_text("".join(b for name, b in beds.items() if name != mito_contig))
+    (args.outdir / "nuclear.bed").write_text("".join(b for name, b in beds.items() if name not in left_out))
     (args.outdir / "mito.bed").write_text(beds[mito_contig])
     (args.outdir / "sources.json").write_text(
         json.dumps({"assembly": profile["assembly"], "sources": record}, indent=2) + "\n"

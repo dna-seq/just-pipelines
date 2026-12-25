@@ -34,6 +34,16 @@ scripts/validate_variants.py ... OUT20 --only 20   # one chromosome
 
 **Results of our pipeline:** none yet.
 
+**For comparison:** calls that Google published for HG002, made with DeepVariant 1.0 from about 30x of NovaSeq reads. We only compared them, to test the
+script (2026-12-25, chromosomes 1 to 22, 16 minutes on 16 cores).
+
+| Variants | In the truth | Missed | False | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|
+| Single bases | 3,365,127 | 20,926 | 4,998 | 0.9938 | 0.9985 | 0.9961 |
+| Insertions and deletions | 525,469 | 4,085 | 1,688 | 0.9922 | 0.9969 | 0.9946 |
+
+Our reads of HG002 are deeper and longer (about 58x, 2 x 250 bases), so a better result of our pipeline would not only be due to the pipeline.
+
 ## `dna`: dogs and cats
 
 There is no truth set. The cat FcatDNA1 (ERR14064517) has published calls on the same reference. How far both agree is not accuracy, but
