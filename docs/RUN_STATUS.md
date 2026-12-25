@@ -1,15 +1,17 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 12:23 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 12:34 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | Trio | 7028234, 7028237 | `dna` on HG003 and HG004; wait for nodes |
-| EM-seq | 7028240, then 7028245 | `methylation` on SRR27696464, the newborn |
+| EM-seq | 7028245 | `methylation` on SRR27696464, the newborn; the reads are complete |
 | UK genomes | 7028242 | `dna` on the first of eleven, after the parents |
-| ATAC-seq, all runs | 7027318 | waits for cores; the reads are complete |
+| Simulated tests at `00cacee` | 7028949, 7028950 | `rna` and `chromatin`, `first` and `inputs`, with the coverage tracks; after the UK genome |
+| SEQC, coverage tracks | 7028951 | `rna` again at `00cacee`, in a new folder |
+| ATAC-seq, all runs | 7028952 | `chromatin` at `00cacee`, with the coverage tracks |
 | `nanopore`, HG002, chromosome 20 | 7027343 | tandem repeats still run; all other steps are done |
 | R11 | 7025392 | download of the cats; the dogs are complete |
 
@@ -57,4 +59,4 @@ R17, a genome of Genom Austria. The dogs and cats.
 
 ## Waits on
 
-- The lead: a limit of the depth for DeepVariant in `nanopore`.
+- The lead: the limit of 55x for DeepVariant in `nanopore`, decided; not on `main` yet.
