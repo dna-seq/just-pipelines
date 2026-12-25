@@ -1,12 +1,14 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 08:33 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 10:02 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| R13 | 7026295, then 7026296, 7026297, 7025446 | `dna` on HG002: DeepVariant in parts, at `9e6da17`, in `test` since 07:28; each job goes on where the one before stopped. Estimated end 12:30, from the first of nine parts |
+| R13 | 7026295, then 7026296, 7026297, 7025446 | `dna` on HG002: DeepVariant in parts, at `9e6da17`, in `test` since 07:28; each job goes on where the one before stopped. Five of nine parts were done at 09:42; estimated end 11:45 |
+| ATAC-seq, all runs | 7027317, then 7027318 | download of six more runs, then `chromatin` |
+| `nanopore`, HG002, chromosome 20 | 7027321 and 7027342, then 7027343 | download and index, then the run |
 | R11 | 7025391, then 7025392 | downloads: dogs, then cats |
 
 ## Done

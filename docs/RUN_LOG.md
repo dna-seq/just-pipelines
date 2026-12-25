@@ -2,6 +2,16 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — Submitted: ATAC-seq with all eight runs, and `nanopore` on chromosome 20 of HG002
+
+Both at `6f984ab`, asked for by the lead, with a lower priority than HG002.
+
+- ATAC-seq: job 7027317 downloads the other six runs, then job 7027318 runs `chromatin` with four runs for each replicate.
+- `nanopore`: job 7027321 cuts chromosome 20 out of two public BAM files, `calls.sorted.bam` of the flow cells PAW70337 and PAW71238 in
+  `ont-open-data/giab_2025.01/basecalling/sup/HG002` (R10.4.1, model sup 5.0.0, 5mC and 5hmC; 172 and 157 GB as a whole). A cut-out part cannot be checked against the published
+  checksum of the whole file; `samtools quickcheck` looks for its end. Job 7027342 builds the missing index `repeats` in `references/human`: a dry run showed only this step. Then
+  job 7027343 runs the pipeline.
+
 ## 2026-12-25 — R19 finished: `chromatin` on ATAC-seq of GM12878 agrees with the peaks of ENCODE
 
 Commit `9e6da17`, job 7026393, 12 min 45 s, 36 GB of memory at most as Slurm sampled it, 36 cores. All 11 steps ran.

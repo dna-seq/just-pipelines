@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 08:33 CET that day.
+First seated 2026-12-25. State as of 10:02 CET that day.
 
 ## Running or pending
 
@@ -12,7 +12,11 @@ First seated 2026-12-25. State as of 08:33 CET that day.
 - `just-pipelines reference` builds only what is missing since `aeee97f`. With an older checkout it can build `references/human` again, under a run that uses it.
 - R18: `rna` on SEQC is finished, folder `.cache/runs/2026-12-25-seqc`, checkout `run-rna-seqc`, own sheet `data/seqc/seqc-abcd.tsv`, since each download writes `samples.tsv`
   anew. The check of the mixtures is `check_mixtures.py` in the run folder. Its index is in `.cache/runs/references-rna`.
-- R19: `chromatin` is finished, folder `.cache/runs/2026-12-25-atac`, checkout `run-atac`, sheet `data/atac/gm12878.tsv`. The comparison with ENCODE is `check_encode.py` there.
+- R19: `chromatin` is finished, folder `.cache/runs/2026-12-25-atac`, checkout `run-atac`, sheet `data/atac/gm12878.tsv`. Peaks are compared with `scripts/compare_peaks.py` now.
+- ATAC-seq with all eight runs: 7027318, after the download 7027317. Folder `.cache/runs/2026-12-25-atac-deep`, checkout `run-atac-deep`, sheet `data/atac/gm12878-deep.tsv`.
+  Then compare with ENCFF654BVB and ENCFF748UZH in `.cache/validation/encode-ENCSR637XSC`, to see whether the depth explains the peaks we lacked.
+- `nanopore` on chromosome 20 of HG002: 7027343, after 7027321 (`.cache/runs/slice-ont.sbatch`) and 7027342 (index `repeats`). Folder `.cache/runs/2026-12-25-ont20`, checkout
+  `run-ont20`, sheet `data/ont-hg002-chr20/samples.tsv`. Then `validate.sbatch` with chromosome 20.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores, as two jobs at the same time with `.cache/runs/validate.sbatch CHECKOUT CALLS_VCF OUT [CHROMOSOME]` (not yet run); the true variants are the files of version 4.2.1 that just-dna-curation listed.
 - R13, HG002: 7026295, then 7026296 and 7026297 (`test`, 40 cores, 3 hours), then 7025446 on `compute` (`itmz`, 16 cores), each `afterany` of the one before, all on
