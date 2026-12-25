@@ -1,12 +1,12 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 10:02 CET that day.
+First seated 2026-12-25. State as of 10:12 CET that day.
 
 ## Running or pending
 
 - R8 is cancelled: `requeue` started none of our jobs in over two hours. `test` has mostly an idle node, `itmz` is often at its 320 cores.
-- Downloads, one after the other in `test` (3 hours each), with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: dogs 7025391, cats 7025392. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
-  `du`, not by its length. Then fill in the sex in the sample sheets, from RM14.
+- Downloads, one after the other in `test` (3 hours each), with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: cats 7025392. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
+  `du`, not by its length. The sheets with the sex, from RM14: `data/trio/parents.tsv` and `data/dogs/dogs.tsv`; the cats still need one (FcatDNA1 XY, Toothless XX, the Russian Blue unknown).
 - R12 is finished: human, dog and cat are ready for `dna`, the human one for `methylation` too.
 - R15 is finished, results in `.cache/runs/2026-12-25-emseq/results`.
 - `just-pipelines reference` builds only what is missing since `aeee97f`. With an older checkout it can build `references/human` again, under a run that uses it.
@@ -15,7 +15,7 @@ First seated 2026-12-25. State as of 10:02 CET that day.
 - R19: `chromatin` is finished, folder `.cache/runs/2026-12-25-atac`, checkout `run-atac`, sheet `data/atac/gm12878.tsv`. Peaks are compared with `scripts/compare_peaks.py` now.
 - ATAC-seq with all eight runs: 7027318, after the download 7027317. Folder `.cache/runs/2026-12-25-atac-deep`, checkout `run-atac-deep`, sheet `data/atac/gm12878-deep.tsv`.
   Then compare with ENCFF654BVB and ENCFF748UZH in `.cache/validation/encode-ENCSR637XSC`, to see whether the depth explains the peaks we lacked.
-- `nanopore` on chromosome 20 of HG002: 7027343, after 7027321 (`.cache/runs/slice-ont.sbatch`) and 7027342 (index `repeats`). Folder `.cache/runs/2026-12-25-ont20`, checkout
+- `nanopore` on chromosome 20 of HG002: 7027343; reads by `.cache/runs/slice-ont.sbatch`. Folder `.cache/runs/2026-12-25-ont20`, checkout
   `run-ont20`, sheet `data/ont-hg002-chr20/samples.tsv`. Then `validate.sbatch` with chromosome 20.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores, as two jobs at the same time with `.cache/runs/validate.sbatch CHECKOUT CALLS_VCF OUT [CHROMOSOME]` (not yet run); the true variants are the files of version 4.2.1 that just-dna-curation listed.

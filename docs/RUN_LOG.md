@@ -2,6 +2,12 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R11, the dogs are complete; the data of the `nanopore` run are ready
+
+- Dogs: job 7025391, 2 h 35 min 20 s, five genomes, 177 GB, checksums right. The cats follow as job 7025392.
+- Chromosome 20 of HG002, nanopore: job 7027321, 7 min 56 s, 365,852 aligned reads in two files, 7.4 GB. Both files are whole by `samtools quickcheck`.
+- The index `repeats` in `references/human`: job 7027342, 1 min 33 s, 381,934 repeats. `ref.fa`, its index and `nuclear.bed` kept their size and date.
+
 ## 2026-12-25 — Submitted: ATAC-seq with all eight runs, and `nanopore` on chromosome 20 of HG002
 
 Both at `6f984ab`, asked for by the lead, with a lower priority than HG002.
