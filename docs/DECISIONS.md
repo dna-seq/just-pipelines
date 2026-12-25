@@ -75,3 +75,14 @@ are agreed with kron-fm's builder; redone tracks are first compared with the pub
 ## D13 — models of the sessions (2026-12-25)
 
 antonkulaga: "let the lead model be Fable 5.2 but subagents, unless they are flagged by false positives on bio, should be Opus 5.6."
+
+## D14 — one joint table of all validation (2026-12-25)
+
+antonkulaga: "We have to maintain a joint table to have all types of validation in one place with synthetic data, run on real samples, run on projects for
+validation like Genome in a Bottle and other columns, and we have to update the README with it." The table is in `docs/VALIDATION.md` and in the README, one row
+for each kind of data, and changes with every new result. Rejected: results spread over sections only.
+
+## D15 — more agents for the missing pipelines (2026-12-25)
+
+antonkulaga: "I see some pipelines are not yet started, but what blocks you from allocating even more Opus 5.6 agents to implement and run most of them." Each
+missing kind of data gets its own subagent with a simulated test and, where it fits, one real public sample. What limits us are the cores for real runs, not agents.

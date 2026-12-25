@@ -176,14 +176,22 @@ In the terminal by default. `just-pipelines ui` shows the same run in the web pa
 
 ## What is tested
 
-**On real data,** all five pipelines have been [measured](docs/VALIDATION.md) on human samples, each on one data set:
+Every kind of data in one table; the numbers, samples and commands are in [docs/VALIDATION.md](docs/VALIDATION.md). Each row rests on one data set so far.
 
-- `dna` on HG002 against Genome in a Bottle: F1 of 0.997 for single-base variants and 0.998 for insertions and deletions, in the trusted regions of chromosomes 1 to 22;
-- `methylation` agrees with Bismark on one EM-seq sample, with a correlation of 0.994 over 16.8 million CpGs;
-- `rna` found the known mixtures of two samples again, and 97 % of the genes that PCR sees changed twofold between them change in the same direction;
-- `chromatin` found 84 % of the peaks in ENCODE's strict set for ATAC-seq of one cell line, and ENCODE has 92 % of ours; for DNase-seq of another, 83 to 87 % of ENCODE's and 71 to 86 % of ours.
-- `nanopore` on chromosome 20 of HG002: F1 of 0.9995 for single-base variants at a depth of 48, but only 0.984 at 97, where DeepVariant leaves true variants
-  without a call. The pipeline now gives DeepVariant at most 55x, which brings 0.9995 on the same reads. Insertions and deletions reach 0.93.
+| Kind of data | Pipeline | Simulated data, known truth | Real sample run | Compared with | Result | Open |
+|---|---|---|---|---|---|---|
+| Whole genome, short reads: small variants | `dna` | passed | HG002, 45x | Genome in a Bottle 4.2.1 | F1 0.997 single bases, 0.998 insertions and deletions | parents, UK genomes, dogs, cats |
+| Whole genome, short reads: structural variants, mitochondria, X and Y | `dna` | passed | HG002 | nothing yet | Y counted rightly after a fix | truth set for structural variants |
+| Whole genome, long reads: small variants | `nanopore` | passed | HG002, chromosome 20, Oxford Nanopore | Genome in a Bottle 4.2.1 | F1 0.9995 single bases with the depth limit, 0.93 insertions and deletions | whole genome, PacBio HiFi |
+| Long reads: phasing, structural variants, repeats, methylation | `nanopore` | passed | HG002, chromosome 20 | nothing yet | ran | all comparisons |
+| RNA-seq: genes, transcripts, junctions | `rna` | passed | four SEQC reference samples | known mixtures; PCR of 20,801 genes | 94 % of genes fit the mixture; 97 % same direction as PCR | stranded and single-read libraries |
+| RNA-seq: signal per base and strand | `rna` | passed | one SEQC sample, tracks alone | its own alignment | sums agree | stranded real library; KronGenome's test |
+| ATAC-seq | `chromatin` | passed | GM12878, two replicates | peaks of ENCODE | 84 % of ENCODE's strict peaks found; 92 % of ours in ENCODE | all runs of each replicate |
+| DNase-seq | `chromatin` | passed | K562, two libraries | peaks and cuts of ENCODE | 83 to 87 % of ENCODE's peaks found; 96 % of cuts at the same base | longer reads |
+| ChIP-seq, CUT&RUN, CUT&Tag | `chromatin` | passed | none yet | | | a sample with good controls |
+| Bisulfite and enzymatic methylation | `methylation` | passed | human fibroblasts, EM-seq | Bismark, by another group | correlation 0.994 over 16.8 million CpGs | bisulfite, RRBS, TAPS; second cell line |
+| 5' ends: CAGE, RAMPAGE, PRO-cap | being built | | | | | |
+| STARR-seq, Hi-C contacts, eCLIP | being built or planned | | | | | |
 
 On simulated data, where we know the truth because we made it:
 
