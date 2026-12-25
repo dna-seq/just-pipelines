@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 17:53 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 18:08 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -11,7 +11,6 @@ Kept by the runner. As of 2026-12-25 17:53 CET, the clock of the scheduler.
 | HG003 and HG004 against the truth set | 7030299, 7030300 | each when its run is done |
 | Simulated tests of `dna`, `chromatin`, `methylation` | 7031352, 7031353, 7031354 | at `7ac136e`, with single reads |
 | Simulated test of `contacts` | 7030507 | at `d42a37a`, after the runs above |
-| EM-seq | 7028245 | `methylation` on SRR27696464, the newborn; since 16:38 |
 | UK genomes | 7028242 | `dna` on the first of eleven, since 16:34; two more jobs continue it |
 | `nanopore`, depth limit | 7029355 | chromosome 20 of HG002 again at `202479d`, after the comparisons of the parents |
 | ATAC-seq, all runs | 7028952 | `chromatin` at `00cacee`, with the coverage tracks |

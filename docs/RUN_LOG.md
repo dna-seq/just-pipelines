@@ -2,6 +2,35 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — `methylation` on the EM-seq of a newborn: agrees with the authors' levels
+
+Sample GSM8031499, reads SRR27696464, foreskin fibroblasts, passage 8. Commit `7f8cd93`, job 7028245, 1 h 19 min 45 s on 32 cores, 114 GB of memory at most. All 4 steps ran: alignment 65 min,
+metrics 11 min, counting 12 min.
+
+| Measure | Value |
+|---|---|
+| CpG methylation | 66.6 % |
+| Conversion, from non-CpG sites and from mitochondria | 99.7 % each |
+| Reads aligned | 99.9 % |
+| Duplicates | 16.8 % |
+| CpGs covered | 94.4 %, by 10 reads or more 91.3 % |
+| Reads per CpG, mean | 27.2 |
+
+No spike-in controls were found, as in the first sample.
+
+**Compared with the levels that the authors published** for the same sample (GEO, `GSM8031499_NEO2_P8_meth.bw`, made with Bismark and DNMTools), autosomes, X and Y, CpGs with at least
+10 reads in our run:
+
+| Our run of | CpGs | Correlation | Mean level, ours and the authors' | Mean difference of a CpG, points | Differ by more than 30 points |
+|---|---|---|---|---|---|
+| this sample | 26,682,158 | 0.984 | 66.5 % and 65.8 % | 3.5 | 0.5 % |
+| the other sample, GSM8031500, as a counter-check | 18,696,201 | 0.850 | 69.9 % and 64.2 % | 13.1 | 12.6 % |
+
+The authors' file gives a level for each strand and no depth. The two strands were averaged without weights, and a strand without reads may stand there as 0; both lower the agreement.
+Without the CpGs where only one strand is 0, the correlation is 0.987. The authors' levels are another pipeline's result, no truth.
+
+`left_out.tsv.gz` lists 615,913 CpGs at variants, and the summary counts 619,278 variant positions. The difference was not looked into.
+
 ## 2026-12-25 — all five simulated tests at main: passed
 
 Commit `92ee9a6`, 8 cores each on `compute`. Every stage passed: `first` and `inputs` everywhere, and `depth` and `signal` of `nanopore` too. `signal` shows only the plan; no basecalling was run.
