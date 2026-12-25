@@ -80,7 +80,7 @@ env_group = "rna"
 shell = "bash scripts/rna_coverage.sh {sample} {input.cram} {config.reference} {input.library} {threads} {config.tmp} {output.depth} {output.tracks} 2>&1 | tee {log}"
 
 [rules.resources]
-threads = 8
+threads = 4
 memory = "16G"
 time_limit = "6h"
 

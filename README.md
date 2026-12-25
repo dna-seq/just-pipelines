@@ -199,23 +199,27 @@ In the terminal by default. `just-pipelines ui` shows the same run in the web pa
 
 ## What is tested
 
-Every kind of data in one table; the numbers, samples and commands are in [docs/VALIDATION.md](docs/VALIDATION.md). Each row rests on one data set so far.
+Every pipeline is tested twice: on a **simulated** genome where we know the truth, and on **real** public human data against a result from outside this
+project. The samples, commands and limits behind each number are in [docs/VALIDATION.md](docs/VALIDATION.md).
 
-| Kind of data | Pipeline | Simulated data, known truth | Real sample run | Compared with | Result | Open |
-|---|---|---|---|---|---|---|
-| Whole genome, short reads: small variants | `dna` | passed | HG002, 45x | Genome in a Bottle 4.2.1 | F1 0.997 single bases, 0.998 insertions and deletions | parents, UK genomes, dogs, cats |
-| Whole genome, short reads: structural variants, mitochondria, X and Y | `dna` | passed | HG002 | nothing yet | Y counted rightly after a fix | truth set for structural variants |
-| Whole genome, long reads: small variants | `nanopore` | passed | HG002, chromosome 20, Oxford Nanopore | Genome in a Bottle 4.2.1 | F1 0.9995 single bases with the depth limit, 0.93 insertions and deletions | whole genome, PacBio HiFi |
-| Long reads: phasing, structural variants, repeats, methylation | `nanopore` | passed | HG002, chromosome 20 | nothing yet | ran | all comparisons |
-| RNA-seq: genes, transcripts, junctions | `rna` | passed | four SEQC reference samples | known mixtures; PCR of 20,801 genes | 94 % of genes fit the mixture; 97 % same direction as PCR | stranded and single-read libraries |
-| RNA-seq: signal per base and strand | `rna` | passed | one SEQC sample, tracks alone | its own alignment | sums agree | stranded real library; KronGenome's test |
-| ATAC-seq | `chromatin` | passed | GM12878, two replicates | peaks of ENCODE | 84 % of ENCODE's strict peaks found; 92 % of ours in ENCODE | all runs of each replicate |
-| DNase-seq | `chromatin` | passed | K562, two libraries | peaks and cuts of ENCODE | 83 to 87 % of ENCODE's peaks found; 96 % of cuts at the same base | longer reads |
-| ChIP-seq, CUT&RUN, CUT&Tag | `chromatin` | passed | none yet | | | a sample with good controls |
-| Bisulfite and enzymatic methylation | `methylation` | passed | human fibroblasts, EM-seq | Bismark, by another group | correlation 0.994 over 16.8 million CpGs | bisulfite, RRBS, TAPS; second cell line |
-| 5' ends: CAGE, RAMPAGE, PRO-cap | being built | | | | | |
-| STARR-seq | `chromatin` | passed | fly S2 cells, two replicates | published peaks and activity | activity correlates with 0.88 to 0.90; 99.6 % of our peaks are published ones, but we find only 45 to 48 % of theirs | why we find fewer; human data |
-| Hi-C contacts, eCLIP | being built or planned | | | | | |
+| What you get | Pipeline | Checked against | Result | Simulated | Real data |
+|---|---|---|---|:-:|:-:|
+| **Small variants**, short reads | `dna` | Genome in a Bottle, HG002 | [**F1 0.997** single bases, **0.998** insertions and deletions](docs/VALIDATION.md#dna-small-variants) | ✅ | ✅ |
+| **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions](docs/VALIDATION.md#nanopore-hg002-chromosome-20) | ✅ | ✅ |
+| **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](docs/VALIDATION.md#rna-results-on-seqc) | ✅ | ✅ |
+| **Methylation per CpG** | `methylation` | Bismark, run by another group | [**correlation 0.994** over 16.8 million CpGs](docs/VALIDATION.md#methylation-one-human-em-seq-sample) | ✅ | ✅ |
+| **Open chromatin**, ATAC-seq | `chromatin` | ENCODE, GM12878 | [**84 %** of ENCODE's strict peaks found; 92 % of ours are ENCODE's](docs/VALIDATION.md#chromatin-results-on-atac-seq-of-gm12878) | ✅ | ✅ |
+| **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](docs/VALIDATION.md#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
+| **Enhancer activity**, STARR-seq | `chromatin` | published fly data | [activity **correlates 0.88 to 0.90**; under half of the published peaks found](docs/VALIDATION.md#chromatin-results-on-starr-seq-of-fly-cells) | ✅ | 🟡 |
+| **Signal tracks** per base, RNA-seq | `rna` | the reads themselves, SEQC | every base agrees; stranded libraries not run | ✅ | 🟡 |
+| Structural variants, mitochondria, X and Y | `dna` | nothing yet | [ran on HG002; one X and one Y found](docs/VALIDATION.md#numbers-of-x-and-y-hg002) | ✅ | 🟡 |
+| Phasing, repeats, methylation of long reads | `nanopore` | nothing yet | ran on chromosome 20 of HG002 | ✅ | 🟡 |
+| ChIP-seq, CUT&RUN, CUT&Tag | `chromatin` | | | ✅ | ⬜ |
+| 5' ends (CAGE, PRO-cap), Hi-C contacts, eCLIP | being built | | | ⬜ | ⬜ |
+
+✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet
+
+Each row rests on one data set so far, and agreement with another pipeline is not proof that both are right. We publish weak results too: see STARR-seq.
 
 On simulated data, where we know the truth because we made it:
 
