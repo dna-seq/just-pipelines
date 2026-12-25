@@ -236,12 +236,21 @@ def procap_umi(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[li
     return [(read, "")] * rng.choice((1, 1, 2, 4)), False
 
 
-def eclip(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
+def eclip(
+    rng: random.Random, genome: dict[str, str], rna: Rna, inline: str = INLINE
+) -> tuple[list[tuple[str, str]], bool]:
     """Pairs of 50 and 55 bases, one to four copies of each molecule. Short fragments run into the adapters."""
     text, umi = bases(genome, rna, rng.randint(25, 180), True), anything(rng, UMI)
-    read1 = INLINE + reverse(text) + reverse(umi) + ECLIP_ADAPTERS[0]
-    read2 = umi + text + reverse(INLINE) + ECLIP_ADAPTERS[1]
+    twice = reverse(ECLIP_ADAPTERS[1])[-10:] if not inline and rng.random() < 0.05 else ""  # the adapter
+    read1 = inline + twice + reverse(text) + reverse(umi) + ECLIP_ADAPTERS[0]
+    read2 = umi + text + reverse(twice) + reverse(inline) + ECLIP_ADAPTERS[1]
     return [(read1[:50], read2[:55])] * rng.choice((1, 1, 2, 4)), False
+
+
+def eclip_input(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
+    """The inputs have no barcode of the sample, so read 1 has more bases of the cDNA than read 2 and can end in the
+    random barcode. Some have an adapter twice."""
+    return eclip(rng, genome, rna, "")
 
 
 def seclip(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
@@ -257,7 +266,7 @@ LIBRARIES: dict[str, Library] = {
     "procap": procap,
     "procap_umi": procap_umi,
     "eclip": eclip,
-    "eclip_input": eclip,
+    "eclip_input": eclip_input,
     "seclip": seclip,
     "seclip_input": seclip,
 }
@@ -324,7 +333,7 @@ def main() -> None:
             rnas = pick(rng, genes, args.rnas)
         made_of_reads = 0
         exact = UMI if sample == "procap_umi" or library is seclip else 0  # of read 1
-        exact2 = UMI if library is eclip else 0
+        exact2 = UMI if library in (eclip, eclip_input) else 0
         for rna in rnas:
             copies, added = library(rng, genome, rna)
             at = seen_at(genome, rna, added)
@@ -382,7 +391,7 @@ def main() -> None:
         "procap\tprocap\t\t7\t\tprocap_L1_R1.fastq.gz\tprocap_L1_R2.fastq.gz",
         "procap_umi\tprocap\t\t\tread1-10\tprocap_umi_L1_R1.fastq.gz\t",
         "eclip\teclip\teclip_input\t7\tread2-10\teclip_L1_R1.fastq.gz\teclip_L1_R2.fastq.gz",
-        "eclip_input\teclip_input\t\t7\tread2-10\teclip_input_L1_R1.fastq.gz\teclip_input_L1_R2.fastq.gz",
+        "eclip_input\teclip_input\t\t\tread2-10\teclip_input_L1_R1.fastq.gz\teclip_input_L1_R2.fastq.gz",
         "seclip\teclip\tseclip_input\t\tread1-10\tseclip_L1_R1.fastq.gz\t",
         "seclip_input\teclip_input\t\t\tread1-10\tseclip_input_L1_R1.fastq.gz\t",
     ]

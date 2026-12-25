@@ -11,6 +11,8 @@
 #   CUT_OPTIONS    for fasterp: bases of the library at the start of the reads, cut before adapters are looked for
 #   TRIM_OPTIONS   for fasterp: adapters
 #   ALIGN_OPTIONS  for rustar-aligner
+# and
+#   PAIR_FILTER    a script beside this one through which trimmed pairs go, interleaved
 source "$(dirname "$0")/step.sh" "$4" "$5"
 sample=$1 lanes=$2 reference=$3 cram=$6 junctions=$7 qc=$8
 helpers=$(( THREADS < 8 ? THREADS : 8 ))
@@ -49,6 +51,10 @@ cut_start() { # lane, then the input for fasterp
         --disable_quality_filtering --disable_length_filtering 2> "$folder/$lane.cut.log"
 }
 
+pair_filter() {
+    if [[ -n ${PAIR_FILTER:-} ]]; then python3 "$(dirname "$0")/$PAIR_FILTER"; else cat; fi
+}
+
 lane_reads() { # kind lane file other
     local pairs=()
     if (( ${#cut_options[@]} )); then
@@ -82,7 +88,7 @@ while IFS=$'\t' read -r kind lane file other; do
     first+=("$WORK/$lane.1.fq") second+=("$WORK/$lane.2.fq")
     groups+=(, "ID:$lane" "SM:$sample" "LB:$sample" PL:ILLUMINA)
     if [[ $layout == paired ]]; then
-        lane_reads "$kind" "$lane" "$file" "$other" \
+        lane_reads "$kind" "$lane" "$file" "$other" | pair_filter \
             | python3 "$(dirname "$0")/split_pairs.py" "$WORK/$lane.1.fq" "$WORK/$lane.2.fq" &
     else
         lane_reads "$kind" "$lane" "$file" "$other" > "$WORK/$lane.1.fq" &

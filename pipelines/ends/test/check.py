@@ -181,8 +181,9 @@ def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
     )
     sizes = {int(row["library_size"]) for row in rows}
     expect("one library size", len(sizes) == 1)
-    # A sequencing error in one read of a pair can move its other end across an intron. Such a copy counts again.
-    most = 1.001 if summary["reads"] > summary["rnas"] else 1
+    # A sequencing error can move the other end of a pair: across an intron, or because an adapter that is there twice
+    # is not recognized. Such a copy counts again.
+    most = 1.002 if summary["reads"] > summary["rnas"] else 1
     between("library size, compared with the RNAs", sizes.pop() / summary["rnas"], 1 - MOST, most)
     names = {row["name"]: row["ucsc"] for row in table(coverage / "ucsc_names.tsv")}
     expect("names of UCSC", names == {"1": "chr1", "2": "chr2", "X": "chrX", "Y": "chrY", "MT": "chrM"})

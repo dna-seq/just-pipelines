@@ -4,6 +4,7 @@ from pathlib import Path
 import count_ends
 import ends_numbers
 import input_ratio
+import pair_ends
 import polars as pl
 import pytest
 
@@ -208,3 +209,41 @@ def test_windows_of_sample_and_input_are_compared(tmp_path) -> None:
         ("1", 0, 50, "plus", 7, 1, 0.778),  # (8 / 7) / (2 / 3)
         ("1", 50, 100, "minus", 0, 2, -2.807),  # (1 / 7) / (3 / 3)
     ]
+
+
+CDNA = b"TGCATACTCCCGAGTGCGCGGTGGGGAAGCCAACCTTGGAGAGCT"
+
+
+def other_strand(bases: bytes) -> bytes:
+    return bases.translate(pair_ends.COMPLEMENT)[::-1]
+
+
+@pytest.mark.parametrize(
+    ("read1", "read2", "kept"),
+    [
+        (other_strand(CDNA) + b"GACTG", CDNA, (0, 45, 45)),  # read 1 goes on into the random barcode
+        (other_strand(CDNA)[:30], CDNA + b"AGATC", (0, 30, 45)),  # read 2 goes on into the adapter
+        (b"GCTCTTCCGATCT" + other_strand(CDNA), CDNA + b"AG", (13, 58, 45)),  # an adapter twice
+        (other_strand(CDNA)[:25], CDNA[:20], (0, 25, 20)),  # they do not reach each other
+        (other_strand(CDNA) + b"GACTG", b"A" + CDNA[1:], (0, 45, 45)),  # an error in the first bases
+    ],
+)
+def test_only_the_cdna_of_a_pair_is_kept(read1: bytes, read2: bytes, kept: tuple[int, int, int]) -> None:
+    assert pair_ends.trim(read1, read2) == kept
+
+
+def test_pairs_stay_pairs() -> None:
+    lines = []
+    for name, one, two in (
+        (b"a", other_strand(CDNA) + b"GACTG", CDNA),
+        (b"b", other_strand(CDNA[:14]) + b"GACTG", CDNA[:14] + b"AGATCGG"),  # 14 bases are too few
+        (b"c", CDNA, CDNA),
+    ):
+        for read in (one, two):
+            lines += [b"@" + name + b"\n", read + b"\n", b"+\n", bytes(range(40, 40 + len(read))) + b"\n"]
+    numbers = {"pairs": 0, "cut": 0, "too short": 0}
+    found = b"".join(pair_ends.trimmed(lines, numbers)).splitlines()
+    assert found[::4] == [b"@a", b"@a", b"@c", b"@c"]
+    assert found[1:4] == [other_strand(CDNA), b"+", bytes(range(40, 85))]
+    assert found[5] == CDNA
+    assert numbers == {"pairs": 3, "cut": 1, "too short": 1}

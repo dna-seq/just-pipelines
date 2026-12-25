@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- `ends` takes eCLIP: raw counts of crosslinks on their exact base, per strand, copies removed by their random barcode. The size-matched input is a sample of its own with its own tracks, marked `input` in the file names and in
+  `tracks.tsv`, so that it is not taken for binding; `init` refuses eCLIP without it. A table compares both per window. Passed on simulated data; RBFOX2 of ENCODE has its motif exactly at the crosslinks. Pipelines can now say in
+  `pipeline.toml` what kind of sample a column may name (`names_only`) and which setting lifts a needed column (`needed_unless`).
+
 - New pipeline `ends` for CAGE, RAMPAGE and PRO-cap: raw counts of RNA starts on their exact base, per strand, for reads with one place and with several. Passed on simulated data; two real PRO-cap libraries agree with ENCODE's tracks. The scripts it shares with `rna` moved to `modules/scripts/`, and `scripts/compare_ends.py` makes the comparison.
 
 - `dna` takes single reads, from FASTQ, BAM or CRAM: small variants, mitochondria, copies of X and Y. Structural variants need pairs and are not called; the report says so.

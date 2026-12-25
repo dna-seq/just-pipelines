@@ -20,8 +20,9 @@ if [[ $umi != - && $umi != name ]]; then # it goes to the name of the read
     cut+=(--umi --umi_loc "${BASH_REMATCH[1]}" --umi_len "${BASH_REMATCH[2]}")
 fi
 if [[ $assay == eclip* ]]; then
-    # The adapters of the protocol. As in ENCODE's pipeline at least 18 bases must be left; read 1 of a short fragment
-    # runs into the random barcode before its adapter, which only the overlap of both reads shows.
+    # The adapters of the protocol. As in ENCODE's pipeline at least 18 bases must be left. Read 1 of a short fragment
+    # runs into the random barcode before its adapter, which only the comparison of both reads shows.
+    export PAIR_FILTER=pair_ends.py
     if [[ $adapter1 == - ]]; then adapter1=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC; fi
     if [[ $adapter2 == - ]]; then adapter2=AGATCGGAAGAGCGTCGTGTAG; fi
     trim+=(--length_required 18 --overlap_len_require 18)

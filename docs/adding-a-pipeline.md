@@ -35,7 +35,8 @@ code.json        checksums of the files in rules/ and scripts/
 ```
 
 The notes are left out of `samples.tsv` on purpose: they are free text, and what is in `samples.tsv` can get into a command. In `pipeline.toml` a column of the
-sheet can say which other sample it names (`names_sample`), what it does not go with (`not_with`), and when it must be filled (`needed_with`).
+sheet can say which other sample it names (`names_sample`) and what that sample must be (`names_only`), what it does not go with (`not_with`), when it must be filled (`needed_with`), and which
+setting lifts that (`needed_unless`).
 
 oxo-flow refuses to include a file from outside the folder of the main file. That is why everything is copied, and
 it also keeps a record of what was run.

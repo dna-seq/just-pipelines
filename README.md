@@ -44,7 +44,7 @@ here on purpose.
 | [`chromatin`](pipelines/chromatin) | ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN, CUT&Tag, STARR-seq | Peaks, coverage tracks, counts | works on simulated data; ATAC-seq, DNase-seq and STARR-seq (fly) checked on real data |
 | [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data; small variants measured on one chromosome |
 | [`contacts`](pipelines/contacts) | Hi-C and Micro-C: FASTQ, BAM, CRAM | Pairs of contacts, contact maps (`.mcool`, `.hic`) | works on simulated data; Hi-C checked on real data |
-| [`ends`](pipelines/ends) | CAGE, RAMPAGE, PRO-cap: FASTQ, BAM, CRAM | Raw counts of RNA starts on every base, per strand | works on simulated data; PRO-cap checked on real data |
+| [`ends`](pipelines/ends) | CAGE, RAMPAGE, PRO-cap, eCLIP: FASTQ, BAM, CRAM | Raw counts of RNA starts or crosslinks on every base, per strand | works on simulated data; PRO-cap and eCLIP checked on real data |
 
 `just-pipelines list` shows them with their settings.
 

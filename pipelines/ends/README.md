@@ -93,12 +93,16 @@ Without a random barcode `init` refuses the sample.
 
 | ENCODE | Here | Why |
 |---|---|---|
-| Looks for adapters twice, because some were joined twice | Once, for single reads; for pairs the overlap of both reads shows the end of the RNA, also behind two adapters | One pass. Reads with a leftover do not align, so they are lost, not misplaced |
+| Looks for adapters twice, because some were joined twice | Once with fasterp. Then, in pairs, each read is cut where the other one begins (`pair_ends.py`), and a second adapter is cut from the start of read 1 | This also finds the random barcode at the end of read 1, see below. Single reads with a leftover do not align, so they are lost, not misplaced |
 | Aligns to the repeats of RepBase first and keeps only the rest | Aligns to the whole genome at once. Reads with several places, as from repeats and ribosomal RNA, go to the `multi` tracks | RepBase is not free. A read from a repeat with only one best place stays in the `unique` track here, and is missing at ENCODE |
 | Removes ribosomal RNA in the same step | Leaves it in; `ribosomal` in `quality.tsv` says how much it is, from the annotation | You can mask these genes; you cannot get back what was removed |
 | Calls peaks with CLIPper | No peaks | CLIPper belongs to the time of Python 2, and the tracks do not need it |
 
 As at ENCODE, reads align in full length, without clipping, and need 18 bases after trimming.
+
+**Why pairs are cut a second time.** In a fragment shorter than the reads, read 1 goes on into the random barcode of the other end. fasterp, as fastp, does not see this if read 2 is shorter than read 1, which is usual for
+the inputs of ENCODE because they have no barcode of the sample. The aligner then refuses the pair. On the real input below this lost a third of the reads that ENCODE has, and so most of the short fragments; in the
+samples hardly any. A background with other gaps than the sample would have been the result.
 
 **The table of ratios**, `input_ratio/SAMPLE.input_ratio.tsv.gz`, compares sample and input in windows of 50 bases (`ratio_window`), with the counts of both and `log2_ratio`. It is there to look up a place, with reads of one place only. It is not a test and not a signal
 track: a window with one read against none has a ratio too, so look at the counts beside it.
@@ -125,7 +129,7 @@ that starts less than 5 bases before the end of an exon loses these bases, and i
 That cost 5 % of the simulated PRO-cap reads.
 
 **Duplicates are counted, except in eCLIP.** Many RNAs start at the same base, so equal reads are signal. Only a UMI tells copies from molecules: reads with the same UMI, start and
-fragment length count once. In pairs, a sequencing error can move the other end of a copy across an intron, and then it counts again. An error in a UMI makes a new molecule; this is not corrected. ENCODE differs for RAMPAGE: its signal leaves out pairs that also have the same first 15 bases in read 2.
+fragment length count once. In pairs, a sequencing error can move the other end of a copy, and then it counts again (about 1 in 1000 simulated reads or fewer). An error in a UMI makes a new molecule; this is not corrected. ENCODE differs for RAMPAGE: its signal leaves out pairs that also have the same first 15 bases in read 2.
 `quality.tsv` shows the share of duplicates.
 
 **Related assays**, not tested: GRO-cap and csRNA-seq with single reads should work as `procap`, STRIPE-seq as `cage` with its barcode in `umi` and the
@@ -181,10 +185,20 @@ barcode and adapters, and single PRO-cap reads with a UMI and one to four copies
 - **Counter-checks**, which have to fail: with plus and minus exchanged, the difference is 190 % or more (a start at a wrong base counts twice); with the extra G left in, it is 87 to 97 %.
 - **UMIs:** the copies found agree with the truth within 0.1 % of the reads. The simulated UMIs have no errors.
 
+**eCLIP** in the same test: 54 crosslinked bases in exons and introns on both strands, two of the genes with a second copy. 60 % of the cDNAs come from these sites, and 30 % of those do not stop there. Pairs, with a barcode of the sample
+or, for the input, without one but some adapters twice; single reads; a size-matched input for each, with background only; one to four copies of each molecule.
+
+- **Exact base and strand:** 0.3 to 1.0 % of the cDNAs are missing or at another base in the tracks with one place, 0.2 to 1.5 % in those with several.
+- **Counter-checks**, which have to fail: moved by one base the difference is 100 to 160 %, with plus and minus exchanged 180 % or more, with the copies of the PCR left in 100 %, and with the input in the place of the sample 160 % or more.
+- **Sites:** 37 to 42 % of the counts of a sample lie on the 54 bases, and none of an input. `init` refuses the sheet without the input.
+- **Without `pair_ends.py`** 4 to 6 % of the input would be missing or wrong.
+
 Starts whose extra G cannot be seen, because the genome has a G there as well, are expected one base early, as described above.
 
 **Real data:** two PRO-cap libraries of K562 cells from ENCODE put the starts on the same bases as ENCODE's own tracks, with a correlation of 0.95 to 0.98 on
 chromosome 1 and about 0 after a move by one base in one of them, 0.16 at most in the other: [results](../../docs/VALIDATION.md#ends-results-on-pro-cap-of-k562).
 
-Not tested: CAGE and RAMPAGE on real data, so neither the share of extra Gs nor the cut of 6 and 15 bases; real UMIs; paired PRO-cap that starts with read 1; a UMI together with `trim1`; single PRO-cap reads on real data;
+REALECLIP
+
+Not tested: iCLIP, irCLIP and real seCLIP; eCLIP samples with a 10-base random barcode on real data; CAGE and RAMPAGE on real data, so neither the share of extra Gs nor the cut of 6 and 15 bases; paired PRO-cap that starts with read 1; a UMI together with `trim1`; single PRO-cap reads on real data;
 the tracks with several places on real data; related assays; other species than human; Docker and Podman.
