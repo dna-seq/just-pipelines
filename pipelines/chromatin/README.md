@@ -1,4 +1,4 @@
-# chromatin: ATAC-seq, ChIP-seq, CUT&RUN and CUT&Tag
+# chromatin: ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN and CUT&Tag
 
 Reads in; peaks, coverage tracks, a table of counts and a quality report out. For any genome with a profile. All assays share
 one pipeline, because only two things differ: what is counted (cuts or fragments) and whether there is a control.
@@ -19,16 +19,17 @@ reused. Besides the [usual columns](../../README.md#sample-sheet):
 
 | Column | Meaning |
 |---|---|
-| `assay` | `atac`, `chip`, `cutrun`, `cuttag`, or `control` for an input or IgG sample. Needed. |
-| `control` | Name of the input or IgG sample of this sample. `init` refuses a name that is not in the sheet. |
-| `target` | What the antibody binds. Samples of one assay and target share one table of counts. |
+| `assay` | `atac`, `dnase`, `chip`, `cutrun`, `cuttag`, or `control` for an input or IgG sample. Needed. |
+| `control` | Name of the input or IgG sample of this sample. `init` refuses a name that is not in the sheet, and any control of `dnase`. |
+| `target` | What the antibody binds; not for `dnase`. Samples of one assay and target share one table of counts. |
 | `group` | Samples with the same assay, target and group are biological replicates. |
-| `peaks` | `narrow` (default) for open chromatin, transcription factors, H3K4me3 and H3K27ac; `broad` for H3K27me3, H3K9me3 and H3K36me3. |
+| `peaks` | `narrow` (default) for open chromatin, transcription factors, H3K4me3 and H3K27ac; `broad` for H3K27me3, H3K9me3 and H3K36me3. `dnase` is always narrow. |
 
 ```text
 sample	assay	target	group	control	peaks	reads1	reads2
 open_1	atac		liver			open_1_R1.fastq.gz	open_1_R2.fastq.gz
 open_2	atac		liver			open_2_R1.fastq.gz	open_2_R2.fastq.gz
+k562	dnase		k562			k562.fastq.gz	
 ctcf_1	chip	CTCF	liver	input		ctcf_1_R1.fastq.gz	ctcf_1_R2.fastq.gz
 k27_1	chip	H3K27me3	liver	input	broad	k27_1_R1.fastq.gz	k27_1_R2.fastq.gz
 input	control					input_R1.fastq.gz	input_R2.fastq.gz
@@ -44,8 +45,8 @@ A sample and its control, and replicates of one group, must be all paired or all
 | `results/consensus/SET.GROUP.narrowPeak`, `.broadPeak` | Peaks that the replicates of a group agree on |
 | `results/consensus/SET.bed` | Peaks of all groups of an assay and target, joined where they overlap |
 | `results/counts/SET.tsv` | Counts of every sample in these common peaks |
-| `results/coverage/SAMPLE.bw` | Signal for a genome browser, per million fragments (per million cuts for ATAC-seq) |
-| `results/coverage/SAMPLE.raw.bw` | [Raw counts](#raw-tracks) on every base, of controls too: cuts for ATAC-seq, fragments for the others |
+| `results/coverage/SAMPLE.bw` | Signal for a genome browser, per million fragments (per million cuts for ATAC-seq and DNase-seq) |
+| `results/coverage/SAMPLE.raw.bw` | [Raw counts](#raw-tracks) on every base, of controls too: cuts for ATAC-seq and DNase-seq, fragments for the others |
 | `results/coverage/tracks.tsv` | One line per raw track: what is counted, library size, the file of its control, and the columns of the sample sheet |
 | `results/coverage/ucsc_names.tsv` | Our name and the name at UCSC of every contig |
 | `results/quality_report.html`, `quality.tsv` | Quality of all samples |
@@ -60,16 +61,19 @@ Whole numbers, not divided by anything, for those who do their own statistics. T
 different fragment once, without duplicates, mitochondria, low mapping quality, blacklist and decoys.
 
 - **ATAC-seq**: the cuts, two per pair, one per single read, on the middle base of the cut ([shift](#decisions)), not widened.
+- **DNase-seq**: the cuts, two per pair, one per single read, on the first base of the read, not moved and not widened. DNase I cuts *between* two bases.
+  Of a fragment that begins at the cut this is the base to the right of it, of one that ends there the base to the left. So one cut can count on two
+  neighbouring bases. Hotspot2, the program of ENCODE, counts reads of the reverse strand one base further to the right. Move them if you compare.
 - **Everything else**: how many fragments cover the base. Single reads are made as long as the average fragment; `tracks.tsv` has the
   length in `reads_extended_to`.
 - **Controls** have a track of their own, always of fragments, never subtracted or divided. The line of a treated sample names it in `control_file`.
   Several samples can share one. Single reads of a control get the average length of the samples it belongs to, so that both tracks compare.
-- **Library size** is the number of fragments, or of cuts for ATAC-seq, in the track: divide by it and multiply by a million for a signal per million.
+- **Library size** is the number of fragments, or of cuts for ATAC-seq and DNase-seq, in the track: divide by it and multiply by a million for a signal per million.
 - `strand` is always `both`, `places` always `unique`: fragments that fit elsewhere are left out by `min_mapq`.
 - Contigs have the names of our reference. `ucsc_names.tsv` translates chromosomes and mitochondria (`1` to `chr1`, `MT` to `chrM`) and
   leaves the names of unplaced sequences as they are, although UCSC may call them differently.
 
-`SAMPLE.bw`, the signal for a genome browser, is not in `tracks.tsv`. For ATAC-seq it shows cuts widened to 150 bases.
+`SAMPLE.bw`, the signal for a genome browser, is not in `tracks.tsv`. For ATAC-seq and DNase-seq it shows cuts widened to 150 bases.
 
 ## Steps
 
@@ -90,6 +94,16 @@ different fragment once, without duplicates, mitochondria, low mapping quality, 
   proof: on our simulated data both ways found all 61 open places without a false one, only the peaks from cuts were narrower
   (median 571 against 627 bases). `macs3 hmmratac` missed one place, split two and
   reported 14 small regions beside them.
+- **DNase-seq peaks come from the cuts as well**, with the same window: `--nomodel --shift -75 --extsize 150`. The makers of MACS3 recommend this
+  way for DNase-seq, half the window back and then the whole window ([manual](https://macs3-project.github.io/MACS/docs/callpeak.html)); their example is 200 bases wide. We take 150, the width
+  of the peaks of [Hotspot2](https://github.com/Altius/hotspot2), the program of ENCODE, so that ATAC-seq and DNase-seq compare. Other widths were not tried. Hotspot2 itself is not in our images.
+- **DNase-seq has no control here.** `init` refuses one, because peaks are compared with the cuts around them. Naked DNA cut with DNase I shows which
+  sequences the enzyme prefers; that belongs into a model of footprints, which this pipeline does not make. Run such a sample as `control`, without naming it anywhere.
+- **Duplicates of single DNase-seq reads:** two reads that begin at the same base of the same strand count once, although two cells can be cut
+  at the same place. So the raw track of single reads never exceeds 2 at a base. Pairs are told apart by both ends and have no such limit.
+  Column 5 of `fragments/SAMPLE.bed.gz` has the number of copies.
+- **Quality of DNase-seq:** the share in peaks is one of cuts, not of fragments, like SPOT of ENCODE. Strand correlation is not reported, and
+  no fragment length for single reads, because they do not show it.
 - **Tn5 shift: 4 bases inwards on both sides.** The transposase copies 9 bases, and the fifth is the middle. In BED
   coordinates that is start + 4 and end - 4. The well-known "+4/-5" applied to a BED end is one base off, so that the two strands
   disagree.
@@ -98,7 +112,7 @@ different fragment once, without duplicates, mitochondria, low mapping quality, 
   replicates. A majority was more reliable than agreement of two in a study with more than two replicates
   ([Yang 2014](https://doi.org/10.5936/csbj.201401002)). IDR takes exactly two replicates, does not suit broad peaks, and its
   program has not changed since 2018.
-- **Counts.** ATAC-seq: fragments with at least one end in the peak, each once. Others: fragments that overlap it; single reads
+- **Counts.** ATAC-seq and DNase-seq: fragments with at least one end in the peak, each once. Others: fragments that overlap it; single reads
   are first made as long as the average fragment.
 - **Genome size** for the statistics: all known nuclear bases of the reference without the blacklist. There is no table of species.
 - **Duplicates** are left out for CUT&RUN and CUT&Tag too. For very narrow targets this can cost some signal.
