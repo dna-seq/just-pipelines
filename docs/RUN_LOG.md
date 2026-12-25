@@ -2,6 +2,45 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — `dna` beside five teams of the precisionFDA Truth Challenge V2, on the same reads
+
+`dna` ran on the challenge's Illumina reads of HG002 (35x, 31x usable) in job 7030293, 3 h 37 min on 32 cores. Its calls and the calls that five teams submitted in 2020 went through the same
+script, `scripts/validate_variants.py` at `92ee9a6`: truth set 4.2.1, chromosomes 1 to 22, trusted regions. Jobs 7033645, 7034059, 7034060, 7030303 to 7030305.
+
+| Calls | Single bases: missed | false | F1 | Insertions and deletions: missed | false | F1 |
+|---|---|---|---|---|---|---|
+| DRAGEN (W607K) | 11,294 | 6,140 | 0.9974 | 1,662 | 1,237 | 0.9973 |
+| Roche (60Z59) | 18,511 | 265 | 0.9972 | 5,000 | 1,787 | 0.9936 |
+| Sentieon (KXBR8) | 17,644 | 1,211 | 0.9972 | 2,449 | 903 | 0.9968 |
+| Google, DeepVariant 1.0 (S7K7S) | 18,271 | 3,087 | 0.9968 | 2,396 | 1,010 | 0.9968 |
+| **`dna`, DeepVariant 1.10** | 20,325 | 3,633 | 0.9964 | 3,446 | 1,109 | 0.9957 |
+| GATK (Genetalks, UYMUW) | 26,507 | 31,485 | 0.9914 | 5,334 | 4,643 | 0.9907 |
+
+The teams' scores agree with their published ones, which used version 4.2 of the truth set, to within 0.0001. So the script is not the reason for our place.
+
+`dna` is behind Google's own entry, which used BWA-MEM and an older DeepVariant. On chromosome 20 it misses 71 single bases that Google's entry finds, and finds 27 that Google's misses. Of the 71, 31 are in our
+DeepVariant output as `NoCall`, 10 are there as passed calls that did not count as right, 1 is called as reference, and 29 have no record at that position. Why is not known. Not tested: which step before
+DeepVariant, or which version of it, makes the difference. One person only, and one on whom DeepVariant was trained.
+
+## 2026-12-25 — DeepVariant's fast mode on chromosome 20: the same calls
+
+DeepVariant 1.10.0, image for graphics cards, one RTX 2080 Ti and 30 processes, on the aligned reads of the challenge run above. Job 7034633: 209 s for chromosome 20, card busy 26 % of the time. In the first try,
+job 7034363, the search for candidates ended after 172 s and the network 2 s later. That try failed in the last step, through a file name in the test's own script.
+
+All 200,253 records have the same place, alleles, filter and genotype as in the calls of the default mode, so the accuracy is the same: 322 single bases missed and 44 false, 68 insertions and deletions
+missed and 23 false. The whole genome is still running. The default mode was not timed on chromosome 20 alone.
+
+## 2026-12-25 — `nanopore` on chromosome 20 of HG002 with the depth limit: the missed variants are found
+
+Commit `202479d`, job 7029355, 3 h 14 min on 16 cores, 47 GB of memory; the whole pipeline. Compared with the truth by job 7034713.
+
+| Variants, chromosome 20 | Missed before, no limit | Missed now | False now | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|
+| Single bases | 2,138 | 31 | 46 | 0.9996 | 0.9994 | 0.9995 |
+| Insertions and deletions | 1,176 | 866 | 611 | 0.9231 | 0.9459 | 0.9343 |
+
+These are the numbers that the variant step alone had given. The longest steps were the small variants, 94 min, and the tandem repeats, 73 min.
+
 ## 2026-12-25 — `dna` on the first UK genome, uk35C650: finished and plausible, no truth set
 
 Commit `7f8cd93`, reads ERR1726424 of the Personal Genome Project UK. Jobs 7028242, stopped by its limit of 3 hours, and 7028243, 1 h 13 min; 32 cores, 106 GB of memory at most. The five

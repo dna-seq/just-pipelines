@@ -23,7 +23,7 @@ First seated 2026-12-25. State as of 22:50 CET that day.
   `run-ont20`, sheet `data/ont-hg002-chr20/samples.tsv`. Against the truth, 3 % of the SNVs are missed, nearly all as `NoCall`, because
   the depth is over about 65x (`.cache/validation/ont-nocall-test`). At half depth 29 are missed
   instead of 2,138; the lead builds a limit of 55x. The limit is on `main`: the repeat is 7029355,
-  folder `.cache/runs/2026-12-25-ont20-limit`, checkout `run-ont-limit`. Finished in 3 h 14 min; its comparison is 7034713, into `.cache/validation/our-HG002-ont-chr20-limit`.
+  folder `.cache/runs/2026-12-25-ont20-limit`, checkout `run-ont-limit`. Finished in 3 h 14 min; compared and logged, in `.cache/validation/our-HG002-ont-chr20-limit`.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores, as two jobs at the same time with `.cache/runs/validate.sbatch CHECKOUT CALLS_VCF OUT [CHROMOSOME]` (not yet run); the true variants are the files of version 4.2.1 that just-dna-curation listed.
 - R13, HG002 is finished: folder `.cache/runs/2026-12-25-hg002`, checkout `run-r13-parts`. Compared with the truth and reported: passed.
@@ -33,21 +33,17 @@ First seated 2026-12-25. State as of 22:50 CET that day.
 - UK genomes: uk35C650 is finished and logged. The other ten, checkout `run-uk1` (`7f8cd93`), folders `.cache/runs/2026-12-25-uk...`, one sheet each in `data/pgp-uk`, by
   `.cache/runs/genome.sbatch`: 7034266 to 7034270 on `compute`, after the comparisons 7034059 and 7034060; 7034271 to 7034285 on `test`, three jobs for each genome. The second and third
   go on only after a stop by the limit, else they end at once, so nothing has to be cancelled. Check each: sex, copies, depth, numbers on chromosome 20 as in the log.
-- Comparison with other pipelines on the reads of the precisionFDA Truth Challenge V2, in the plan as RM25: `dna` on HG002 is finished (job 7030293, 3 h 37 min, depth 31), folder
-  `.cache/runs/2026-12-25-challenge-hg002`. The comparisons, by `validate-any.sbatch`, write into `.cache/validation/truth-challenge-v2/compared-*`: ours 7033645, W607K (DRAGEN) 7034059,
-  KXBR8 (Sentieon) 7034060, S7K7S (Google) 7030303, 60Z59 (Roche) 7030304, UYMUW (GATK) 7030305. They need 64 GB: two were killed at 40 GB. The teams' own scores and
-  methods are beside them; the reads are in `data/challenge`. Then: the table for the log, the lead and Anton.
+- Comparison with five teams of the Truth Challenge V2: done and logged; results in `.cache/validation/truth-challenge-v2/compared-*`. Open: why `dna` is behind Google's own older entry (71 single bases on chromosome 20, 31 of them `NoCall`).
 - Simulated test of `contacts` at main, as the lead asked: 7030507, checkout `run-contacts-main`, last in the line.
 - EM-seq of the newborn: done, logged, the lead has the path. The comparison is `.cache/validation/GSM8031499/compare_bigwig.py`, for bigWig files without depth; `uv run --python 3.13 --no-build`.
 
 - Speed of DeepVariant: no Parabricks and no A100 for it, Anton decided on 25 December (topic runs), also because it has the older 1.9. The test of the fast mode of 1.10 goes on, on the
   same sample, the challenge genome, on one 2080 Ti: 7034633 (`.cache/runs/fast-deepvariant.sbatch`, on `GPUrequeue`), results in `.cache/validation/fast-mode`. Stop it if Anton says so.
   The first try, 7034363, failed in the last step: the name `c.tfrecord.gz` made DeepVariant pick up `call.ini` too. On chromosome 20 the candidates took 172 s, the network ended 2 s later.
-  Chromosome 20 of the second try is done; its comparison is 7034714, into `.cache/validation/fast-mode/compared-chr20`.
+  Chromosome 20 of the second try is done; its calls are identical to the default mode's. Left: the genome, time and F1.
   Compare with 160 min on 32 cores without a card, and with the truth by `validate-any.sbatch`; report time and F1. A pipeline option is the lead's.
   The slow stage on 1 Mb, one core: pictures 30 %, aligning again 28 %, candidates 22 %, reading 11 %, small model 8 % (`.cache/validation/deepvariant-speed/measure.sh`).
   `deepvariant-rs` is only a skeleton.
-- The scoring jobs go before the UK genomes, the lead's wish: 7034266 waits for all six; 7030304 and 7030305 are on `compute`, 7033645 and 7030303 on `test`.
 
 ## How runs are set up
 

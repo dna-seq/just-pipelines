@@ -1,16 +1,14 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 23:29 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 23:58 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| Comparison with other pipelines | 7033645, 7030303; done: 7034059, 7034060, 7030304, 7030305 | `dna` on the challenge's reads of HG002 is finished, 3 h 37 min; its calls and those of five teams go through our script |
 | Simulated test of `contacts` | 7030507 | at `d42a37a`, after the runs above |
 | UK genomes | 7034266 to 7034285 | `dna` on the other ten, one after another in two lines, five on `compute` and five on `test`; the first on `test` runs since 23:00 |
-| Fast mode of DeepVariant 1.10 | 7034633, 7034714 | second try, the first failed through a wrong file name in the script of the test; time and F1 with one small graphics card, on the reads of the challenge; first chromosome 20, then the whole genome |
-| `nanopore`, depth limit | 7034713 | the run on chromosome 20 of HG002 at `202479d` is finished, 3 h 14 min; its calls are compared with the truth |
+| Fast mode of DeepVariant 1.10 | 7034633 | the whole genome of the challenge run, with one small graphics card; chromosome 20 gave the same calls as the default mode |
 
 ## Done
 
@@ -18,6 +16,8 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 
 | Run | What | Result |
 |---|---|---|
+| comparison | `dna` beside five teams on the reads of the Truth Challenge V2 | F1 0.9964 for single bases, 0.9957 for insertions and deletions: fifth and fourth of six, ahead of GATK in both |
+| after R14 | `nanopore` on chromosome 20 with the depth limit | passed at `202479d`: misses 31 single bases instead of 2,138 |
 | R1 | `dna` | passed |
 | R2 | `rna` | passed |
 | R3 | image `methylation` | passed |
