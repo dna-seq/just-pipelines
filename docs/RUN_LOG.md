@@ -2,6 +2,20 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R13, submitted: `dna` on HG002
+
+Commit `decf891`, SRR11321732, 179.9 Gb, sex XY, human reference from Ensembl 116, `tmp = "/scratch"`. Two jobs on the same run folder, one after the other:
+
+1. 7025445: partition `test`, 40 cores, 150 GB, limit 3 hours. The group of `itmz` was at its limit of 320 cores, so nothing could start there, while a node of `test` was idle.
+2. 7025446: `compute`, account `itmz`, 16 cores, 120 GB, limit 3 days, `--nice=100`. It starts when the first has ended and goes on after the last finished step.
+
+The reads of HG002 were complete at 05:27 CET: with the new `fetch` the last 13.7 GB took under 10 minutes, and the checksums are right.
+
+## 2026-12-25 — R8 cancelled, nothing tested
+
+The launcher 7024581 waited in vain for 2 hours 25 minutes: `requeue` had not started its first step, 7024582. Both were cancelled, as the lead asked for this case.
+So `--profile haumea-requeue` and the restart of a step that was requeued are still untested.
+
 ## 2026-12-25 — R11 and R15, all downloads go on with the new `fetch`
 
 Job 7025060 was cancelled after 53 minutes: the first file of HG002 had not grown since 04:47, as the old version had left it again. 25.9 of 39.6 GB were there and are kept.

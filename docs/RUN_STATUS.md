@@ -1,14 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 05:19 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 05:32 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| R8 | 7024581 | `dna` on simulated data, each step as a job in `requeue` |
-| R11 | 7025388 | download HG002, in `test` |
-| R15 | 7025389 | download the human EM-seq reads, after HG002 |
+| R13 | 7025445, then 7025446 | `dna` on HG002: first in `test` with 40 cores, then the steps left on `compute` |
+| R15 | 7025389 | download the human EM-seq reads, running |
 | R11 | 7025390, 7025391, 7025392 | download HG003 and HG004, then the dogs, then the cats |
 
 ## Done
@@ -27,6 +26,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R16 | all five simulated tests with a decoy, on the branch `loop` | passed at `0cd5008`; both counter-checks failed, as they must |
 | R12 | references for `dna`: human, from Ensembl 116, dog and cat | ready, built at `71f21d7` |
 | R15 | methylation index, human | ready, built at `71f21d7` |
+| R8 | `dna` with each step as a job in `requeue` | cancelled, no step ever began; not tested |
 | R10 | `dna` again | passed at `735a4f5` |
 | R14 | `nanopore` again, all three stages | passed at `ce73db0` |
 | before R13 | `dna` once more, both stages | passed at `71f21d7` |
@@ -46,8 +46,8 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-R13, `dna` on HG002, as one job on `compute`, as soon as its reads are there. Then the run of R15, `methylation` with `library` = `emseq`. After the comparison of HG002: R17, a genome of Genom Austria.
+The comparison of HG002 with the truth set, after R13. The run of R15, `methylation` with `library` = `emseq`. After the comparison of HG002: R17, a genome of Genom Austria.
 
 ## Waits on
 
-- The queue of `requeue`: the steps of R8 have no start time.
+- Nobody at the moment.
