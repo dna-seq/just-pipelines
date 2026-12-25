@@ -84,3 +84,4 @@ Newest first.
 - Pictures of the web page with the `dna` pipeline on real reads, in the README and in `docs/running-locally.md`.
 - `nanopore` ran on chromosome 20 of HG002. It showed that DeepVariant misses 3 % of the single-base variants at a depth of 97, and almost none at 48.
 - `methylation` on a second EM-seq sample agrees with the levels its authors published: correlation 0.984 over 26.7 million CpGs.
+- `dna` on the parents of HG002: F1 0.9970 and 0.9971 for single bases, 0.9968 and 0.9974 for insertions and deletions.

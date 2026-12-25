@@ -12,7 +12,7 @@ human sample, compared with a result from outside this project where one exists.
 
 | What you get | Pipeline | Checked against | Result | Simulated | Real data |
 |---|---|---|---|:-:|:-:|
-| **Small variants**, short reads | `dna` | Genome in a Bottle, HG002 | [**F1 0.997** single bases, **0.998** insertions and deletions](#dna-small-variants) | ✅ | ✅ |
+| **Small variants**, short reads | `dna` | Genome in a Bottle, three people (HG002, HG003, HG004) | [**F1 0.997** single bases, **0.997 to 0.998** insertions and deletions](#dna-small-variants) | ✅ | ✅ |
 | **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions, variant step alone](#nanopore-hg002-chromosome-20) | ✅ | ✅ |
 | **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](#rna-results-on-seqc) | ✅ | ✅ |
 | **Methylation per CpG** | `methylation` | Bismark, run by two other groups, two samples | [**correlation 0.994** and **0.984** over 16.8 and 26.7 million CpGs](#methylation-one-human-em-seq-sample) | ✅ | ✅ |
@@ -62,6 +62,18 @@ small variants at `9e6da17`. About 5 hours on 40 cores.
 | Chromosomes 1 to 22 | Insertions and deletions | 525,469 | 1,961 | 617 | 0.9963 | 0.9989 | 0.9976 |
 | Chromosome 20 alone | Single bases | 71,333 | 293 | 15 | 0.9959 | 0.9998 | 0.9978 |
 | Chromosome 20 alone | Insertions and deletions | 11,256 | 33 | 13 | 0.9971 | 0.9989 | 0.9980 |
+
+**The parents, HG003 and HG004.** Same pipeline at commit `7f8cd93`, 2026-12-25, chromosomes 1 to 22, each against its own truth set of Genome in a Bottle 4.2.1.
+
+| Person | Depth | Variants | In the truth | Missed | False | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|---|
+| HG003, father | 33.6 | Single bases | 3,327,496 | 15,715 | 4,280 | 0.9953 | 0.9987 | 0.9970 |
+| HG003, father | 33.6 | Insertions and deletions | 504,501 | 2,142 | 1,089 | 0.9958 | 0.9979 | 0.9968 |
+| HG004, mother | 38.2 | Single bases | 3,346,610 | 15,686 | 3,366 | 0.9953 | 0.9990 | 0.9971 |
+| HG004, mother | 38.2 | Insertions and deletions | 510,519 | 1,846 | 824 | 0.9964 | 0.9985 | 0.9974 |
+
+The sex was found rightly from the reads: one X and one Y for the father (0.98 and 0.97 copies), two X for the mother (1.89). So the result of HG002 holds
+for two more people at a lower depth. All three are one family, and DeepVariant was trained on some of their data.
 
 - **Chromosome 20** was kept out of the training of DeepVariant, and it is as good as the rest. So the result does not rest on the model knowing this person.
 - **Most errors are missed variants:** seven of eight errors at single bases. We did not look at where they lie.
