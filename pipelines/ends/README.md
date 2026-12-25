@@ -51,10 +51,9 @@ Where this comes from:
 - **PRO-cap.** The [description of ENCODE's processing](https://www.encodeproject.org/documents/76e480aa-3883-4aaf-a75f-4a95eab81ac2/)
   says that the 5' end of read 2 is the start of the RNA. It allows one difference and 1000 bases for introns. ENCODE's peak caller
   [PINTS](https://github.com/hyulab/PINTS/blob/main/pints/io_engine.py) takes read 2 for these paired libraries (`CoPRO`) and the only read of single ones, neither turned around.
-  Paired libraries with the adapters the other way round exist: set `start_read` to `read1`.
+  If the adapters of a library are the other way round, set `start_read` to `read1`.
 
-`right_strand` in `quality.tsv` helps to see whether the right read is counted: 0.80 to 0.85 in the two real PRO-cap libraries below, where many promoters also start RNAs in the other
-direction, and almost 1 in simulated data. We did not measure how low it gets with the wrong read.
+`near_starts` and `right_strand` in `quality.tsv` show whether the right read is counted. In a real PRO-cap library they are 0.49 and 0.85 with read 2, and 0.05 and 0.12 with read 1.
 
 **The extra G.** Reverse transcription often adds a G opposite the cap, so the read begins one base before the RNA. If the first base of a read is a G and
 the genome has another base there, the start is moved one base into the RNA. That is the rule of
@@ -131,5 +130,5 @@ Starts whose extra G cannot be seen, because the genome has a G there as well, a
 **Real data:** two PRO-cap libraries of K562 cells from ENCODE put the starts on the same bases as ENCODE's own tracks, with a correlation of 0.95 to 0.98 on
 chromosome 1 and about 0 after a move by one base in one of them, 0.16 at most in the other: [results](../../docs/VALIDATION.md#ends-results-on-pro-cap-of-k562).
 
-Not tested: CAGE and RAMPAGE on real data, so neither the share of extra Gs nor the cut of 6 and 15 bases; real UMIs; `start_read` = `read1` for pairs; a UMI together with `trim1`; single PRO-cap reads on real data;
+Not tested: CAGE and RAMPAGE on real data, so neither the share of extra Gs nor the cut of 6 and 15 bases; real UMIs; paired PRO-cap that starts with read 1; a UMI together with `trim1`; single PRO-cap reads on real data;
 the tracks with several places on real data; related assays; other species than human; Docker and Podman.

@@ -382,6 +382,7 @@ scripts/compare_ends.py ours.txt theirs.txt
 | Without a cap | 31,350,692 | 18,563,372 | 70.5 % | 16.4 % | 15,756,527 | 4.4 % | 80.5 % | 52.1 % | 2.1 % |
 
 - **The starts lie on the exact base:** the agreement is gone after a move by one base.
+- **Read 2 is the right one:** with read 1 of the library with a cap, 5.2 % of the ends lie near an annotated start instead of 48.8 %, and 12 % of those on the right strand instead of 85 %.
 - **Not independent:** the reads are the same. This tests our processing, not the assay.
 - **3 to 5 % fewer ends than ENCODE.** We leave out reads of low quality and starts with more than three bases that do not fit; ENCODE names no such filters. We did not measure how much each of them
   explains.
