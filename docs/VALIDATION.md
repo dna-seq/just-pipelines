@@ -310,7 +310,7 @@ We compare with the peaks that the authors published for the same reads. They gi
 
 ## `contacts`: results on Hi-C of GM12878
 
-Pipeline at commit `9a00aaa`, 2026-12-25, human reference from Ensembl 116. One public library of in situ Hi-C, cut with MboI (SRR1658606, 99 million read pairs of 101 bases).
+Pipeline at commit `a9343f3`, 2026-12-25, human reference from Ensembl 116. One public library of in situ Hi-C, cut with MboI (SRR1658606, 99 million read pairs of 101 bases).
 On 8 cores the alignment took 20 minutes, the contacts 6 and the map 8. The step for `.hic` files was still running after 55 minutes; the pipeline now makes them only on request.
 
 **Compared with** the results of 4DN on GRCh38: its contacts of the same reads (4DNFIUVGBN25), which we binned with the same program, and its published map (4DNFIW9WZRGA),
