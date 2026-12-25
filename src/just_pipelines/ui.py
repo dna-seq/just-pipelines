@@ -71,11 +71,28 @@ def run_as_message(run_dir: Path, jobs: int) -> dict:
     return {"toml_content": main, "include_files": files, "max_jobs": jobs}
 
 
-def _ask(url: str, message: dict | None = None) -> dict:
+def _ask(url: str, message: dict | None = None, method: str | None = None) -> dict:
     data = None if message is None else json.dumps(message).encode()
-    request = urllib.request.Request(url, data, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.loads(response.read() or b"{}")
+    request = urllib.request.Request(url, data, {"Content-Type": "application/json"}, method=method)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read() or b"{}")
+    except urllib.error.HTTPError as error:
+        if error.code in (400, 404, 409):
+            raise
+        raise ValueError(
+            f"The server refused {url}: {error.read().decode(errors='replace')[:500]}"
+        ) from error
+
+
+# The server adds up the threads and the memory of all steps, as if they ran at the same time, and allows 64 threads.
+# Our dna pipeline alone names 138. The page is ours alone, so the limit is lifted; -j and the computer still limit.
+NO_QUOTA = {
+    "max_concurrent_runs": 10,
+    "max_total_threads": 1_000_000,
+    "max_total_memory_mb": 1_000_000_000,
+    "max_runs_per_day": 1000,
+}
 
 
 def show(run_dir: Path, environment: dict[str, str], port: int, jobs: int, browser: bool) -> None:
@@ -108,6 +125,7 @@ def show(run_dir: Path, environment: dict[str, str], port: int, jobs: int, brows
                 break
             except (urllib.error.URLError, ConnectionError):
                 time.sleep(0.5)
+        _ask(f"{address}/api/quota", NO_QUOTA, "PUT")
         run_id = _ask(f"{address}/api/runs", run_as_message(run_dir, jobs))["run_id"]
         results = home / "workspace/users/default/runs" / run_id / "results"
         print(f"Open {address}/runs/{run_id}\nResults: {results}")

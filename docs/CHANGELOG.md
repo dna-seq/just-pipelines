@@ -35,3 +35,4 @@ Newest first.
 - `methylation` lists the CpGs that have reads but are left out as variants, with their reads: `results/SAMPLE.CpG.left_out.tsv.gz`. Tested on simulated data; the same list was made for the real EM-seq sample with a separate script (315,889 CpGs).
 - `just-pipelines ui` unpacks the web page itself and no longer needs `dpkg-deb`, so it also works outside Debian and Ubuntu.
 - A run folder names its images by links of its own (`images/NAME-VERSION.sif`). So `init` from another copy of this repository no longer makes oxo-flow repeat every finished step. Run folders made before this change repeat their steps once if `init` is run on them again.
+- `just-pipelines ui` lifts the limit of the web page on its own server: the page adds up the threads of all steps and refused the `dna` pipeline. A refusal of the server is now shown with its text.

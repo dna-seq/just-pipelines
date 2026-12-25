@@ -150,15 +150,21 @@ Still written several times: sorting with mako and writing the CRAM file (five p
 
 **State:** building · **Owner:** lead
 
-D12. Their training tracks come from files that ENCODE, FANTOM5 and GTEx processed. Asked of kron-fm's builder on 2026-12-25: which assays to add first, the output
-they need, and a pilot of 5 to 10 experiments redone from the reads. First step here: a stranded coverage track in `rna`. Then, by their answer: 5' end assays
-(CAGE, RAMPAGE, PRO-cap), DNase-seq, eCLIP, STARR-seq, fold change over a control in `chromatin`, reads with several places. A redone track is compared with the
-published one before any training.
+D12. Their training tracks come from files that ENCODE, FANTOM5 and GTEx processed. kron-fm's builder answered on 2026-12-25:
+
+- **What costs their model most:** the local shape of the signal, so reads counted at single bases, with the cut site or the 5' end placed exactly. Then controls of
+  ChIP: a plain ratio to the input mirrored the control. Reads with several places matter less.
+- **Output they need:** bigWig per base with raw counts, the library size as a number beside it, one file per strand, unique and multi-placed reads apart, treatment
+  and control as two files, the names of UCSC or a map, and the annotation of the sample beside every track. Being built for `rna` and `chromatin`.
+- **Assays to add, in their order:** stranded RNA-seq coverage, 5' end assays (CAGE, PRO-cap), DNase-seq; later eCLIP and STARR-seq. Also alignment straight to T2T-CHM13.
+- **Pilot:** GM12878 ATAC-seq (ENCSR637XSC), one stranded polyA RNA-seq of their list, CTCF and H3K4me3 with inputs in K562, GM12878 and HepG2, K562 DNase-seq
+  (ENCSR828ZUY), K562 PRO-cap (ENCSR114HGS).
+- **Judging without training:** a redone track against the published one, per channel; then an existing frozen model scored against both on chromosomes 8 and 9.
 
 ## RM22 — report what we found in oxo-flow
 
 **State:** building · **Owner:** lead
 
 D10. Known so far: another path of the same image counts as a changed rule and repeats finished steps (limits of time and memory do not, as we first thought); `{config.x}` in a `when` condition is always true;
-`{config.x}` is not replaced in `[env_groups]`; `--max-threads` and `--max-memory` refuse large steps instead of running them alone; the web page cannot start
-a run that has included files. Each is checked against their newest version first, then filed with a small example.
+`{config.x}` is not replaced in `[env_groups]`; the web page adds up the threads of all steps and refuses our `dna` run. Filed on 2026-12-25 with small examples as
+issues 1717 to 1720 of Traitome/oxo-flow. Next: follow their answers, and offer a pull request where a fix is small.
