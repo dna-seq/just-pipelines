@@ -31,7 +31,10 @@ case $assay in
     eclip_input) options+=(--crosslink) counted='background of the input' role=input prefix=$sample.input ;;
     *) options+=(--cap-g) ;;
 esac
-if [[ $umi != - ]]; then options+=(--umi); fi
+duplicates='each copy counts 1'
+if [[ $umi != - ]]; then options+=(--umi); duplicates='copies with the same barcode count 1'; fi
+# How a read with several places counts, in words for the table.
+declare -A several=([unique]='left out' [multi]='each place counts 1; reads with one place are left out')
 echo "$sample: $assay, starts from $start_read, ${options[*]}"
 
 # Not the unmapped reads, reads that failed the machine's own check, and supplementary alignments. Duplicates stay.
@@ -43,15 +46,15 @@ alignments | python3 "$(dirname "$0")/count_ends.py" "$sample" "$reference/ref.f
 
 : > "$WORK/depth.gz"
 size=$(awk '$1 == "counted" { print $2 }' "$WORK/$sample.counts.tsv")
-printf 'sample\tfile\tcounted\tstrand\tplaces\tlibrary_size\tassay\tstart_read\trole\n' > "$WORK/tracks.tsv"
+printf 'sample\tfile\tcounted\tstrand\tplaces\tseveral_places\tduplicates\tlibrary_size\tassay\tstart_read\trole\n' > "$WORK/tracks.tsv"
 for place in unique multi; do
     for strand in plus minus; do
         name=$prefix.$place.$strand.bw
         chromosomes_only "$reference" "$WORK/$sample.$place.$strand.bw.tsv" \
             | sort -s -t $'\t' -k1,1 -S "$(( MEMORY_GB / 4 + 1 ))G" -T "$WORK" \
             | awk -v OFS='\t' -v name="$name" '{ print name, $0 }' | gzip -1 >> "$WORK/depth.gz"
-        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-            "$sample" "$name" "$counted" "$strand" "$place" "$size" "$assay" "$start_read" "$role" >> "$WORK/tracks.tsv"
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+            "$sample" "$name" "$counted" "$strand" "$place" "${several[$place]}" "$duplicates" "$size" "$assay" "$start_read" "$role" >> "$WORK/tracks.tsv"
     done
 done
 

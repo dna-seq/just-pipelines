@@ -135,6 +135,14 @@ def check_tracks(sample: str, truth: str, strandedness: str, run: Path, data: Pa
         f"tracks {', '.join(sorted(wanted))}",
         files == set(rows) == {f"{sample}.{name}.bw" for name in wanted},
     )
+    words = {"unique": "left out", "multi": "each place counts 1; reads with one place are left out"}
+    expect(
+        "how reads with several places and copies count, in words",
+        all(
+            row["several_places"] == words[row["places"]] and row["duplicates"] == "each copy counts 1"
+            for row in rows.values()
+        ),
+    )
     expect(f"library size {reads}", {row["library_size"] for row in rows.values()} == {str(reads)})
     counted = dict(
         line.split("\t") for line in (run / "qc" / f"{sample}.shares.tsv").read_text().splitlines()

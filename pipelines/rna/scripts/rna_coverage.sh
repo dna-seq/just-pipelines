@@ -20,6 +20,8 @@ case $(sed -n 's/.*"expected_format": *"\([A-Z]*\)".*/\1/p' "$library") in
     *SR) strandedness=reverse strands=([plus]='!flag.reverse != !flag.read2' [minus]='!flag.reverse == !flag.read2') ;;
     *) strandedness=unstranded strands=([both]='1') ;;
 esac
+# How a read with several places counts, in words for the table.
+declare -A several=([unique]='left out' [multi]='each place counts 1; reads with one place are left out')
 declare -A places=([unique]='[NH] == 1' [multi]='[NH] > 1')
 echo "$sample: $strandedness library"
 
@@ -41,14 +43,14 @@ cat "$reference/nuclear.bed" "$reference/mito.bed" > "$WORK/chromosomes.bed"
 size=$(samtools view -c -F 0xB04 -M -L "$WORK/chromosomes.bed" -@ "$THREADS" -T "$reference/ref.fa" "$cram")
 
 running=() names=()
-printf 'sample\tfile\tcounted\tstrand\tplaces\tlibrary_size\tassay\tstrandedness\n' > "$WORK/tracks.tsv"
+printf 'sample\tfile\tcounted\tstrand\tplaces\tseveral_places\tduplicates\tlibrary_size\tassay\tstrandedness\n' > "$WORK/tracks.tsv"
 for place in unique multi; do
     for strand in plus minus both; do
         [[ -n ${strands[$strand]:-} ]] || continue
         name=$sample.$place.$strand.bw
         one_track "$name" "${places[$place]} && (${strands[$strand]})" &
         running+=($!) names+=("$WORK/$name.gz")
-        printf '%s\t%s\treads\t%s\t%s\t%s\trna\t%s\n' "$sample" "$name" "$strand" "$place" "$size" "$strandedness" \
+        printf '%s\t%s\treads\t%s\t%s\t%s\teach copy counts 1\t%s\trna\t%s\n' "$sample" "$name" "$strand" "$place" "${several[$place]}" "$size" "$strandedness" \
             >> "$WORK/tracks.tsv"
     done
 done

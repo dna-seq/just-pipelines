@@ -179,6 +179,13 @@ def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
         "four tracks in the table",
         {row["file"] for row in rows} == {f"{prefix}.{a}.{b}.bw" for a, b in TRACKS},
     )
+    words = {"unique": "left out", "multi": "each place counts 1; reads with one place are left out"}
+    expect(
+        "how reads with several places count, in words",
+        all(row["several_places"] == words[row["places"]] for row in rows),
+    )
+    barcode = {row["duplicates"] for row in rows} == {"copies with the same barcode count 1"}
+    expect("what the table says about copies", barcode == (summary["reads"] > summary["rnas"]))
     sizes = {int(row["library_size"]) for row in rows}
     expect("one library size", len(sizes) == 1)
     # A sequencing error can move the other end of a pair: across an intron, or because an adapter that is there twice

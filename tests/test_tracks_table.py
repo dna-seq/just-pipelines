@@ -54,6 +54,30 @@ def test_inputs_are_named_beside_the_same_track_of_their_samples() -> None:
     ]
 
 
+def test_two_tracks_of_dnase_stand_beside_a_sample_with_a_control() -> None:
+    """How reads with several places and copies count comes from the parts, and stays as it is."""
+    head = ["sample", "file", "strand", "places", "several_places", "duplicates"]
+    places = "left out (mapping quality below 30)"
+    once = "each different fragment counts 1"
+    rows = {
+        "d": [("d", "d.raw.bw", "each copy counts 1"), ("d", "d.raw.once.bw", once)],
+        "t": [("t", "t.raw.bw", once)],
+        "i": [("i", "i.raw.bw", once)],
+    }
+    parts = [
+        pl.DataFrame([(s, f, "both", "unique", places, d) for s, f, d in part], schema=head, orient="row")
+        for part in rows.values()
+    ]
+    samples = pl.DataFrame({"sample": ["d", "t", "i"], "control": ["-", "i", "-"]})
+    found = tracks_table.describe(parts, samples)
+    assert found.select("file", "several_places", "duplicates", "control_file").rows() == [
+        ("d.raw.bw", places, "each copy counts 1", "-"),
+        ("d.raw.once.bw", places, once, "-"),
+        ("t.raw.bw", places, once, "i.raw.bw"),
+        ("i.raw.bw", places, once, "-"),
+    ]
+
+
 @pytest.mark.parametrize("name", known_genomes())
 def test_names_of_ucsc(name: str) -> None:
     genome = load_genome(name)[0].model_dump()

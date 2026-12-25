@@ -31,7 +31,7 @@ have both paired and single reads. The column `strandedness` is optional:
 | `salmon/SAMPLE/` | Output of salmon, for tximport, which corrects for the length of transcripts |
 | `junctions/SAMPLE.SJ.out.tab` | Splice junctions in the format of STAR |
 | `coverage/SAMPLE.unique.plus.bw`, `.unique.minus.bw`, `.multi.plus.bw`, `.multi.minus.bw` | [Coverage tracks](#coverage-tracks): raw counts of reads on every base. An unstranded library has only `.unique.both.bw` and `.multi.both.bw` |
-| `coverage/tracks.tsv` | One line per track: what is counted, strand, places, library size, strandedness, and the columns of the sample sheet |
+| `coverage/tracks.tsv` | One line per track: what is counted, strand, places, how reads with several places and duplicates count, library size, strandedness, and the columns of the sample sheet |
 | `coverage/ucsc_names.tsv` | Our name and the name at UCSC of every contig |
 | `quality.tsv` | The important numbers of each library: strandedness, shares of ribosomal and mitochondrial RNA, duplicates, exonic share and others |
 | `quality_report.html` | MultiQC report |
@@ -46,7 +46,8 @@ bigWig files with whole numbers, not divided by anything, one value per base:
 - **Strand** is the strand of the RNA, not of the read. It follows the strandedness that `quality.tsv` shows. An unstranded library
   has one track for both strands; its `strand` in `tracks.tsv` is `both`.
 - **Places.** `unique`: reads with one place in the genome (`NH` is 1). `multi`: reads with 2 to 20 places, counted once at each of
-  them, so a read with five places adds to five. Reads with more places are not aligned.
+  them, so a read with five places adds to five. Reads with more places are not aligned. The column `several_places` of `tracks.tsv` says this for each
+  file: `left out`, or `each place counts 1; reads with one place are left out`.
 - **What counts.** Every read on each base it is aligned to: not in introns and deletions. Both reads of a pair count, so a base
   that both show counts twice. Duplicates are kept, as in the tables of counts.
 - **Library size** in `tracks.tsv`: aligned reads, each once, of both strands and any number of places. It is the same for all tracks

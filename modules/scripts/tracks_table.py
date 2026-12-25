@@ -4,8 +4,8 @@ tracks_table.py GENOME_TOML REFERENCE_DIR OUT_TRACKS OUT_NAMES SHEET PART...
 
 SHEET is results/samples.tsv, which has the notes about the samples (columns note_...).
 
-A PART describes the tracks of one sample: sample, file, counted, strand, places, library_size, assay, and more if
-the pipeline knows more. If a part has the column `role` (ip or input), the table also says which samples an
+A PART describes the tracks of one sample: sample, file, counted, strand, places, several_places (in words, how a read
+that fits several places counts), duplicates (in words), library_size, assay, and more if the pipeline knows more. If a part has the column `role` (ip or input), the table also says which samples an
 input belongs to. Where a part and the sample sheet have the same column, the part is right: it knows
 what was found from the reads.
 """

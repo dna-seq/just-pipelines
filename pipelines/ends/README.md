@@ -143,13 +143,14 @@ bases of its linker in `trim1`. PRO-seq and GRO-seq do not read the start of the
 | `coverage/SAMPLE.ip.unique.plus.bw` and so on | eCLIP: how many crosslinks lie on each base |
 | `coverage/SAMPLE.input.unique.plus.bw` and so on | The same for a size-matched input: **background, not binding** |
 | `input_ratio/SAMPLE.input_ratio.tsv.gz` | eCLIP: counts of sample and input per window, and their ratio |
-| `coverage/tracks.tsv` | One line per track: strand, places, library size, assay, the read that was counted, `role` (`ip` or `input` for eCLIP), and the columns of the sample sheet |
+| `coverage/tracks.tsv` | One line per track: strand, places, how reads with several places and copies count, library size, assay, the read that was counted, `role` (`ip` or `input` for eCLIP), and the columns of the sample sheet |
 | `coverage/ucsc_names.tsv` | Our name and the name at UCSC of every contig |
 | `quality.tsv` | The important numbers of each library |
 | `quality_report.html` | MultiQC report |
 
 - **Raw counts**: whole numbers, positive on both strands, not divided by anything.
-- **Places.** `unique`: reads with one place in the genome. `multi`: reads with 2 to 20 places, counted once at each of them. ENCODE's tracks for PRO-cap have only the first kind.
+- **Places.** `unique`: reads with one place in the genome. `multi`: reads with 2 to 20 places, counted once at each of them. The column `several_places` of
+  `tracks.tsv` says this for each file: `left out`, or `each place counts 1; reads with one place are left out`. ENCODE's tracks for PRO-cap have only the first kind.
 - **Library size**: 5' ends in the tracks, each read once, of both strands and any number of places. The same for all tracks of a sample. Divide by it and multiply by a million for
   counts per million.
 - **Decoys** such as the virus EBV are left out. A track without any read holds a single 0, because a bigWig file cannot be empty. Spike-ins have to be decoys of the
