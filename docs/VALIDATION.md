@@ -16,7 +16,7 @@ human sample, compared with a result from outside this project where one exists.
 | **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions, variant step alone](#nanopore-hg002-chromosome-20) | ✅ | ✅ |
 | **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](#rna-results-on-seqc) | ✅ | ✅ |
 | **Methylation per CpG** | `methylation` | Bismark, run by two other groups, two samples | [**correlation 0.994** and **0.984** over 16.8 and 26.7 million CpGs](#methylation-one-human-em-seq-sample) | ✅ | ✅ |
-| **Open chromatin**, ATAC-seq | `chromatin` | ENCODE, GM12878 | [**84 %** of ENCODE's strict peaks found; 92 % of ours are ENCODE's](#chromatin-results-on-atac-seq-of-gm12878) | ✅ | ✅ |
+| **Open chromatin**, ATAC-seq | `chromatin` | ENCODE, GM12878 | [**98 %** of ENCODE's strict peaks found; 96 % of ours are in ENCODE's default set](#chromatin-results-on-atac-seq-of-gm12878) | ✅ | ✅ |
 | **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
 | **Contact maps**, Hi-C | `contacts` | 4DN, GM12878 | [**correlation 0.98** at 1 Mb with 4DN's map of the same reads](#contacts-results-on-hi-c-of-gm12878) | ✅ | ✅ |
 | **5' ends of RNA**, PRO-cap | `ends` | ENCODE, K562 | [**correlation 0.95 to 0.98** per base with ENCODE's tracks of the same reads](#ends-results-on-pro-cap-of-k562) | ✅ | ✅ |
@@ -255,6 +255,19 @@ scripts/compare_peaks.py results/consensus/atac.narrow.bed ENCFF654BVB.bed.gz
 - **Quality:** 46 % of the fragments lie in peaks, the enrichment at gene starts is about 12, and the replicates correlate with 0.98 over the common peaks.
 - **The virus EBV** in these cells got about 95,000 reads in each replicate. No result names it.
 - **Not measured:** ChIP-seq, CUT&RUN, CUT&Tag, and which of the peaks that only one side has are real.
+
+**With all reads, 2026-12-25.** The same two replicates with all four runs each (100 and 85 million fragments), pipeline at commit `00cacee`, 45 minutes on
+32 cores. It tests the guess above, and the guess was right: the depth explains the peaks that we had missed.
+
+| Our peaks | Peaks of ENCODE | Ours that ENCODE has (by chance) | ENCODE's that we have (by chance) |
+|---|---|---|---|
+| In both replicates | strict set, ENCFF654BVB | 68.3 % (7.2 %) | 98.1 % (10.1 %) |
+| In both replicates | default set, ENCFF748UZH | 96.0 % (10.0 %) | 83.5 % (8.9 %) |
+| Replicate 1 | replicate 1, ENCFF764XLY | 86.1 % (8.1 %) | 97.6 % (9.2 %) |
+| Replicate 2 | replicate 2, ENCFF078VWH | 89.5 % (8.1 %) | 96.6 % (9.0 %) |
+
+We now call more peaks than the strict set has (151,244 in both replicates), so fewer of ours are in it; 96 % are in ENCODE's default set. The replicates
+correlate with 0.992 over the common peaks, and 50 % of the fragments lie in peaks.
 
 ## `chromatin`: results on DNase-seq of K562
 
