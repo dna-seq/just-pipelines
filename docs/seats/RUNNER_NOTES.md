@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 16:43 CET that day.
+First seated 2026-12-25. State as of 17:53 CET that day.
 
 ## Running or pending
 
@@ -37,6 +37,7 @@ First seated 2026-12-25. State as of 16:43 CET that day.
   `data/challenge`, by `.cache/runs/fetch-nist.sbatch`. Then `dna` on them (7030293, after HG004), and `validate-any.sbatch` (it takes the
   person: HG002, HG003 or HG004). The calls of five teams go through the same script: 7030301 W607K (DRAGEN), 7030302 KXBR8 (Sentieon), 7030303 S7K7S (Google), 7030304 60Z59 (Roche), 7030305 UYMUW
   (GATK), into `compared-ID` there. Order on `compute`: parents, their comparisons 7030299 and 7030300, `nanopore`, the teams. A job waits forever when the one before it failed: look.
+- Simulated tests at main `7ac136e` (single reads), as the lead asked: `dna` 7031352, `chromatin` 7031353, `methylation` 7031354, checkout `run-single-main`.
 - Simulated test of `contacts` at main, as the lead asked: 7030507, checkout `run-contacts-main`, last in the line.
 - EM-seq of the newborn: 7028245, folder `.cache/runs/2026-12-25-emseq-newborn`. Tell the lead the path of `results/GSM8031499.CpG.left_out.tsv.gz`; entropy-age waits for it.
 
