@@ -2,6 +2,41 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R18: the index for `rna` stopped, as it began to build the human reference again
+
+Job 7025824, `just-pipelines reference human rna chromatin` at `65e3de4`, was cancelled after 3 minutes. oxo-flow said "rule definition changed: bwa_mem3, describe, fetch" and began
+again with the download, in the folder that HG002 was reading. The changed limits of time and memory seem to be enough for that. No file of the reference was replaced:
+sizes and times are the old ones. But the record of oxo-flow in `references/human` no longer lists `fetch`, `describe` and `bwa_mem3` as finished, so the next `reference human ...`
+there starts from the download again.
+
+The index is now built in a folder of its own, `.cache/runs/references-rna`, job 7026108.
+
+## 2026-12-25 — R15 finished: `methylation` on a human EM-seq sample
+
+Commit `65e3de4`, job 7025822, 40 min 53 s, 101.1 GB of memory at most, 36 cores. All 4 steps ran: alignment 32 min, counting 5 min, metrics 7.5 min. Not yet compared with
+the counts of entropy-age, which is the lead's part.
+
+| Measure | Value |
+|---|---|
+| CpG methylation | 67.4 % |
+| Conversion, from non-CpG sites | 99.4 % |
+| Conversion, mitochondria | 99.3 % |
+| Reads aligned | 99.9 % |
+| Duplicates | 14.4 % |
+| CpGs covered | 94.1 %, by 10 reads or more 64.0 % |
+| Reads per CpG, mean | 13.7 |
+| CpGs reported on the decoy | 0 |
+
+No spike-in controls were found in the sample, so the conversion rests on non-CpG sites and mitochondria.
+
+## 2026-12-25 — R13, under way: HG002 aligned, the count of Y is wrong
+
+Job 7025445. The alignment took 46 min 53 s on 40 cores and at most 105.6 GB; mean coverage 44.7. DeepVariant starts only when the structural variants are finished, and cannot go on in
+the middle, so job 7026106 gives it 3 hours of its own in `test`; 7025446 on `compute` comes after that.
+
+`qc/*.copies.json` says 2.196 copies of Y, expected 1. Cause: the count takes all reads. Of the reads of Y (without duplicates), 2.13 million lie in the single megabase
+56, a repeat, where most megabases have about 100,000. X is right, 0.972, and so is the sex, which is taken from X.
+
 ## 2026-12-25 — R15, submitted: `methylation` on a human EM-seq sample
 
 Commit `65e3de4`, SRR27696463 (GSM8031500), 66.6 Gb, `library` = `emseq`, human reference from Ensembl 116, `tmp = "/scratch"`. Job 7025822 in `test`, 36 cores, 150 GB, limit
