@@ -71,7 +71,8 @@ class Truth:
     def __init__(self, folder: Path, sample: str) -> None:
         rows = lines(folder / f"{sample}.bed.gz")
         self.fragments = [(r[0], int(r[1]), int(r[2]), r[5] if len(r) > 5 else ".") for r in rows]
-        self.sequenced = sum(int(r[4]) for r in rows) if len(rows[0]) > 5 else len(rows) * 8 / 7
+        self.copies = [int(r[4]) for r in rows] if len(rows[0]) > 5 else None
+        self.sequenced = sum(self.copies) if self.copies else len(rows) * 8 / 7
         self.by_cut = sample.startswith(BY_CUT)
         self.dnase = sample.startswith("dnase")
         self.cuts = sum(len(cuts(f)) for f in self.fragments)
@@ -134,7 +135,10 @@ class Check:
         ]
         self.blacklist = regions(data / "blacklist.bed")
         self.quality = {row["sample"]: row for row in table(run / "results" / "quality.tsv")}
-        self.tracks = {row["sample"]: row for row in table(run / "results" / "coverage" / "tracks.tsv")}
+        rows = table(run / "results" / "coverage" / "tracks.tsv")
+        self.tracks = {row["sample"]: row for row in rows if row["file"].endswith(".raw.bw")}
+        self.smoothed = {row["sample"]: row for row in rows if row["file"].endswith(".raw.smoothed.bw")}
+        self.once = {row["sample"]: row for row in rows if row["file"].endswith(".raw.once.bw")}
 
     def expect(self, right: bool, text: str) -> None:
         if not right:
@@ -270,12 +274,12 @@ class Check:
                 f"{name}: treatment and control were extended to different lengths",
             )
 
-        def counted(fragments: list[Fragment]) -> dict[str, list[int]]:
+        def counted(fragments: list[Fragment], copies: list[int] | None = None) -> dict[str, list[int]]:
             spans = []
-            for fragment in fragments:
+            for fragment, times in zip(fragments, copies or [1] * len(fragments), strict=True):
                 contig, start, end, strand = fragment
                 if cut:
-                    spans += [(contig, at, at + 1, 1) for at in cuts(fragment)]
+                    spans += [(contig, at, at + 1, times) for at in cuts(fragment)]
                 elif strand == "+":
                     spans.append((contig, start, start + length, 1))
                 elif strand == "-":
@@ -284,22 +288,37 @@ class Check:
                     spans.append((contig, start, end, 1))
             return depth(spans)
 
-        text = lines(self.run / "coverage_test" / f"{name}.raw.bw.bedGraph")
-        strange = {c[0] for c in text} - (set(SIZES) - {"MT"})
-        self.expect(not strange, f"{name}: raw track on {strange}")
-        track = depth([(c[0], int(c[1]), int(c[2]), round(float(c[3]))) for c in text if c[0] in SIZES])
+        def read(file: str) -> dict[str, list[int]]:
+            text = lines(self.run / "coverage_test" / f"{file}.bedGraph")
+            strange = {c[0] for c in text} - (set(SIZES) - {"MT"})
+            self.expect(not strange, f"{file} on {strange}")
+            return depth([(c[0], int(c[1]), int(c[2]), round(float(c[3]))) for c in text if c[0] in SIZES])
+
+        dnase = name.startswith("dnase")
+        places = [(f[0], int(f[1]), int(f[2]), f[5]) for f in found]
+        copies = [int(f[4]) if dnase else 1 for f in found]  # only DNase-seq counts them, as ENCODE does
+        track = read(f"{name}.raw.bw")
         total = sum(map(sum, track.values()))
-        off = difference(track, counted([(f[0], int(f[1]), int(f[2]), f[5]) for f in found]))
+        off = difference(track, counted(places, copies))
         self.expect(off == 0, f"{name}: raw track differs from the fragments by {off}")
-        size = len(found) * (2 if cut and name != "dnase_single" else 1)
+        size = sum(copies) * (2 if cut and name != "dnase_single" else 1)
         if cut:
             self.expect(total == size, f"{name}: {total} cuts of {len(found)} fragments")
         wanted = {
             "file": f"{name}.raw.bw",
             "counted": "cuts" if cut else "fragments",
             "library_size": str(size),
+            "several_places": "left out (mapping quality below 30)",
         }
         self.expect(wanted.items() <= row.items(), f"{name}: tracks.tsv has {row}, expected {wanted}")
+        self.expect(
+            (row["duplicates"] == "each copy counts 1") == dnase,
+            f"{name}: tracks.tsv says of duplicates: {row['duplicates']}",
+        )
+        self.expect((name in self.once) == dnase, f"{name}: a track without copies is there or missing")
+        self.expect((name in self.smoothed) == cut, f"{name}: a smoothed track is there or missing")
+        if cut:
+            self.smooth(name, size, read(f"{name}.raw.smoothed.bw"), track, places, copies)
         notes = tuple(row[column] for column in ("note_treatment", "note_age")) if "note_age" in row else None
         expected = tuple(note or "-" for note in NOTES.get(name, ("", "")))
         self.expect(notes in (None, expected), f"{name}: tracks.tsv has the notes {notes}, not {expected}")
@@ -311,12 +330,28 @@ class Check:
         compared = "truth not compared"
         if not single:  # a read shows only one end of its fragment
             simulated = self.truth[name].fragments
-            true = counted(simulated)
+            sequenced = self.truth[name].copies
+            true = counted(simulated, sequenced if dnase else None)
             share = difference(track, true) / sum(map(sum, true.values()))
             self.expect(share < 0.08, f"{name}: {share:.3f} of the raw track differs from the truth")
             compared = f"{share:.4f} differs from the truth"
-            if name.startswith("dnase"):  # the same comparison must notice the shift of ATAC-seq
-                shifted = difference(track, counted(moved(simulated, 4))) / sum(map(sum, true.values()))
+            if dnase:  # the same comparison must notice the shift of ATAC-seq, and copies that are missing
+                once, true_once = read(f"{name}.raw.once.bw"), counted(simulated)
+                self.expect(once == counted(places), f"{name}: the track without copies is not that")
+                number = sum(map(sum, once.values()))
+                self.expect(self.once[name]["library_size"] == str(number), f"{name}: size without copies")
+                for what, one, other in (
+                    ("without copies", once, true_once),
+                    ("with copies, from the truth without", track, true_once),
+                    ("without copies, from the truth with", once, true),
+                ):
+                    away = difference(one, other) / sum(map(sum, other.values()))
+                    good = away < 0.08 if what == "without copies" else away > 0.1
+                    self.expect(good, f"{name}: {what}: {away:.3f} differs")
+                    compared += f", {away:.4f} {what}"
+                shifted = difference(track, counted(moved(simulated, 4), sequenced)) / sum(
+                    map(sum, true.values())
+                )
                 self.expect(shifted > 1, f"{name}: the track fits cuts moved by 4 bases ({shifted:.3f})")
                 compared += f", {shifted:.4f} from the truth moved by 4 bases"
             if name.startswith(
@@ -330,6 +365,44 @@ class Check:
                     self.expect(away > 0.1, f"{name}: the track also fits {what} ({away:.3f})")
                     compared += f", {away:.4f} from {what}"
         print(f"{name}: raw track of {size} {row['counted']}, sum {total}, {compared}")
+
+    def smooth(
+        self,
+        name: str,
+        size: int,
+        found: dict[str, list[int]],
+        track: dict[str, list[int]],
+        places: list[Fragment],
+        copies: list[int],
+    ) -> None:
+        """Every cut counts 1 on each of the 150 bases around it."""
+        row = self.smoothed[name]
+        wanted = {"counted": "smoothed cuts", "reads_extended_to": "150", "library_size": str(size)}
+        self.expect(wanted.items() <= row.items(), f"{name}: tracks.tsv has {row}, expected {wanted}")
+
+        def spread(before: int, after: int) -> dict[str, list[int]]:
+            pairs = zip(places, copies, strict=True)
+            return depth([(f[0], at - before, at + after, n) for f, n in pairs for at in cuts(f)])
+
+        # The sum is the number of cuts times 150, without the bases over the ends of the contigs.
+        lost = sum(
+            n * (max(0, 75 - at) + max(0, at + 75 - SIZES[contig]))
+            for contig, values in track.items()
+            for at, n in enumerate(values)
+            if n and (at < 75 or at + 75 > SIZES[contig])
+        )
+        total = sum(map(sum, found.values()))
+        self.expect(total == 150 * size - lost, f"{name}: smoothed sum {total}, not {150 * size} - {lost}")
+        off = difference(found, spread(75, 75))
+        self.expect(off == 0, f"{name}: the smoothed track differs from the spread cuts by {off}")
+        # The same comparison must notice another window, one that begins at the cut, and cuts that were not spread.
+        text = []
+        wrong = {"100 bases": spread(50, 50), "a window after the cut": spread(0, 150), "no window": track}
+        for what, other in wrong.items():
+            away = difference(found, other) / total
+            self.expect(away > 0.1, f"{name}: the smoothed track also fits {what} ({away:.3f})")
+            text.append(f"{away:.2f} from {what}")
+        print(f"{name}: smoothed track, sum {total} = 150 x {size} - {lost}; differs {', '.join(text)}")
 
     def activity(self, name: str) -> None:
         """RNA over DNA, both per million, from the two raw tracks that tracks.tsv names."""

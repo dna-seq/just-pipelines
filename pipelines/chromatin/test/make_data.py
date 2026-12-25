@@ -211,7 +211,7 @@ def main() -> None:
                     read = (contig, at, at + length) if strand == "+" else (contig, at + 1 - length, at + 1)
                     if not any(overlaps(read, region) for region in lost):
                         truth.write(f"{contig}\t{at}\t{at + 1}\t.\t{copies}\t{strand}\n")
-            elif name.startswith("starr"):  # with the number of copies, which no track may count
+            elif name.startswith(("starr", "dnase")):  # with the number of copies: only DNase-seq counts them
                 copies = Counter(copied)
                 truth.writelines(f"{c}\t{s}\t{e}\t.\t{1 + copies[c, s, e]}\t.\n" for c, s, e in sorted(kept))
             else:

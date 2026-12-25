@@ -10,6 +10,7 @@ version = "0.1.0"
 [config]
 min_mapq = 30       # leave out reads that fit almost as well somewhere else
 max_qvalue = 0.01   # false discovery rate of the peaks (MACS3)
+cut_window = 150    # bases over which each cut is spread in the smoothed raw track of ATAC-seq and DNase-seq
 
 [[rules]]
 name = "fragments"
@@ -77,6 +78,7 @@ time_limit = "6h"
 [[rules]]
 name = "raw_tracks"
 description = "Raw counts at every base: cuts for ATAC-seq and DNase-seq, fragments for the others and for controls"
+# The script also writes {sample}.raw.smoothed.bw for ATAC-seq and DNase-seq, and {sample}.raw.once.bw, without copies, for DNase-seq.
 input = ["fragments/{sample}.bed.gz", "qc/{sample}.reads.tsv"]
 expand_inputs = [{ pattern = "qc/{every}.signal.json", variables = { every = "config.sample_names" } }]
 output = { bigwig = "results/coverage/{sample}.raw.bw", description = "qc/{sample}.tracks.tsv" }
@@ -85,13 +87,13 @@ benchmark = "benchmarks/{sample}.raw_tracks.json"
 env_group = "chromatin"
 shell = """
 { source scripts/step.sh {threads} {config.tmp}
-POLARS_MAX_THREADS="$THREADS" python3 scripts/raw_tracks.py {sample} {meta.assay} {config.reference}/contigs.tsv "$THREADS" "$WORK" {output.bigwig} {output.description}
+POLARS_MAX_THREADS="$THREADS" python3 scripts/raw_tracks.py {sample} {meta.assay} {config.min_mapq} {config.cut_window} {config.reference}/contigs.tsv "$THREADS" "$WORK" {output.bigwig} {output.description}
 } 2>&1 | tee {log}
 """
 
 [rules.resources]
 threads = 8
-memory = "32G"
+memory = "48G"
 time_limit = "4h"
 
 [[rules]]

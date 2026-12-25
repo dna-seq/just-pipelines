@@ -4,6 +4,11 @@ Newest first.
 
 ## Unreleased
 
+- `chromatin`: the raw track of DNase-seq (`SAMPLE.raw.bw`) now counts duplicates, as ENCODE's signal does; `SAMPLE.raw.once.bw` is the track as it was before. ATAC-seq and DNase-seq also get `SAMPLE.raw.smoothed.bw`, in which
+  each cut counts on the 150 bases around it (`cut_window`). `scripts/compare_cuts.py` compares the numbers of reads at each base as well.
+
+- `tracks.tsv` of `rna`, `ends` and `chromatin` says in words how a read with several places counts in each file (`several_places`) and how copies count (`duplicates`).
+
 - `ends` takes eCLIP: raw counts of crosslinks on their exact base, per strand, copies removed by their random barcode. The size-matched input is a sample of its own with its own tracks, marked `input` in the file names and in
   `tracks.tsv`, so that it is not taken for binding; `init` refuses eCLIP without it. A table compares both per window. Passed on simulated data; RBFOX2 of ENCODE has its motif exactly at the crosslinks. Pipelines can now say in
   `pipeline.toml` what kind of sample a column may name (`names_only`) and which setting lifts a needed column (`needed_unless`).

@@ -50,7 +50,9 @@ A sample and its control, and replicates of one group, must be all paired or all
 | `results/counts/SET.tsv` | Counts of every sample in these common peaks |
 | `results/coverage/SAMPLE.bw` | Signal for a genome browser, per million fragments (per million cuts for ATAC-seq and DNase-seq) |
 | `results/coverage/SAMPLE.raw.bw` | [Raw counts](#raw-tracks) on every base, of controls too: cuts for ATAC-seq and DNase-seq, fragments for the others |
-| `results/coverage/tracks.tsv` | One line per raw track: what is counted, library size, the file of its control, and the columns of the sample sheet with your notes |
+| `results/coverage/SAMPLE.raw.smoothed.bw` | ATAC-seq and DNase-seq only: the same cuts, each [spread over 150 bases](#raw-tracks) |
+| `results/coverage/SAMPLE.raw.once.bw` | DNase-seq only: the same without copies, see [duplicates](#duplicates-of-dnase-seq) |
+| `results/coverage/tracks.tsv` | One line per raw track: what is counted, how reads with several places and duplicates count, library size, the file of its control, and the columns of the sample sheet with your notes |
 | `results/samples.tsv` | The sample sheet, one line per sample |
 | `results/coverage/ucsc_names.tsv` | Our name and the name at UCSC of every contig |
 | `results/quality_report.html`, `quality.tsv` | Quality of all samples |
@@ -62,20 +64,30 @@ SET is the assay, the target and the shape, for example `chip.CTCF.narrow`.
 ### Raw tracks
 
 Whole numbers, not divided by anything, for those who do their own statistics. They count the lines of `fragments/SAMPLE.bed.gz`: each
-different fragment once, without duplicates, mitochondria, low mapping quality, blacklist and decoys.
+different fragment once, without mitochondria, low mapping quality, blacklist and decoys. Only `SAMPLE.raw.bw` of DNase-seq also counts the
+[copies](#duplicates-of-dnase-seq). The column `duplicates` of `tracks.tsv` says it for each file.
 
 - **ATAC-seq**: the cuts, two per pair, one per single read, on the middle base of the cut ([shift](#decisions)), not widened.
 - **DNase-seq**: the cuts, two per pair, one per single read, on the first base of the read, not moved and not widened. DNase I cuts *between* two bases.
   Of a fragment that begins at the cut this is the base to the right of it, of one that ends there the base to the left. So one cut can count on two
   neighbouring bases. Hotspot2, the program of ENCODE, counts reads of the reverse strand one base further to the right. Move them if you compare.
+- **Smoothed cuts** (`SAMPLE.raw.smoothed.bw`, ATAC-seq and DNase-seq): each cut of `SAMPLE.raw.bw` adds 1 to each of the 150 bases around it, 75 before the cut, the cut itself and 74 after it.
+  Still raw counts: the sum is 150 times the number of cuts, less what would lie outside of the chromosomes. In `tracks.tsv` such a track is `smoothed cuts`, `reads_extended_to` has the window, and
+  `library_size` is still the number of cuts. Change the window with `--set cut_window=100`. Single cuts are sparse, so use this one to compare with smoothed files.
+  [ENCODE's pipeline for ATAC-seq](https://github.com/ENCODE-DCC/atac-seq-pipeline/blob/47ba8dff9c332e24b48e767303e9fcac98589cf2/src/encode_task_macs2_signal_track_atac.py) begins its signal files in the same way
+  (`smooth_win` 150: MACS2 with `--shift -75 --extsize 150`). It then scales to a million and divides by a background that MACS2 works out from the same sample. We do neither.
+  ENCODE's signal of DNase-seq also counts cuts in 150 bases, but in steps of 20 bases ([Hotspot2](https://github.com/Altius/hotspot2/blob/v2.1/scripts/density-peaks.bash)).
 - **STARR-seq**: how many different fragments among the RNA cover the base. The track of its control is the same for the DNA of the library. Activity is
   RNA over DNA, each divided by its library size; we write both and never the ratio. See [what is counted](#starr-seq).
 - **Everything else**: how many fragments cover the base. Single reads are made as long as the average fragment; `tracks.tsv` has the
   length in `reads_extended_to`.
 - **Controls** have a track of their own, always of fragments, never subtracted or divided. The line of a treated sample names it in `control_file`.
   Several samples can share one. Single reads of a control get the average length of the samples it belongs to, so that both tracks compare.
-- **Library size** is the number of fragments, or of cuts for ATAC-seq and DNase-seq, in the track: divide by it and multiply by a million for a signal per million.
-- `strand` is always `both`, `places` always `unique`: fragments that fit elsewhere are left out by `min_mapq`.
+- **Library size** is the number of fragments, or of cuts for ATAC-seq and DNase-seq, that the track counts, with the copies if the track has them: divide by it and multiply by a million for a signal per million.
+- `strand` is always `both`.
+- **Reads that fit several places are left out**, so `places` is always `unique` and `several_places` says `left out (mapping quality below 30)`. The aligner gives each read
+  one place and a mapping quality, which is 0 if another place is just as good and low if one is almost as good. Below `min_mapq` the read does not count
+  anywhere. Of a pair both reads must reach it; a read in a repeat can reach it because its mate lies in a place that is sure.
 - Contigs have the names of our reference. `ucsc_names.tsv` translates chromosomes and mitochondria (`1` to `chr1`, `MT` to `chrM`) and
   leaves the names of unplaced sequences as they are, although UCSC may call them differently.
 
@@ -105,9 +117,7 @@ different fragment once, without duplicates, mitochondria, low mapping quality, 
   of the peaks of [Hotspot2](https://github.com/Altius/hotspot2), the program of ENCODE, so that ATAC-seq and DNase-seq compare. Other widths were not tried. Hotspot2 itself is not in our images.
 - **DNase-seq has no control here.** `init` refuses one, because peaks are compared with the cuts around them. Naked DNA cut with DNase I shows which
   sequences the enzyme prefers; that belongs into a model of footprints, which this pipeline does not make. Run such a sample as `control`, without naming it anywhere.
-- **Duplicates of single DNase-seq reads:** two reads that begin at the same base of the same strand count once, although two cells can be cut
-  at the same place. So the raw track of single reads never exceeds 2 at a base. Pairs are told apart by both ends and have no such limit.
-  Column 5 of `fragments/SAMPLE.bed.gz` has the number of copies.
+- **Duplicates of DNase-seq** count in `SAMPLE.raw.bw` and nowhere else, see [below](#duplicates-of-dnase-seq).
 - **Quality of DNase-seq:** the share in peaks is one of cuts, not of fragments, like SPOT of ENCODE. Strand correlation is not reported, and
   no fragment length for single reads, because they do not show it.
 - **Tn5 shift: 4 bases inwards on both sides.** The transposase copies 9 bases, and the fifth is the middle. In BED
@@ -122,6 +132,25 @@ different fragment once, without duplicates, mitochondria, low mapping quality, 
   are first made as long as the average fragment.
 - **Genome size** for the statistics: all known nuclear bases of the reference without the blacklist. There is no table of species.
 - **Duplicates** are left out for CUT&RUN and CUT&Tag too. For very narrow targets this can cost some signal.
+
+### Duplicates of DNase-seq
+
+Two cells can be cut at the same base, and then their reads look like copies made by PCR. ENCODE therefore marks duplicates of DNase-seq but **keeps them in its signal**, and
+`SAMPLE.raw.bw` does the same, so that it compares with ENCODE's files:
+
+- [ENCODE4's pipeline](https://www.encodeproject.org/pipelines/ENCPL848KLD/) marks duplicates with Picard and then removes only [reads that failed its checks](https://github.com/ENCODE-DCC/dnase-seq-pipeline/blob/581ee2cd9a79c255ae9d082ac8f5a0caf237b5be/wdl/subworkflows/filter_bam_reads_with_qc_fail_flag.wdl) (flag 512)
+  and [reads outside of the nuclear chromosomes](https://github.com/ENCODE-DCC/dnase-seq-pipeline/blob/581ee2cd9a79c255ae9d082ac8f5a0caf237b5be/wdl/subworkflows/filter_bam_reads_with_nonnuclear_flag.wdl), not those with the flag of a duplicate (1024). It is the same for single reads and pairs.
+- [Hotspot2](https://github.com/Altius/hotspot2/blob/v2.1/scripts/cutcounts.bash) counts every read of that file. Its density is the signal file, and its peaks come from the same counts.
+- The [older pipeline](https://github.com/ENCODE-DCC/dnase_pipeline/blob/master/dnanexus/dnase-filter-se/resources/usr/bin/dnase_filter_se.sh) says it in a comment: "we don't filter dups for non UMI reads by convention". For pairs with a random barcode (UMI) it removed
+  duplicates. ENCODE4's pipeline reads the barcode, but does not use it to find duplicates and removes none.
+- The [newer files made with Hotspot3](https://github.com/vierstralab/nf-aligning#libraries-with-a-high-duplication-rate) keep duplicates too.
+
+`SAMPLE.raw.once.bw` has each different fragment once. Of single reads that means: reads with the same first base and strand count once, so it never exceeds 2 at a base.
+Take it for libraries with many PCR copies. Peaks, tables of counts, quality and `SAMPLE.bw` still use each different fragment once.
+
+**Where we still differ from ENCODE:** it takes a mapping quality of 10 or more, at most 2 mismatches, and pairs of up to 750 bases; we take 30 (`--set min_mapq=10` changes it for the whole run,
+peaks included). It counts reads of the reverse strand one base further to the right. It leaves out "bad spots", where at least 80 % of the cuts within 125 bases
+lie within 25 bases (5 cuts or more); in the library that we checked these are 0.15 % of the cuts of chromosome 20. We do not. [What this means for one library](../../docs/VALIDATION.md#chromatin-results-on-dnase-seq-of-k562).
 
 ### STARR-seq
 
@@ -198,6 +227,11 @@ bases. `test/check.py` compares with numbers that it works out itself:
   false peak, and nothing on the decoy. The raw tracks of the pairs differ from the simulated cuts by 0.02 %, those of the single reads by 1.2 %, because some short reads
   find no place. Counter-check: with the shift of ATAC-seq the same test fails for all three.
 
+- **Copies of DNase-seq** (December 2026): the track with copies differs from the simulated cuts with their copies by 0.02 % for pairs and 1.6 % for single reads, the one without by 0.02 % and 1.2 %. Counter-check: exchanged,
+  they differ by 12 % or more.
+- **Smoothed cuts** (December 2026): for ATAC-seq and DNase-seq every base agrees with the cuts of the run spread by the test itself, and the sum is 150 times the cuts. Counter-check: a window of 100 bases, one that
+  begins at the cut, and cuts that were not spread differ by 33 % or more. On a real ATAC-seq sample with 100 million fragments, chromosome 20 also agrees with the pileup of MACS3.
+
 - **STARR-seq**, added in December 2026 and run with the whole test: RNA of two replicates and the DNA of their library, pairs of 75 bases, fragments of about 400 bases, a third
   of them sequenced twice. All 20 active places were found in both replicates, without a false peak. At 3 places only the library has more; RNA over DNA is at most 1.1 there
   and at least 4.6 at the active places. The raw tracks differ from the simulated fragments by less than 0.1 %. Counter-checks: called without the DNA, the 3 places become false peaks; the same
@@ -211,7 +245,7 @@ well peaks are found in real data. For that, see the results on [ATAC-seq of GM1
 [STARR-seq of fly cells](../../docs/VALIDATION.md#chromatin-results-on-starr-seq-of-fly-cells).
 
 The script of the raw tracks also ran on its own on one real ATAC-seq sample with 26 million fragments: under a minute, 13 GB of memory, and as many
-cuts as twice the fragments. How the memory grows with deeper samples was not measured; the step asks for 32 GB.
+cuts as twice the fragments. With the smoothed track, a sample of 100 million fragments took 4 minutes on 8 cores and just fitted into 32 GB; one of 185 million took 70 GB. The step asks for 48 GB.
 
 Not tested: STARR-seq with single reads, of mammals, with several PCR reactions per sample, or with a library that is too small; DNase-seq with reads longer than 36 bases, replicates of single DNase-seq reads, DNase-seq of other species; raw tracks of real ChIP-seq, CUT&RUN and CUT&Tag; a control of ATAC-seq or CUT&Tag in `tracks.tsv`; alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
 and CRAM files, ChIP-seq on real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control.

@@ -33,8 +33,9 @@ def test_fragments_are_read(tmp_path: Path) -> None:
     file.write_bytes(gzip.compress(b"1\t5\t9\t.\t2\t.\n1\t7\t12\t.\t1\t+\nX\t0\t4\t.\t1\t-\n"))
     found = fragments_io.scan_fragments(file)
     assert found.collect().rows() == [("1", 5, 9, 2, "."), ("1", 7, 12, 1, "+"), ("X", 0, 4, 1, "-")]
-    # Both ends of the pair, the first base of each read.
-    assert sorted(fragments_io.cuts(found).collect().rows()) == [("1", 5), ("1", 7), ("1", 8), ("X", 3)]
+    # Both ends of the pair, the first base of each read, with the number of copies.
+    cuts = fragments_io.cuts(found).select("contig", "at", "copies").collect()
+    assert sorted(cuts.rows()) == [("1", 5, 2), ("1", 7, 1), ("1", 8, 2), ("X", 3, 1)]
     file.write_bytes(gzip.compress(b""))
     assert fragments_io.scan_fragments(file).collect().is_empty()
 

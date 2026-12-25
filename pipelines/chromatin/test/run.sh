@@ -18,7 +18,7 @@ genome=$data/synthetic.toml
 tools() { apptainer exec --bind "$work" containers/tools.sif "$@"; }
 raw_tracks() { # RUN_DIR: the bigWig files with raw counts as text
     mkdir -p "$1/coverage_test"
-    for file in "$1"/results/coverage/*.raw.bw; do
+    for file in "$1"/results/coverage/*.raw*.bw; do
         apptainer exec --bind "$work" containers/chromatin.sif \
             bigtools bigwigtobedgraph "$file" "$1/coverage_test/$(basename "$file").bedGraph"
     done

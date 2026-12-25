@@ -67,8 +67,8 @@ def dna(fragments: pl.LazyFrame, length: int) -> pl.LazyFrame:
 
 def cuts(fragments: pl.LazyFrame) -> pl.LazyFrame:
     """Where the DNA was cut: both ends of a pair, the first base of a single read."""
-    first = fragments.filter(pl.col("strand") != "-").select("contig", at="start")
-    last = fragments.filter(pl.col("strand") != "+").select("contig", at=pl.col("end") - 1)
+    first = fragments.filter(pl.col("strand") != "-").select("contig", "copies", at="start")
+    last = fragments.filter(pl.col("strand") != "+").select("contig", "copies", at=pl.col("end") - 1)
     return pl.concat([first, last])
 
 
