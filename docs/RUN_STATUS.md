@@ -1,14 +1,15 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 13:24 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 13:33 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| Trio | 7028234, 7028237 | `dna` on HG003, since 12:35; HG004 waits for a node |
+| Trio | 7028234, 7028237 | `dna` on HG003, since 12:35, and on HG004, since 13:30 |
 | EM-seq | 7028245 | `methylation` on SRR27696464, the newborn; the reads are complete |
 | UK genomes | 7028242 | `dna` on the first of eleven, after the parents |
+| `nanopore`, depth limit | 7029355 | chromosome 20 of HG002 again at `202479d`, after SEQC |
 | SEQC, coverage tracks | 7028951 | `rna` again at `00cacee`, in a new folder; since 13:19 |
 | ATAC-seq, all runs | 7028952 | `chromatin` at `00cacee`, with the coverage tracks |
 | R11 | 7029210 | download of the cats, continued; one of three is complete, and the dogs are |
@@ -59,5 +60,4 @@ R17, a genome of Genom Austria. The dogs and cats.
 
 ## Waits on
 
-- Anton: whether the runner may use more than 16 cores on `compute`.
-- The lead: the limit of 55x for DeepVariant in `nanopore`, decided; not on `main` yet.
+Nothing.

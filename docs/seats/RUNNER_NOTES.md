@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 13:24 CET that day.
+First seated 2026-12-25. State as of 13:33 CET that day.
 
 ## Running or pending
 
@@ -14,21 +14,22 @@ First seated 2026-12-25. State as of 13:24 CET that day.
   anew. The check of the mixtures is `check_mixtures.py` in the run folder. Its index is in `.cache/runs/references-rna`.
 - R19: `chromatin` is finished, folder `.cache/runs/2026-12-25-atac`, checkout `run-atac`, sheet `data/atac/gm12878.tsv`. Peaks are compared with `scripts/compare_peaks.py` now.
 - Coverage tracks, the lead's order of 12:28, checkout `run-cov-main` (`00cacee`): simulated tests passed, SEQC 7028951
-  (`.cache/runs/2026-12-25-seqc-tracks`). I asked Anton at 13:24 for more than 16 cores on
-  `compute`; until a yes it stays 16. Tell the lead both `results/coverage` folders, for the builder of KronGenome.
+  (`.cache/runs/2026-12-25-seqc-tracks`). Anton allowed me 48 cores on `compute` instead of 16
+  (13:28, topic human decisions); always with `--nice=100`. Tell the lead both `results/coverage` folders, for the builder of KronGenome.
 - ATAC-seq with all eight runs: 7028952, waits for cores. Folder `.cache/runs/2026-12-25-atac-deep`, checkout `run-cov-main`, sheet `data/atac/gm12878-deep.tsv`.
   Then compare with ENCFF654BVB and ENCFF748UZH in `.cache/validation/encode-ENCSR637XSC`, to see whether the depth explains the peaks we lacked.
 - `nanopore` on chromosome 20 of HG002 is finished and logged; reads by `.cache/runs/slice-ont.sbatch`. Folder `.cache/runs/2026-12-25-ont20`, checkout
   `run-ont20`, sheet `data/ont-hg002-chr20/samples.tsv`. Against the truth, 3 % of the SNVs are missed, nearly all as `NoCall`, because
   the depth is over about 65x (`.cache/validation/ont-nocall-test`). At half depth 29 are missed
-  instead of 2,138; the lead builds a limit of 55x. When the limit is on `main`, run it again in a new folder and compare.
+  instead of 2,138; the lead builds a limit of 55x. The limit is on `main`: the repeat is 7029355,
+  folder `.cache/runs/2026-12-25-ont20-limit`, checkout `run-ont-limit`. Then `validate.sbatch` with chromosome 20.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores, as two jobs at the same time with `.cache/runs/validate.sbatch CHECKOUT CALLS_VCF OUT [CHROMOSOME]` (not yet run); the true variants are the files of version 4.2.1 that just-dna-curation listed.
 - R13, HG002 is finished: folder `.cache/runs/2026-12-25-hg002`, checkout `run-r13-parts`. Compared with the truth and reported: passed.
 - A whole genome with `dna` takes more than 3 hours: queue three jobs in `test` with `.cache/runs/run.sbatch` (40 cores, 150 GB), the later ones `afternotok` of the one before.
   Never two at once on one folder; leave `deepvariant/*.parts` alone between them. A short time limit lets the scheduler start a job in a gap.
   For a new run: `init`, then `tmp = "/scratch"` in `main.oxoflow`; or `init-run.sbatch`, which does it all.
-- HG003 7028234 to 7028236, HG004 7028237 to 7028239, uk35C650 7028242 to 7028244: three jobs each, `afternotok`; cancel the rest when one succeeds, or when one fails for another
+- HG003 7028234 to 7028236, uk35C650 7028242 to 7028244: three jobs each, HG004 7028237 alone on `compute`, limit 8 hours; `afternotok`; cancel the rest when one succeeds, or when one fails for another
   reason than the limit. Folders `.cache/runs/2026-12-25-{hg003,hg004,uk35C650}`, checkouts `run-hg003`, `run-hg004`, `run-uk1`. The other ten UK people are in `data/pgp-uk/samples.tsv`.
 - EM-seq of the newborn: 7028245, folder `.cache/runs/2026-12-25-emseq-newborn`. Tell the lead the path of `results/GSM8031499.CpG.left_out.tsv.gz`; entropy-age waits for it.
 
@@ -43,4 +44,5 @@ First seated 2026-12-25. State as of 13:24 CET that day.
 
 ## Kept
 
+- When a result changes a row of the table in the README, tell the lead, who keeps it.
 - The kit retired nothing here. The watcher `jobs` misses the start of a job that is over within about 2 minutes, never its end.
