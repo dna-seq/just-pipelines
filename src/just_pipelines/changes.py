@@ -243,7 +243,7 @@ def settle_old_results(run_dir: Path, new: Code, samples: set[str], choice: OldR
     if choice == "rerun" and stale:
         files = finished.files_to_remove(stale, old_rules)
         tell(f"Steps with results of old scripts, to run again:{_steps_and_scripts(stale)}")
-        tell("Deleted:" + "".join(f"\n  {file}" for file in files))
+        tell("Deleting:" + "".join(f"\n  {file}" for file in files))
         remove_files(run_dir, files)
         stale = {}
     elif choice == "stop" and fresh:
