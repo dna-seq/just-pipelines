@@ -168,6 +168,10 @@ D12. Their training tracks come from files that ENCODE, FANTOM5 and GTEx process
 - **Pilot:** GM12878 ATAC-seq (ENCSR637XSC), one stranded polyA RNA-seq of their list, CTCF and H3K4me3 with inputs in K562, GM12878 and HepG2, K562 DNase-seq
   (ENCSR828ZUY), K562 PRO-cap (ENCSR114HGS).
 - **Judging without training:** a redone track against the published one, per channel; then an existing frozen model scored against both on chromosomes 8 and 9.
+- **The builder's answers of 2026-12-25, evening:** DNase-seq duplicates as ENCODE's own pipeline treats them, said in `tracks.tsv`; the main track holds reads
+  with one place only, a second one all reads; contact maps as `.hic` (Juicer's format 8 or 9), which their preparation reads. All three are being built.
+  Their eCLIP head learned the coverage of read 2, not the crosslink; they take our crosslink tracks. Their maintainer decided that tracks are replaced in one go,
+  once we have checked all we can. They score a frozen model against our two pilot sets (SEQC RNA-seq, GM12878 ATAC-seq) and send a table.
 
 ## RM22 — report what we found in oxo-flow
 
