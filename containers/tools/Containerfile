@@ -1,11 +1,9 @@
-# One image with every tool the workflows call, except DeepVariant and GATK,
-# which come from their own official images (see workflows/dna.oxoflow).
+# The image `tools`: everything the dna pipeline calls, except DeepVariant and the optional GATK,
+# which come from their own official images (see pipelines/dna/pipeline.toml).
+# How to build it: containers/README.md.
 #
-# Build from the repository root (Podman; for Docker write `docker build` and drop --jobs):
-#   podman build --jobs 4 --build-arg JOBS=4 -t ghcr.io/dna-seq/just-pipelines-tools:dev -f containers/Containerfile .
-#
-# --jobs is how many stages build at the same time, JOBS is how many compiler
-# processes each stage starts. BuildKit (Docker) always builds the stages in parallel.
+# JOBS is how many compiler processes each stage starts. The stages do not depend on each other:
+# BuildKit builds them at the same time, Podman does with --jobs.
 #
 # No conda. Versions are pinned here; downloads are checked by SHA-256, base images by digest.
 # Only linux/amd64: mako and fasterp are used as published x86-64 binaries.
@@ -97,20 +95,21 @@ RUN CARGO_HOME=/build/cargo cargo install --locked --jobs "$JOBS" --root /opt/to
 # python:3.13-slim-trixie
 FROM docker.io/library/python@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS runtime
 
-# dysgu and multiqc from the `container` group of uv.lock. uv itself stays out of the final image.
+# dysgu and multiqc, locked in requirements.txt. uv itself stays out of the final image.
 FROM runtime AS venv
 # ghcr.io/astral-sh/uv:0.14.0
 COPY --from=ghcr.io/astral-sh/uv@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /usr/local/bin/uv
-COPY pyproject.toml uv.lock /opt/python/
-WORKDIR /opt/python
+COPY requirements.txt /build/
 # Bytecode is compiled here because the image is read-only for the user who runs it.
-RUN UV_PROJECT_ENVIRONMENT=/opt/venv UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1 UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 \
-        uv sync --frozen --only-group container --no-install-project
+RUN export UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1 UV_LINK_MODE=copy; \
+    uv venv --python /usr/local/bin/python3 /opt/venv \
+    && uv pip install --python /opt/venv/bin/python --require-hashes --only-binary :all: --compile-bytecode \
+        -r /build/requirements.txt
 
 FROM runtime
 LABEL org.opencontainers.image.source="https://github.com/dna-seq/just-pipelines" \
       org.opencontainers.image.title="just-pipelines-tools" \
-      org.opencontainers.image.description="Tools for the just-pipelines DNA workflows" \
+      org.opencontainers.image.description="Tools of the just-pipelines dna pipeline" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later"
 RUN set -eu; \
     export DEBIAN_FRONTEND=noninteractive; \
