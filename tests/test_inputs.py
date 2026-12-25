@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from just_pipelines.cli import launch_environment
 from just_pipelines.genomes import load_genome
 from just_pipelines.headers import read_header
 from just_pipelines.pipelines import Column, Container, Pipeline
@@ -131,3 +132,17 @@ def test_a_changed_profile_does_not_use_the_old_reference(tmp_path: Path) -> Non
     changed = genome.model_copy(update={"assembly": "other"})
     with pytest.raises(SheetError, match="another version of the profile"):
         init_run(ANY, changed, file, sheet, _reference(tmp_path / "ref"), tmp_path / "run")
+
+
+def test_basecalling_gets_the_gpu(tmp_path: Path) -> None:
+    genome, file = load_genome("human")
+    (tmp_path / "pod5").mkdir()
+    sheet = tmp_path / "s.tsv"
+    sheet.write_text("sample\tsignal\nA\tpod5\n")
+    basecaller = {"basecaller": Container(build="basecaller", version="1", gpu=True)}
+    pipeline = ANY.model_copy(update={"name": "dna", "inputs": {"signal"}, "containers": basecaller})
+    run = tmp_path / "run"
+    where = (_reference(tmp_path / "ref"), run)
+    assert init_run(pipeline, genome, file, sheet, *where, engine="docker")["A"].route == "signal"
+    assert 'gpus = "all"' in (run / "main.oxoflow").read_text()
+    assert launch_environment(run, None)["APPTAINER_NV"] == "1"
