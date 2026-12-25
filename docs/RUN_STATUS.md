@@ -1,12 +1,12 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 12:34 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 12:37 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| Trio | 7028234, 7028237 | `dna` on HG003 and HG004; wait for nodes |
+| Trio | 7028234, 7028237 | `dna` on HG003, since 12:35; HG004 waits for a node |
 | EM-seq | 7028245 | `methylation` on SRR27696464, the newborn; the reads are complete |
 | UK genomes | 7028242 | `dna` on the first of eleven, after the parents |
 | Simulated tests at `00cacee` | 7028949, 7028950 | `rna` and `chromatin`, `first` and `inputs`, with the coverage tracks; after the UK genome |

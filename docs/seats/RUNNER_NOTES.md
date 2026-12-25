@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 12:34 CET that day.
+First seated 2026-12-25. State as of 12:37 CET that day.
 
 ## Running or pending
 
@@ -37,6 +37,7 @@ First seated 2026-12-25. State as of 12:34 CET that day.
 - `.cache/runs/test.sbatch CHECKOUT PIPELINE WORK STAGE...`, `fetch.sbatch` and `reference.sbatch` beside it. Work folders `.cache/runs/DATE-NAME`, logs `logs/`.
 - An image is built in the checkout `.worktrees/run-images`, then copied to `containers/`.
 - A test takes 2 to 9 minutes and at most 12 GB. A DeepVariant container takes about 3 minutes to start the first time on a node.
+- To give a waiting job fewer cores: `scontrol update JobId=ID NumCPUs=32 MinCPUsNode=32 CPUsPerTask=32`. Without the last one it still waits for the old number.
 - `requeue` has a default limit of 14 days, which keeps small jobs out of the gaps: set a limit from the steps' own values.
 
 ## Kept
