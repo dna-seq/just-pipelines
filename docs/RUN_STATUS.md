@@ -1,14 +1,14 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 07:01 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 07:12 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| R13 | 7026106, then 7025446 | `dna` on HG002: DeepVariant in `test` since 06:59, limit 3 hours; what is left on `compute` |
+| R13 | 7026106, then 7025446 | `dna` on HG002: DeepVariant in `test` since 06:59, will probably not fit into its 3 hours; what is left on `compute` |
 | R18 | 7026108 | index for `rna`, human, in its own folder |
-| R11, R18, R19 | 7025390, 7025825, 7025826, 7025391, 7025392 | downloads, one after the other: HG003 and HG004, SEQC, ATAC-seq, dogs, cats |
+| R18, R19, R11 | 7025825, 7025826, 7025391, 7025392 | downloads, one after the other: SEQC, ATAC-seq, dogs, cats |
 
 ## Done
 
@@ -51,4 +51,5 @@ The comparison of HG002 with the truth set, after R13. R18 and R19, `rna` and AT
 
 ## Waits on
 
+- The lead: DeepVariant in parts that fit into 3 hours, or another place for it (R13).
 - The lead: a changed limit of a step makes `reference` build everything again, in place (R18); the count of Y (R13).

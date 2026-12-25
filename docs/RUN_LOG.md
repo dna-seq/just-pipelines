@@ -2,6 +2,11 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R11, the trio is complete
+
+Job 7025390, 59 min 4 s: HG003 and HG004 are there with the right checksums, 100.5 GB for all three. The sheet is `data/trio/samples.tsv`; the sex is still to be filled in. SEQC follows
+as job 7025825.
+
 ## 2026-12-25 — R18: the index for `rna` stopped, as it began to build the human reference again
 
 Job 7025824, `just-pipelines reference human rna chromatin` at `65e3de4`, was cancelled after 3 minutes. oxo-flow said "rule definition changed: bwa_mem3, describe, fetch" and began
@@ -34,6 +39,9 @@ No spike-in controls were found in the sample, so the conversion rests on non-Cp
 Job 7025445. The alignment took 46 min 53 s on 40 cores and at most 105.6 GB; mean coverage 44.7. DeepVariant starts only when the structural variants are finished, and cannot go on in
 the middle, so job 7026106 gives it 3 hours of its own in `test`; 7025446 on `compute` comes after that.
 The structural variants took 37 min 38 s on 8 cores. Then 7025445 was cancelled on purpose, and 7026106 began at 06:59 CET, keeping the five finished steps.
+**DeepVariant will not fit into 3 hours.** Measured after 7 minutes: each of the 40 processes of its first stage, `make_examples`, finds 2,000 candidates in about 100 s. If HG002 has
+as many as Google's published calls have records, 7.9 million, that stage alone needs about 2 h 45 min; two more follow. The job runs on for the measurement and is expected to be
+stopped by the limit at 09:59 CET.
 
 `qc/*.copies.json` says 2.196 copies of Y, expected 1. Cause: the count takes all reads. Of the reads of Y (without duplicates), 2.13 million lie in the single megabase
 56, a repeat, where most megabases have about 100,000. X is right, 0.972, and so is the sex, which is taken from X.
