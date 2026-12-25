@@ -13,8 +13,8 @@ read -r bases prefix bin < <(awk '
           bin = int(log(mean) / log(2)); if (bin > 18) bin = 18
           printf "%.0f %d %d\n", bases, prefix, bin }' "$contigs")
 
-# The index takes about 10 bytes per base and is held in memory while aligning: 31 GB for human. With
-# less memory than that, only every second position is stored: 19 GB, slower, with nearly the same results.
+# The index takes about 10 bytes per base and is held in memory while aligning: 30 GB for human, by the
+# measurements of its authors. With less memory, only every second position is stored: about 19 GB (calculated).
 sparse=1
 if (( bases * 10 / 1000000000 + 4 > MEMORY_GB )); then
     sparse=2
