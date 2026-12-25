@@ -136,6 +136,12 @@ def check_tracks(sample: str, truth: str, strandedness: str, run: Path, data: Pa
         files == set(rows) == {f"{sample}.{name}.bw" for name in wanted},
     )
     expect(f"library size {reads}", {row["library_size"] for row in rows.values()} == {str(reads)})
+    counted = dict(
+        line.split("\t") for line in (run / "qc" / f"{sample}.shares.tsv").read_text().splitlines()
+    )
+    expect(
+        f"{counted['mapped']} mapped reads in the shares, without the decoy", counted["mapped"] == str(reads)
+    )
     expect("strandedness in the table", {row["strandedness"] for row in rows.values()} == {strandedness})
     if run.name == "first":  # the other run has no notes
         note = NOTES[truth] or "-"

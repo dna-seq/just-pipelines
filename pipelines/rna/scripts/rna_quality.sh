@@ -20,10 +20,12 @@ rustqc rna "$cram" --gtf "$reference/genes.gtf" --reference "$reference/ref.fa" 
     --threads "$THREADS" --outdir "$outdir" --sample-name "$sample" \
     --tools dupradar,featurecounts,qualimap,infer_experiment,read_distribution,gene_body_coverage,tin,junction_saturation,idxstats
 
+# Reads on a decoy, such as a virus, are not part of the library.
+chromosomes_only "$reference" "$reference/contigs.tsv" | awk -F'\t' -v OFS='\t' '{ print $1, 0, $2 }' > "$WORK/chromosomes.bed"
 # Each read once, at its best place. Ribosomal genes have many copies, so reads with several places count too.
 count() { samtools view -c -F 0x904 -@ "$THREADS" -T "$reference/ref.fa" "$@"; }
 {
-    printf 'mapped\t%s\n' "$(count "$cram")"
+    printf 'mapped\t%s\n' "$(count -L "$WORK/chromosomes.bed" "$cram")"
     printf 'mitochondrial\t%s\n' "$(count "$cram" "$mito")"
     if [[ -s $rrna ]]; then printf 'ribosomal\t%s\n' "$(count -M -L "$rrna" "$cram")"; fi
 } > "$shares"
