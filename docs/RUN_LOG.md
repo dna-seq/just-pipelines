@@ -2,6 +2,17 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R11, the trio moved to the partition `test`
+
+Commit `735a4f5`. Nothing of ours had started in `requeue`, while `test` was idle and R13 needs the trio. So 7024661 was cancelled before it began, and the same
+command runs in `test` as job 7024760 since 03:31 CET, with the limit of 3 hours. Job 7024761 continues the download if that one is stopped by the limit, and is
+dropped otherwise. The rate in the first minute, over 20 s: 8 MB/s; at that rate the 100.5 GB need about 3.5 hours. The dogs and the cats stay in `requeue`.
+
+## 2026-12-25 — R9, `nanopore`, the stages `signal` and `inputs`: no further faults
+
+Commit `735a4f5`, job 7024707, 3 min 54 s, 9.9 GB of memory at most, 16 cores. `signal` passed. `inputs` failed in 15 checks, five for each of its three samples
+(`finished`, `unproven`, `hifi`), all of them the positions of the tandem repeats, as in `first`. Every other check is right. All three stages run again after the fix.
+
 ## 2026-12-25 — R10 passed: `dna` again
 
 Commit `735a4f5`, job 7024658, 8 min 52 s, 11.4 GB of memory at most, 16 cores. All 176 small variants and no problem, in `first` and in the four samples of `inputs`.
