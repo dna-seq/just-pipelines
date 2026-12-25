@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 15:59 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 16:43 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -10,8 +10,8 @@ Kept by the runner. As of 2026-12-25 15:59 CET, the clock of the scheduler.
 | RM25, comparison with other pipelines | 7030293; 7030301 to 7030305 | the short reads of HG002 from the precisionFDA Truth Challenge V2 are complete; `dna` on them after HG004; the calls of five teams through our script |
 | HG003 and HG004 against the truth set | 7030299, 7030300 | each when its run is done |
 | Simulated test of `contacts` | 7030507 | at `d42a37a`, after the runs above |
-| EM-seq | 7028245 | `methylation` on SRR27696464, the newborn; the reads are complete |
-| UK genomes | 7028242 | `dna` on the first of eleven, after the parents |
+| EM-seq | 7028245 | `methylation` on SRR27696464, the newborn; since 16:38 |
+| UK genomes | 7028242 | `dna` on the first of eleven, since 16:34; two more jobs continue it |
 | `nanopore`, depth limit | 7029355 | chromosome 20 of HG002 again at `202479d`, after the comparisons of the parents |
 | ATAC-seq, all runs | 7028952 | `chromatin` at `00cacee`, with the coverage tracks |
 
