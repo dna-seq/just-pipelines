@@ -13,84 +13,44 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
-from fragments_io import count, read_counts, read_fragments, read_table
+import polars as pl
+from fragments_io import hits, join, overlap, read_counts, read_peaks, scan_fragments
 from peaks import call_peaks
 
-Regions = dict[str, tuple[np.ndarray, np.ndarray]]
+Row = dict[str, str]
 
 
-def read_peaks(path: Path) -> pd.DataFrame:
-    return read_table(
-        path, {0: "contig", 1: "start", 2: "end"}, {"contig": "str", "start": "int64", "end": "int64"}
+def own_peaks(row: Row) -> pl.DataFrame:
+    return read_peaks(Path(f"results/peaks/{row['sample']}.{row['peaks']}Peak"))
+
+
+def supported(pooled: pl.DataFrame, own: list[pl.DataFrame]) -> pl.DataFrame:
+    """The pooled peaks that more than half of the tables in `own` support."""
+    votes = pl.concat([table.with_columns(voter=pl.lit(number)) for number, table in enumerate(own)])
+    shared = pl.min_horizontal("end", "end_right") - pl.max_horizontal("start", "start_right")
+    shorter = pl.min_horizontal(pl.col("end") - pl.col("start"), pl.col("end_right") - pl.col("start_right"))
+    enough = (
+        overlap(pooled, votes)
+        .filter(2 * shared >= shorter)
+        .group_by("name")
+        .agg(pl.col("voter_right").n_unique())
+        .filter(2 * pl.col("voter_right") > len(own))
+        .collect()
     )
+    return pooled.filter(pl.col("name").is_in(enough["name"].implode()))
 
 
-def join(tables: list[pd.DataFrame]) -> pd.DataFrame:
-    """Union of regions: whatever overlaps becomes one."""
-    table = pd.concat(tables).sort_values(["contig", "start", "end"], ignore_index=True)
-    if table.empty:
-        return table
-    reach = table.groupby("contig")["end"].cummax()
-    new = (table["contig"] != table["contig"].shift()) | (table["start"] >= reach.shift())
-    joined = table.groupby(new.cumsum()).agg({"contig": "first", "start": "min", "end": "max"})
-    return joined.reset_index(drop=True)
-
-
-def by_contig(table: pd.DataFrame) -> Regions:
-    return {str(c): (t["start"].to_numpy(), t["end"].to_numpy()) for c, t in table.groupby("contig")}
-
-
-def supported(pooled: pd.DataFrame, own: pd.DataFrame) -> np.ndarray:
-    """Which of the pooled peaks share half of their length, or half of the other's, with a peak of `own`."""
-    regions = by_contig(own)
-    result = np.zeros(len(pooled), bool)
-    for index, (contig, start, end) in enumerate(pooled.itertuples(index=False)):
-        if contig not in regions:
-            continue
-        starts, ends = regions[contig]
-        near = slice(np.searchsorted(ends, start, "right"), np.searchsorted(starts, end, "left"))
-        shared = np.minimum(ends[near], end) - np.maximum(starts[near], start)
-        result[index] = bool(np.any(2 * shared >= np.minimum(ends[near] - starts[near], end - start)))
-    return result
-
-
-def replicate_peaks(rows: list[dict[str, str]], args: argparse.Namespace, target: Path) -> pd.DataFrame:
+def replicate_peaks(rows: list[Row], args: argparse.Namespace, target: Path) -> pl.DataFrame:
     names = [row["sample"] for row in rows]
     controls = sorted({row["control"] for row in rows} - {"-"})
     shape = rows[0]["peaks"]
     prefix = call_peaks(names, controls, rows[0]["assay"], shape, args.max_qvalue, args.threads, args.work)
-    file = Path(f"{prefix}_peaks.{shape}Peak")
-    pooled = read_peaks(file)
-    votes = sum(supported(pooled, read_peaks(own_peaks(row))).astype(int) for row in rows)
-    kept = 2 * votes > len(rows)
-    lines = file.read_text().replace("macs3_peak_", f"{target.name}_").splitlines(keepends=True)
-    Path(f"{target}.{shape}Peak").write_text("".join(np.array(lines, dtype=object)[kept]))
-    print(f"{target.name}: {kept.sum()} of {len(pooled)} peaks are supported by most of {', '.join(names)}")
-    return pooled[kept]
-
-
-def own_peaks(row: dict[str, str]) -> Path:
-    return Path(f"results/peaks/{row['sample']}.{row['peaks']}Peak")
-
-
-def count_sample(row: dict[str, str], peaks: dict[str, pd.DataFrame]) -> dict[str, tuple[np.ndarray, int]]:
-    """Fragments of one sample in each region, and in any region, of several lists of regions."""
-    name = row["sample"]
-    fragments = read_fragments(Path(f"fragments/{name}.bed.gz"))
-    length = json.loads(Path(f"qc/{name}.signal.json").read_text())["strands"]["fragment_length"]
-    result = {}
-    for key, table in peaks.items():
-        numbers, inside = np.zeros(len(table), np.int64), 0
-        for contig, regions in table.groupby("contig"):
-            if contig in fragments:
-                here = regions["start"].to_numpy(), regions["end"].to_numpy()
-                each, any_of_them = count(fragments[str(contig)], *here, length, row["assay"] == "atac")
-                numbers[regions.index] = each
-                inside += any_of_them
-        result[key] = numbers, inside
-    return result
+    pooled = read_peaks(Path(f"{prefix}_peaks.{shape}Peak"))
+    kept = supported(pooled, [own_peaks(row) for row in rows])
+    named = kept.with_columns(pl.col("name").str.replace("macs3_peak", target.name, literal=True))
+    named.write_csv(f"{target}.{shape}Peak", separator="\t", include_header=False, quote_style="never")
+    print(f"{target.name}: {len(kept)} of {len(pooled)} peaks are supported by most of {', '.join(names)}")
+    return kept
 
 
 def main() -> None:
@@ -104,7 +64,7 @@ def main() -> None:
 
     with args.samples.open() as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
-    sets: dict[str, dict[str, list[dict[str, str]]]] = defaultdict(lambda: defaultdict(list))
+    sets: dict[str, dict[str, list[Row]]] = defaultdict(lambda: defaultdict(list))
     for row in rows:
         if row["assay"] != "control":
             name = ".".join(part for part in (row["assay"], row["target"], row["peaks"]) if part != "-")
@@ -118,31 +78,41 @@ def main() -> None:
         found = [
             replicate_peaks(members, args, Path(f"results/consensus/{name}.{group}"))
             if len(members) > 1
-            else read_peaks(own_peaks(members[0]))
+            else own_peaks(members[0])
             for group, members in groups.items()
         ]
-        table = join(found)
-        table.insert(3, "name", [f"{name}_{number}" for number in range(1, len(table) + 1)])
-        table.to_csv(f"results/consensus/{name}.bed", sep="\t", header=False, index=False)
+        number = pl.int_range(1, pl.len() + 1)
+        table = common = join(found).with_columns(name=pl.format("{}_{}", pl.lit(name), number))
+        common.write_csv(f"results/consensus/{name}.bed", separator="\t", include_header=False)
         for row in (row for members in groups.values() for row in members):
-            own = join([read_peaks(own_peaks(row))])
-            numbers = count_sample(row, {"own": own, "common": table})
-            table[row["sample"]] = numbers["common"][0]
-            total = read_counts(Path(f"qc/{row['sample']}.reads.tsv"))["fragments"]
+            sample = row["sample"]
+            own = own_peaks(row)
+            own_joined = join([own])
+            fragments = scan_fragments(Path(f"fragments/{sample}.bed.gz")).collect().lazy()
+            length = json.loads(Path(f"qc/{sample}.signal.json").read_text())["strands"]["fragment_length"]
+            in_own, in_common = (
+                hits(fragments, regions, length, row["assay"] == "atac").collect(engine="streaming")
+                for regions in (own_joined, common)
+            )
+            counts = in_common.group_by(name="name_right").agg(pl.len().alias(sample))
+            table = table.join(counts, on="name", how="left", maintain_order="left").with_columns(
+                pl.col(sample).fill_null(0)
+            )
+            total = read_counts(Path(f"qc/{sample}.reads.tsv"))["fragments"]
             summary.append(
                 {
-                    "sample": row["sample"],
+                    "sample": sample,
                     "set": name,
                     "group": row["group"],
-                    "peaks": len(read_peaks(own_peaks(row))),
-                    "bases_in_peaks": int((own["end"] - own["start"]).sum()),
-                    "frip": round(numbers["own"][1] / total, 4),
-                    "common_peaks": len(table),
-                    "frip_common": round(numbers["common"][1] / total, 4),
+                    "peaks": len(own),
+                    "bases_in_peaks": (own_joined["end"] - own_joined["start"]).sum(),
+                    "frip": round(in_own["fragment"].n_unique() / total, 4),
+                    "common_peaks": len(common),
+                    "frip_common": round(in_common["fragment"].n_unique() / total, 4),
                 }
             )
-        table.to_csv(f"results/counts/{name}.tsv", sep="\t", index=False)
-    pd.DataFrame(summary).to_csv(args.summary, sep="\t", index=False)
+        table.write_csv(f"results/counts/{name}.tsv", separator="\t")
+    pl.DataFrame(summary).write_csv(args.summary, separator="\t")
 
 
 if __name__ == "__main__":

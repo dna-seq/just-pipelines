@@ -2,103 +2,137 @@ import gzip
 import random
 from pathlib import Path
 
-import consensus
-import numpy as np
-import pandas as pd
+import polars as pl
+import polars_bio as pb
 import pytest
+
+import consensus
+import fragments_io
 import signal_quality
-from fragments_io import Fragments, count, cuts, read_fragments
+
+FRAGMENT = ["contig", "start", "end", "copies", "strand"]
 
 
-def pairs(rows: list[tuple[int, int]]) -> Fragments:
-    start, end = (np.array(column) for column in zip(*rows, strict=True))
-    return Fragments(start, end, np.ones(len(rows), int), np.zeros(len(rows), int))
+def fragments(rows: list[tuple[int, int, str]]) -> pl.LazyFrame:
+    return pl.LazyFrame([("1", s, e, 1, strand) for s, e, strand in rows], schema=FRAGMENT, orient="row")
 
 
-def test_fragments_are_read_per_contig(tmp_path: Path) -> None:
+def regions(rows: list[tuple[str, int, int]]) -> pl.DataFrame:
+    schema = {"contig": pl.String, "start": pl.Int64, "end": pl.Int64}
+    table = pl.DataFrame(rows, schema=schema, orient="row")
+    return table.with_columns(name=pl.format("r{}", pl.int_range(pl.len())))
+
+
+def counted(found: pl.LazyFrame) -> dict[str, int]:
+    return dict(found.group_by("name_right").len().collect().iter_rows())
+
+
+def test_fragments_are_read(tmp_path: Path) -> None:
     file = tmp_path / "a.bed.gz"
     file.write_bytes(gzip.compress(b"1\t5\t9\t.\t2\t.\n1\t7\t12\t.\t1\t+\nX\t0\t4\t.\t1\t-\n"))
-    found = read_fragments(file)
-    assert found["1"].start.tolist() == [5, 7]
-    assert found["1"].copies.tolist() == [2, 1]
-    assert (found["1"].strand.tolist(), found["X"].strand.tolist()) == ([0, 1], [-1])
-    assert sorted(cuts(found["1"]).tolist()) == [5, 7, 8]  # both ends of the pair, the first base of the read
+    found = fragments_io.scan_fragments(file)
+    assert found.collect().rows() == [("1", 5, 9, 2, "."), ("1", 7, 12, 1, "+"), ("X", 0, 4, 1, "-")]
+    # Both ends of the pair, the first base of each read.
+    assert sorted(fragments_io.cuts(found).collect().rows()) == [("1", 5), ("1", 7), ("1", 8), ("X", 3)]
     file.write_bytes(gzip.compress(b""))
-    assert read_fragments(file) == {}
+    assert fragments_io.scan_fragments(file).collect().is_empty()
+
+
+def test_regions_that_only_touch_do_not_overlap() -> None:
+    table = regions([("1", 100, 200)])
+    assert fragments_io.overlap(table, regions([("1", 200, 300), ("1", 0, 100)])).collect().is_empty()
+    assert len(fragments_io.overlap(table, regions([("1", 199, 300), ("1", 0, 101)])).collect()) == 2
+
+
+def test_tables_must_say_how_they_count() -> None:
+    table = regions([("1", 100, 200)])
+    with pytest.raises(pb.MissingCoordinateSystemError):
+        pb.overlap(table, table, cols1=fragments_io.REGION, cols2=fragments_io.REGION)
 
 
 @pytest.mark.parametrize("by_cut", [False, True])
 def test_counting_agrees_with_a_simple_loop(by_cut: bool) -> None:
     rng = random.Random(1)
-    rows = sorted((s, s + rng.randrange(1, 60)) for s in (rng.randrange(1000) for _ in range(300)))
-    regions = [(100, 130), (130, 131), (400, 500), (505, 520), (990, 2000)]
+    rows = sorted({(s, s + rng.randrange(1, 60)) for s in (rng.randrange(1000) for _ in range(300))})
+    wanted = [(100, 130), (130, 131), (400, 500), (505, 520), (990, 2000)]
 
     def hit(fragment: tuple[int, int], region: tuple[int, int]) -> bool:
         if by_cut:
             return any(region[0] <= cut < region[1] for cut in (fragment[0], fragment[1] - 1))
         return fragment[0] < region[1] and fragment[1] > region[0]
 
-    starts, ends = (np.array(column) for column in zip(*regions, strict=True))
-    numbers, inside = count(pairs(rows), starts, ends, 0, by_cut)
-    assert numbers.tolist() == [sum(hit(f, r) for f in rows) for r in regions]
-    assert inside == sum(any(hit(f, r) for r in regions) for f in rows)
+    found = fragments_io.hits(
+        fragments([(*f, ".") for f in rows]), regions([("1", *r) for r in wanted]), 0, by_cut
+    )
+    expected = {f"r{i}": sum(hit(f, r) for f in rows) for i, r in enumerate(wanted)}
+    assert counted(found) == {name: number for name, number in expected.items() if number}
+    assert found.collect()["fragment"].n_unique() == sum(any(hit(f, r) for r in wanted) for f in rows)
 
 
 def test_single_reads_are_made_as_long_as_the_fragments() -> None:
-    reads = Fragments(np.array([100, 100]), np.array([150, 150]), np.ones(2, int), np.array([1, -1]))
-    ahead, behind = (np.array([190]), np.array([200])), (np.array([20]), np.array([51]))
-    assert count(reads, *ahead, 200, False)[0].tolist() == [1]
-    assert count(reads, *behind, 100, False)[0].tolist() == [1]
+    reads = fragments([(100, 150, "+"), (100, 150, "-")])
+    ahead, behind = regions([("1", 190, 200)]), regions([("1", 20, 51)])
+    assert fragments_io.hits(reads, ahead, 200, False).collect()["strand"].to_list() == ["+"]
+    assert fragments_io.hits(reads, behind, 100, False).collect()["strand"].to_list() == ["-"]
+    # For cuts only the first base of a read counts, however long its fragment is.
+    assert counted(fragments_io.hits(reads, regions([("1", 149, 400)]), 200, True)) == {"r0": 1}
 
 
 def test_complexity_of_a_library() -> None:
-    assert signal_quality.complexity(np.array([1, 1, 1, 2, 5])) == {"nrf": 0.5, "pbc1": 0.6, "pbc2": 3}
-    assert signal_quality.complexity(np.array([], int))["nrf"] is None
+    found = signal_quality.complexity(pl.Series([1, 1, 1, 2, 5]))
+    assert found == {"nrf": 0.5, "pbc1": 0.6, "pbc2": 3}
+    assert signal_quality.complexity(pl.Series([], dtype=pl.Int64))["nrf"] is None
 
 
 def test_distance_between_strands_is_the_fragment_length() -> None:
-    rng = np.random.default_rng(1)
-    sites = np.repeat(rng.integers(1_000, 990_000, 100), 100)
-    start = sites - rng.integers(0, 180, len(sites))
-    left = rng.random(len(sites)) < 0.5
-    reads = Fragments(
-        np.where(left, start, start + 130),
-        np.where(left, start + 50, start + 180),
-        np.ones(len(sites), int),
-        np.where(left, 1, -1),
-    )
-    found = signal_quality.strand_correlation({"1": reads}, 1_000_000, 50)
+    rng = random.Random(1)
+    rows = []
+    for site in (rng.randrange(1_000, 990_000) for _ in range(100)):
+        for start in (site - rng.randrange(180) for _ in range(100)):
+            rows.append((start, start + 50, "+") if rng.random() < 0.5 else (start + 130, start + 180, "-"))
+    found = signal_quality.strand_correlation(fragments(rows).collect(), 1_000_000, 50)
     assert abs(found["fragment_length"] - 180) <= 10
+    assert signal_quality.strand_correlation(fragments(rows[:1]).collect(), 1000, 50)["nsc"] is None
 
 
 def test_signal_at_gene_starts(tmp_path: Path) -> None:
     gtf = tmp_path / "g.gtf"
     gtf.write_text(
+        "#!genome-build x\n"
         '1\tx\tgene\t5001\t9000\t.\t+\t.\tgene_id "a"; gene_biotype "protein_coding";\n'
+        '1\tx\texon\t5001\t5100\t.\t+\t.\tgene_id "a"; gene_biotype "protein_coding";\n'
         '1\tx\tgene\t12001\t20001\t.\t-\t.\tgene_id "b"; gene_type "protein_coding";\n'
         '1\tx\tgene\t70001\t80001\t.\t-\t.\tgene_id "c"; gene_biotype "lncRNA";\n'
     )
     starts = signal_quality.gene_starts(gtf)
-    assert starts["1"].tolist() == [[5000, 1], [20000, -1]]
-    even = np.arange(0, 30_000, 10)
-    extra = np.concatenate([np.arange(s, s + 100) for s in (5_000, 19_901)])  # downstream of both
-    found = signal_quality.tss_enrichment({"1": np.concatenate([even, extra])}, starts)
+    assert sorted(starts.rows()) == [("1", 5000, 1), ("1", 20000, -1)]
+    downstream = [*range(5_000, 5_100), *range(19_901, 20_001)]
+    points = pl.LazyFrame({"contig": "1", "at": [*range(0, 30_000, 10), *downstream]})
+    found = signal_quality.tss_enrichment(points, starts)
     assert found["score"] == pytest.approx(11, rel=0.05)
+    assert found["profile"][50] == pytest.approx(found["score"])
     assert found["profile"][-1000] == pytest.approx(1)
-    assert signal_quality.tss_enrichment({}, starts)["score"] is None
+
+
+def test_without_genes_there_is_no_score(tmp_path: Path) -> None:
+    gtf = tmp_path / "g.gtf"
+    gtf.touch()
+    points = pl.LazyFrame({"contig": ["1"], "at": [5]})
+    assert signal_quality.tss_enrichment(points, signal_quality.gene_starts(gtf))["score"] is None
 
 
 def test_replicates_must_support_a_peak() -> None:
-    columns = ["contig", "start", "end"]
-    pooled = pd.DataFrame([("1", 100, 200), ("1", 500, 600), ("2", 100, 200), ("3", 0, 9)], columns=columns)
-    own = pd.DataFrame([("1", 160, 400), ("1", 540, 560), ("2", 140, 900)], columns=columns)
-    assert consensus.supported(pooled, own).tolist() == [False, True, True, False]
+    pooled = regions([("1", 100, 200), ("1", 500, 600), ("2", 100, 200), ("3", 0, 9)])
+    one = regions([("1", 160, 400), ("1", 540, 560), ("2", 140, 900)])
+    two = regions([("1", 100, 200), ("2", 100, 200), ("2", 120, 140)])
+    assert consensus.supported(pooled, [one])["name"].to_list() == ["r1", "r2"]
+    assert consensus.supported(pooled, [one, two])["name"].to_list() == ["r2"]
+    assert consensus.supported(pooled, [one, one, two])["name"].to_list() == ["r1", "r2"]
+    assert consensus.supported(pooled, [one.clear(), one.clear()]).is_empty()
 
 
 def test_overlapping_peaks_are_joined() -> None:
-    columns = ["contig", "start", "end"]
-    one = pd.DataFrame([("1", 100, 500), ("1", 500, 600), ("2", 0, 9)], columns=columns)
-    two = pd.DataFrame([("1", 120, 130), ("1", 450, 480), ("2", 5, 20)], columns=columns)
-    rows = consensus.join([one, two]).itertuples(index=False, name=None)
-    assert list(rows) == [("1", 100, 500), ("1", 500, 600), ("2", 0, 20)]
-    assert consensus.join([one.iloc[:0], two.iloc[:0]]).empty
+    one = regions([("1", 100, 500), ("1", 500, 600), ("2", 0, 9)])
+    two = regions([("1", 120, 130), ("1", 450, 480), ("2", 5, 20)])
+    assert fragments_io.join([one, two]).rows() == [("1", 100, 500), ("1", 500, 600), ("2", 0, 20)]
+    assert fragments_io.join([one.clear(), two.clear()]).is_empty()

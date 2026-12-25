@@ -1,42 +1,35 @@
-"""Read the fragment files of scripts/fragments.sh, and count them in regions (needs numpy and pandas)."""
+"""Read fragments and peaks with polars, and find what overlaps with polars-bio."""
 
 from pathlib import Path
-from typing import NamedTuple
 
-import numpy as np
-import pandas as pd
+import polars as pl
+import polars_bio as pb
 
+REGION = ["contig", "start", "end"]
+FRAGMENT = [*REGION, "name", "copies", "strand"]
+PEAK = [*REGION, "name", "score", "strand", "signal", "p", "q", "summit"]  # broadPeak has no summit
+NUMBERS = {"start": pl.Int64, "end": pl.Int64, "copies": pl.Int64}
 
-class Fragments(NamedTuple):
-    """Fragments of one contig, sorted by start. `strand` is 0 for pairs, 1 and -1 for single reads."""
-
-    start: np.ndarray
-    end: np.ndarray
-    copies: np.ndarray
-    strand: np.ndarray
-
-
-def read_table(path: Path, columns: dict[int, str], types: dict[str, str]) -> pd.DataFrame:
-    try:
-        return pd.read_csv(
-            path, sep="\t", header=None, usecols=list(columns), names=list(columns.values()), dtype=types
-        )
-    except pd.errors.EmptyDataError:
-        return pd.DataFrame({name: pd.Series(dtype=types.get(name, "object")) for name in columns.values()})
+pb.set_progress_bar(False)
+pb.set_option("datafusion.execution.target_partitions", str(pl.thread_pool_size()))
+# polars-bio counts from 1 unless told otherwise. Tables that do not say how they count are refused.
+pb.set_option(pb.POLARS_BIO_COORDINATE_SYSTEM_CHECK, True)
 
 
-def read_fragments(path: Path) -> dict[str, Fragments]:
-    columns = {0: "contig", 1: "start", 2: "end", 4: "copies", 5: "strand"}
-    types = {"contig": "category", "start": "int32", "end": "int32", "copies": "int32", "strand": "category"}
-    table = read_table(path, columns, types)
-    signs = table["strand"].astype(str).map({"+": 1, "-": -1, ".": 0}).to_numpy(np.int8)
-    codes = table["contig"].cat.codes.to_numpy() if len(table) else np.empty(0, np.int8)
-    result = {}
-    for code, contig in enumerate(table["contig"].cat.categories if len(table) else ()):
-        here = codes == code
-        parts = [table[name].to_numpy()[here] for name in ("start", "end", "copies")]
-        result[str(contig)] = Fragments(*parts, signs[here])
-    return result
+def scan(path: Path, columns: list[str]) -> pl.LazyFrame:
+    schema = {name: NUMBERS.get(name, pl.String) for name in columns}
+    return pl.scan_csv(
+        path, separator="\t", has_header=False, schema=schema, quote_char=None, raise_if_empty=False
+    )
+
+
+def scan_fragments(path: Path) -> pl.LazyFrame:
+    """Fragments of one sample as scripts/fragments.sh writes them: contig, start, end, copies, strand."""
+    return scan(path, FRAGMENT).drop("name")
+
+
+def read_peaks(path: Path) -> pl.DataFrame:
+    return scan(path, PEAK if path.suffix == ".narrowPeak" else PEAK[:-1]).collect()
 
 
 def read_counts(path: Path) -> dict[str, int]:
@@ -44,45 +37,51 @@ def read_counts(path: Path) -> dict[str, int]:
     return {name: int(value) for name, value in (line.split("\t") for line in path.read_text().splitlines())}
 
 
-def cuts(fragments: Fragments) -> np.ndarray:
-    """Positions where the DNA was cut: both ends of a pair, the first base of a single read."""
-    first, last = fragments.start, fragments.end - 1
-    return np.concatenate([first[fragments.strand >= 0], last[fragments.strand <= 0]])
+def bed(table: pl.LazyFrame | pl.DataFrame) -> pl.LazyFrame:
+    """The same table with the note that it counts like BED: from 0, the end is not included."""
+    table = table.lazy()
+    table.config_meta.set(coordinate_system_zero_based=True)
+    return table
 
 
-def extend(fragments: Fragments, length: int) -> tuple[np.ndarray, np.ndarray]:
-    """Start and end of the DNA; single reads are made as long as the average fragment."""
-    start = np.where(fragments.strand < 0, np.maximum(fragments.end - length, 0), fragments.start)
-    end = np.where(fragments.strand > 0, fragments.start + length, fragments.end)
-    return start, end
+def overlap(left: pl.LazyFrame | pl.DataFrame, right: pl.LazyFrame | pl.DataFrame) -> pl.LazyFrame:
+    """Every pair of overlapping regions. The columns of the second table get the ending _right."""
+    return pb.overlap(bed(left), bed(right), cols1=REGION, cols2=REGION, suffixes=("", "_right"))
 
 
-def count(
-    fragments: Fragments, starts: np.ndarray, ends: np.ndarray, length: int, by_cut: bool
-) -> tuple[np.ndarray, int]:
-    """Fragments in each of these sorted regions that do not overlap each other, and in any of them.
+def join(tables: list[pl.DataFrame]) -> pl.DataFrame:
+    """Union of regions: whatever overlaps becomes one. Regions that only touch stay apart."""
+    regions = pl.concat([table.select(REGION) for table in tables])
+    return pb.merge(bed(regions), cols=REGION).select(REGION).sort(REGION).collect()
 
-    by_cut: a fragment counts if at least one of its ends lies in the region, and then once. A long
-    fragment that only spans an open region says nothing about it. Otherwise any overlap counts.
+
+def dna(fragments: pl.LazyFrame, length: int) -> pl.LazyFrame:
+    """The DNA behind the reads: single reads are made as long as the average fragment."""
+    strand = pl.col("strand")
+    return fragments.with_columns(
+        start=pl.when(strand == "-").then((pl.col("end") - length).clip(0)).otherwise("start"),
+        end=pl.when(strand == "+").then(pl.col("start") + length).otherwise("end"),
+    )
+
+
+def cuts(fragments: pl.LazyFrame) -> pl.LazyFrame:
+    """Where the DNA was cut: both ends of a pair, the first base of a single read."""
+    first = fragments.filter(pl.col("strand") != "-").select("contig", at="start")
+    last = fragments.filter(pl.col("strand") != "+").select("contig", at=pl.col("end") - 1)
+    return pl.concat([first, last])
+
+
+def hits(fragments: pl.LazyFrame, regions: pl.DataFrame, length: int, by_cut: bool) -> pl.LazyFrame:
+    """Pairs of a fragment (its number is in the column `fragment`) and a region that it counts for.
+
+    by_cut: at least one end must lie in the region. A long fragment that only spans an open region
+    says nothing about it. Otherwise any overlap counts.
     """
+    pairs = overlap(dna(fragments.with_row_index("fragment"), length), regions)
     if not by_cut:
-        left, right = extend(fragments, length)
-        first, behind = np.searchsorted(ends, left, "right"), np.searchsorted(starts, right, "left")
-        hit = behind > first
-        size = len(starts) + 1
-        change = np.bincount(first[hit], minlength=size) - np.bincount(behind[hit], minlength=size)
-        return np.cumsum(change)[:-1], int(hit.sum())
-    regions = []
-    for position, usable in (
-        (fragments.start, fragments.strand >= 0),
-        (fragments.end - 1, fragments.strand <= 0),
-    ):
-        region = np.searchsorted(ends, position, "right")
-        inside = usable & (region < len(ends))
-        inside[inside] = starts[region[inside]] <= position[inside]
-        regions.append(np.where(inside, region, -1))
-    left_region, right_region = regions
-    right_region = np.where(left_region == right_region, -1, right_region)  # both ends: count it once
-    both = np.concatenate([left_region, right_region])
-    number = np.bincount(both[both >= 0], minlength=len(starts))
-    return number, int(((left_region >= 0) | (right_region >= 0)).sum())
+        return pairs
+    inside = [
+        (pl.col("strand") != other) & at.is_between("start_right", "end_right", closed="left")
+        for other, at in (("-", pl.col("start")), ("+", pl.col("end") - 1))
+    ]
+    return pairs.filter(inside[0] | inside[1])

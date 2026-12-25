@@ -8,137 +8,124 @@ strand correlation   NSC, RSC and the fragment length, from the distance between
 
 import argparse
 import json
-import re
+from itertools import pairwise
 from pathlib import Path
+from statistics import fmean, median
 
-import numpy as np
-from fragments_io import Fragments, cuts, extend, read_counts, read_fragments
+import polars as pl
+from fragments_io import cuts, dna, overlap, read_counts, scan_fragments
 
 FLANK = 2000  # bases on each side of a gene start
 SMOOTH = 100
 LONGEST = 600  # longest distance between the strands that is looked at
-ENOUGH = 15_000_000  # reads used for the strand correlation
+ENOUGH = 15_000_000  # reads used for the strand correlation, and at most one per 20 bases of the genome
 TYPICAL = 200  # fragment length if the data do not show it
 
 
-def complexity(copies: np.ndarray) -> dict[str, float | None]:
+def complexity(copies: pl.Series) -> dict[str, float | None]:
     """NRF: different / all. PBC1: seen once / different. PBC2: seen once / seen twice."""
-    different, once, twice = len(copies), int((copies == 1).sum()), int((copies == 2).sum())
+    different, once, twice = len(copies), (copies == 1).sum(), (copies == 2).sum()
     return {
-        "nrf": different / int(copies.sum()) if different else None,
+        "nrf": different / copies.sum() if different else None,
         "pbc1": once / different if different else None,
         "pbc2": once / twice if twice else None,
     }
 
 
-def fragment_sizes(fragments: dict[str, Fragments]) -> dict:
-    sizes = np.concatenate([f.end - f.start for f in fragments.values()] or [np.empty(0, int)])
-    if not len(sizes):
+def fragment_sizes(sizes: pl.Series) -> dict:
+    if sizes.is_empty():
         return {}
-    histogram = np.bincount(np.minimum(sizes, 1000), minlength=1001)
-    share = histogram / len(sizes)
+    number = dict(sizes.value_counts().iter_rows())
     return {
-        "median": int(np.median(sizes)),
-        "below_100": float(share[:100].sum()),  # between nucleosomes
-        "from_180_to_247": float(share[180:248].sum()),  # around one nucleosome
-        "histogram": histogram[:1000].tolist(),
+        "median": int(sizes.median()),
+        "below_100": (sizes < 100).mean(),  # between nucleosomes
+        "from_180_to_247": sizes.is_between(180, 247).mean(),  # around one nucleosome
+        "histogram": [number.get(size, 0) for size in range(1000)],
     }
 
 
-def gene_starts(gtf: Path) -> dict[str, np.ndarray]:
-    """First base (from 0) and strand of every gene; of protein-coding genes if the file says which they are."""
-    found: dict[bool, dict[str, set[tuple[int, int]]]] = {True: {}, False: {}}
-    with gtf.open() as stream:
-        for line in stream:
-            cells = line.split("\t")
-            if len(cells) < 9 or cells[2] != "gene":
-                continue
-            start = (int(cells[3]) - 1, 1) if cells[6] != "-" else (int(cells[4]) - 1, -1)
-            coding = re.search(r'gene_(?:bio)?type "protein_coding"', cells[8]) is not None
-            for kind in {coding, False}:
-                found[kind].setdefault(cells[0], set()).add(start)
-    chosen = found[True] or found[False]
-    return {contig: np.array(sorted(starts)) for contig, starts in chosen.items()}
+def gene_starts(gtf: Path) -> pl.DataFrame:
+    """First base (from 0) and direction of every gene; of protein-coding genes if the file says which they are."""
+    columns = ["contig", "source", "feature", "start", "end", "score", "strand", "frame", "attributes"]
+    options = {"separator": "\t", "has_header": False, "comment_prefix": "#", "quote_char": None}
+    genes = (
+        pl.scan_csv(gtf, schema=dict.fromkeys(columns, pl.String), raise_if_empty=False, **options)
+        .filter(pl.col("feature") == "gene")
+        .select(
+            "contig",
+            at=pl.when(pl.col("strand") == "-").then("end").otherwise("start").cast(pl.Int64) - 1,
+            direction=pl.when(pl.col("strand") == "-").then(-1).otherwise(1),
+            coding=pl.col("attributes").str.contains('gene_(bio)?type "protein_coding"'),
+        )
+        .collect()
+    )
+    return genes.filter(pl.col("coding") | ~pl.col("coding").any()).drop("coding").unique()
 
 
-def tss_enrichment(points: dict[str, np.ndarray], starts: dict[str, np.ndarray]) -> dict:
+def pairs_per_distance(left: pl.LazyFrame, right: pl.LazyFrame, distance: pl.Expr) -> dict[int, int]:
+    """Number of overlapping pairs for each value of `distance`."""
+    pairs = overlap(left, right).group_by(distance.alias("distance")).len()
+    return dict(pairs.collect(engine="streaming").iter_rows())
+
+
+def tss_enrichment(points: pl.LazyFrame, starts: pl.DataFrame) -> dict:
     """Average signal around gene starts, divided by that of the outermost 100 bases on both sides."""
-    profile = np.zeros(2 * FLANK + 1)
-    for contig, genes in starts.items():
-        if contig not in points:
-            continue
-        here = np.sort(points[contig])
-        first = np.searchsorted(here, genes[:, 0] - FLANK, "left")
-        number = np.searchsorted(here, genes[:, 0] + FLANK, "right") - first
-        which = np.repeat(np.arange(len(genes)), number)
-        index = np.arange(number.sum()) - np.repeat(np.cumsum(number) - number, number) + first[which]
-        distance = (here[index] - genes[which, 0]) * genes[which, 1]
-        profile += np.bincount(distance + FLANK, minlength=len(profile))
-    background = (profile[:100].sum() + profile[-100:].sum()) / 200
+    around = starts.with_columns(start=(pl.col("at") - FLANK).clip(0), end=pl.col("at") + FLANK + 1)
+    found = pairs_per_distance(
+        points.with_columns(start="at", end=pl.col("at") + 1),
+        around,
+        (pl.col("at") - pl.col("at_right")) * pl.col("direction_right"),
+    )
+    profile = [found.get(distance, 0) for distance in range(-FLANK, FLANK + 1)]
+    background = (sum(profile[:100]) + sum(profile[-100:])) / 200
     if not background:
         return {"score": None, "profile": {}}
-    smooth = np.convolve(profile / background, np.ones(SMOOTH) / SMOOTH, "valid")
-    middle = np.arange(len(smooth)) - FLANK + SMOOTH // 2
+    smooth = {  # by the middle of the window
+        first - FLANK + SMOOTH // 2: sum(profile[first : first + SMOOTH]) / SMOOTH / background
+        for first in range(len(profile) - SMOOTH + 1)
+    }
     return {
-        "score": float(smooth.max()),
-        "profile": {
-            int(d): round(float(value), 3) for d, value in zip(middle, smooth, strict=True) if d % 20 == 0
-        },
+        "score": max(smooth.values()),
+        "profile": {distance: round(value, 3) for distance, value in smooth.items() if distance % 20 == 0},
     }
 
 
-def strand_distances(plus: np.ndarray, minus: np.ndarray) -> np.ndarray:
-    """For each distance up to LONGEST: number of pairs of a plus and a minus position that far apart."""
-    result = np.zeros(LONGEST + 1, np.int64)
-    index = np.searchsorted(minus, plus)
-    while len(plus):
-        inside = index < len(minus)
-        plus, index = plus[inside], index[inside]
-        distance = minus[index] - plus
-        near = distance <= LONGEST
-        plus, index = plus[near], index[near] + 1
-        result += np.bincount(distance[near], minlength=LONGEST + 1)
-    return result
-
-
-def strand_correlation(fragments: dict[str, Fragments], genome_size: int, read_length: int) -> dict:
+def strand_correlation(fragments: pl.DataFrame, genome_size: int, read_length: int) -> dict:
     """Pearson correlation of the first bases on both strands, for every distance between them.
 
     Of a pair only one end is used, alternately the left and the right one, as if it were a single
     read. Otherwise the two ends of each pair would only show their own distance.
     """
-    total = sum(len(f.start) for f in fragments.values())
-    step = max(1, total // ENOUGH)
-    pairs, positions = np.zeros(LONGEST + 1, np.int64), [0, 0]
-    for f in fragments.values():
-        turn = np.where(f.strand == 0, np.where(np.arange(len(f.start)) % 2, 1, -1), f.strand)
-        used = np.arange(len(f.start)) // 2 % step == 0
-        plus = np.unique(f.start[used & (turn > 0)])
-        minus = np.unique(f.end[used & (turn < 0)] - 1)
-        pairs += strand_distances(plus, minus)
-        positions[0] += len(plus)
-        positions[1] += len(minus)
-    share = [n / genome_size for n in positions]
+    step = max(1, len(fragments) // min(ENOUGH, max(1, genome_size // 20)))
+    number = pl.int_range(pl.len()).over("contig")
+    left = pl.when(pl.col("strand") == ".").then(number % 2 == 1).otherwise(pl.col("strand") == "+")
+    used = fragments.lazy().with_columns(left=left).filter(number // 2 % step == 0)
+    plus = used.filter("left").select("contig", at="start").unique().collect()
+    minus = used.filter(~pl.col("left")).select("contig", at=pl.col("end") - 1).unique().collect()
+    share = [len(positions) / genome_size for positions in (plus, minus)]
     if not all(share):
         return {"fragment_length": TYPICAL, "nsc": None, "rsc": None, "profile": {}}
-    spread = np.sqrt(share[0] * (1 - share[0]) * share[1] * (1 - share[1]))
-    correlation = (pairs / genome_size - share[0] * share[1]) / spread
-    correlation = np.convolve(np.pad(correlation, 5, "edge"), np.ones(11) / 11, "valid")
+    found = pairs_per_distance(
+        plus.lazy().with_columns(start="at", end=pl.col("at") + LONGEST + 1),
+        minus.lazy().with_columns(start="at", end=pl.col("at") + 1),
+        pl.col("at_right") - pl.col("at"),
+    )
+    spread = (share[0] * (1 - share[0]) * share[1] * (1 - share[1])) ** 0.5
+    raw = [(found.get(d, 0) / genome_size - share[0] * share[1]) / spread for d in range(LONGEST + 1)]
+    correlation = [fmean(raw[min(max(d + i, 0), LONGEST)] for i in range(-5, 6)) for d in range(LONGEST + 1)]
     # Repeats make a second, false peak at the read length.
-    allowed = np.arange(LONGEST + 1) >= 50
-    allowed[max(0, read_length - 10) : read_length + 11] = False
-    best = int(np.flatnonzero(allowed)[np.argmax(correlation[allowed])])
-    typical, noise = np.median(correlation[allowed]), np.abs(np.diff(correlation[allowed])).max()
-    if correlation[best] - typical < 3 * noise:  # no clear peak, as in most controls
+    allowed = [d for d in range(50, LONGEST + 1) if abs(d - read_length) > 10]
+    best = max(allowed, key=correlation.__getitem__)
+    values = [correlation[d] for d in allowed]
+    noise = max(abs(b - a) for a, b in pairwise(values))
+    if correlation[best] - median(values) < 3 * noise:  # no clear peak, as in most controls
         best = TYPICAL - 1
-    lowest = float(correlation.min())
-    at_read_length = float(correlation[min(read_length, LONGEST)])
-    top = float(correlation[best])
+    top, lowest, at_read_length = correlation[best], min(correlation), correlation[min(read_length, LONGEST)]
     return {
         "fragment_length": best + 1,
         "nsc": top / lowest if lowest > 0 else None,
         "rsc": (top - lowest) / (at_read_length - lowest) if at_read_length > lowest else None,
-        "profile": {d: round(float(correlation[d]), 6) for d in range(0, LONGEST + 1, 5)},
+        "profile": {d: round(correlation[d], 6) for d in range(0, LONGEST + 1, 5)},
     }
 
 
@@ -153,20 +140,19 @@ def main() -> None:
     args = parser.parse_args()
 
     counts = read_counts(args.counts)
-    fragments = read_fragments(args.fragments)
-    result: dict = {"sample": args.sample, "assay": args.assay} | counts
-    result |= complexity(np.concatenate([f.copies for f in fragments.values()] or [np.empty(0, int)]))
+    fragments = scan_fragments(args.fragments).collect()
+    result: dict = {"sample": args.sample, "assay": args.assay} | counts | complexity(fragments["copies"])
     strands = strand_correlation(fragments, counts["effective_genome_size"], counts["read_length"])
     if counts["paired"]:
-        result["sizes"] = fragment_sizes(fragments)
+        result["sizes"] = fragment_sizes(fragments["end"] - fragments["start"])
         strands["fragment_length"] = result["sizes"].get("median", TYPICAL)
     result["strands"] = strands
 
     if args.assay == "atac":
-        points = {contig: cuts(f) for contig, f in fragments.items()}
+        points = cuts(fragments.lazy())
     else:
-        ends = {contig: extend(f, strands["fragment_length"]) for contig, f in fragments.items()}
-        points = {contig: (start + end) // 2 for contig, (start, end) in ends.items()}
+        middle = (pl.col("start") + pl.col("end")) // 2
+        points = dna(fragments.lazy(), strands["fragment_length"]).select("contig", at=middle)
     result["tss"] = tss_enrichment(points, gene_starts(args.genes))
     args.output.write_text(json.dumps(result) + "\n")
     shown = {key: value for key, value in result.items() if not isinstance(value, dict)}
