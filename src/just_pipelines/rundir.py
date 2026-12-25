@@ -7,6 +7,7 @@ oxo-flow only includes rule files from the folder of the main file, so everythin
 import json
 import shutil
 import tomllib
+from collections.abc import Iterable
 from pathlib import Path
 
 from just_pipelines.changes import (
@@ -15,6 +16,7 @@ from just_pipelines.changes import (
     OldResults,
     Tell,
     check_not_running,
+    declared_outputs,
     leftovers,
     settle_old_results,
 )
@@ -121,6 +123,50 @@ def _copy_code(run_dir: Path, files: list[Path], script_folders: list[Path], gen
     shutil.copy2(genome_file, run_dir / "genome.toml")
 
 
+def _recipe(index: str) -> Path:
+    return MODULES_DIR / "reference" / f"{index}.oxoflow"
+
+
+def outdated_indexes(reference_dir: Path, indexes: Iterable[str]) -> dict[str, str]:
+    """Finished indexes that were built by another recipe than the present one, and why. They can still be used."""
+    outdated = {}
+    for index in sorted(indexes):
+        mark = reference_dir / "index" / f"{index}.done"
+        if not mark.is_file():
+            continue
+        built, now = mark.read_text().strip(), str(default_settings([_recipe(index)])[f"{index}_recipe"])
+        if built != now:
+            outdated[index] = f"recipe {built}, now {now}" if built else "built before recipes had numbers"
+    return outdated
+
+
+def outdated_warning(reference_dir: Path, genome: Genome, pipelines: list[Pipeline]) -> str | None:
+    """One line on indexes of these pipelines that a corrected recipe would build in another way."""
+    outdated = outdated_indexes(
+        reference_dir, {index for pipeline in pipelines for index in pipeline.indexes}
+    )
+    if not outdated:
+        return None
+    options = " ".join(f"--rebuild {index}" for index in outdated)
+    return (
+        f"WARNING: {reference_dir} has indexes that may be outdated: "
+        f"{', '.join(f'{index} ({why})' for index, why in outdated.items())}. They are used as they are. To build them "
+        f"again: just-pipelines reference {genome.name} {' '.join(p.name for p in pipelines)} {options}"
+    )
+
+
+def rebuild_files(reference_dir: Path, pipelines: list[Pipeline], names: list[str]) -> list[Path]:
+    """The files to delete so that these indexes are built again: their marks and declared outputs."""
+    known = {index for pipeline in pipelines for index in pipeline.indexes}
+    if unknown := sorted(set(names) - known):
+        raise ValueError(
+            f"--rebuild: {', '.join(unknown)} is no index of these pipelines. Known: {', '.join(sorted(known))}"
+        )
+    rules = Code.read([_recipe(name) for name in names], []).rules.values()
+    files = {reference_dir / output for rule in rules for output in declared_outputs(rule)}
+    return sorted(file for file in files if file.is_file())
+
+
 def init_reference(
     genome: Genome, pipelines: list[Pipeline], run_dir: Path, engine: str = "apptainer"
 ) -> tuple[list[str], list[str]]:
@@ -140,7 +186,7 @@ def init_reference(
     missing = [part for part in ready if part not in there]
     if not missing:
         return missing, there
-    files = [MODULES_DIR / "reference" / f"{part}.oxoflow" for part in missing]
+    files = [_recipe(part) for part in missing]
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "index").mkdir(exist_ok=True)
     resolved = run_dir / "genome.resolved.toml"
@@ -305,6 +351,8 @@ def init_run(
     samples = read_sheet(sheet, pipeline)
     decisions = {name: decide(rows, reference, pipeline, realign) for name, rows in samples.items()}
 
+    if warning := outdated_warning(reference_dir, genome, [pipeline]):
+        tell(warning)
     script_folders = [pipeline.folder / "scripts"]
     code = Code.read(files, [MODULES_DIR / "scripts", *script_folders])
     if (run_dir / "main.oxoflow").is_file():

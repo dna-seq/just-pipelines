@@ -43,6 +43,9 @@ So the index decides whether you can start from nothing, and after that DeepVari
 Build the reference once on a larger computer and copy its whole folder, for example `references/human`. The index does
 not depend on the processor. (*Copying was not tested.*)
 
+A warning that an index "may be outdated" does not stop anything. `just-pipelines reference human dna --rebuild NAME` builds that index again, which
+needs the memory in the table above.
+
 ## Install Apptainer
 
 **Ubuntu, with administrator rights** (*not tested here*, from the [Apptainer guide](https://apptainer.org/docs/admin/latest/installation.html)):

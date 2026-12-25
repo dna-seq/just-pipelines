@@ -14,9 +14,10 @@ from dotenv import load_dotenv
 
 from just_pipelines import ena
 from just_pipelines import ui as web
+from just_pipelines.changes import check_not_running, remove_files
 from just_pipelines.genomes import REPO, known_genomes, load_genome
 from just_pipelines.pipelines import default_settings, known_pipelines, load_pipeline
-from just_pipelines.rundir import ENGINES, init_reference, init_run
+from just_pipelines.rundir import ENGINES, init_reference, init_run, outdated_warning, rebuild_files
 
 app = typer.Typer(
     no_args_is_help=True, add_completion=False, help=__doc__, pretty_exceptions_show_locals=False
@@ -125,18 +126,35 @@ def reference(
     engine: EngineOption = "apptainer",
     jobs: Annotated[int, typer.Option("-j", help="Steps at the same time")] = 2,
     dry_run: Annotated[bool, typer.Option(help="Only show the plan")] = False,
+    rebuild: Annotated[
+        list[str] | None,
+        typer.Option(help="Index to delete and build again, may be repeated. Not while runs are using it"),
+    ] = None,
 ) -> None:
     """Download a genome and build the indexes of some pipelines. More can be added later."""
     _check_engine(engine)
     with explained():
         chosen, _ = load_genome(genome)
         target = directory / chosen.name
-        missing, there = init_reference(chosen, [load_pipeline(name) for name in pipelines], target, engine)
+        wanted = [load_pipeline(name) for name in pipelines]
+        if old := rebuild_files(target, wanted, rebuild or []):
+            typer.echo(
+                f"{'Would delete' if dry_run else 'Deleting'}:" + "".join(f"\n  {file}" for file in old)
+            )
+            if dry_run:
+                typer.echo("and build them again")
+                return
+            check_not_running(target)
+            remove_files(target, old)
+        missing, there = init_reference(chosen, wanted, target, engine)
+        warning = outdated_warning(target, chosen, wanted)
     names = {"base": "sequences and genes"}
     if there:
         typer.echo(f"There already, not built again: {', '.join(names.get(part, part) for part in there)}")
+    if warning:
+        typer.echo(warning)
     if not missing:
-        typer.echo(f"{target} is ready. To build an index again, delete its file in {target / 'index'}")
+        typer.echo(f"{target} is ready. To build an index again, add --rebuild NAME")
         return
     start(target, profile, jobs, dry_run, [])
 

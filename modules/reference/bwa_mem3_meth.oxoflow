@@ -6,6 +6,10 @@
 name = "reference_bwa_mem3_meth"
 version = "0.1.0"
 
+# Raise this number when the files of the index change. References with another number are reported as outdated.
+[config]
+bwa_mem3_meth_recipe = 1
+
 [[rules]]
 name = "bwa_mem3_meth"
 description = "bwa-mem3 index of the converted genome, and the number of CpGs of each sequence"
@@ -20,7 +24,7 @@ shell = """
 mkdir -p meth
 bwa-mem3 index --meth --meth-only --force -t "$THREADS" --max-memory "$MEMORY_GB"G --tmp-dir "$WORK" -p meth/ref {input.fasta}
 python3 scripts/count_cpgs.py {input.fasta} > meth/cpgs.tsv
-touch index/bwa_mem3_meth.done
+echo {config.bwa_mem3_meth_recipe} > index/bwa_mem3_meth.done
 } 2>&1 | tee {log}
 """
 

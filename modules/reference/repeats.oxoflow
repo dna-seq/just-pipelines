@@ -5,6 +5,10 @@
 name = "reference_repeats"
 version = "0.1.0"
 
+# Raise this number when the files of the index change. References with another number are reported as outdated.
+[config]
+repeats_recipe = 1
+
 [[rules]]
 name = "repeats"
 description = "Perfect repeats of units of 2 to 6 bases on the nuclear chromosomes (pytrf)"
@@ -19,7 +23,7 @@ shell = """
 awk -F'\\t' -v OFS='\\t' 'NR == FNR { nuclear[$1]; next } $1 in nuclear { print $1, $2, $3, $4 }' {input.nuclear} index/repeats.all.bed > repeats.bed
 rm index/repeats.all.bed
 wc -l repeats.bed
-touch index/repeats.done
+echo {config.repeats_recipe} > index/repeats.done
 } 2>&1 | tee {log}
 """
 

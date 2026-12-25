@@ -54,6 +54,12 @@ What a rule can use:
 | `{sample}`, `{meta.COLUMN}` | Sample name, and its columns in `samples.tsv`. `{meta.route}` is `fastq`, `realign`, `reuse` or `signal` |
 | `config.sample_names` | All samples, for `expand_inputs` in rules that join samples |
 
+### Indexes
+
+Each file in `modules/reference/` has a number, for example `mito_recipe = 1`, and its last command writes this number into `index/NAME.done`. Raise it when the
+files of the index change: then `reference` and `init` tell users that their index is outdated and how to build it again. A test notices a changed
+recipe and asks for a new number. New sequences or genes are found in another way, by comparing the genome profile.
+
 ## Rules to follow
 
 1. **No conda in any form**: no Bioconda, mamba, pixi or biocontainers. Images are built from release binaries, source,

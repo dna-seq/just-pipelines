@@ -4,6 +4,10 @@
 name = "reference_rustar"
 version = "0.1.0"
 
+# Raise this number when the files of the index change. References with another number are reported as outdated.
+[config]
+rustar_recipe = 1
+
 [[rules]]
 name = "rustar"
 description = "rustar-aligner index of genome and genes"
@@ -13,7 +17,7 @@ output = ["index/rustar.done"]
 log = "logs/rustar.log"
 benchmark = "benchmarks/rustar.json"
 env_group = "rna"
-shell = "bash scripts/rustar_index.sh {input.fasta} {input.contigs} {input.genes} {threads} {config.tmp} index/rustar 2>&1 | tee {log} && touch {output}"
+shell = "bash scripts/rustar_index.sh {input.fasta} {input.contigs} {input.genes} {threads} {config.tmp} index/rustar 2>&1 | tee {log} && echo {config.rustar_recipe} > {output}"
 
 [rules.resources]
 threads = 16

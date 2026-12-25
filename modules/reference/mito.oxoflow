@@ -4,6 +4,10 @@
 name = "reference_mito"
 version = "0.1.0"
 
+# Raise this number when the files of the index change. References with another number are reported as outdated.
+[config]
+mito_recipe = 1
+
 [[rules]]
 name = "mito"
 description = "Plain and rotated copies of the mitochondrial sequence, each with its indexes"
@@ -19,7 +23,7 @@ for copy in plain rotated; do
     samtools dict -o mito/$copy.dict mito/$copy.fa
     bwa-mem3 index mito/$copy.fa
 done
-touch index/mito.done
+echo {config.mito_recipe} > index/mito.done
 } 2>&1 | tee {log}
 """
 

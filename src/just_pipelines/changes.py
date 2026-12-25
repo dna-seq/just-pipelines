@@ -77,7 +77,7 @@ class Code:
         return found
 
 
-def _outputs(rule: dict[str, Any]) -> list[str]:
+def declared_outputs(rule: dict[str, Any]) -> list[str]:
     declared = rule.get("output", [])
     return list(declared.values() if isinstance(declared, dict) else declared)
 
@@ -133,7 +133,9 @@ class Finished:
                 continue
             seen.add(step)
             outputs = self.outputs(step)
-            patterns = [_pattern(output) for output in _outputs(rules.get(rule_of(step, rules)[0], {}))]
+            patterns = [
+                _pattern(output) for output in declared_outputs(rules.get(rule_of(step, rules)[0], {}))
+            ]
             if not outputs or not all(any(fnmatchcase(o, p) for p in patterns) for o in outputs):
                 raise ValueError(
                     f"{self.folder}: cannot tell the files of the step {step}. Use a new run folder"
@@ -261,7 +263,7 @@ def settle_old_results(run_dir: Path, new: Code, samples: set[str], choice: OldR
 
 def leftovers(run_dir: Path, rules: Iterable[dict[str, Any]], samples: set[str]) -> dict[str, list[Path]]:
     """Files of samples that are no longer in the sheet."""
-    per_sample = {output for rule in rules for output in _outputs(rule) if "{sample}" in output}
+    per_sample = {output for rule in rules for output in declared_outputs(rule) if "{sample}" in output}
     gone = sorted({lane.stem for lane in (run_dir / "lanes").glob("*.tsv")} - samples)
     files = {
         name: {file for output in per_sample for file in run_dir.glob(_pattern(output, escape(name)))}

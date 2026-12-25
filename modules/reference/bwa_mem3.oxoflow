@@ -4,6 +4,10 @@
 name = "reference_bwa_mem3"
 version = "0.1.0"
 
+# Raise this number when the files of the index change. References with another number are reported as outdated.
+[config]
+bwa_mem3_recipe = 1
+
 [[rules]]
 name = "bwa_mem3"
 description = "bwa-mem3 index"
@@ -13,7 +17,7 @@ output = ["index/bwa_mem3.done"]
 log = "logs/bwa_mem3.log"
 benchmark = "benchmarks/bwa_mem3.json"
 env_group = "tools"
-shell = "bwa-mem3 index -t {threads} {input} 2>&1 | tee {log} && touch {output}"
+shell = "bwa-mem3 index -t {threads} {input} 2>&1 | tee {log} && echo {config.bwa_mem3_recipe} > {output}"
 
 [rules.resources]
 threads = 16

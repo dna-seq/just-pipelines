@@ -68,6 +68,9 @@ to be downloaded by hand. `just-pipelines list` shows the genomes:
 uv run just-pipelines reference human dna
 ```
 
+Finished indexes are never built again unasked. If a corrected recipe would build one in another way, `reference` and `init` say so in one line and go on with
+the index that is there. `--rebuild NAME`, for example `--rebuild mito`, deletes that index and builds it again; do this only when no run is using it.
+
 Describe your samples in a [table](#sample-sheet), check them, and run:
 
 ```bash
