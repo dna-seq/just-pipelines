@@ -2,6 +2,18 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — simulated tests at main, with single reads and with `ends`: passed
+
+On `test`, the stages `first` and `inputs` of each. The stage `compare` of `dna` was left out: it prints numbers and checks nothing.
+
+| Pipeline | Commit | Job | Cores | Time |
+|---|---|---|---|---|
+| `dna` | `7ac136e` | 7031352 | 8 | 29 min 18 s |
+| `chromatin` | `7ac136e` | 7031353 | 8 | 9 min 5 s |
+| `methylation` | `7ac136e` | 7031354 | 8 | 1 min 56 s |
+| `ends` | `9f7ded3` | 7031522 | 4 | 1 min 33 s |
+| `rna` | `9f7ded3` | 7031523 | 4 | 3 min 37 s |
+
 ## 2026-12-25 — `methylation` on the EM-seq of a newborn: agrees with the authors' levels
 
 Sample GSM8031499, reads SRR27696464, foreskin fibroblasts, passage 8. Commit `7f8cd93`, job 7028245, 1 h 19 min 45 s on 32 cores, 114 GB of memory at most. All 4 steps ran: alignment 65 min,
@@ -29,7 +41,8 @@ No spike-in controls were found, as in the first sample.
 The authors' file gives a level for each strand and no depth. The two strands were averaged without weights, and a strand without reads may stand there as 0; both lower the agreement.
 Without the CpGs where only one strand is 0, the correlation is 0.987. The authors' levels are another pipeline's result, no truth.
 
-`left_out.tsv.gz` lists 615,913 CpGs at variants, and the summary counts 619,278 variant positions. The difference was not looked into.
+`left_out.tsv.gz` lists 615,913 CpGs at variants, and the summary counts 619,278 variant positions. Likely reason, from the lead: the summary counts cytosines, the
+list counts CpGs with both strands together. This was not checked for this sample.
 
 ## 2026-12-25 — all five simulated tests at main: passed
 

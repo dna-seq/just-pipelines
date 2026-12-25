@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 18:12 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 18:23 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -9,8 +9,6 @@ Kept by the runner. As of 2026-12-25 18:12 CET, the clock of the scheduler.
 | Trio | 7028235, 7028237 | `dna` on HG003, continued with 14 cores since 15:37, and on HG004 with 32, since 13:30 |
 | RM25, comparison with other pipelines | 7030293; 7030301 to 7030305 | the short reads of HG002 from the precisionFDA Truth Challenge V2 are complete; `dna` on them after HG004; the calls of five teams through our script |
 | HG003 and HG004 against the truth set | 7030299, 7030300 | each when its run is done |
-| Simulated tests of `dna`, `chromatin`, `methylation` | 7031352, 7031353, 7031354 | at `7ac136e`, with single reads |
-| Simulated tests of `ends` and `rna` | 7031522, 7031523 | at `9f7ded3` |
 | Simulated test of `contacts` | 7030507 | at `d42a37a`, after the runs above |
 | UK genomes | 7028242 | `dna` on the first of eleven, since 16:34; two more jobs continue it |
 | `nanopore`, depth limit | 7029355 | chromosome 20 of HG002 again at `202479d`, after the comparisons of the parents |

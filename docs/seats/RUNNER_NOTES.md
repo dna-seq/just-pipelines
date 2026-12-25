@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 18:12 CET that day.
+First seated 2026-12-25. State as of 18:23 CET that day.
 
 ## Running or pending
 
@@ -37,8 +37,6 @@ First seated 2026-12-25. State as of 18:12 CET that day.
   `data/challenge`, by `.cache/runs/fetch-nist.sbatch`. Then `dna` on them (7030293, after HG004), and `validate-any.sbatch` (it takes the
   person: HG002, HG003 or HG004). The calls of five teams go through the same script: 7030301 W607K (DRAGEN), 7030302 KXBR8 (Sentieon), 7030303 S7K7S (Google), 7030304 60Z59 (Roche), 7030305 UYMUW
   (GATK), into `compared-ID` there. Order on `compute`: parents, their comparisons 7030299 and 7030300, `nanopore`, the teams. A job waits forever when the one before it failed: look.
-- Simulated tests at main `7ac136e` (single reads), as the lead asked: `dna` 7031352, `chromatin` 7031353, `methylation` 7031354, checkout `run-single-main`.
-- Simulated tests at main `9f7ded3`: `ends` 7031522, `rna` 7031523, checkout `run-ends-main`. Log them with those at `7ac136e`; there `methylation` and `chromatin` passed.
 - Simulated test of `contacts` at main, as the lead asked: 7030507, checkout `run-contacts-main`, last in the line.
 - EM-seq of the newborn: done, logged, the lead has the path. The comparison is `.cache/validation/GSM8031499/compare_bigwig.py`, for bigWig files without depth; `uv run --python 3.13 --no-build`.
 
