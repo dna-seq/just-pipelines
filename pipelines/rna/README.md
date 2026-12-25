@@ -112,4 +112,7 @@ simulated reads on each strand. In December 2026 every base agreed with the CRAM
 of the bases differed from the simulated reads. The check fails if plus and minus are exchanged. Reads with several places are
 compared with the CRAM file only.
 
-Not tested: the coverage tracks on real data, also their time and memory; Docker and Podman; the dog and cat genomes; stranded, single-read and degraded real libraries; the sparse index.
+The two scripts of the tracks also ran on their own on one real, unstranded sample of SEQC with 60 million aligned reads: 14 minutes, 4 GB of memory,
+and the sum of each track equals the aligned bases in the CRAM file. Nothing lay on the virus EBV.
+
+Not tested: coverage tracks per strand on real data; Docker and Podman; the dog and cat genomes; stranded, single-read and degraded real libraries; the sparse index.

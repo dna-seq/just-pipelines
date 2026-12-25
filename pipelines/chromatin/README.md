@@ -151,5 +151,8 @@ bases. `test/check.py` compares with numbers that it works out itself:
 The simulated data are easy: strong peaks, an even background, no repeats of real genomes. They show that the steps are right, not how
 well peaks are found in real data. For that, see the [results on ATAC-seq of GM12878](../../docs/VALIDATION.md#chromatin-results-on-atac-seq-of-gm12878).
 
-Not tested: the raw tracks on real data, also their time and memory; a control of ATAC-seq or CUT&Tag in `tracks.tsv`; alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
+The script of the raw tracks also ran on its own on one real ATAC-seq sample with 26 million fragments: under a minute, 13 GB of memory, and as many
+cuts as twice the fragments. How the memory grows with deeper samples was not measured; the step asks for 32 GB.
+
+Not tested: raw tracks of real ChIP-seq, CUT&RUN and CUT&Tag; a control of ATAC-seq or CUT&Tag in `tracks.tsv`; alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
 and CRAM files, ChIP-seq on real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control.

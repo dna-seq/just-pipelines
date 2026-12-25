@@ -4,11 +4,9 @@ Newest first.
 
 ## Unreleased
 
-- `rna` writes coverage as bigWig files: raw counts of reads per base, per strand of the RNA, separately for reads with one place and with several. It now needs the image `chromatin` too, for bigtools. In a run folder made before, `init` adds the new steps.
+- `just-pipelines ui` lifts the limit of the web page on its own server: the page adds up the threads of all steps and refused the `dna` pipeline. A refusal of the server is now shown with its text.
 
-- `chromatin` writes raw tracks beside the signal per million: cuts for ATAC-seq, fragments for the other assays and for controls.
-
-- Both describe their tracks in `results/coverage/tracks.tsv`, with library sizes and the columns of the sample sheet, and give the names of the contigs at UCSC in `results/coverage/ucsc_names.tsv`. Tested on simulated data only.
+- `dna` ran on HG002 and was compared with Genome in a Bottle 4.2.1: F1 0.9972 for single bases, 0.9976 for insertions and deletions.
 
 - The repository runs the seats kit: a lead and a runner (`docs/seats/`, `docs/DECISIONS.md` D1 to D3).
 - `dna` and the other short-read pipelines give MultiQC a trimming report it can read.
@@ -41,5 +39,6 @@ Newest first.
 - `methylation` lists the CpGs that have reads but are left out as variants, with their reads: `results/SAMPLE.CpG.left_out.tsv.gz`. Tested on simulated data; the same list was made for the real EM-seq sample with a separate script (315,889 CpGs).
 - `just-pipelines ui` unpacks the web page itself and no longer needs `dpkg-deb`, so it also works outside Debian and Ubuntu.
 - A run folder names its images by links of its own (`images/NAME-VERSION.sif`). So `init` from another copy of this repository no longer makes oxo-flow repeat every finished step. Run folders made before this change repeat their steps once if `init` is run on them again.
-- `just-pipelines ui` lifts the limit of the web page on its own server: the page adds up the threads of all steps and refused the `dna` pipeline. A refusal of the server is now shown with its text.
-- `dna` ran on HG002 and was compared with Genome in a Bottle 4.2.1: F1 0.9972 for single bases, 0.9976 for insertions and deletions.
+- `rna` writes coverage as bigWig files: raw counts of reads per base, per strand of the RNA, separately for reads with one place and with several. It now needs the image `chromatin` too, for bigtools. In a run folder made before, `init` adds the new steps.
+- `chromatin` writes raw tracks beside the signal per million: cuts for ATAC-seq, fragments for the other assays and for controls.
+- Both describe their tracks in `results/coverage/tracks.tsv`, with library sizes and the columns of the sample sheet, and give the names of the contigs at UCSC in `results/coverage/ucsc_names.tsv`. Tested on simulated data; the scripts also ran on one real sample each.
