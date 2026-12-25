@@ -1,12 +1,12 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 21:40 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 22:38 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| RM25, comparison with other pipelines | 7030293; 7030301 to 7030305 | the short reads of HG002 from the precisionFDA Truth Challenge V2 are complete; `dna` on them since 18:29; the calls of five teams through our script |
+| Comparison with other pipelines | 7033645; 7034059, 7034060, 7030303 to 7030305 | `dna` on the challenge's reads of HG002 is finished, 3 h 37 min; its calls and those of five teams go through our script |
 | Simulated test of `contacts` | 7030507 | at `d42a37a`, after the runs above |
 | UK genomes | 7028243, 7028244 | `dna` on the first of eleven; 7028243 goes on since 21:29 after five finished parts of DeepVariant |
 | `nanopore`, depth limit | 7029355 | chromosome 20 of HG002 again at `202479d`, since 20:10 |

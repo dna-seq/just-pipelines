@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 21:40 CET that day.
+First seated 2026-12-25. State as of 22:38 CET that day.
 
 ## Running or pending
 
@@ -32,11 +32,10 @@ First seated 2026-12-25. State as of 21:40 CET that day.
   For a new run: `init`, then `tmp = "/scratch"` in `main.oxoflow`; or `init-run.sbatch`, which does it all.
 - First UK genome, uk35C650: 7028243, then 7028244 (`afternotok`); cancel the second when the first succeeds, or when it fails for another reason than the limit.
   Folder `.cache/runs/2026-12-25-uk35C650`, checkout `run-uk1`. The other ten UK people are in `data/pgp-uk/samples.tsv`.
-- RM25, comparison with other pipelines, Anton's idea of 15:14: the precisionFDA Truth Challenge V2 (NIST, `data.nist.gov`, mds2-2336) has the same reads for all teams, their 64 call
-  sets and scores. The scores and `submission_methods.txt` are in `.cache/validation/truth-challenge-v2`. The reads of HG002 (61 GB, MD5 right) are in
-  `data/challenge`, by `.cache/runs/fetch-nist.sbatch`. Then `dna` on them (7030293, after HG004), and `validate-any.sbatch` (it takes the
-  person: HG002, HG003 or HG004). The calls of five teams go through the same script: 7030301 W607K (DRAGEN), 7030302 KXBR8 (Sentieon), 7030303 S7K7S (Google), 7030304 60Z59 (Roche), 7030305 UYMUW
-  (GATK), into `compared-ID` there. Order on `compute`: parents, their comparisons 7030299 and 7030300, `nanopore`, the teams. A job waits forever when the one before it failed: look.
+- Comparison with other pipelines on the reads of the precisionFDA Truth Challenge V2, in the plan as RM25: `dna` on HG002 is finished (job 7030293, 3 h 37 min, depth 31), folder
+  `.cache/runs/2026-12-25-challenge-hg002`. The comparisons, by `validate-any.sbatch`, write into `.cache/validation/truth-challenge-v2/compared-*`: ours 7033645, W607K (DRAGEN) 7034059,
+  KXBR8 (Sentieon) 7034060, S7K7S (Google) 7030303, 60Z59 (Roche) 7030304, UYMUW (GATK) 7030305. They need 64 GB: two were killed at 40 GB. The teams' own scores and
+  methods are beside them; the reads are in `data/challenge`. Then: the table for the log, the lead and Anton.
 - Simulated test of `contacts` at main, as the lead asked: 7030507, checkout `run-contacts-main`, last in the line.
 - EM-seq of the newborn: done, logged, the lead has the path. The comparison is `.cache/validation/GSM8031499/compare_bigwig.py`, for bigWig files without depth; `uv run --python 3.13 --no-build`.
 
