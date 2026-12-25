@@ -6,10 +6,18 @@
 # LANES has one line per FASTQ file or pair, or per BAM or CRAM file:
 #   fastq      LANE_ID  READS_1  READS_2 (or -)
 #   alignment  LANE_ID  FILE     REFERENCE_OF_THE_FILE (or -)
+#
+# A pipeline may set, as words with spaces between:
+#   CUT_OPTIONS    for fasterp: bases of the library at the start of the reads, cut before adapters are looked for
+#   TRIM_OPTIONS   for fasterp: adapters
+#   ALIGN_OPTIONS  for rustar-aligner
 source "$(dirname "$0")/step.sh" "$4" "$5"
 sample=$1 lanes=$2 reference=$3 cram=$6 junctions=$7 qc=$8
 helpers=$(( THREADS < 8 ? THREADS : 8 ))
 folder=$(dirname "$qc")
+read -ra cut_options <<< "${CUT_OPTIONS:-}"
+read -ra trim_options <<< "${TRIM_OPTIONS:-}"
+read -ra align_options <<< "${ALIGN_OPTIONS:---alignSJDBoverhangMin 1}"
 
 is_paired() { # lane of the table
     local kind file other options=()
@@ -32,14 +40,29 @@ restored() { # lane file its_reference
     printf 'reads without a mate, left out: %s\n' "$(( $(wc -l < "$WORK/$1.unpaired.fq") / 4 ))" >> "$folder/$1.restore.log"
 }
 
+# In one pass with the adapters, fasterp (as fastp) leaves the bases cut from one read at the far end of the other.
+cut_start() { # lane, then the input for fasterp
+    local lane=$1
+    shift
+    fasterp "$@" "${cut_options[@]}" --stdout --thread "$helpers" --json "$WORK/$lane.cut.json" \
+        --html "$WORK/$lane.cut.html" --disable_adapter_trimming --disable_trim_poly_g \
+        --disable_quality_filtering --disable_length_filtering 2> "$folder/$lane.cut.log"
+}
+
 lane_reads() { # kind lane file other
     local pairs=()
-    if [[ $1 == fastq ]]; then
+    if (( ${#cut_options[@]} )); then
+        if [[ $layout == paired ]]; then pairs=(--interleaved_in); fi
+        if [[ $1 != fastq ]]; then restored "$2" "$3" "$4" | cut_start "$2" --stdin "${pairs[@]}"
+        elif [[ $layout == paired ]]; then cut_start "$2" -i "$3" -I "$4"
+        else cut_start "$2" -i "$3"
+        fi | trim_adapters "$folder" "$2" "$helpers" --stdin "${pairs[@]}" "${trim_options[@]}"
+    elif [[ $1 == fastq ]]; then
         if [[ $layout == paired ]]; then pairs=(-I "$4"); fi
-        trim_adapters "$folder" "$2" "$helpers" -i "$3" "${pairs[@]}"
+        trim_adapters "$folder" "$2" "$helpers" -i "$3" "${pairs[@]}" "${trim_options[@]}"
     else
         if [[ $layout == paired ]]; then pairs=(--interleaved_in); fi
-        restored "$2" "$3" "$4" | trim_adapters "$folder" "$2" "$helpers" --stdin "${pairs[@]}"
+        restored "$2" "$3" "$4" | trim_adapters "$folder" "$2" "$helpers" --stdin "${pairs[@]}" "${trim_options[@]}"
     fi
 }
 
@@ -73,7 +96,7 @@ mkdir "$WORK/star"
 # Reads with up to 20 places are kept, as ENCODE does: gene families and ribosomal RNA need it.
 rustar-aligner --runThreadN "$THREADS" --genomeDir "$reference/index/rustar" --readFilesIn "${reads[@]}" \
     --outSAMattrRGline "${groups[@]:1}" --outSAMattributes NH HI AS nM --outSAMunmapped Within \
-    --outFilterMultimapNmax 20 --alignSJDBoverhangMin 1 \
+    --outFilterMultimapNmax 20 "${align_options[@]}" \
     --outSAMtype BAM Unsorted --outStd BAM_Unsorted --outBAMcompression 0 --outFileNamePrefix "$WORK/star/" \
     2> "$qc.rustar.log" \
     | dupblaster "${DUPBLASTER_OPTIONS[@]}" --metrics-prefix "$qc" --sample "$sample" --tmp-dir "$WORK" -o - \

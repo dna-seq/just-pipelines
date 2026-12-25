@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import polars as pl
+from quality_table import share, star_log, write_tables
 
 STRANDS = {"SF": "forward", "SR": "reverse"}
 
@@ -30,27 +31,6 @@ COLUMNS = {
     "transcript_integrity": "median TIN, 0 to 100: how evenly transcripts are covered; low for degraded RNA",
     "genes_detected": "genes with at least 10 fragments",
 }
-
-
-def header(text: str) -> dict:
-    """How MultiQC shows a column; without this it rounds to one decimal."""
-    if text.startswith("share"):
-        return {"description": text, "format": "{:.3f}", "min": 0, "max": 1}
-    return {"description": text, "format": "{:,.0f}"}
-
-
-def share(part: float, whole: float) -> float | None:
-    return round(part / whole, 4) if whole else None
-
-
-def star_log(text: str) -> dict[str, float]:
-    """The lines `name | value` of STAR's Log.final.out, percentages as shares."""
-    values = {}
-    for line in text.splitlines():
-        name, found, value = line.partition("|")
-        if found and (number := re.fullmatch(r"\s*([\d.]+)(%?)", value)):
-            values[name.strip()] = float(number[1]) / (100 if number[2] else 1)
-    return values
 
 
 def percent(text: str, name: str) -> float | None:
@@ -102,25 +82,10 @@ def detected(gene_counts: Path) -> dict[str, int]:
 def main() -> None:
     qc, salmon, gene_counts, out_tsv, out_multiqc = map(Path, sys.argv[1:6])
     genes = detected(gene_counts)
-    rows = [["sample", *COLUMNS]]
-    for sample in sys.argv[6:]:
-        values = numbers(sample, qc, salmon) | {"genes_detected": genes[sample]}
-        rows.append([sample, *("NA" if values[name] is None else str(values[name]) for name in COLUMNS)])
-    table = "".join("\t".join(row) + "\n" for row in rows)
-    out_tsv.write_text(table)
-    head = {
-        "id": "rna_numbers",
-        "section_name": "Libraries",
-        "description": "The important numbers of each library. Shares are between 0 and 1.",
-        "plot_type": "table",
-        "pconfig": {"id": "rna_numbers_table", "title": "Libraries"},
-        "headers": {name: header(text) for name, text in COLUMNS.items()},
+    samples = {
+        sample: numbers(sample, qc, salmon) | {"genes_detected": genes[sample]} for sample in sys.argv[6:]
     }
-    # JSON is also YAML, which MultiQC reads from the comment lines.
-    out_multiqc.write_text(
-        "".join(f"# {name}: {json.dumps(value)}\n" for name, value in head.items()) + table
-    )
-    print(table, end="")
+    write_tables("rna_numbers", COLUMNS, samples, out_tsv, out_multiqc)
 
 
 if __name__ == "__main__":

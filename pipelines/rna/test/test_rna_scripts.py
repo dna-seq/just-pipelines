@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import polars as pl
+import quality_table
 import rna_genes
 import rna_matrix
 import rna_numbers
@@ -58,7 +59,7 @@ def test_matrix_keeps_samples_and_genes_apart(tmp_path, monkeypatch) -> None:
 
 def test_numbers_from_reports() -> None:
     log = "  Number of input reads |\t1000\n  UNIQUE READS:\n  Uniquely mapped reads % |\t91.50%\n  Started |\tDec 25\n"
-    assert rna_numbers.star_log(log) == {"Number of input reads": 1000, "Uniquely mapped reads %": 0.915}
+    assert quality_table.star_log(log) == {"Number of input reads": 1000, "Uniquely mapped reads %": 0.915}
     assert rna_numbers.percent("    exonic =  406,394 (96.96%)\n", "exonic") == 0.9696
     strands = (
         'Fraction explained by "1++,1--,2+-,2-+": 0.0100\nFraction explained by "1+-,1-+,2++,2--": 0.9700\n'
