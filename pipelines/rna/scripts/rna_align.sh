@@ -19,26 +19,16 @@ is_paired() { # lane of the table
     (( $(samtools head -h 0 -n 1 "${options[@]}" "$file" | cut -f2) & 1 ))
 }
 
-# Reads of one lane with adapters trimmed; pairs are interleaved.
-trimmed() { # lane, then the input for fasterp
-    local lane=$1; shift
-    fasterp "$@" --stdout --thread "$helpers" --json "$folder/$lane.fastp.json" --html "$folder/$lane.fastp.html" \
-        2> "$folder/$lane.fasterp.log"
-    # MultiQC takes the report for one of fastp only with this spacing and with the command in it.
-    sed -i "s/^{/{\"command\": \"fasterp -i $lane\",\n/; s/\"before_filtering\":{/\n\"before_filtering\": {/" \
-        "$folder/$lane.fastp.json"
-}
-
-# Reads of an aligned or unaligned file, in their original orientation.
+# Reads of an aligned or unaligned file, in their original orientation and with their original qualities.
 restored() { # lane file its_reference
     local options=()
     if [[ $3 != - ]]; then options=(--reference "$3"); fi
     if [[ $layout == single ]]; then
-        samtools fastq -n -@ "$helpers" "${options[@]}" "$2" 2> "$folder/$1.restore.log"
+        samtools fastq -n -O -@ "$helpers" "${options[@]}" "$2" 2> "$folder/$1.restore.log"
         return
     fi
     samtools collate -O -u -@ "$helpers" "${options[@]}" "$2" "$WORK/$1.collate" \
-        | samtools fastq -n -s "$WORK/$1.unpaired.fq" -0 /dev/null - 2> "$folder/$1.restore.log"
+        | samtools fastq -n -O -s "$WORK/$1.unpaired.fq" -0 /dev/null - 2> "$folder/$1.restore.log"
     printf 'reads without a mate, left out: %s\n' "$(( $(wc -l < "$WORK/$1.unpaired.fq") / 4 ))" >> "$folder/$1.restore.log"
 }
 
@@ -46,10 +36,10 @@ lane_reads() { # kind lane file other
     local pairs=()
     if [[ $1 == fastq ]]; then
         if [[ $layout == paired ]]; then pairs=(-I "$4"); fi
-        trimmed "$2" -i "$3" "${pairs[@]}"
+        trim_adapters "$folder" "$2" "$helpers" -i "$3" "${pairs[@]}"
     else
         if [[ $layout == paired ]]; then pairs=(--interleaved_in); fi
-        restored "$2" "$3" "$4" | trimmed "$2" --stdin "${pairs[@]}"
+        restored "$2" "$3" "$4" | trim_adapters "$folder" "$2" "$helpers" --stdin "${pairs[@]}"
     fi
 }
 
@@ -95,4 +85,4 @@ rustar-aligner --runThreadN "$THREADS" --genomeDir "$reference/index/rustar" --r
 for feeder in "${feeders[@]}"; do wait "$feeder"; done
 
 mv "$WORK/star/Log.final.out" "$qc.Log.final.out"
-mv "$WORK/star/SJ.out.tab" "$junctions"
+chromosomes_only "$reference" "$WORK/star/SJ.out.tab" > "$junctions"

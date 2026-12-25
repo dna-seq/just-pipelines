@@ -1,0 +1,19 @@
+# Coverage, insert size, GC bias and alignment metrics of aligned/{sample}.cram, for the quality report.
+
+[workflow]
+name = "wgs_metrics"
+version = "0.1.0"
+
+[[rules]]
+name = "metrics"
+description = "Coverage, insert size, GC bias and alignment metrics in one pass"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = ["qc/{sample}.wgs-metrics.txt"]
+log = "logs/{sample}.metrics.log"
+env_group = "tools"
+shell = "riker multi --threads 8 -i {input.cram} -r {config.reference}/ref.fa -o qc/{sample} --tools wgs alignment isize basic gcbias 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 8
+memory = "16G"
+time_limit = "6h"

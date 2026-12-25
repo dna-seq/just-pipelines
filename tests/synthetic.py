@@ -10,6 +10,12 @@ READ, FRAGMENT, SPREAD, ERROR = 150, 400, 50, 0.002
 COMPLEMENT = str.maketrans("ACGT", "TGCA")
 
 
+# In the genome only to catch its reads, as the virus EBV is in the human reference. No result may name it.
+# It has one intron, from 5000 to 6000, for the RNA test.
+DECOY = "EBV"
+DECOY_INTRON = (5_000, 6_000)
+
+
 @dataclass(frozen=True)
 class Variant:
     contig: str
@@ -21,6 +27,13 @@ class Variant:
 
 def sequence(rng: random.Random, length: int) -> str:
     return "".join(rng.choices("ACGT", weights=(30, 20, 20, 30), k=length))
+
+
+def decoy() -> str:
+    """The same bases in every test, without touching its random numbers."""
+    bases = sequence(random.Random(99), 20_000)
+    start, end = DECOY_INTRON
+    return bases[:start] + "GT" + bases[start + 2 : end - 2] + "AG" + bases[end:]
 
 
 def apply(reference: str, variants: list[Variant]) -> str:
@@ -82,7 +95,7 @@ def write_pairs(prefix: Path, pairs: list[tuple[str, str, str]]) -> None:
 
 
 def write_profile(folder: Path, annotation: str | None = None) -> None:
-    """Write synthetic.toml, the genome profile for genome.fa with the contigs 1, 2, X, Y and MT."""
+    """Write synthetic.toml, the genome profile for genome.fa with the contigs 1, 2, X, Y and MT, and the decoy."""
     text = """name = "synthetic"
 scientific_name = "Simulata exempli"
 assembly = "synthetic_1.0"
@@ -96,8 +109,25 @@ mito_mask = [5000]
 
 [[sources]]
 url = "genome.fa"
+
+[[sources]]
+url = "decoy.fa"
+decoy = true
 """
     if annotation is not None:
         text += f"\n[[annotation]]\nurl = {json.dumps(annotation)}\n"
+    write_fasta(folder / "decoy.fa", {DECOY: decoy()})
     (folder / "synthetic.toml").write_text(text)
     (folder / "synthetic.par.bed").write_text("X\t0\t1000\nY\t0\t1000\n")
+
+
+def results_on_decoy(folder: Path) -> list[str]:
+    """Tables below `folder` with a line for the decoy. Its reads are in the data, so an empty list means something."""
+    found = []
+    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+        if path.suffix in (".bw", ".cram", ".crai", ".tbi", ".csi", ".html", ".json"):
+            continue
+        with gzip.open(path, "rb") if path.suffix == ".gz" else path.open("rb") as stream:
+            if any(line.startswith(f"{DECOY}\t".encode()) for line in stream):
+                found.append(str(path.relative_to(folder)))
+    return found

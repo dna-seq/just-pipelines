@@ -40,7 +40,9 @@ by_position -k1,1 -k2,2n "$reference/blacklist.bed" | awk -F'\t' -v OFS='\t' '
     END { if (contig != "") print contig, start, end }' > "$WORK/blacklist.bed"
 
 # Fragments: contig, start, end, strand, first base of a single read, marked as duplicate
-reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v min_mapq="$min_mapq" -v tn5="$tn5" -v counts="$counts" '
+reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v min_mapq="$min_mapq" -v tn5="$tn5" -v counts="$counts" \
+    -v chromosomes="$reference/nuclear.bed" '
+    BEGIN { while ((getline line < chromosomes) > 0) { split(line, bed, "\t"); chromosome[bed[1]] } }
     function has(flag) { return int($2 / flag) % 2 }
     function reference_length(cigar,    n, length_) {
         while (match(cigar, /^[0-9]+/)) {
@@ -55,6 +57,7 @@ reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v m
     has(4) || has(512) { next }
     { mapped++ }
     $3 == mito { mitochondrial++; next }
+    !($3 in chromosome) { decoy++; next }  # such as a virus: only there to catch its reads
     { nuclear++; duplicates += has(1024) }
     !paired {
         if ($5 < min_mapq) { low_mapq++; next }
@@ -81,6 +84,7 @@ reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v m
         print "reads", total + 0 > counts
         print "mapped", mapped + 0 > counts
         print "mitochondrial", mitochondrial + 0 > counts
+        print "decoy", decoy + 0 > counts
         print "nuclear", nuclear + 0 > counts
         print "nuclear_duplicates", duplicates + 0 > counts
         print "nuclear_low_mapq", low_mapq + 0 > counts
@@ -112,9 +116,10 @@ reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v m
     | bgzip -@ "$helpers" > "$bed"
 tabix -f -p bed "$bed"
 
-# Bases of the genome that reads can come from: known, not mitochondrial, not in the blacklist.
+# Bases of the genome that reads can come from: known, on a chromosome, not in the blacklist.
 excluded=$(awk '{ n += $3 - $2 } END { print n + 0 }' "$WORK/blacklist.bed")
-known=$(awk -v mito="$mito" '$1 != mito { n += $3 } END { printf "%.0f", n }' "$reference/contigs.tsv")
+known=$(awk 'NR == FNR { chromosome[$1]; next } $1 in chromosome { n += $3 } END { printf "%.0f", n }' \
+    "$reference/nuclear.bed" "$reference/contigs.tsv")
 { cat "$WORK/kept"; printf 'effective_genome_size\t%s\n' "$(( known - excluded ))"; } >> "$counts"
 mixed=$(awk '$1 == "paired_and_single_reads_mixed" { print $2 }' "$counts")
 if (( mixed )); then echo "WARNING: paired and single-end reads are mixed; $mixed reads of the kind that does not come first were left out"; fi

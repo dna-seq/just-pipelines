@@ -3,7 +3,7 @@
 #   methylation_calls.sh SAMPLE LIBRARY CRAM REFERENCE_DIR MITO CONTROLS MAX_VARIANT_FRACTION THREADS TMP PREFIX COUNTS
 #
 # Writes PREFIX.bedmethyl.gz with the 18 columns of modkit, its index, PREFIX.bw with the methylation in percent,
-# and COUNTS with totals for the report. Spike-ins (CONTROLS) are left out of all of them.
+# and COUNTS with totals for the report. Spike-ins (CONTROLS) and decoys are left out of all of them.
 source "$(dirname "$0")/step.sh" "$8" "$9"
 sample=$1 library=$2 cram=$(realpath "$3") reference=$4 mito=$5 controls=$6 max_variant=$7
 prefix=$(realpath "${10}") counts=$(realpath "${11}")
@@ -19,19 +19,20 @@ MethylDackel extract -@ "$THREADS" --mergeContext --minOppositeDepth 5 --maxVari
     2>&1 | tee messages
 variants=$(sed -n 's/^\([0-9]*\) positions were excluded.*variants.*/\1/p' messages)
 
+chromosomes_only "$reference" "$reference/meth/cpgs.tsv" > cpgs.tsv
 # MethylDackel counts C as methylated. With TAPS it is the other way round.
-awk -F'\t' -v OFS='\t' -v taps="$([[ $library == taps ]] && echo 1 || echo 0)" -v mito="$mito" -v controls="$controls" \
+chromosomes_only "$reference" calls_CpG.bedGraph | awk -F'\t' -v OFS='\t' -v taps="$([[ $library == taps ]] && echo 1 || echo 0)" -v mito="$mito" -v controls="$controls" \
     -v sample="$sample" -v variants="${variants:-0}" -v counts="$counts" -v percents=percent.bedGraph '
     BEGIN { n = split(controls, names, ","); for (i = 1; i <= n; i++) skip[names[i]] = 1; printf "" > percents }
     FILENAME == ARGV[1] { if (!($1 in skip) && $1 != mito) total += $2; next }
-    /^track/ || ($1 in skip) || $5 + $6 == 0 { next }
+    ($1 in skip) || $5 + $6 == 0 { next }
     { methylated = taps ? $6 : $5; depth = $5 + $6; percent = 100 * methylated / depth
       print $1, $2, $2 + 1, "m", depth, ".", $2, $2 + 1, "255,0,0", depth, sprintf("%.2f", percent), methylated, depth - methylated, 0, 0, 0, 0, 0
       printf "%s\t%d\t%d\t%.2f\n", $1, $2, $3, percent > percents }
     $1 != mito { sites++; reads += depth; all += methylated; if (depth >= 5) five++; if (depth >= 10) ten++ }
     END { print "sample", "cpgs_in_genome", "cpgs_covered", "cpgs_covered_5x", "cpgs_covered_10x", "reads_on_cpgs", "methylated_reads", "positions_left_out_as_variants" > counts
           printf "%s\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\n", sample, total, sites, five, ten, reads, all, variants > counts }
-    ' "$reference/meth/cpgs.tsv" calls_CpG.bedGraph \
+    ' cpgs.tsv - \
     | bgzip -@ 4 > "$prefix.bedmethyl.gz"
 tabix -f -p bed "$prefix.bedmethyl.gz"
 

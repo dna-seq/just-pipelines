@@ -24,7 +24,7 @@ variants.
 ```mermaid
 flowchart LR
     F[FASTQ] --> A
-    B[BAM / CRAM] -->|other reference| A[trim, align,<br/>mark duplicates, sort]
+    B[BAM / CRAM] -->|other reference| A["trim (only FASTQ), align,<br/>mark duplicates, sort"]
     B -->|same reference| R[keep alignment]
     A --> C[CRAM]
     R --> C

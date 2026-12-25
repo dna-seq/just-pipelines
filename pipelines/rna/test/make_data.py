@@ -12,7 +12,16 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from synthetic import COMPLEMENT, sequence, write_fasta, write_pairs, write_profile
+from synthetic import (
+    COMPLEMENT,
+    DECOY,
+    DECOY_INTRON,
+    decoy,
+    sequence,
+    write_fasta,
+    write_pairs,
+    write_profile,
+)
 
 READ, SPREAD, ERROR = 100, 40, 0.002
 SIZES = {"1": 260_000, "2": 200_000, "X": 100_000, "Y": 30_000, "MT": 16_600}
@@ -267,6 +276,7 @@ def main() -> None:
     genes = make_genes(rng, bases)
     genome = {name: "".join(letters) for name, letters in bases.items()}
     write_fasta(args.outdir / "genome.fa", genome)
+    genome[DECOY] = decoy()
     write_annotation(args.outdir / "genes.gtf", genes)
     write_profile(args.outdir, annotation="genes.gtf")
 
@@ -282,6 +292,10 @@ def main() -> None:
                 gene.molecules *= rng.lognormvariate(0, 0.5) if gene.contig != "MT" else 1
         fragments = draw(rng, genes, count)
         write_truth(args.outdir, sample, genes, fragments, sample != "single")
+        left, right = DECOY_INTRON
+        fragments += [
+            Fragment(DECOY, "+", ((left - n, left), (right, right + 250 - n)), "decoy") for n in range(30, 70)
+        ]
         half = len(fragments) // 2 if sample == "reverse" else len(fragments)
         for lane, part in enumerate((fragments[:half], fragments[half:]), start=1):
             if not part:

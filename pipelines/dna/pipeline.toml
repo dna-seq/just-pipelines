@@ -3,7 +3,7 @@ title = "Whole-genome sequencing (short reads) to variants for just-dna-lite, mi
 inputs = ["paired", "alignment"]
 reuse_alignment = true
 indexes = ["bwa_mem3", "mito"]
-modules = ["short_reads"]
+modules = ["short_reads", "wgs_metrics"]
 
 [containers]
 tools = { build = "tools", version = "0.1.0" }

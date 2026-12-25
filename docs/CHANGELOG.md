@@ -20,3 +20,7 @@ Newest first.
   built again. BAM and CRAM files made on NCBI's file, such as those of the 1000 Genomes project, are aligned again and no longer reused.
 - A genome profile can mask parts of a sequence (`mask`).
 - `scripts/check_downloads.py` checks that all files of the genome profiles can be downloaded.
+- Results no longer hold anything on decoy sequences such as the virus EBV: `chromatin` (fragments, peaks, counts), `methylation`, `nanopore` (depth, copy numbers, modified bases) and `rna` (junctions) did report them. The simulated genome has a decoy now, so the tests can see it.
+- `methylation`: the trimming report has the form that MultiQC reads. `rna` and `methylation` restore the original qualities of BAM and CRAM files.
+- Two input files that use one read group for different reads are refused. The human index is built with the threads of its rule, not with all of the computer.
+- Trimming, the filter for decoys and the rule `metrics` are shared by the pipelines.

@@ -153,7 +153,7 @@ input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
 output = { all = "results/{sample}.methylation.all.bed.gz", first = "results/{sample}.methylation.haplotype1.bed.gz", second = "results/{sample}.methylation.haplotype2.bed.gz", summary = "qc/{sample}.methylation.tsv" }
 log = "logs/{sample}.modified_bases.log"
 env_group = "nanopore"
-shell = "bash scripts/modified_bases.sh {input.cram} {config.reference}/ref.fa {threads} {config.tmp} results/{sample}.methylation {output.summary} 2>&1 | tee {log}"
+shell = "bash scripts/modified_bases.sh {input.cram} {config.reference} {threads} {config.tmp} results/{sample}.methylation {output.summary} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 16

@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from math import sqrt
 from pathlib import Path
 
+from synthetic import results_on_decoy
+
 NUCLEAR = {"1", "2", "X", "Y"}
 DEPTH = 10  # reads a CpG needs to be compared with its true level
 
@@ -135,6 +137,7 @@ def main() -> None:
     truth = table(args.truth)
     summary = {row["sample"]: row for row in table(args.run / "results" / "methylation_summary.tsv")}
     problems = [p for sample in args.samples for p in check(sample, args.run, truth, summary[sample])]
+    problems += [f"{name} has results on the decoy" for name in results_on_decoy(args.run / "results")]
     if not (args.run / "results" / "quality_report.html").exists():
         problems.append("no quality report")
     if problems:

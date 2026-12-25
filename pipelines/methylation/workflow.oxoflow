@@ -42,20 +42,6 @@ memory = "32G"
 time_limit = "12h"
 
 [[rules]]
-name = "metrics"
-description = "Coverage, insert size, GC bias and alignment metrics in one pass"
-input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
-output = ["qc/{sample}.wgs-metrics.txt"]
-log = "logs/{sample}.metrics.log"
-env_group = "tools"
-shell = "riker multi --threads 8 -i {input.cram} -r {config.reference}/ref.fa -o qc/{sample} --tools wgs alignment isize basic gcbias 2>&1 | tee {log}"
-
-[rules.resources]
-threads = 8
-memory = "16G"
-time_limit = "6h"
-
-[[rules]]
 name = "report"
 description = "Conversion, bias and coverage of all samples in one table and one quality report (MultiQC)"
 target = true

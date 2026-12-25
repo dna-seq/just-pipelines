@@ -10,7 +10,7 @@ import gzip
 import random
 from pathlib import Path
 
-from synthetic import COMPLEMENT, sequence, write_fasta, write_pairs, write_profile
+from synthetic import COMPLEMENT, DECOY, decoy, sequence, write_fasta, write_pairs, write_profile
 
 SIZES = {"1": 1_600_000, "2": 800_000, "X": 200_000, "Y": 100_000, "MT": 16_600}
 REPEAT, BLACKLIST = ("X", 100_000, 103_000), ("2", 700_000, 703_000)
@@ -111,6 +111,7 @@ def main() -> None:
     genome = {name: sequence(rng, size) for name, size in SIZES.items()}
     genome["Y"] = genome["Y"][:40_000] + genome["X"][100_000:103_000] + genome["Y"][43_000:]
     write_fasta(out / "genome.fa", genome)
+    genome[DECOY] = decoy()
     known = places()
     with (out / "genes.gtf").open("w") as gtf:
         for number, (contig, at, strand) in enumerate(known["genes"]):
@@ -163,6 +164,7 @@ def main() -> None:
         if transposase:
             mito = SIZES["MT"]
             molecules += [tn5(rng, "MT", rng.randrange(600, mito - 600)) for _ in range(len(unique) // 3)]
+        molecules += [(DECOY, at, at + 180) for at in range(5_000, 5_300)]  # would be a peak
         # Which end is read first belongs to the molecule: its copies begin at the same end.
         turned = {molecule: rng.random() < 0.5 for molecule in molecules}
         molecules += rng.sample(molecules, len(molecules) // 7)  # duplicates

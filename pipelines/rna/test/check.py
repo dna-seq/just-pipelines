@@ -6,6 +6,8 @@ import math
 import sys
 from pathlib import Path
 
+from synthetic import results_on_decoy
+
 LIBRARY = {
     "reverse": ("paired", "reverse"),
     "forward": ("paired", "forward"),
@@ -119,6 +121,7 @@ def main() -> None:
         sample, truth, strandedness, *_ = [*entry.split(":"), "", ""]
         truth = truth or sample
         problems += check(sample, truth, strandedness or LIBRARY[truth][1], args.run / "results", args.data)
+    problems += [f"{name} has results on the decoy" for name in results_on_decoy(args.run / "results")]
     if not (args.run / "results" / "quality_report.html").is_file():
         problems.append("no quality report")
     print("FAILED: " + "; ".join(problems) if problems else "All checks passed")

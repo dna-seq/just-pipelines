@@ -17,7 +17,7 @@ import re
 from bisect import bisect_right
 from pathlib import Path
 
-from synthetic import COMPLEMENT, sequence, write_fasta, write_profile
+from synthetic import COMPLEMENT, DECOY, decoy, sequence, write_fasta, write_profile
 
 SIZES = {"1": 900_000, "2": 600_000, "X": 400_000, "Y": 200_000, "MT": 16_600}
 DEPTH, MITO_DEPTH = 36, 1000
@@ -295,6 +295,8 @@ def main() -> None:
     for number in range(MOLECULES):
         events = [(p - 1, len(r), a) for p, r, a, f in changes if number < f * MOLECULES]
         copies.append(("MT", 0, Molecule(genome["MT"], events), MITO_DEPTH / MOLECULES))
+
+    copies.append((DECOY, 0, Molecule(decoy(), []), DEPTH))
 
     header = "@HD\tVN:1.6\tSO:unknown\n@RG\tID:run1\tSM:x\tPL:{}\tDS:basecall_model={}\n"
     ont = Sequencer(rng, 0.015, 32)

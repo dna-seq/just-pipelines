@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
 
-from synthetic import COMPLEMENT, ERROR, sequence, write_fasta, write_pairs, write_profile
+from synthetic import COMPLEMENT, DECOY, ERROR, decoy, sequence, write_fasta, write_pairs, write_profile
 
 LENGTH = 100
 ADAPTERS = (
@@ -156,6 +156,9 @@ def main() -> None:
             factor = {"MT": 3, "pUC19": 5}.get(contig, 1)
             for index, copy in enumerate(both):
                 pairs += shotgun(rng, f"{contig}{index}", copy, factor * depth / 2, chemistry)
+        virus = decoy()
+        levels = {i: 1.0 for i in range(len(virus) - 1) if virus[i : i + 2] == "CG"}
+        pairs += shotgun(rng, DECOY, Copy(virus, levels), depth, chemistry)
         return pairs
 
     rows = ["sample\tlibrary\treads1\treads2\n"]

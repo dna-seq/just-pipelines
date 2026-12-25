@@ -148,3 +148,11 @@ D7. Every round: take in results and answers, fix, write numbers into VALIDATION
 
 D8. `scripts/check_downloads.py` shows whether every file of the genomes can still be fetched; on 2026-12-25 all could. What still stands in the way of a new
 user: the images have to be built (RM13), and the human index needs a computer with 76 GB of memory.
+
+## RM20 — shared code, second round
+
+**State:** waits until RM18's branch has passed R16 · **Owner:** lead
+
+Still written several times: sorting with mako and writing the CRAM file (five places), restoring reads from BAM and CRAM (three places; `rna` and
+`methylation` drop the minority silently in a file that mixes pairs and single reads). Reads restored from BAM or CRAM are not trimmed in `dna` and
+`chromatin`. polars has two versions in the images. Not worth sharing: one alignment script for all, the report scripts, the check scripts.

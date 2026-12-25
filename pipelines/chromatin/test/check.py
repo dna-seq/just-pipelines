@@ -12,6 +12,8 @@ from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from synthetic import results_on_decoy
+
 HOT_CUT = ("X", 50_004)  # the middle of the 9 bases that the transposase copies
 Region = tuple[str, int, int]
 
@@ -230,6 +232,9 @@ def main() -> None:
             check.counts(name)
         for name in ("atac_1", "tf_1"):
             check.coverage(name)
+    for folder in ("fragments", "results"):
+        for name in results_on_decoy(args.run / folder):
+            check.expect(False, f"{folder}/{name} has results on the decoy")
     print("\n".join(check.problems) or "everything as expected")
     sys.exit(bool(check.problems))
 

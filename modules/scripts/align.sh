@@ -16,11 +16,7 @@ read_group() { printf '@RG\tID:%s\tSM:%s\tLB:%s\tPL:ILLUMINA\n' "$1" "$sample" "
 trimmed() { # lane reads_1 reads_2
     local files=(-i "$2")
     if [[ $3 != - ]]; then files+=(-I "$3"); fi
-    fasterp "${files[@]}" --stdout --thread "$(( THREADS < 8 ? THREADS : 8 ))" \
-        --json "$(dirname "$qc")/$1.fastp.json" --html "$(dirname "$qc")/$1.fastp.html" 2> "$(dirname "$qc")/$1.fasterp.log"
-    # MultiQC takes the report for one of fastp only with this spacing and with the command in it.
-    sed -i "s/^{/{\"command\": \"fasterp -i $1\",\n/; s/\"before_filtering\":{/\n\"before_filtering\": {/" \
-        "$(dirname "$qc")/$1.fastp.json"
+    trim_adapters "$(dirname "$qc")" "$1" "$(( THREADS < 8 ? THREADS : 8 ))" "${files[@]}"
 }
 
 # Reads of an aligned or unaligned file, pairs interleaved, in their original orientation and with their
@@ -71,6 +67,8 @@ while IFS=$'\t' read -r kind lane file its_reference; do
     read_group "$lane" >> "$groups"
 done < "$lanes"
 sort -u "$groups" -o "$groups"
+twice=$(tr '\t' '\n' < "$groups" | sed -n 's/^ID://p' | sort | uniq -d | paste -sd' ' -)
+if [[ -n $twice ]]; then echo "$sample: several input files use the same read group for different reads: $twice" >&2; exit 1; fi
 
 while IFS=$'\t' read -r kind lane file other; do
     tag="RG:Z:$lane"

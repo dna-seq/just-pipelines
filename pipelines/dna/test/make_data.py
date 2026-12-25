@@ -8,7 +8,19 @@ import argparse
 import random
 from pathlib import Path
 
-from synthetic import Variant, apply, deletion, reads, sequence, snv, write_fasta, write_pairs, write_profile
+from synthetic import (
+    DECOY,
+    Variant,
+    apply,
+    decoy,
+    deletion,
+    reads,
+    sequence,
+    snv,
+    write_fasta,
+    write_pairs,
+    write_profile,
+)
 
 MITO_DEPTH = 3000
 
@@ -54,6 +66,7 @@ def main() -> None:
     duplicates = [(f"{n}9", a, b) for n, a, b in rng.sample(pairs, len(pairs) // 20)]
     pairs += duplicates
     rng.shuffle(pairs)
+    pairs += reads(random.Random(args.seed), decoy(), False, 35, DECOY)
 
     half = len(pairs) // 2
     write_pairs(args.outdir / "L1", pairs[:half])

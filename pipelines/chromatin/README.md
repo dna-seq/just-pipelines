@@ -53,7 +53,7 @@ SET is the assay, the target and the shape, for example `chip.CTCF.narrow`.
 
 ## Steps
 
-1. **Align** with [modules/short_reads](../../modules/short_reads.oxoflow): trim, align, mark duplicates, sort, in one stream.
+1. **Align** with [modules/short_reads](../../modules/short_reads.oxoflow): trim (FASTQ files; reads restored from BAM or CRAM are not trimmed again), align, mark duplicates, sort, in one stream.
 2. **Fragments.** Kept are proper pairs or single reads with a mapping quality of 30 or more (`min_mapq`), each different
    fragment once. Left out are mitochondria and what touches the blacklist of the genome; dog and cat have none, which is fine.
    Everything after this step reads only this small file.

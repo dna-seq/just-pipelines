@@ -7,6 +7,8 @@ import json
 import sys
 from pathlib import Path
 
+from synthetic import results_on_decoy
+
 MITO = "MT"
 HAPLOID = {"X", "Y"}
 SMALL = 50
@@ -91,6 +93,7 @@ def main() -> None:
     with args.truth.open() as stream:
         truth = list(csv.DictReader(stream, delimiter="\t"))
     problems = [p for sample in args.samples for p in check(sample, args.results, truth)]
+    problems += [f"{name} has results on the decoy" for name in results_on_decoy(args.results / "results")]
     print("\n".join(problems))
     sys.exit(bool(problems))
 

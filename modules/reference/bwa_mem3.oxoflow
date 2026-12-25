@@ -13,7 +13,7 @@ output = ["index/bwa_mem3.done"]
 log = "logs/bwa_mem3.log"
 benchmark = "benchmarks/bwa_mem3.json"
 env_group = "tools"
-shell = "bwa-mem3 index -t $(nproc) {input} 2>&1 | tee {log} && touch {output}"
+shell = "bwa-mem3 index -t {threads} {input} 2>&1 | tee {log} && touch {output}"
 
 [rules.resources]
 threads = 16

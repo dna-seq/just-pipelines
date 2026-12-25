@@ -3,7 +3,7 @@
 Every window gets 2 x depth / autosomal median. A segment is a run of at least five windows whose
 copy number, smoothed over five windows and rounded, differs from what is usual on its chromosome.
 So it shows gains and losses from about 50 kb on; the structural variants cover the smaller ones.
-Windows that are mostly unknown sequence (N) are left out. There is no correction for GC content:
+Windows that are mostly unknown sequence (N) are left out, and so are mitochondria and decoys. There is no correction for GC content:
 long reads are made without PCR and depend little on it.
 """
 
@@ -73,6 +73,7 @@ def main() -> None:
     parser.add_argument("summary", type=Path, help="depth per chromosome (mosdepth)")
     parser.add_argument("fasta", type=Path)
     parser.add_argument("profile", type=Path)
+    parser.add_argument("--chromosomes", type=Path, required=True, help="nuclear.bed of the reference")
     parser.add_argument("--bases", type=Path, required=True, help="output in the form of samtools idxstats")
     parser.add_argument("--median", type=Path, required=True, help="output: median depth of the autosomes")
     parser.add_argument("--windows", type=Path, required=True)
@@ -85,12 +86,13 @@ def main() -> None:
     totals.select("chrom", "length", "bases", unmapped=0).write_csv(
         args.bases, separator="\t", include_header=False
     )
+    chromosomes = [line.split("\t")[0] for line in args.chromosomes.read_text().splitlines()]
     windows = pl.read_csv(
         args.regions,
         separator="\t",
         has_header=False,
         schema={"chrom": pl.String, "start": pl.Int64, "end": pl.Int64, "depth": pl.Float64},
-    ).filter(pl.col("chrom") != profile["mito_contig"])
+    ).filter(pl.col("chrom").is_in(chromosomes))
     typical, windows = copy_numbers(known_share(windows, args.fasta), profile["autosome_pattern"])
     args.median.write_text(f"median_coverage\n{typical:.2f}\n")
     write_bed(windows, args.windows)

@@ -35,3 +35,20 @@ WORK=$(mktemp -d "$(cd "$2" && pwd)/just-pipelines.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 export TMPDIR=$WORK
 echo "$(basename "$0" .sh): $THREADS threads, $MEMORY_GB GB of memory, on $(uname -n)"
+
+# Lines of a table whose first column is a chromosome of the sample or its mitochondria. Decoys, such as a virus,
+# only catch reads that belong nowhere else, and never get into a result.
+chromosomes_only() { # REFERENCE_DIR [TABLE], otherwise standard input
+    awk -F'\t' 'FNR == 1 { file++ } file < 3 { keep[$1]; next } $1 in keep' "$1/nuclear.bed" "$1/mito.bed" "${2:--}"
+}
+
+# Trim adapters; the reads go to standard output, pairs interleaved.
+trim_adapters() { # REPORT_DIR LANE THREADS, then the input for fasterp
+    local folder=$1 lane=$2 threads=$3
+    shift 3
+    fasterp "$@" --stdout --thread "$threads" --json "$folder/$lane.fastp.json" --html "$folder/$lane.fastp.html" \
+        2> "$folder/$lane.fasterp.log"
+    # MultiQC takes the report for one of fastp only with this spacing and with the command in it.
+    sed -i "s/^{/{\"command\": \"fasterp -i $lane\",\n/; s/\"before_filtering\":{/\n\"before_filtering\": {/" \
+        "$folder/$lane.fastp.json"
+}

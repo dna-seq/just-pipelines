@@ -13,6 +13,7 @@ from itertools import pairwise
 from pathlib import Path
 
 from make_data import methylation
+from synthetic import results_on_decoy
 
 MITO, HAPLOID = "MT", ("X", "Y")
 BLOCK = 20_000  # the methylation is the same within such a block
@@ -209,6 +210,9 @@ def main() -> None:
             modified_bases(checks, results, first)
         numbers(checks, args.run, depth=36, mito=1000)
         problems += checks.problems
+    for name in results_on_decoy(args.run / "results"):
+        print(f"BAD {name} has results on the decoy")
+        problems += 1
     report = args.run / "results" / "quality_report.html"
     print(f"{problems} problems, report {'written' if report.is_file() else 'MISSING'}")
     sys.exit(bool(problems) or not report.is_file())

@@ -15,12 +15,12 @@ case $library in
     *) aligner=emseq chemistry=bisulfite ;;
 esac
 
-# Reads of a BAM or CRAM file in their original orientation. Pairs come one after the other; reads that
+# Reads of a BAM or CRAM file in their original orientation and with their original qualities. Pairs come one after the other; reads that
 # lost their mate are left out.
 restored() { # file its_reference; further options for samtools fastq
     local options=()
     if [[ $2 != - ]]; then options=(--reference "$2"); fi
-    samtools collate -O -u -@ "$helpers" "${options[@]}" "$1" "$WORK/collate" | samtools fastq -n "${@:3}" -s /dev/null -
+    samtools collate -O -u -@ "$helpers" "${options[@]}" "$1" "$WORK/collate" | samtools fastq -n -O "${@:3}" -s /dev/null -
 }
 
 has_pairs() { # file its_reference
@@ -31,8 +31,7 @@ has_pairs() { # file its_reference
 }
 
 trim() { # lane; options of fasterp for the input
-    fasterp "${@:2}" --stdout --thread "$helpers" --json "$reports/$1.fastp.json" --html "$reports/$1.fastp.html" \
-        2> "$reports/$1.fasterp.log"
+    trim_adapters "$reports" "$1" "$helpers" "${@:2}"
 }
 
 # RRBS: the enzyme leaves two bases to fill in at the end of each fragment, always without methylation. They are
