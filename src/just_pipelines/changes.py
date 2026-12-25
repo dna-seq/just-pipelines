@@ -146,6 +146,19 @@ class Finished:
                 waiting += [r for r, read in readers.items() if {i["path"] for i in read} & set(outputs)]
         return sorted(files)
 
+    def mark_changed(self, steps: Iterable[str]) -> None:
+        """Let oxo-flow take the rules of these steps for changed. If only their files were missing, it would also
+        repeat the other steps whose files are read together with theirs, such as hours of DeepVariant."""
+        file = self.folder / CHECKPOINT
+        record = json.loads(file.read_text())
+        for table in ("rule_fingerprints", "rule_fingerprints_no_input"):
+            for step in steps:
+                if step in (record.get(table) or {}):
+                    record[table][step] = "a script changed"
+        new = file.with_name(file.name + ".new")
+        new.write_text(json.dumps(record))
+        new.replace(file)
+
 
 def rule_of(step: str, rules: Iterable[str]) -> tuple[str, str | None]:
     """The rule and the sample of a step: oxo-flow calls them RULE, or RULE_all_SAMPLE for one sample."""
@@ -245,6 +258,7 @@ def settle_old_results(run_dir: Path, new: Code, samples: set[str], choice: OldR
         tell(f"Steps with results of old scripts, to run again:{_steps_and_scripts(stale)}")
         tell("Deleting:" + "".join(f"\n  {file}" for file in files))
         remove_files(run_dir, files)
+        finished.mark_changed(list(stale))
         stale = {}
     elif choice == "stop" and fresh:
         named = {name for names in fresh.values() for name in names}

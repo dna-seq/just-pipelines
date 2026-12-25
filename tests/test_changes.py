@@ -44,6 +44,13 @@ output = { text = "results/{sample}.other.txt" }
 shell = "bash scripts/other.sh > {output.text}"
 
 [[rules]]
+name = "pair"
+target = true
+input = { text = "results/{sample}.txt", other = "results/{sample}.other.txt" }
+output = { text = "results/{sample}.pair.txt" }
+shell = "cat {input.text} {input.other} > {output.text}"
+
+[[rules]]
 name = "report"
 target = true
 input = []
@@ -57,7 +64,7 @@ shell = "cat {input} > {output}"
 
 
 class Toy:
-    """A pipeline of four small steps, and a run folder of it."""
+    """A pipeline of five small steps, and a run folder of it."""
 
     def __init__(self, folder: Path) -> None:
         self.folder, self.run_dir = folder, folder / "run"
@@ -142,7 +149,8 @@ def test_results_of_a_changed_script_are_never_kept_silently(toy: Toy, record: b
     assert not (toy.run_dir / "results/A.txt").exists()
     assert not (toy.run_dir / KEPT).exists()
     assert toy.run() == NEW
-    assert (toy.run_dir / "results/A.other.txt").stat().st_mtime_ns == other
+    assert (toy.run_dir / "results/A.pair.txt").read_text() == "new A\nother\n"
+    assert (toy.run_dir / "results/A.other.txt").stat().st_mtime_ns == other, "its script is the same"
     assert toy.init() == ""
 
 
