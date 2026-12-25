@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 03:55 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 04:00 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -9,7 +9,8 @@ Kept by the runner. As of 2026-12-25 03:55 CET, the clock of the scheduler.
 | R8 | 7024581 | `dna` on simulated data, each step as a job in `requeue` |
 | R11 | 7024760, then 7024761 if needed | download the trio (100.5 GB), in `test`; ready about 07:00 |
 | R11 | 7024662, 7024663 | download the dogs and the cats (396 GB) |
-| R12 | 7024879 | reference and indexes for `dna`: human, from Ensembl 116, in `test` |
+| R12 | 7024907 | reference and indexes for `dna`: human, from Ensembl 116, at `71f21d7`, in `test` |
+| before R13 | 7024908 | `dna` on simulated data once more, at `71f21d7` |
 | R12 | 7024665, 7024666 | references and indexes for `dna`: dog, cat |
 
 ## Done

@@ -1,14 +1,16 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 03:55 CET that day.
+First seated 2026-12-25. State as of 04:00 CET that day.
 
 ## Running or pending
 
 - R8: launcher 7024581 on `itmz`. Its steps are jobs in `requeue` that the watcher does not see; the first, `align_all_twolanes` 7024582, asks for 40 cores.
 - R11: the trio is 7024760 in `test` (3 hours), continued by 7024761 if the limit stops it; if both are stopped, submit the same command again. The dogs
   7024662 and the cats 7024663 are in `requeue`. Into `data/trio`, `data/dogs`, `data/cats`. They continue after a stop. Then fill in the sex in the sample sheets, from RM14.
-- R12: 7024665 dog, 7024666 cat. Human: 7024879 in `test`, checkout `run-ref-human-2` at `e0bdf19`; afterwards check that `contigs.tsv` has 195 lines
-  and that Y has far fewer known bases than its length. R13 needs a new checkout at `e0bdf19` or later. If one is stopped, move its folder in `references/` away and submit it again.
+- R12: 7024665 dog, 7024666 cat. Human: 7024907 in `test`, checkout `run-ref-human-3` at `71f21d7`; afterwards check that `contigs.tsv` has 195 lines
+  and that Y has far fewer known bases than its length. R13 needs a new checkout at `71f21d7` or later.
+- Before R13, `dna` on simulated data must pass at `71f21d7`: 7024908. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
+  on 16 cores; the true variants are the files of version 4.2.1 that just-dna-curation listed. If one is stopped, move its folder in `references/` away and submit it again.
 - Then R13, HG002: needs the trio and the human reference only.
 
 ## How runs are set up

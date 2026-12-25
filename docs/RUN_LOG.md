@@ -2,6 +2,16 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — `dna` on simulated data once more, submitted
+
+Commit `71f21d7`, job 7024908, partition `test`, 16 cores, a new checkout and a new work folder: `first` and `inputs`. The lead asked for it before R13, as the step for
+structural variants changed.
+
+## 2026-12-25 — R12, the human reference stopped and started again
+
+Job 7024879 was stopped while it downloaded, at the lead's request: a reference built at `e0bdf19` is refused by later commits. The same build runs again from
+the start at `71f21d7`, job 7024907, in `test`, with the same limit and the same checks afterwards.
+
 ## 2026-12-25 — R14 passed: `nanopore`, all three stages
 
 Commit `ce73db0`, job 7024814, 10 min 28 s, 11.8 GB of memory at most, 16 cores. `first` and `inputs` ended with no problem, the positions, lengths and genotypes of the
