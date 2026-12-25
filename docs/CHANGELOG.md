@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- GitHub checks the style of the code and runs the unit tests on every push and pull request (`.github/workflows/test.yml`). The simulated tests of the pipelines still run by hand.
+
 - The downloads of `just-pipelines reference` work like those of `fetch` now, with the same code: a broken connection counts as a failure only if it brought nothing, and an interrupted download goes on where it stopped, also in a new run. Files without ranges, such as the mitochondria from NCBI, still begin anew. Tried on simulated broken connections and on two real files.
 
 - `fetch` no longer overwrites a sample sheet that was filled in. It adds only the runs that the sheet lacks, or writes `samples.2.tsv` beside it and says so.
