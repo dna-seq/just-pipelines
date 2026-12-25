@@ -9,7 +9,7 @@ The decisions about the pipelines themselves are in the README, "What we want to
 ## D1 — two seats, lead and runner (2026-12-25)
 
 The repository runs the seats kit with a lead, who owns the plan and the code, and a runner, who keeps the cluster jobs going.
-Chosen by the person who ran the adoption. Why: most of the open work is batch jobs, which would hold up the coding.
+Chosen by antonkulaga, as were D2 and D3. Why: most of the open work is batch jobs, which would hold up the coding.
 Rejected: a lead alone, and a third seat for correspondence, as there are no outside users yet.
 
 ## D2 — the lead pushes to `main` (2026-12-25)
@@ -25,4 +25,4 @@ days. Rejected: an overlay that only one machine sees.
 ## D4 — the runner's share of the cluster (2026-12-25)
 
 "It can use as many cores as it wants on cluster, while itmz can be 16." The runner has no core limit on the account `cluster` and at
-most 16 cores at once on `itmz`. Said by the person who ran the adoption. Rejected: 16 cores over everything, the first draft.
+most 16 cores at once on `itmz`. Said by antonkulaga. Rejected: 16 cores over everything, the first draft.
