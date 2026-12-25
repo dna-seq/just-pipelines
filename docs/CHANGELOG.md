@@ -4,7 +4,9 @@ Newest first.
 
 ## Unreleased
 
-- `chromatin` takes whole-genome STARR-seq (`assay` = `starr` for the RNA, `control` for the DNA of the library): two raw tracks of fragment coverage, never a ratio, and peaks of RNA over DNA. `init` refuses it without its control.
+- One joint table of all validation, in the README and in `docs/VALIDATION.md`.
+
+- `chromatin` takes whole-genome STARR-seq (`assay` = `starr` for the RNA, `control` for the DNA of the library): two raw tracks of fragment coverage, never a ratio, and peaks of RNA over DNA. `init` refuses it without its control. On the first STARR-seq of fly cells the activity agrees with the published one (correlation 0.88 to 0.90), and we find fewer than half as many peaks. Not tested on mammals.
 
 - Columns `note_...` of the sample sheet hold free notes about a sample, such as `note_treatment`, in every pipeline. Every run has its sheet in `results/samples.tsv`, and `rna` and `chromatin` write the notes into `tracks.tsv`. Other unknown columns are still refused, and now also a column that is there twice.
 
@@ -54,4 +56,3 @@ Newest first.
 - Both describe their tracks in `results/coverage/tracks.tsv`, with library sizes and the columns of the sample sheet, and give the names of the contigs at UCSC in `results/coverage/ucsc_names.tsv`. Tested on simulated data; the scripts also ran on one real sample each.
 - Pictures of the web page with the `dna` pipeline on real reads, in the README and in `docs/running-locally.md`.
 - `nanopore` ran on chromosome 20 of HG002. It showed that DeepVariant misses 3 % of the single-base variants at a depth of 97, and almost none at 48.
-- One joint table of all validation, in the README and in `docs/VALIDATION.md`.

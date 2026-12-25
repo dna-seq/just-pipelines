@@ -22,7 +22,8 @@ One row for each kind of data. It is kept up to date with every new result, here
 | ChIP-seq, CUT&RUN, CUT&Tag | `chromatin` | passed | none yet | | | a sample with good controls |
 | Bisulfite and enzymatic methylation | `methylation` | passed | human fibroblasts, EM-seq | Bismark, by another group | correlation 0.994 over 16.8 million CpGs | bisulfite, RRBS, TAPS; second cell line |
 | 5' ends: CAGE, RAMPAGE, PRO-cap | being built | | | | | |
-| STARR-seq, Hi-C contacts, eCLIP | being built or planned | | | | | |
+| STARR-seq | `chromatin` | passed | fly S2 cells, two replicates | published peaks and activity | activity correlates with 0.88 to 0.90; 99.6 % of our peaks are published ones, but we find only 45 to 48 % of theirs | why we find fewer; human data |
+| Hi-C contacts, eCLIP | being built or planned | | | | | |
 
 **Compared with** names an outside result: a truth set, another method, or another group's pipeline. Agreement with another pipeline shows that two
 methods see the same, not that both are right. Each row rests on one data set so far.
@@ -277,3 +278,29 @@ ENCODE's alignment has 92.3 % of its places in ours; 97.7 % of those with a mapp
 - **Duplicates of single reads** are only a guess: two cells cut at the same base look like copies. We did not measure how many true cuts are lost.
 - **Not independent:** the reads are ENCODE's own.
 - **Not measured:** other widths of the window, other read lengths, biological replicates, footprints, the exact base of the cuts of pairs, and which of the peaks that only one side has are real.
+
+## `chromatin`: results on STARR-seq of fly cells
+
+Pipeline at commit `5f53abb`, 2026-12-25. The first whole-genome STARR-seq (GSE40739, [Arnold 2013](https://doi.org/10.1126/science.1232542)): RNA of two replicates of S2 cells (SRR569901 and
+SRR569902, 15.8 and 38.6 million pairs) and the DNA of their library (SRR569905, 23.2 million), 36 bases per read, on the assembly dm3 of UCSC without unplaced sequences. The run took 13 minutes
+on 8 cores. The human whole-genome libraries of ENCODE that we looked up have 60 GB of reads or more with their input, so none was run.
+
+We compare with the peaks that the authors published for the same reads. They give the summit and the enrichment of RNA over DNA. "By chance" is the same after moving the summits by 20 kb.
+
+| | Replicate 1 | Replicate 2 |
+|---|---|---|
+| Our peaks, published peaks | 1,560 and 3,966 | 1,845 and 4,418 |
+| Ours with a published summit (by chance) | 99.6 % (4.2 %) | 99.7 % (5.1 %) |
+| Published summits in ours (by chance) | 44.9 % (1.7 %) | 47.6 % (2.2 %) |
+| The same for the stronger half of the published ones | 75.8 % | 80.6 % |
+| Correlation of log2 RNA over DNA at the published summits, ours and theirs | 0.90 | 0.88 |
+| Reads of the RNA that are copies | 96 % | 97 % |
+| Different fragments of the RNA in the track | 336,949 | 380,730 |
+
+- **RNA over DNA** was worked out from the two raw tracks, as the mean of 100 bases around each published summit, each divided by its library size. Summits without a fragment in one of them (5 and 19) were left out.
+- **Our values are higher,** by 1.3 in log2. The authors report a cautious value, corrected for the number of fragments, which may explain it. We did not check.
+- **We report fewer peaks.** Why was not looked into. The authors used a test of their own, and also counted copies apart if their strands differ; we do not.
+- **Copies:** a fragment of the RNA was read 34 times on average in replicate 1, one of the DNA 1.5 times. These reads cannot tell PCR from several RNA molecules of one plasmid. Counting
+  each fragment once is what the authors did too.
+- **Not independent:** the reads are the same.
+- **Not measured:** mammals, whether the peaks that only the authors have are real, and what other limits or keeping the copies would change.

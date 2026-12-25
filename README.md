@@ -41,7 +41,7 @@ here on purpose.
 | [`dna`](pipelines/dna) | Whole genomes, short reads: FASTQ, BAM, CRAM | Variants (nuclear and mitochondrial), structural variants, copy numbers | works on simulated data; accuracy measured on HG002 |
 | [`rna`](pipelines/rna) | RNA-seq: FASTQ, BAM, CRAM | Gene and transcript counts, junctions, coverage tracks | works on simulated data; one real data set checked |
 | [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | works on simulated data; one real sample checked |
-| [`chromatin`](pipelines/chromatin) | ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN, CUT&Tag, STARR-seq | Peaks, coverage tracks, counts | works on simulated data; ATAC-seq and DNase-seq checked on real data |
+| [`chromatin`](pipelines/chromatin) | ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN, CUT&Tag, STARR-seq | Peaks, coverage tracks, counts | works on simulated data; ATAC-seq, DNase-seq and STARR-seq (fly) checked on real data |
 | [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data; small variants measured on one chromosome |
 
 `just-pipelines list` shows them with their settings.
@@ -202,7 +202,8 @@ Every kind of data in one table; the numbers, samples and commands are in [docs/
 | ChIP-seq, CUT&RUN, CUT&Tag | `chromatin` | passed | none yet | | | a sample with good controls |
 | Bisulfite and enzymatic methylation | `methylation` | passed | human fibroblasts, EM-seq | Bismark, by another group | correlation 0.994 over 16.8 million CpGs | bisulfite, RRBS, TAPS; second cell line |
 | 5' ends: CAGE, RAMPAGE, PRO-cap | being built | | | | | |
-| STARR-seq, Hi-C contacts, eCLIP | being built or planned | | | | | |
+| STARR-seq | `chromatin` | passed | fly S2 cells, two replicates | published peaks and activity | activity correlates with 0.88 to 0.90; 99.6 % of our peaks are published ones, but we find only 45 to 48 % of theirs | why we find fewer; human data |
+| Hi-C contacts, eCLIP | being built or planned | | | | | |
 
 On simulated data, where we know the truth because we made it:
 
@@ -221,7 +222,7 @@ The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondria
 [docs/VALIDATION.md](docs/VALIDATION.md) collects the measurements on real data. [What to do next](docs/ROADMAP.md) is a list of its own. Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
 
 - variants of dogs and cats, structural variants, and variants on X, Y and in mitochondria of real samples;
-- ChIP-seq, CUT&RUN and CUT&Tag on real data; `nanopore` beyond the small variants of one chromosome;
+- ChIP-seq, CUT&RUN and CUT&Tag on real data, and STARR-seq of mammals; `nanopore` beyond the small variants of one chromosome;
 - the border between X and Y (PAR) of the dog, which is provisional. The one of the cat is missing: X of male cats is called with two copies;
 - small variants in dogs and cats: DeepVariant is trained on humans;
 - Docker and Podman as the engine that runs the steps, ARM processors, macOS and Windows.

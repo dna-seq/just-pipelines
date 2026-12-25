@@ -135,8 +135,8 @@ of it there is in the RNA than in the DNA of the library. This part is for **who
 - **The DNA is needed.** Some pieces are far more common in the library than others and give more RNA without being active. `init` refuses `starr` without a `control`.
 - **Copies count once**, in RNA and DNA, as in ENCODE's pipeline, in the [first STARR-seq](https://doi.org/10.1126/science.1232542) and in
   [the one of LNCaP cells](https://doi.org/10.1186/s13059-017-1345-5). Without a molecular barcode nothing tells copies made by PCR from several RNA molecules of one plasmid. Leaving out copies
-  [weakens strong enhancers](https://doi.org/10.1101/gr.277204.122), the more so the fewer different plasmids the library has. A whole-genome library has hundreds of
-  millions, so this costs little there. The [glucocorticoid study](https://doi.org/10.1038/s41467-018-07607-x) kept all copies when it called peaks.
+  [weakens strong enhancers](https://doi.org/10.1101/gr.277204.122), the more so the fewer different plasmids the library has. A human whole-genome library can have
+  hundreds of millions, so it should cost less there. In the [fly data that we ran](../../docs/VALIDATION.md#chromatin-results-on-starr-seq-of-fly-cells), 96 % of the RNA reads are copies. The [glucocorticoid study](https://doi.org/10.1038/s41467-018-07607-x) kept all copies when it called peaks.
 - **Libraries made in several PCR reactions with an index each:** ENCODE and the study of LNCaP cells leave out copies within each reaction and then add up the reactions, because
   the same fragment in two reactions comes from two molecules. Several rows of one sample are *not* that: they are taken for one library, and copies are found across them. Give each
   reaction as a sample of its own, all with the same `group`, and add up their raw tracks. Their fragments are joined for the consensus peaks.
@@ -207,7 +207,8 @@ bases. `test/check.py` compares with numbers that it works out itself:
 
 The simulated data are easy: strong peaks, an even background, no repeats of real genomes. They show that the steps are right, not how
 well peaks are found in real data. For that, see the results on [ATAC-seq of GM12878](../../docs/VALIDATION.md#chromatin-results-on-atac-seq-of-gm12878) and
-[DNase-seq of K562](../../docs/VALIDATION.md#chromatin-results-on-dnase-seq-of-k562).
+[DNase-seq of K562](../../docs/VALIDATION.md#chromatin-results-on-dnase-seq-of-k562) and
+[STARR-seq of fly cells](../../docs/VALIDATION.md#chromatin-results-on-starr-seq-of-fly-cells).
 
 The script of the raw tracks also ran on its own on one real ATAC-seq sample with 26 million fragments: under a minute, 13 GB of memory, and as many
 cuts as twice the fragments. How the memory grows with deeper samples was not measured; the step asks for 32 GB.
