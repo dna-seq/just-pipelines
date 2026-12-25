@@ -37,3 +37,15 @@ are used only for what the European sources lack, and the profile says why. Said
 
 "We want to document validation results for each of the pipelines to see how reliable they are." They are in `docs/VALIDATION.md`, with the sample, the
 commit and the way to repeat them. The `dna` pipeline is measured against Genome in a Bottle. Said by antonkulaga. Rejected: results only in the run log.
+
+## D7 — work in a loop with the leads of the fields (2026-12-25)
+
+"Have a loop when you work: refine, check, ask other leads, and improve in a loop based on feedback." just-dna-lite's lead is asked about genomes, kron-fm's
+DNA builder about chromatin and rarer assays, entropy-age's lead about methylation. Independent work goes in parallel, and we look for elements that all
+pipelines can share. "If you discover problems with data given from other agents you should give them feedback", because their analyses may be wrong for the
+same reason. Said by antonkulaga. Rejected: each pipeline improved alone, without the people who use its results.
+
+## D8 — every reference genome has a downloader (2026-12-25)
+
+"All reference genomes must have downloaders", so that nobody has to download files by hand. A profile names every file with its address and checksum, and
+`just-pipelines reference` fetches them. Samples that other projects hand us need none. Said by antonkulaga. Rejected: instructions to download files.

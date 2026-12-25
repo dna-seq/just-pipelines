@@ -19,3 +19,4 @@ Newest first.
 - `human` now takes its sequence and genes from Ensembl 116, so chromosomes are called `1` and `MT`, not `chr1` and `chrM`. A reference built before has to be
   built again. BAM and CRAM files made on NCBI's file, such as those of the 1000 Genomes project, are aligned again and no longer reused.
 - A genome profile can mask parts of a sequence (`mask`).
+- `scripts/check_downloads.py` checks that all files of the genome profiles can be downloaded.

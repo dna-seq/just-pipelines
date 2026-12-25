@@ -135,3 +135,16 @@ D6. The samples and results are in [VALIDATION.md](VALIDATION.md). Still to choo
 **State:** unattended · **Owner:** lead
 
 The reference with its checksum, that both strands are added together, the masked read ends, and the rule for duplicates. Asked for by entropy-age.
+
+## RM18 — the improvement loop
+
+**State:** building · **Owner:** lead
+
+D7. Every round: take in results and answers, fix, write numbers into VALIDATION.md, ask the lead of the field, tell others about faults in their data.
+
+## RM19 — setting up without obstacles
+
+**State:** building · **Owner:** lead
+
+D8. `scripts/check_downloads.py` shows whether every file of the genomes can still be fetched; on 2026-12-25 all could. What still stands in the way of a new
+user: the images have to be built (RM13), and the human index needs a computer with 76 GB of memory.

@@ -39,10 +39,10 @@ here on purpose.
 | Name | Input | Result | State |
 |---|---|---|---|
 | [`dna`](pipelines/dna) | Whole genomes, short reads: FASTQ, BAM, CRAM | Variants (nuclear and mitochondrial), structural variants, copy numbers | works on simulated data |
-| [`rna`](pipelines/rna) | RNA-seq: FASTQ, BAM, CRAM | Gene and transcript counts, junctions | works on simulated data, not yet run with Apptainer |
-| [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | written, not run yet |
-| [`chromatin`](pipelines/chromatin) | ATAC-seq, ChIP-seq, CUT&RUN, CUT&Tag | Peaks, coverage tracks, counts | written, not run as a whole yet |
-| [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | written, not run as a whole yet |
+| [`rna`](pipelines/rna) | RNA-seq: FASTQ, BAM, CRAM | Gene and transcript counts, junctions | works on simulated data |
+| [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | works on simulated data |
+| [`chromatin`](pipelines/chromatin) | ATAC-seq, ChIP-seq, CUT&RUN, CUT&Tag | Peaks, coverage tracks, counts | works on simulated data |
+| [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data |
 
 `just-pipelines list` shows them with their settings.
 
@@ -61,7 +61,8 @@ uv sync && scripts/get-oxo-flow.sh
 
 Build the container with our tools; [three ways to do it](containers/README.md) (they are not published yet).
 
-Download a genome and build the indexes that a pipeline needs, once:
+Download a genome and build the indexes that a pipeline needs, once. One command does it: sequence, genes and excluded regions are fetched and checked, nothing has
+to be downloaded by hand. `just-pipelines list` shows the genomes:
 
 ```bash
 uv run just-pipelines reference human dna
@@ -170,8 +171,7 @@ src/               the command line: checks samples and writes run folders
 
 **No pipeline has seen real data yet.** On simulated data, where we know the truth because we made it:
 
-- `dna`, `rna`, `methylation` and `chromatin` passed their whole tests on a cluster, with our images, from FASTQ, BAM and CRAM. The results of `dna` are below;
-- `nanopore` ran to the end. It reported repeats one base too far left; this is fixed, and the test has to run again;
+- all five pipelines passed their whole tests on a cluster, with our images. The results of `dna` are below;
 - `fetch` downloaded three tiny runs, one of them from NCBI. It has not downloaded a whole genome yet.
 
 The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondrial sequence:

@@ -11,7 +11,7 @@ A number goes in here only with the sample, the commit of the pipeline and the w
 | `rna` | passed | not measured yet; sample not chosen |
 | `methylation` | passed | not measured yet; samples chosen |
 | `chromatin` | passed | not measured yet; sample not chosen |
-| `nanopore` | runs to the end; the places of repeats were one base off, now fixed, test to be repeated | not measured yet |
+| `nanopore` | passed | not measured yet |
 
 ## `dna`: small variants
 

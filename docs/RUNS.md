@@ -23,3 +23,4 @@ its `check.py` reports no difference from the truth, for `first` and for `inputs
 | R12 | RM4 for `dna`: human, dog, cat | RM4 | |
 | R13 | `dna` on HG002 with `--profile haumea-requeue`, after R10, R11 and R12; then stop and report | RM5, RM14 | `scripts/validate_variants.py` against the truth set of Genome in a Bottle, whole and for chromosome 20 alone; the lead writes the result into VALIDATION.md |
 | R14 | R5 again, all three stages, new reference, with the commit "Repeats begin at the right base" or later | RM3 | |
+| R15 | `methylation` on SRR27696463 (human EM-seq): `just-pipelines fetch`, `reference human methylation`, then the run with `library` = `emseq` | RM16 | after the human reference of R12; memory and time of the index. The lead compares with the counts of entropy-age |
