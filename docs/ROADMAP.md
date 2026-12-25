@@ -16,12 +16,16 @@ step that was stopped and requeued starts again cleanly. The earlier run with ea
 
 HG002 or HG003 against the truth set of Genome in a Bottle; then a dog and a cat.
 
+Checked 2026-12-25: HG002 and both parents are measured and handed to just-dna-lite. Running: the first of eleven UK genomes. Then the dogs and cats, whose reads are complete. Landing of the UK eleven: about 2026-12-28, at two genomes a day on the cores we may use.
+
 ## RM6 — `nanopore` on real data
 
-**State:** unattended · **Owner:** runner
+**State:** building · **Owner:** runner
 
 `nanopore`: HG002, chromosome 20, which also checks the choice of Sniffles over dysgu.
 Time and memory of the steps are estimates.
+
+Checked 2026-12-25: small variants of chromosome 20 are measured; the run with the depth limit through the whole pipeline is under way, landing 2026-12-26. Open after it: a whole genome, structural variants against their truth set, PacBio HiFi.
 
 ## RM7 — references from files that are already on the disk
 
@@ -33,7 +37,7 @@ and W. A `url` in a profile can already be a path.
 
 ## RM8 — the border between X and Y of dog and cat
 
-**State:** after RM5 · **Owner:** lead
+**State:** unattended · **Owner:** lead
 
 Compare the read depth of males and females along X. The border of the dog is provisional, the one of the cat is missing.
 
@@ -62,10 +66,12 @@ The option has not been run to the end; its last run was stopped halfway.
 
 ## RM13 — publish the images
 
-**State:** after RM5 · **Owner:** lead
+**State:** waits until 2026-12-27 · **Owner:** lead
 
 Everyone has to build them now, and `.github/workflows/image.yml` has never run. Publishing is the maintainers' decision. They were asked on 2026-12-25;
 without an answer it waits for the result of HG002.
+
+Checked 2026-12-25: the maintainer agreed (D9), but the permission check of the seats refuses to start the workflow. The tooling seat of the organisation writes a rule for it; the maintainer can also start the workflow on GitHub. Six images now: `contacts` came with the Hi-C pipeline. Looked at again on 27 December by the lead.
 
 ## RM14 — public genomes called again on modern references, to test just-dna-lite
 
