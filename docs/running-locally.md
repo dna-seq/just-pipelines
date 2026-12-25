@@ -136,7 +136,7 @@ uv run just-pipelines ui runs/family
 This starts the run and opens its page. The first time it asks whether your use fits the licence and downloads the
 interface (13 MB). **Ctrl-C** stops the run and the page.
 
-![The steps of the DNA pipeline as a graph, five of them finished](images/ui-dna-steps.jpg)
+![The steps of the DNA pipeline as a graph: five finished, two running](images/ui-dna-steps.jpg)
 
 The page of the run shows each step: here the `dna` pipeline on reads of HG002 from a part of chromosome 20, while the small variants are being called.
 The **Monitor** tab lists the steps with their times:
