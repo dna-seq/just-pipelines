@@ -35,15 +35,25 @@ REFERENCE_FILES = (
 )
 
 
-def environment(container: Container, engine: str) -> str:
-    """One container as an oxo-flow environment table. An image built here is used if there is one."""
+def environment(container: Container, engine: str, run_dir: Path | None = None) -> str:
+    """One container as an oxo-flow environment table. An image built here is used if there is one.
+
+    In a run folder the image gets a link with a lasting name. oxo-flow repeats every finished step whose image has
+    another path, also when it is the same image in another copy of this repository.
+    """
     image = container.image or f"{REGISTRY}{container.build}:{container.version}"
     if engine == "docker":
         gpus = ', gpus = "all"' if container.gpu else ""
         return f'{{ docker = "{image}"{gpus} }}'
     local = REPO / "containers" / f"{container.build}.sif"
     if container.build and local.is_file():
-        return f'{{ singularity = "{local}" }}'
+        if run_dir is None:
+            return f'{{ singularity = "{local}" }}'
+        link = run_dir / "images" / f"{container.build}-{container.version}.sif"
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.unlink(missing_ok=True)
+        link.symlink_to(local.resolve())
+        return f'{{ singularity = "{link.relative_to(run_dir)}" }}'
     return f'{{ singularity = "docker://{image}" }}'
 
 
@@ -67,6 +77,7 @@ def _main_file(
     config: dict[str, Setting],
     containers: dict[str, Container],
     engine: str,
+    run_dir: Path,
     tables: dict[str, Setting] | None = None,
 ) -> str:
     lines = ["# Written by just-pipelines. The steps are in the included files.", "", "[workflow]"]
@@ -75,7 +86,7 @@ def _main_file(
     if settings:
         lines += ["", "# Settings of the pipeline; the included files explain them.", *_toml(settings)]
     lines += ["", "[defaults]", 'shell_prelude = "set -euo pipefail"', "", "[env_groups]"]
-    lines += [f"{name} = {environment(container, engine)}" for name, container in containers.items()]
+    lines += [f"{name} = {environment(container, engine, run_dir)}" for name, container in containers.items()]
     for file in files:
         lines += ["", "[[include]]", f'path = "rules/{file.name}"']
     return "\n".join(lines) + "\n"
@@ -102,8 +113,8 @@ def init_reference(
 ) -> tuple[list[str], list[str]]:
     """Prepare the download of a genome and the indexes that the pipelines need. Returns what is missing, and what is there.
 
-    Finished parts are left out of the workflow. oxo-flow would build them again after small changes, such as another
-    time limit, while runs are reading them.
+    Finished parts are left out of the workflow. oxo-flow would build them again after changes that do not touch
+    them, such as another path of the same image, while runs are reading them.
     """
     # oxo-flow would see finished files and keep them, so the genes or sequences would be the old ones.
     if (run_dir / "ref.fa").is_file() and _built_from(run_dir) != _parts(_genome_toml(genome)):
@@ -138,6 +149,7 @@ def init_reference(
         config,
         _join_containers(pipelines),
         engine,
+        run_dir,
     )
     (run_dir / "main.oxoflow").write_text(main)
     return missing, there
@@ -293,6 +305,6 @@ def init_run(
         "binds": sorted(folders | {str(reference_dir)}),
     }
     tables: dict[str, Setting] = {"metadata_file": "samples.tsv", "sample_groups_file": "groups.tsv"}
-    main = _main_file(run_dir.name, files, settings, config, pipeline.containers, engine, tables)
+    main = _main_file(run_dir.name, files, settings, config, pipeline.containers, engine, run_dir, tables)
     (run_dir / "main.oxoflow").write_text(main)
     return decisions

@@ -49,3 +49,29 @@ same reason. Said by antonkulaga. Rejected: each pipeline improved alone, withou
 
 "All reference genomes must have downloaders", so that nobody has to download files by hand. A profile names every file with its address and checksum, and
 `just-pipelines reference` fetches them. Samples that other projects hand us need none. Said by antonkulaga. Rejected: instructions to download files.
+
+## D9 — the container images are published now (2026-12-25)
+
+Asked whether to publish the images on ghcr.io now or after the result of HG002, antonkulaga answered: "Sure." So new users need not build them. Only the images
+that passed our tests are published; `dorado` waits until it can be built. Rejected: waiting for the accuracy numbers of `dna`.
+
+## D10 — problems with oxo-flow go to its maintainers (2026-12-25)
+
+antonkulaga: "if we got any problems with https://github.com/Traitome/oxo-flow we can always submit PRs or open issues to make their maintainers happy."
+A fault that we work around is also reported there, with a small example. Rejected: only working around it here.
+
+## D11 — screenshots of the web page are kept in the repository (2026-12-25)
+
+antonkulaga: "how does the UI look (make screenshots on a headless browser) with our pipelines, maybe worth putting into the repo as JPGs and give the genomic one
+into the README." About the warning not to run the page on a shared computer: "we do not care about project warnings on running on a shared platform as you do it
+only to make screenshots." The warning stays for users.
+
+## D12 — the track pipelines grow together with the builder of KronGenome (2026-12-25)
+
+antonkulaga: "KronGenome builder so far did a huge number of assays to extend its training data. Can you talk with it to actually extend our track pipelines. I am
+also curious if redoing some tracks from scratch (after we validate pipelines) from ENA data can improve KronGenome training tracks." The assays and outputs
+are agreed with kron-fm's builder; redone tracks are first compared with the published ones, before any training.
+
+## D13 — models of the sessions (2026-12-25)
+
+antonkulaga: "let the lead model be Fable 5.2 but subagents, unless they are flagged by false positives on bio, should be Opus 5.6."

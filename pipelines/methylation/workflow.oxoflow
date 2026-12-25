@@ -31,7 +31,7 @@ name = "calls"
 description = "Methylated and unmethylated reads per CpG, both strands together, without CpGs that carry a variant"
 target = true
 input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
-output = { bed = "results/{sample}.CpG.bedmethyl.gz", index = "results/{sample}.CpG.bedmethyl.gz.tbi", bigwig = "results/{sample}.CpG.bw", counts = "qc/{sample}.cpgs.tsv" }
+output = { bed = "results/{sample}.CpG.bedmethyl.gz", index = "results/{sample}.CpG.bedmethyl.gz.tbi", bigwig = "results/{sample}.CpG.bw", left_out = "results/{sample}.CpG.left_out.tsv.gz", counts = "qc/{sample}.cpgs.tsv" }
 log = "logs/{sample}.calls.log"
 env_group = "methylation"
 shell = "bash scripts/methylation_calls.sh {sample} {meta.library} {input.cram} {config.reference} {config.mito_contig} {config.control_contigs} {config.max_variant_fraction} {threads} {config.tmp} results/{sample}.CpG {output.counts} 2>&1 | tee {log}"

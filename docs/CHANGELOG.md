@@ -5,11 +5,11 @@ Newest first.
 ## Unreleased
 
 - The repository runs the seats kit: a lead and a runner (`docs/seats/`, `docs/DECISIONS.md` D1 to D3).
-- `dna` and the other short-read pipelines give MultiQC a trimming report it can read. Not run yet.
-- Profile `haumea-requeue`: steps go to the Slurm account `cluster`. Not run yet.
+- `dna` and the other short-read pipelines give MultiQC a trimming report it can read.
+- Profile `haumea-requeue`: steps go to the Slurm account `cluster`. Not tested: no step started in two hours of waiting.
 - The plan moved from `docs/next-steps.md` to `docs/ROADMAP.md`; the runs to do are in `docs/RUNS.md`.
-- `just-pipelines fetch` downloads public reads from EBI, or else from NCBI, and writes their sample sheet. Tried on three tiny runs, one of
-  them converted from NCBI and equal to the copy at EBI; not yet on a whole genome.
+- `just-pipelines fetch` downloads public reads from EBI, or else from NCBI, and writes their sample sheet. Tried on tiny runs, one of
+  them converted from NCBI and equal to the copy at EBI, and on whole human genomes from EBI.
 - The command line reads a file `.env`.
 - Fixed after the first runs: `chromatin` stopped at a number that samtools does not read; `nanopore` stopped while phasing, and a long header
   could make a sorted file look unsorted; a reused alignment now carries the name of the sample in the sheet.
@@ -28,7 +28,10 @@ Newest first.
 - Building an index asks for the memory and time it was measured to need: 80 GB for `bwa_mem3`, 2 hours for both.
 - `methylation` ran on a real human EM-seq sample and agrees with Bismark: correlation 0.994 over 16.8 million CpGs. `scripts/compare_methylation.py` makes the comparison.
 - `methylation`: the summary showed 0 masked bases for read pairs although the masking worked. The counts were right.
-- `just-pipelines reference` builds only the parts that are missing. Before, a changed time limit was enough to download a finished genome again, in a folder that runs may be reading.
+- `just-pipelines reference` builds only the parts that are missing. Before, starting it from another copy of this repository downloaded a finished genome again, in a folder that runs may be reading: oxo-flow repeats a step whose image has another path. (We first blamed a changed time limit; a test with a tiny workflow showed that limits change nothing.)
 - `dna` and `nanopore`: the numbers of X, Y and mitochondrial copies come from the median depth of windows of 10 kb. Repeats had doubled the count of Y in a real 45x sample: 2.2 instead of 1. The sex itself was right. Both simulated tests passed.
 - `dna` and `nanopore`: DeepVariant calls the genome in up to about ten parts of whole chromosomes and keeps the finished ones, so a step that was stopped, for example by a time limit, goes on where it was. Stopped and continued on simulated data: every variant is the same as in one go. In the gVCF, the only difference is on X and Y, where the blocks without variants no longer skip a few positions; why DeepVariant skipped them is not known.
 - `rna` and `chromatin` ran on real human samples: SEQC against known mixtures and PCR, and ATAC-seq against the peaks of ENCODE. `scripts/check_mixture.py`, `scripts/compare_expression.py` and `scripts/compare_peaks.py` make the comparisons.
+- `methylation` lists the CpGs that have reads but are left out as variants, with their reads: `results/SAMPLE.CpG.left_out.tsv.gz`. Tested on simulated data; the same list was made for the real EM-seq sample with a separate script (315,889 CpGs).
+- `just-pipelines ui` unpacks the web page itself and no longer needs `dpkg-deb`, so it also works outside Debian and Ubuntu.
+- A run folder names its images by links of its own (`images/NAME-VERSION.sif`). So `init` from another copy of this repository no longer makes oxo-flow repeat every finished step. Run folders made before this change repeat their steps once if `init` is run on them again.

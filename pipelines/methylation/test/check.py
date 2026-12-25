@@ -68,6 +68,26 @@ def check(sample: str, run: Path, truth: list[dict[str, str]], summary: dict[str
     expect("calls that are not a CpG of the reference", len(set(calls) - set(places)), 0, 0)
     expect("calls in spike-ins", sum(contig in ("lambda", "pUC19") for contig, _ in calls), 0, 0)
 
+    left_out: dict[tuple[str, int], int] = {}
+    with gzip.open(run / "results" / f"{sample}.CpG.left_out.tsv.gz", "rt") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            assert row["reason"] == "variant" and int(row["end"]) == int(row["start"]) + 1, row
+            assert int(row["reads"]) == int(row["methylated"]) + int(row["unmethylated"]) > 0, row
+            left_out[row["contig"], int(row["start"])] = int(row["reads"])
+    expect("CpGs both counted and left out", len(set(left_out) & set(calls)), 0, 0)
+    expect("left out, but no CpG of the reference", len(set(left_out) - set(places)), 0, 0)
+    expect("left out in spike-ins", sum(contig in ("lambda", "pUC19") for contig, _ in left_out), 0, 0)
+    if expected.covered > 0.5:
+        true = sum(place in places and places[place]["variant"] != "-" for place in left_out)
+        expect("share of the CpGs left out that are variants", true / max(1, len(left_out)), 0.98, 1)
+        both = [p for p, row in places.items() if row["variant"] == "both" and p[0] in NUCLEAR]
+        expect(
+            "share of variants in both copies named as left out",
+            sum(p in left_out for p in both) / len(both),
+            0.9,
+            1,
+        )
+
     levels: dict[float, list[tuple[int, int]]] = defaultdict(list)
     seen = {"-": 0, "one": 0, "both": 0}
     total = dict.fromkeys(seen, 0)

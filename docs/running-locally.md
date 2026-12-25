@@ -129,7 +129,7 @@ uv run just-pipelines ui runs/family
 ```
 
 This starts the run and opens its page. The first time it asks whether your use fits the licence and downloads the
-interface (13 MB, needs `dpkg-deb`, so Debian, Ubuntu and relatives). **Ctrl-C** stops the run and the page.
+interface (13 MB). **Ctrl-C** stops the run and the page.
 
 The page of the run shows each step. If one fails, a red message names it, and its error text is in the
 **Logs** tab. **Retry** runs only what is missing. **Cancel** stops the steps.

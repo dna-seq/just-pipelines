@@ -111,8 +111,7 @@ SEACR, GoPeaks and LanceOtron, so MACS3 is used there as well.
 
 ## What is tested
 
-**The pipeline has not run from reads to results yet.** Its image has not been built with the present recipe, and `test/run.sh` has
-never run.
+The whole test, from reads to results, passed on a cluster with our image, on simulated data.
 
 Tested on a laptop, without containers: everything after the fragment files, that is quality, peaks (MACS3 3.1.0), coverage,
 consensus, counts and the table of the report. The fragments came straight from the simulated truth of `test/make_data.py`: two

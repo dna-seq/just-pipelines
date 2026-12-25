@@ -4,10 +4,11 @@ The page works on its own copy of the run folder, so the results are in .cache/u
 """
 
 import hashlib
+import io
 import json
-import shutil
 import signal
 import subprocess
+import tarfile
 import time
 import urllib.error
 import urllib.request
@@ -25,6 +26,7 @@ LICENCE = f"""The graphical interface of oxo-flow {VERSION} is free for academic
 non-commercial use. Use by or for a company needs a paid licence:
 https://github.com/Traitome/oxo-flow/blob/v{VERSION}/LICENSE-ACADEMIC
 """
+AR_MAGIC = b"!<arch>\n"
 FOLDER = REPO / ".tools" / "ui"
 SERVER = FOLDER / "usr" / "bin" / "oxo-flow"
 COPIED = ("*.oxoflow", "*.tsv", "*.toml", "*.bed", "rules/*", "lanes/*", "scripts/*", "profiles/*")
@@ -32,19 +34,28 @@ COPIED = ("*.oxoflow", "*.tsv", "*.toml", "*.bed", "rules/*", "lanes/*", "script
 
 def install() -> None:
     """Download the package with the web page and unpack it. Nothing is installed in the system."""
-    if shutil.which("dpkg-deb") is None:
-        raise ValueError("The interface comes as a Debian package; dpkg-deb is needed to unpack it")
     FOLDER.mkdir(parents=True, exist_ok=True)
-    package = FOLDER / "ui.deb"
-    with urllib.request.urlopen(PACKAGE, timeout=120) as response, package.open("wb") as out:
-        shutil.copyfileobj(response, out)
-    with package.open("rb") as stream:
-        found = hashlib.file_digest(stream, "sha256").hexdigest()
+    with urllib.request.urlopen(PACKAGE, timeout=120) as response:
+        package = response.read()
+    found = hashlib.sha256(package).hexdigest()
     if found != SHA256:
-        package.unlink()
         raise ValueError(f"{PACKAGE} has the checksum {found}, expected {SHA256}")
-    subprocess.run(["dpkg-deb", "-x", str(package), str(FOLDER)], check=True)
-    package.unlink()
+    unpack(package, FOLDER)
+
+
+def unpack(package: bytes, folder: Path) -> None:
+    """Write the files of a Debian package. It is an `ar` archive, and one of its members, data.tar, holds them."""
+    place = len(AR_MAGIC)
+    while package.startswith(AR_MAGIC) and place < len(package):
+        header = package[place : place + 60]
+        name, size = header[:16].decode().strip().rstrip("/"), int(header[48:58])
+        place += 60
+        if name.startswith("data.tar"):
+            with tarfile.open(fileobj=io.BytesIO(package[place : place + size])) as files:
+                files.extractall(folder, filter="data")
+            return
+        place += size + size % 2
+    raise ValueError("This is not a Debian package")
 
 
 def run_as_message(run_dir: Path, jobs: int) -> dict:
@@ -55,7 +66,9 @@ def run_as_message(run_dir: Path, jobs: int) -> dict:
         for file in sorted(run_dir.glob(pattern))
         if file.is_file()
     }
-    return {"toml_content": files.pop("main.oxoflow"), "include_files": files, "max_jobs": jobs}
+    # The server works on a copy of the folder, where the links to the images are missing.
+    main = files.pop("main.oxoflow").replace('singularity = "images/', f'singularity = "{run_dir}/images/')
+    return {"toml_content": main, "include_files": files, "max_jobs": jobs}
 
 
 def _ask(url: str, message: dict | None = None) -> dict:

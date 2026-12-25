@@ -3,9 +3,9 @@
 FASTQ, BAM or CRAM in; methylated and unmethylated reads for every CpG out, as bedMethyl and bigWig, with CRAM and a
 quality report. For research, not for clinical use.
 
-**Status: tested on simulated data only.** The whole test passed on a cluster, from FASTQ, BAM and CRAM, and the levels were
-right. No real sample has gone through it. The limits for variants and bias come from the documentation of the tools
-and still have to be tested on real data.
+**Status:** the whole test on simulated data passed on a cluster, from FASTQ, BAM and CRAM. On one real EM-seq sample the levels
+agree with Bismark: [results](../../docs/VALIDATION.md#methylation-one-human-em-seq-sample). The limit for variants comes from the documentation
+of the tool and has not been tested against known variants. Bisulfite, RRBS and TAPS have not been tested on real data.
 
 ```bash
 just-pipelines reference human methylation      # once per genome; see "Memory" below
@@ -53,6 +53,7 @@ such variants stay in.
 |---|---|
 | `results/SAMPLE.CpG.bedmethyl.gz` | one line per CpG, in the 18 columns of modkit, with index |
 | `results/SAMPLE.CpG.bw` | methylation in percent, for genome browsers |
+| `results/SAMPLE.CpG.left_out.tsv.gz` | CpGs that have reads but are left out, with the reason (`variant`) and their reads. A CpG in neither table has no usable reads |
 | `results/methylation_summary.tsv` | conversion, bias, duplicates and coverage of all samples |
 | `results/quality_report.html` | the same with plots, and all other quality data |
 | `aligned/SAMPLE.cram` | alignment; duplicates and unconverted molecules are marked |

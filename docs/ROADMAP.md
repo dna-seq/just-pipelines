@@ -123,6 +123,7 @@ D6. The samples and results are in [VALIDATION.md](VALIDATION.md). Still to choo
 **State:** unattended · **Owner:** lead
 
 The reference with its checksum, that both strands are added together, the masked read ends, and the rule for duplicates. Asked for by entropy-age.
+The CpGs left out as variants are listed since 2026-12-25 (`SAMPLE.CpG.left_out.tsv.gz`). Also asked for: the pattern of single molecules at chosen CpGs.
 
 ## RM18 — the improvement loop
 
@@ -144,3 +145,20 @@ user: the images have to be built (RM13), and the human index took 56 GB of memo
 Still written several times: sorting with mako and writing the CRAM file (five places), restoring reads from BAM and CRAM (three places; `rna` and
 `methylation` drop the minority silently in a file that mixes pairs and single reads). Reads restored from BAM or CRAM are not trimmed in `dna` and
 `chromatin`. polars has two versions in the images. Not worth sharing: one alignment script for all, the report scripts, the check scripts.
+
+## RM21 — tracks for KronGenome
+
+**State:** building · **Owner:** lead
+
+D12. Their training tracks come from files that ENCODE, FANTOM5 and GTEx processed. Asked of kron-fm's builder on 2026-12-25: which assays to add first, the output
+they need, and a pilot of 5 to 10 experiments redone from the reads. First step here: a stranded coverage track in `rna`. Then, by their answer: 5' end assays
+(CAGE, RAMPAGE, PRO-cap), DNase-seq, eCLIP, STARR-seq, fold change over a control in `chromatin`, reads with several places. A redone track is compared with the
+published one before any training.
+
+## RM22 — report what we found in oxo-flow
+
+**State:** building · **Owner:** lead
+
+D10. Known so far: another path of the same image counts as a changed rule and repeats finished steps (limits of time and memory do not, as we first thought); `{config.x}` in a `when` condition is always true;
+`{config.x}` is not replaced in `[env_groups]`; `--max-threads` and `--max-memory` refuse large steps instead of running them alone; the web page cannot start
+a run that has included files. Each is checked against their newest version first, then filed with a small example.

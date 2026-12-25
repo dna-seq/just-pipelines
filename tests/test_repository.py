@@ -103,7 +103,7 @@ def test_reference_can_be_prepared_for_all_pipelines_at_once(tmp_path) -> None:
 
 
 def test_finished_parts_of_a_reference_are_not_built_again(tmp_path) -> None:
-    """A changed limit made oxo-flow download a genome again, in a folder that a run was reading."""
+    """Another path of the same image made oxo-flow download a genome again, in a folder that a run was reading."""
     genome, _ = load_genome("human")
     pipelines = [load_pipeline("dna")]
     missing, there = init_reference(genome, pipelines, tmp_path)
@@ -152,3 +152,20 @@ def test_no_big_files() -> None:
     files = [REPO / name for name in listed.stdout.split("\0") if name]
     big = [str(f.relative_to(REPO)) for f in files if f.is_file() and f.stat().st_size > 1_000_000]
     assert not big, "do not commit these files"
+
+
+def test_images_of_a_run_folder_have_lasting_names(tmp_path, monkeypatch) -> None:
+    """oxo-flow repeats finished steps if the path of an image changes, so the path may not depend on the checkout."""
+    from just_pipelines import rundir
+
+    genome, _ = load_genome("dog")
+    texts = []
+    for checkout in ("one", "two"):
+        image = tmp_path / checkout / "containers" / "tools.sif"
+        image.parent.mkdir(parents=True)
+        image.touch()
+        monkeypatch.setattr(rundir, "REPO", tmp_path / checkout)
+        init_reference(genome, [load_pipeline("dna")], tmp_path / "ref")
+        texts.append((tmp_path / "ref" / "main.oxoflow").read_text())
+        assert (tmp_path / "ref" / "images" / "tools-0.1.0.sif").resolve() == image
+    assert texts[0] == texts[1] and 'singularity = "images/tools-0.1.0.sif"' in texts[0]
