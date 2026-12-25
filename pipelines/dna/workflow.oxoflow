@@ -55,7 +55,7 @@ output = { vcf = "deepvariant/{sample}.vcf.gz", gvcf = "deepvariant/{sample}.g.v
 log = "logs/{sample}.small_variants.log"
 benchmark = "benchmarks/{sample}.small_variants.json"
 env_group = "deepvariant"
-shell = "bash scripts/small_variants.sh {sample} {input.cram} {config.reference} {input.copies} {config.haploid_contigs} {config.par_bed} {threads} {config.tmp} {output.vcf} {output.gvcf} 2>&1 | tee {log}"
+shell = "bash scripts/small_variants.sh {sample} {input.cram} {config.reference} {input.copies} {config.haploid_contigs} {config.par_bed} {threads} {config.tmp} {output.vcf} {output.gvcf} WGS 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 40

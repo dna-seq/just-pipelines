@@ -223,7 +223,7 @@ def main() -> None:
     parser.add_argument("--contig", required=True)
     parser.add_argument("--fasta", type=Path, required=True, help="the plain copy")
     parser.add_argument("--sample", required=True)
-    parser.add_argument("--coverage", type=Path, required=True, help="riker's table with the median coverage")
+    parser.add_argument("--coverage", type=Path, required=True, help="table with a column median_coverage")
     parser.add_argument("--mask", type=Path, required=True, help="BED file, may be empty")
     parser.add_argument("--min-fraction", type=float, required=True)
     args = parser.parse_args()
