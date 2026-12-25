@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 03:34 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 03:42 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -9,7 +9,8 @@ Kept by the runner. As of 2026-12-25 03:34 CET, the clock of the scheduler.
 | R8 | 7024581 | `dna` on simulated data, each step as a job in `requeue` |
 | R11 | 7024760, then 7024761 if needed | download the trio (100.5 GB), in `test`; ready about 07:00 |
 | R11 | 7024662, 7024663 | download the dogs and the cats (396 GB) |
-| R12 | 7024664, 7024665, 7024666 | references and indexes for `dna`: human, dog, cat |
+| R12 | 7024665, 7024666 | references and indexes for `dna`: dog, cat |
+| R14 | 7024814 | `nanopore` again, all three stages, at `ce73db0` |
 
 ## Done
 
@@ -45,5 +46,5 @@ R13, `dna` on HG002, after R11 and R12. The first samples do not need all downlo
 
 ## Waits on
 
-- The lead: the positions of repeats in `nanopore`, the only fault left in all three stages. Then R9 runs `nanopore` again.
+- The lead: the human profile with the sequence of Ensembl. Then the human reference of R12 is submitted, which R13 needs.
 - The queue of `requeue`: the steps of R8, the dogs and the cats of R11, and R12 have no start time yet.

@@ -2,6 +2,14 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R14, submitted: `nanopore` with the repeats at the right base
+
+Commit `ce73db0`, job 7024814, partition `test`, 16 cores, a new checkout and a new work folder with its own reference: `first`, `inputs`, `signal`.
+
+## 2026-12-25 — R12, the human reference cancelled
+
+Job 7024664 was cancelled before it began, at the lead's request: the profile changes to the sequence of Ensembl. The dog 7024665 and the cat 7024666 stay in the queue.
+
 ## 2026-12-25 — R11, the trio moved to the partition `test`
 
 Commit `735a4f5`. Nothing of ours had started in `requeue`, while `test` was idle and R13 needs the trio. So 7024661 was cancelled before it began, and the same

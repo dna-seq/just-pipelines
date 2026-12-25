@@ -1,14 +1,14 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 03:34 CET that day.
+First seated 2026-12-25. State as of 03:42 CET that day.
 
 ## Running or pending
 
-- R9: `nanopore` waits for the lead's fix of the positions of repeats (`modules/reference/repeats.oxoflow`); 7024707 found no other fault. When it is on main: all three stages again, new checkout and new work folder.
+- R14: 7024814, `nanopore`, all three stages at `ce73db0`, where the repeats are fixed.
 - R8: launcher 7024581 on `itmz`. Its steps are jobs in `requeue` that the watcher does not see; the first, `align_all_twolanes` 7024582, asks for 40 cores.
 - R11: the trio is 7024760 in `test` (3 hours), continued by 7024761 if the limit stops it; if both are stopped, submit the same command again. The dogs
   7024662 and the cats 7024663 are in `requeue`. Into `data/trio`, `data/dogs`, `data/cats`. They continue after a stop. Then fill in the sex in the sample sheets, from RM14.
-- R12: 7024664 human, 7024665 dog, 7024666 cat. If one is stopped, move its folder in `references/` away and submit it again.
+- R12: 7024665 dog, 7024666 cat. The human one waits for the lead's profile with the sequence of Ensembl; then a new checkout, as `run-ref-human` has the old one. If one is stopped, move its folder in `references/` away and submit it again.
 - Then R13, HG002: needs the trio and the human reference only.
 
 ## How runs are set up
