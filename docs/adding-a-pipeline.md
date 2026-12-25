@@ -1,0 +1,69 @@
+# Adding a pipeline
+
+Each pipeline is one folder. Nothing outside it has to change, except when a piece is worth sharing.
+
+```text
+pipelines/NAME/
+    pipeline.toml        what it reads and needs: inputs, containers, indexes, own columns of the sample sheet
+    workflow.oxoflow     its rules; the [config] table holds its settings with their defaults
+    scripts/             scripts of its steps
+    test/run.sh          runs everything on small simulated data and compares with the truth
+    test/test_*.py       unit tests of its scripts
+    README.md            input, results, tools and why, settings, what is tested
+modules/                 rule files that several pipelines include, for example short_reads
+modules/reference/       one file per index; `just-pipelines reference` includes the ones a pipeline names
+modules/scripts/         scripts that several pipelines use
+containers/NAME/         recipe of one image of ours
+genomes/                 one profile per genome
+```
+
+[pipelines/dna](../pipelines/dna) is the example to follow.
+
+## How a run is put together
+
+`just-pipelines init NAME RUN_DIR` checks the sample sheet and writes a self-contained run folder:
+
+```text
+main.oxoflow     genome, containers, samples and settings; includes the files in rules/
+rules/           workflow.oxoflow and the modules it names
+scripts/         all scripts of the pipeline and of modules/scripts, in one folder
+genome.toml      the genome profile
+samples.tsv      one row per sample: sample, route, sex and the pipeline's own columns
+lanes/SAMPLE.tsv one row per input: kind, lane, file, second file
+```
+
+oxo-flow refuses to include a file from outside the folder of the main file. That is why everything is copied, and
+it also keeps a record of what was run.
+
+What a rule can use:
+
+| Placeholder | Meaning |
+|---|---|
+| `{config.reference}` | Folder of the genome: `ref.fa`, `ref.fa.fai`, `ref.dict`, `contigs.tsv` (name, length, known bases), `nuclear.bed`, `mito.bed`, `genes.gtf`, `blacklist.bed`, and what the indexes add |
+| `{config.genome}`, `{config.assembly}`, `{config.mito_contig}` | From the genome profile. More of it is in `genome.toml` |
+| `{config.SETTING}` | A setting of the pipeline. Users change it with `--set SETTING=VALUE` |
+| `{config.tmp}` | Folder for temporary files |
+| `{sample}`, `{meta.COLUMN}` | Sample name, and its columns in `samples.tsv`. `{meta.route}` is `fastq`, `realign`, `reuse` or `signal` |
+| `config.sample_names` | All samples, for `expand_inputs` in rules that join samples |
+
+## Rules to follow
+
+1. **No conda in any form**: no Bioconda, mamba, pixi or biocontainers. Images are built from release binaries, source,
+   crates.io or PyPI, or are the official image of the tool's makers. Pin images by digest and downloads by SHA-256.
+2. **Modern tools first.** Prefer the newer Rust tool where there is evidence that it gives right results. An older tool
+   needs a reason in the README. Look versions up at their source; do not write them from memory.
+3. **Streams instead of files** where tools allow it, and steps that do not depend on each other as separate rules, so that
+   they run at the same time.
+4. **Any genome.** Nothing about a species in rules or scripts. Take it from the genome profile, or work it out from
+   the sequence.
+5. **Few settings**, each with a default that is right for most users and a comment that explains it.
+6. **Scripts** start with `source "$(dirname "$0")/step.sh" THREADS TMP`. It sets `THREADS`, `MEMORY_GB` and `WORK`,
+   a temporary folder that is removed at the end. Python scripts use only the standard library unless their image has
+   more. Script names are unique in the whole repository.
+7. **Every rule** has a description, a log, a container, and `threads`, `memory` and `time_limit`. Results go to
+   `results/`, quality data to `qc/`.
+8. **Tests compare with a known truth.** `test/run.sh WORK_DIR` simulates small data, runs the real pipeline and checks
+   the results. It should take a few minutes on 16 cores. [tests/synthetic.py](../tests/synthetic.py) helps with it.
+9. **Say what is not tested.**
+
+`uv run pytest` checks several of these rules for every pipeline.

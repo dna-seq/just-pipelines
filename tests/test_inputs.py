@@ -1,0 +1,133 @@
+import gzip
+import struct
+import zlib
+from pathlib import Path
+
+import pytest
+
+from just_pipelines.genomes import load_genome
+from just_pipelines.headers import read_header
+from just_pipelines.pipelines import Column, Container, Pipeline
+from just_pipelines.rundir import _genome_toml, init_run
+from just_pipelines.samples import SheetError, read_sheet
+
+ANY = Pipeline(
+    name="any",
+    title="",
+    inputs={"paired", "alignment"},
+    containers={"tools": Container(build="tools", version="1")},
+    columns={"group": Column(description="treated or not", choices=["treated", "control"])},
+)
+HEADER = (
+    "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:chr1\tLN:100\tM5:AA\n@SQ\tSN:chrM\tLN:16\tM5:mm\n@RG\tID:1\tSM:s\n"
+)
+
+
+def write_bam(path: Path, text: str = HEADER) -> Path:
+    path.write_bytes(gzip.compress(b"BAM\1" + struct.pack("<i", len(text)) + text.encode()))
+    return path
+
+
+def write_cram(path: Path, text: str = HEADER, major: int = 3) -> Path:
+    """Only the start of a CRAM file: definition, container header, compressed header block."""
+    block = struct.pack("<i", len(text)) + text.encode()
+    packed = zlib.compressobj(wbits=31)
+    data = packed.compress(block) + packed.flush()
+    size = bytes([0x80 | len(data) >> 8, len(data) & 0xFF])  # ITF8 with two bytes
+    raw = bytes([0x80 | len(block) >> 8, len(block) & 0xFF])
+    container = struct.pack("<i", len(data) + 10) + bytes([0, 0, 0, 0, 0, 0, 1, 1, 0]) + bytes(4)
+    path.write_bytes(
+        b"CRAM" + bytes([major, 1]) + bytes(20) + container + bytes([1, 0, 0]) + size + raw + data
+    )
+    return path
+
+
+@pytest.mark.parametrize(("write", "kind"), [(write_bam, "bam"), (write_cram, "cram")])
+def test_headers_are_read_without_other_tools(tmp_path: Path, write, kind: str) -> None:
+    header = read_header(write(tmp_path / "x"))
+    assert [(s.name, s.length, s.md5) for s in header.sequences] == [("chr1", 100, "aa"), ("chrM", 16, "mm")]
+    assert (header.file_format, header.sort_order, header.samples) == (kind, "coordinate", {"s"})
+
+
+def test_other_cram_versions_are_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="CRAM version 2"):
+        read_header(write_cram(tmp_path / "x", major=2))
+
+
+def _sheet(folder: Path, text: str) -> Path:
+    for name in ("a1.fq", "a2.fq", "b.bam"):
+        (folder / name).touch()
+    (folder / "sheet.tsv").write_text(text)
+    return folder / "sheet.tsv"
+
+
+def test_lanes_of_one_sample_are_grouped(tmp_path: Path) -> None:
+    rows = "sample\tsex\treads1\treads2\talignment\nA\tXX\ta1.fq\ta2.fq\t\nB\t\t\t\tb.bam\n"
+    samples = read_sheet(_sheet(tmp_path, rows), ANY)
+    assert list(samples) == ["A", "B"]
+    assert samples["A"][0].reads1 == tmp_path.resolve() / "a1.fq"
+    assert samples["B"][0].sex == "unknown"
+
+
+@pytest.mark.parametrize(
+    ("rows", "message"),
+    [
+        ("A\t\ta1.fq\t\t", "does not read single input"),
+        ("A\t\t\ta2.fq\t", "reads2 needs reads1"),
+        ("A\t\ta1.fq\ta2.fq\tb.bam", "give one of"),
+        ("A\t\t\t\t", "give one of"),
+        ("A\tmale\ta1.fq\ta2.fq\t", "sex must be"),
+        ("A b\t\ta1.fq\ta2.fq\t", "may hold only"),
+        ("A\t\ta1.fq\tnone.fq\t", "does not exist"),
+        ("A\t\ta1.fq\ta2.fq\t\nB\t\ta1.fq\ta2.fq\t", "is used in rows"),
+        ("A\t\ta1.fq\ta1.fq\t", "same file"),
+    ],
+)
+def test_mistakes_in_the_sheet_are_named(tmp_path: Path, rows: str, message: str) -> None:
+    with pytest.raises(SheetError, match=message):
+        read_sheet(_sheet(tmp_path, f"sample\tsex\treads1\treads2\talignment\n{rows}\n"), ANY)
+
+
+def test_columns_of_a_pipeline_are_checked(tmp_path: Path) -> None:
+    sheet = _sheet(tmp_path, "sample\talignment\tgroup\nA\tb.bam\ttreated\n")
+    assert read_sheet(sheet, ANY)["A"][0].extra == {"group": "treated"}
+    sheet = _sheet(tmp_path, "sample\talignment\tgroup\nA\tb.bam\tboth\n")
+    with pytest.raises(SheetError, match="group must be one of treated, control"):
+        read_sheet(sheet, ANY)
+    sheet = _sheet(tmp_path, "sample\talignment\tcolour\nA\tb.bam\tred\n")
+    with pytest.raises(SheetError, match="unknown column colour"):
+        read_sheet(sheet, ANY)
+
+
+def _reference(folder: Path) -> Path:
+    genome, _ = load_genome("human")
+    folder.mkdir()
+    for name in ("ref.fa", "ref.fa.fai", "contigs.tsv", "nuclear.bed", "genes.gtf"):
+        (folder / name).touch()
+    (folder / "ref.dict").write_text(HEADER)
+    (folder / "genome.toml").write_text(_genome_toml(genome))
+    return folder
+
+
+def test_foreign_cram_needs_its_own_reference(tmp_path: Path) -> None:
+    genome, file = load_genome("human")
+    write_cram(tmp_path / "other.cram", HEADER.replace("M5:mm", "M5:zz"))
+    sheet = tmp_path / "s.tsv"
+    pipeline = ANY.model_copy(update={"name": "dna"})
+    where = (_reference(tmp_path / "ref"), tmp_path / "run")
+    sheet.write_text("sample\talignment\nA\tother.cram\n")
+    with pytest.raises(SheetError, match="`reference` column"):
+        init_run(pipeline, genome, file, sheet, *where)
+    (tmp_path / "other.fa").touch()
+    sheet.write_text("sample\talignment\treference\nA\tother.cram\tother.fa\n")
+    assert init_run(pipeline, genome, file, sheet, *where)["A"].route == "realign"
+    assert (tmp_path / "run/lanes/A.tsv").read_text().endswith("other.fa\n")
+
+
+def test_a_changed_profile_does_not_use_the_old_reference(tmp_path: Path) -> None:
+    genome, file = load_genome("human")
+    sheet = tmp_path / "s.tsv"
+    sheet.write_text(f"sample\talignment\nA\t{write_bam(tmp_path / 'a.bam').name}\n")
+    changed = genome.model_copy(update={"assembly": "other"})
+    with pytest.raises(SheetError, match="another version of the profile"):
+        init_run(ANY, changed, file, sheet, _reference(tmp_path / "ref"), tmp_path / "run")

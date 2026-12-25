@@ -1,0 +1,147 @@
+# One image with every tool the workflows call, except DeepVariant and GATK,
+# which come from their own official images (see workflows/dna.oxoflow).
+#
+# Build from the repository root (Podman; for Docker write `docker build` and drop --jobs):
+#   podman build --jobs 4 --build-arg JOBS=4 -t ghcr.io/dna-seq/just-pipelines-tools:dev -f containers/Containerfile .
+#
+# --jobs is how many stages build at the same time, JOBS is how many compiler
+# processes each stage starts. BuildKit (Docker) always builds the stages in parallel.
+#
+# No conda. Versions are pinned here; downloads are checked by SHA-256, base images by digest.
+# Only linux/amd64: mako and fasterp are used as published x86-64 binaries.
+#
+# APT::Sandbox::User=root and --no-same-owner let the build also run where only one user id
+# is mapped, that is rootless Podman on a cluster without /etc/subuid entries.
+
+ARG JOBS=4
+
+# rust:1.100-trixie
+FROM docker.io/library/rust@sha256:d8efef4176c256ac3b3a94cb964ce570e37906df5a818b4e8a0993a886b5932f AS toolchain
+RUN set -eu; \
+    [ "$(uname -m)" = x86_64 ] || { echo "x86-64 only: build with --platform linux/amd64" >&2; exit 1; }; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends \
+        clang lld libomp-dev cmake pkg-config autoconf automake autoconf-archive libtool \
+        zlib1g-dev libdeflate-dev libbz2-dev liblzma-dev libcurl4-openssl-dev bzip2 >/dev/null; \
+    rm -rf /var/lib/apt/lists/*; \
+    printf '%s\n' '#!/bin/sh' '# fetch URL SHA256 FILE' 'set -eu' \
+        'curl -fsSL --retry 3 -o "$3" "$1"' 'echo "$2  $3" | sha256sum -c -' > /usr/local/bin/fetch; \
+    chmod 755 /usr/local/bin/fetch; \
+    mkdir -p /opt/tools/bin /build
+WORKDIR /build
+
+# bwa-mem3 needs clang >= 19, which is trixie's default. The binary picks AVX2 or AVX-512 at run time.
+FROM toolchain AS bwa-mem3
+ARG JOBS
+RUN set -eu; \
+    fetch https://github.com/fg-labs/bwa-mem3/releases/download/v0.19.0/Source_code_including_submodules.tar.gz \
+        a63b3620eee852c70266e6bfe2b2d5f41e176dd5f920142717c1894ccb446e79 bwa-mem3.tar.gz; \
+    tar --no-same-owner -xzf bwa-mem3.tar.gz; \
+    make -C bwa-mem3-0.19.0 CXX=clang++ CC=clang -j "$JOBS"; \
+    install -s -m 755 bwa-mem3-0.19.0/bwa-mem3 /opt/tools/bin/; \
+    rm -rf /build/*
+
+# samtools and bcftools: CRAM and format conversion, VCF merging. Not used for sorting or duplicates.
+FROM toolchain AS samtools
+ARG JOBS
+RUN set -eu; \
+    fetch https://github.com/samtools/samtools/releases/download/1.25/samtools-1.25.tar.bz2 \
+        8bbd2b3cb447953149a74ab0b00e3ec4e88a789a27b8373a31fa6b5b2dee02b1 samtools.tar.bz2; \
+    tar --no-same-owner -xjf samtools.tar.bz2; \
+    cd samtools-1.25; \
+    ./configure --prefix=/opt/tools --without-curses >/dev/null; \
+    make -j "$JOBS" >/dev/null; \
+    make install >/dev/null; \
+    make -C htslib-1.25 -j "$JOBS" bgzip tabix >/dev/null; \
+    install -m 755 htslib-1.25/bgzip htslib-1.25/tabix /opt/tools/bin/; \
+    strip /opt/tools/bin/samtools /opt/tools/bin/bgzip /opt/tools/bin/tabix; \
+    rm -rf /opt/tools/share /build/*
+
+FROM toolchain AS bcftools
+ARG JOBS
+RUN set -eu; \
+    fetch https://github.com/samtools/bcftools/releases/download/1.25/bcftools-1.25.tar.bz2 \
+        f96e583d2315998645bb56756f1c8f230c489512db2655b0f623198ebc8a2d99 bcftools.tar.bz2; \
+    tar --no-same-owner -xjf bcftools.tar.bz2; \
+    cd bcftools-1.25; \
+    ./configure --prefix=/opt/tools >/dev/null; \
+    make -j "$JOBS" >/dev/null; \
+    make install >/dev/null; \
+    strip /opt/tools/bin/bcftools; \
+    rm -rf /opt/tools/share /build/*
+
+# Published binaries of mako and fasterp.
+FROM toolchain AS prebuilt
+RUN set -eu; \
+    fetch https://github.com/fg-labs/mako/releases/download/v0.1.9/mako-0.1.9-x86_64-unknown-linux-gnu.tar.gz \
+        601975aacfe44d058067511a035c16804f6ed6c491c123bf4c07ae5e31208f59 mako.tar.gz; \
+    fetch https://github.com/drbh/fasterp/releases/download/v0.4.0/fasterp-v0.4.0-linux-x86_64.tar.gz \
+        f885d9ce72fa93d984ca573904fa544fe9e364a1a5bf95bff460aaa6e620e52b fasterp.tar.gz; \
+    mkdir unpacked; \
+    tar --no-same-owner -xzf mako.tar.gz -C unpacked; \
+    tar --no-same-owner -xzf fasterp.tar.gz -C unpacked; \
+    find unpacked -type f \( -name mako -o -name fasterp \) -exec install -s -m 755 {} /opt/tools/bin/ \; ; \
+    rm -rf /build/*
+
+FROM toolchain AS dupblaster
+ARG JOBS
+RUN CARGO_HOME=/build/cargo cargo install --locked --jobs "$JOBS" --root /opt/tools dupblaster@0.3.1 \
+    && strip /opt/tools/bin/dupblaster && rm -rf /opt/tools/.crates* /build/*
+
+FROM toolchain AS riker
+ARG JOBS
+RUN CARGO_HOME=/build/cargo cargo install --locked --jobs "$JOBS" --root /opt/tools riker-ngs@0.5.1 \
+    && strip /opt/tools/bin/riker && rm -rf /opt/tools/.crates* /build/*
+
+# python:3.13-slim-trixie
+FROM docker.io/library/python@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS runtime
+
+# dysgu and multiqc from the `container` group of uv.lock. uv itself stays out of the final image.
+FROM runtime AS venv
+# ghcr.io/astral-sh/uv:0.14.0
+COPY --from=ghcr.io/astral-sh/uv@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /usr/local/bin/uv
+COPY pyproject.toml uv.lock /opt/python/
+WORKDIR /opt/python
+# Bytecode is compiled here because the image is read-only for the user who runs it.
+RUN UV_PROJECT_ENVIRONMENT=/opt/venv UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1 UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 \
+        uv sync --frozen --only-group container --no-install-project
+
+FROM runtime
+LABEL org.opencontainers.image.source="https://github.com/dna-seq/just-pipelines" \
+      org.opencontainers.image.title="just-pipelines-tools" \
+      org.opencontainers.image.description="Tools for the just-pipelines DNA workflows" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
+RUN set -eu; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends \
+        libdeflate0 libomp5 libgomp1 libbz2-1.0 liblzma5 libcurl4t64 zlib1g procps >/dev/null; \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=venv /opt/venv /opt/venv
+COPY --from=samtools /opt/tools /opt/tools
+COPY --from=bcftools /opt/tools /opt/tools
+COPY --from=prebuilt /opt/tools /opt/tools
+COPY --from=dupblaster /opt/tools /opt/tools
+COPY --from=riker /opt/tools /opt/tools
+COPY --from=bwa-mem3 /opt/tools /opt/tools
+# REF_PATH: never let samtools fetch a reference sequence from the network.
+ENV PATH=/opt/tools/bin:/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LC_ALL=C.UTF-8 \
+    REF_PATH=:
+
+# Every tool must start, or the build fails. oxo-flow runs rule commands with bash.
+RUN set -eu; \
+    for t in bash ps bwa-mem3 samtools bcftools bgzip tabix mako fasterp dupblaster riker dysgu multiqc; do \
+        command -v "$t" >/dev/null || { echo "missing: $t" >&2; exit 1; }; \
+    done; \
+    bash -c 'echo "bash $BASH_VERSION"'; \
+    bwa-mem3 version; \
+    samtools --version >/tmp/v; head -n 1 /tmp/v; \
+    bcftools --version >/tmp/v; head -n 1 /tmp/v; \
+    bgzip --version >/tmp/v; head -n 1 /tmp/v; \
+    tabix --version >/tmp/v; head -n 1 /tmp/v; \
+    mako --version; fasterp --version; dupblaster --version; riker --version; \
+    dysgu --version; multiqc --version; \
+    rm -rf /tmp/* "$HOME/.config" "$HOME/.cache"
+CMD ["bash"]

@@ -1,0 +1,33 @@
+# Every reference needs this: download the sequences, genes and regions of a genome profile.
+# The indexes of the tools are modules of their own, next to this file.
+
+[workflow]
+name = "reference"
+version = "0.1.0"
+
+[[rules]]
+name = "fetch"
+description = "Download, check and join the sequences (mitochondria included), genes and excluded regions"
+output = { fasta = "ref.fa", record = "sources.json", contigs = "contigs.tsv", nuclear = "nuclear.bed", mito = "mito.bed", genes = "genes.gtf", blacklist = "blacklist.bed" }
+log = "logs/fetch.log"
+env_group = "tools"
+shell = "python3 scripts/fetch_reference.py genome.toml . 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 1
+memory = "8G"
+time_limit = "6h"
+
+[[rules]]
+name = "describe"
+description = "FASTA index, and a dictionary with the checksum of every sequence"
+target = true
+input = ["ref.fa"]
+output = { fai = "ref.fa.fai", dict = "ref.dict" }
+env_group = "tools"
+shell = "samtools faidx {input} && samtools dict -a {config.assembly} -s '{config.scientific_name}' -u ref.fa -o {output.dict} {input}"
+
+[rules.resources]
+threads = 1
+memory = "8G"
+time_limit = "1h"

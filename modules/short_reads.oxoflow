@@ -1,0 +1,38 @@
+# Paired short reads, or an existing alignment, to one sorted CRAM per sample with duplicates marked.
+# Gives aligned/{sample}.cram and .crai. Needs the index bwa_mem3.
+
+[workflow]
+name = "short_reads"
+version = "0.1.0"
+
+[[rules]]
+name = "align"
+description = "Trim, align, mark duplicates, sort and compress in one stream"
+when = "{meta.route} != 'reuse'"
+input = { lanes = "lanes/{sample}.tsv" }
+output = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+log = "logs/{sample}.align.log"
+benchmark = "benchmarks/{sample}.align.json"
+env_group = "tools"
+shell = "mkdir -p qc && bash scripts/align.sh {sample} {input.lanes} {config.reference}/ref.fa {threads} {config.tmp} {output.cram} qc/{sample} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 40
+memory = "120G"
+time_limit = "24h"
+
+[[rules]]
+name = "reuse"
+description = "Keep an alignment made on exactly this reference; add only what is missing"
+when = "{meta.route} == 'reuse'"
+input = { lanes = "lanes/{sample}.tsv" }
+output = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+log = "logs/{sample}.reuse.log"
+benchmark = "benchmarks/{sample}.reuse.json"
+env_group = "tools"
+shell = "mkdir -p qc && bash scripts/reuse.sh {sample} \"$(cut -f3 {input.lanes})\" {config.reference}/ref.fa {threads} {config.tmp} {output.cram} qc/{sample} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 16
+memory = "48G"
+time_limit = "12h"

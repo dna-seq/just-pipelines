@@ -1,0 +1,29 @@
+# The mitochondrial sequence twice, as it is and rotated by half its length (see scripts/mito.py).
+
+[workflow]
+name = "reference_mito"
+version = "0.1.0"
+
+[[rules]]
+name = "mito"
+description = "Plain and rotated copies of the mitochondrial sequence, each with its indexes"
+target = true
+input = { fasta = "ref.fa", fai = "ref.fa.fai", dict = "ref.dict" }
+output = ["mito/plain.fa", "mito/rotated.fa", "mito/plain.region", "mito/rotated.region", "index/mito.done"]
+log = "logs/mito.log"
+env_group = "tools"
+shell = """
+{ python3 scripts/mito.py prepare {input.fasta} {config.mito_contig} mito
+for copy in plain rotated; do
+    samtools faidx mito/$copy.fa
+    samtools dict -o mito/$copy.dict mito/$copy.fa
+    bwa-mem3 index mito/$copy.fa
+done
+touch index/mito.done
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 1
+memory = "8G"
+time_limit = "1h"

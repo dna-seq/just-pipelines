@@ -1,0 +1,261 @@
+"""Write self-contained run folders: the workflow, its scripts, the samples and all settings.
+
+A run folder can be inspected before anything runs, and still shows later exactly what was run.
+oxo-flow only includes rule files from the folder of the main file, so everything is copied there.
+"""
+
+import json
+import shutil
+from pathlib import Path
+
+from just_pipelines.genomes import REPO, Genome
+from just_pipelines.headers import Sequence, parse_sam_header, read_header
+from just_pipelines.pipelines import (
+    MODULES_DIR,
+    Container,
+    Pipeline,
+    Setting,
+    change_settings,
+    default_settings,
+)
+from just_pipelines.routing import Decision, Route, route_alignment
+from just_pipelines.samples import Row, SheetError, read_sheet
+
+REGISTRY = "ghcr.io/dna-seq/just-pipelines-"
+ENGINES = ("apptainer", "docker")
+REFERENCE_FILES = (
+    "ref.fa",
+    "ref.fa.fai",
+    "ref.dict",
+    "contigs.tsv",
+    "nuclear.bed",
+    "genes.gtf",
+    "genome.toml",
+)
+
+
+def environment(container: Container, engine: str) -> str:
+    """One container as an oxo-flow environment table. An image built here is used if there is one."""
+    image = container.image or f"{REGISTRY}{container.build}:{container.version}"
+    if engine == "docker":
+        return f'{{ docker = "{image}" }}'
+    local = REPO / "containers" / f"{container.build}.sif"
+    if container.build and local.is_file():
+        return f'{{ singularity = "{local}" }}'
+    return f'{{ singularity = "docker://{image}" }}'
+
+
+def _join_containers(pipelines: list[Pipeline]) -> dict[str, Container]:
+    joined: dict[str, Container] = {}
+    for pipeline in pipelines:
+        for name, container in pipeline.containers.items():
+            if joined.setdefault(name, container) != container:
+                raise ValueError(f"The pipelines use different versions of the container {name}")
+    return joined
+
+
+def _toml(table: dict[str, Setting]) -> list[str]:
+    return [f"{key} = {json.dumps(value)}" for key, value in table.items()]
+
+
+def _main_file(
+    title: str,
+    files: list[Path],
+    settings: dict[str, Setting],
+    config: dict[str, Setting],
+    containers: dict[str, Container],
+    engine: str,
+    tables: dict[str, Setting] | None = None,
+) -> str:
+    lines = ["# Written by just-pipelines. The steps are in the included files.", "", "[workflow]"]
+    lines += _toml({"name": title, "version": "0.1.0", "profile_mode": "override"} | (tables or {}))
+    lines += ["", "[config]", *_toml(config)]
+    if settings:
+        lines += ["", "# Settings of the pipeline; the included files explain them.", *_toml(settings)]
+    lines += ["", "[defaults]", 'shell_prelude = "set -euo pipefail"', "", "[env_groups]"]
+    lines += [f"{name} = {environment(container, engine)}" for name, container in containers.items()]
+    for file in files:
+        lines += ["", "[[include]]", f'path = "rules/{file.name}"']
+    return "\n".join(lines) + "\n"
+
+
+def _copy_code(run_dir: Path, files: list[Path], script_folders: list[Path], genome_file: Path) -> None:
+    for name in ("rules", "scripts", "profiles"):
+        shutil.rmtree(run_dir / name, ignore_errors=True)
+        (run_dir / name).mkdir(parents=True)
+    for file in files:
+        shutil.copy2(file, run_dir / "rules" / file.name)
+    for folder in (MODULES_DIR / "scripts", *script_folders):
+        for script in folder.glob("*.*"):
+            if (run_dir / "scripts" / script.name).exists():
+                raise ValueError(f"Two scripts are called {script.name}")
+            shutil.copy2(script, run_dir / "scripts")
+    for profile in (REPO / "profiles").glob("*.toml"):
+        shutil.copy2(profile, run_dir / "profiles")
+    shutil.copy2(genome_file, run_dir / "genome.toml")
+
+
+def init_reference(
+    genome: Genome, pipelines: list[Pipeline], run_dir: Path, engine: str = "apptainer"
+) -> None:
+    """Prepare the download of a genome and the indexes that the pipelines need."""
+    indexes = sorted({index for pipeline in pipelines for index in pipeline.indexes})
+    files = [MODULES_DIR / "reference" / f"{name}.oxoflow" for name in ("base", *indexes)]
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "index").mkdir(exist_ok=True)
+    resolved = run_dir / "genome.resolved.toml"
+    resolved.write_text(_genome_toml(genome))
+    _copy_code(run_dir, files, [p.folder / "scripts" for p in pipelines], resolved)
+    resolved.unlink()
+    config: dict[str, Setting] = {
+        "genome": genome.name,
+        "assembly": genome.assembly,
+        "scientific_name": genome.scientific_name,
+        "mito_contig": genome.mito_contig,
+        "tmp": "tmp",
+        "binds": sorted(genome.local_folders),
+    }
+    main = _main_file(
+        f"reference-{genome.name}",
+        files,
+        default_settings(files),
+        config,
+        _join_containers(pipelines),
+        engine,
+    )
+    (run_dir / "main.oxoflow").write_text(main)
+
+
+def _genome_toml(genome: Genome) -> str:
+    """The profile with absolute paths, so that it works from any folder."""
+    data = genome.model_dump(exclude_none=True)
+    tables = {key: data.pop(key) for key in ("sources", "annotation", "blacklist")}
+    lines = _toml(data)
+    for name, entries in tables.items():
+        for entry in entries:
+            rename = entry.pop("rename", {})
+            lines += ["", f"[[{name}]]", *_toml(entry)]
+            if rename:
+                pairs = ", ".join(f"{json.dumps(k)} = {json.dumps(v)}" for k, v in rename.items())
+                lines.append(f"rename = {{ {pairs} }}")
+    return "\n".join(lines) + "\n"
+
+
+def _load_reference(reference_dir: Path, genome: Genome, pipeline: Pipeline) -> tuple[Sequence, ...]:
+    needed = [*REFERENCE_FILES, *(f"index/{index}.done" for index in pipeline.indexes)]
+    missing = [name for name in needed if not (reference_dir / name).is_file()]
+    if missing:
+        raise SheetError(
+            f"{reference_dir} is not ready for the pipeline {pipeline.name} (no {', '.join(missing)}). "
+            f"Build it first: just-pipelines reference {genome.name} {pipeline.name}"
+        )
+    if "annotation" in pipeline.needs and not genome.annotation:
+        raise SheetError(f"The pipeline {pipeline.name} needs genes: add [[annotation]] to {genome.name}")
+    if (reference_dir / "genome.toml").read_text() != _genome_toml(genome):
+        raise SheetError(
+            f"{reference_dir} was built from another version of the profile {genome.name}. Build it again, "
+            "or give the new profile another name."
+        )
+    return parse_sam_header((reference_dir / "ref.dict").read_text()).sequences
+
+
+def decide(rows: list[Row], reference: tuple[Sequence, ...], pipeline: Pipeline, realign: bool) -> Decision:
+    """Choose the route of one sample and check that its files can be read that way."""
+    name = rows[0].sample
+    alignments = [row for row in rows if row.alignment is not None]
+    if not alignments:
+        kinds = " and ".join(sorted({row.kind for row in rows}))
+        route = Route.SIGNAL if any(row.signal for row in rows) else Route.FASTQ
+        return Decision(route, f"{len(rows)} x {kinds} input")
+    decisions: list[Decision] = []
+    for row in alignments:
+        assert row.alignment is not None
+        header = read_header(row.alignment)
+        decision = route_alignment(header, reference, realign)
+        if decision.route == Route.REUSE and not pipeline.reuse_alignment:
+            decision = Decision(Route.REALIGN, f"the pipeline {pipeline.name} always aligns the reads itself")
+        if len(rows) > 1:
+            decision = Decision(Route.REALIGN, "several inputs are joined, so all reads are aligned again")
+        ours = {(s.name, s.md5) for s in reference}
+        foreign = [s for s in header.sequences if s.md5 is None or (s.name, s.md5) not in ours]
+        if header.file_format == "cram" and foreign and row.reference is None:
+            raise SheetError(
+                f"{name}: {row.alignment.name} was written with another reference ({decision.reason}). "
+                "Name that FASTA file in the `reference` column, otherwise its reads cannot be restored."
+            )
+        decisions.append(decision)
+    return decisions[0]
+
+
+def _lanes(rows: list[Row], reference_fasta: Path) -> str:
+    """The inputs of one sample: kind, lane name, file, and second reads or the reference of a CRAM."""
+    lines = []
+    for number, row in enumerate(rows, start=1):
+        lane = f"{row.sample}.{number}"
+        if row.alignment is not None:
+            own = row.reference
+            if own is None and read_header(row.alignment).file_format == "cram":
+                own = reference_fasta
+            cells = ["alignment", lane, row.alignment, own or "-"]
+        elif row.signal is not None:
+            cells = ["signal", lane, row.signal, "-"]
+        else:
+            cells = ["fastq", lane, row.reads1, row.reads2 or "-"]
+        lines.append("\t".join(map(str, cells)) + "\n")
+    return "".join(lines)
+
+
+def init_run(
+    pipeline: Pipeline,
+    genome: Genome,
+    genome_file: Path,
+    sheet: Path,
+    reference_dir: Path,
+    run_dir: Path,
+    changes: dict[str, str] | None = None,
+    realign: bool = False,
+    engine: str = "apptainer",
+) -> dict[str, Decision]:
+    """Create the run folder and return the route chosen for each sample."""
+    reference_dir = reference_dir.resolve()
+    reference = _load_reference(reference_dir, genome, pipeline)
+    files = pipeline.rule_files
+    settings = change_settings(default_settings(files), changes or {})
+    samples = read_sheet(sheet, pipeline)
+    decisions = {name: decide(rows, reference, pipeline, realign) for name, rows in samples.items()}
+
+    (run_dir / "lanes").mkdir(parents=True, exist_ok=True)
+    _copy_code(run_dir, files, [pipeline.folder / "scripts"], reference_dir / "genome.toml")
+    par_bed = "-"
+    if genome.haploid_contigs and genome.par_bed:
+        par_bed = "par.bed"
+        shutil.copy2(genome_file.parent / genome.par_bed, run_dir / par_bed)
+    mask = [f"{genome.mito_contig}\t{p - 1}\t{p}\n" for p in genome.mito_mask]
+    (run_dir / "mito_mask.bed").write_text("".join(mask))
+
+    table = ["\t".join(["sample", "route", "sex", *pipeline.columns, "reason"]) + "\n"]
+    for name, rows in samples.items():
+        (run_dir / "lanes" / f"{name}.tsv").write_text(_lanes(rows, reference_dir / "ref.fa"))
+        decision, first = decisions[name], rows[0]
+        extra = [first.extra[column] for column in pipeline.columns]
+        table.append("\t".join([name, decision.route, first.sex, *extra, decision.reason]) + "\n")
+    (run_dir / "samples.tsv").write_text("".join(table))
+    (run_dir / "groups.tsv").write_text(f"name\tsamples\nall\t{','.join(samples)}\n")
+
+    folders = {str(f if f.is_dir() else f.parent) for rows in samples.values() for r in rows for f in r.files}
+    config: dict[str, Setting] = {
+        "pipeline": pipeline.name,
+        "genome": genome.name,
+        "assembly": genome.assembly,
+        "mito_contig": genome.mito_contig,
+        "reference": str(reference_dir),
+        "haploid_contigs": ",".join(genome.haploid_contigs) if par_bed != "-" else "-",
+        "par_bed": par_bed,
+        "tmp": "tmp",
+        "sample_names": list(samples),
+        "binds": sorted(folders | {str(reference_dir)}),
+    }
+    tables: dict[str, Setting] = {"metadata_file": "samples.tsv", "sample_groups_file": "groups.tsv"}
+    main = _main_file(run_dir.name, files, settings, config, pipeline.containers, engine, tables)
+    (run_dir / "main.oxoflow").write_text(main)
+    return decisions

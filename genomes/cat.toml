@@ -1,0 +1,24 @@
+name = "cat"
+scientific_name = "Felis catus"
+assembly = "F.catus_Fca126_mat1.0"
+mito_contig = "MT"
+x_contig = "X"
+# The assembly comes from a female haplotype: it has no Y chromosome.
+autosome_pattern = '^[A-F][0-9]$'
+
+# X of male cats is called with two copies until the PAR boundary on this assembly is
+# checked against a source. Then set haploid_contigs and par_bed, as in human.toml.
+haploid_contigs = []
+mito_mask = []
+
+[[sources]]
+url = "https://ftp.ensembl.org/pub/release-116/fasta/felis_catus/dna/Felis_catus.F.catus_Fca126_mat1.0.dna.toplevel.fa.gz"
+
+# Ensembl's file has no mitochondrial sequence, so it is added from RefSeq.
+[[sources]]
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_001700.1&rettype=fasta&retmode=text"
+rename = { "NC_001700.1" = "MT" }
+length = 17009
+
+[[annotation]]
+url = "https://ftp.ensembl.org/pub/release-116/gtf/felis_catus/Felis_catus.F.catus_Fca126_mat1.0.116.gtf.gz"

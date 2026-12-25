@@ -1,0 +1,24 @@
+name = "dog"
+scientific_name = "Canis lupus familiaris"
+assembly = "ROS_Cfam_1.0"
+mito_contig = "MT"
+x_contig = "X"
+y_contig = "Y"
+autosome_pattern = '^[0-9]+$'
+
+# X and Y of male dogs are called with two copies until the PAR boundary on ROS_Cfam_1.0
+# is checked against a source. Then set haploid_contigs and par_bed, as in human.toml.
+haploid_contigs = []
+mito_mask = []
+
+[[sources]]
+url = "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/dna/Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz"
+
+# Ensembl's file has no mitochondrial sequence, so it is added from RefSeq.
+[[sources]]
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_002008.4&rettype=fasta&retmode=text"
+rename = { "NC_002008.4" = "MT" }
+length = 16727
+
+[[annotation]]
+url = "https://ftp.ensembl.org/pub/release-116/gtf/canis_lupus_familiaris/Canis_lupus_familiaris.ROS_Cfam_1.0.116.gtf.gz"

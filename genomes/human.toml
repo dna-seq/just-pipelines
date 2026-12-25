@@ -1,0 +1,24 @@
+name = "human"
+scientific_name = "Homo sapiens"
+assembly = "GRCh38"
+mito_contig = "chrM"
+x_contig = "chrX"
+y_contig = "chrY"
+autosome_pattern = '^chr[0-9]+$'
+
+# In samples with one X and one Y these are called with one copy, except in the PAR regions.
+haploid_contigs = ["chrX", "chrY"]
+par_bed = "human.par.bed"
+
+# Positions of rCRS where homopolymers and the 3107 placeholder base cause false calls.
+# Same list as Broad's blacklist_sites.hg38.chrM.bed.
+mito_mask = [301, 302, 310, 316, 3107, 16182]
+
+# GRCh38 without ALT contigs, chrM is rCRS, chrY PAR masked. NCBI's file for alignment pipelines.
+[[sources]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs_for_alignment_pipelines.ucsc_ids/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz"
+md5 = "a08035b6a6e31780e96a34008ff21bd6"
+
+# GENCODE 50, genes on the chromosomes (the names of the scaffolds differ from our reference).
+[[annotation]]
+url = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.annotation.gtf.gz"

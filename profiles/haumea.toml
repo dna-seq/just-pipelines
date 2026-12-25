@@ -1,0 +1,11 @@
+# Slurm on Haumea (University of Rostock). Use with: just-pipelines run RUN_DIR --profile haumea
+
+[config]
+tmp = "/scratch"          # local NVMe disk of each compute node
+
+[cluster]
+backend = "slurm"
+partition = "compute"
+account = "itmz"
+max_submitted = 30
+poll_interval = "30s"

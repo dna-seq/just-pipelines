@@ -1,0 +1,99 @@
+"""Compare the results of the synthetic runs with the variants that were put in."""
+
+import argparse
+import csv
+import gzip
+import json
+import sys
+from pathlib import Path
+
+MITO = "MT"
+HAPLOID = {"X", "Y"}
+SMALL = 50
+
+
+def read_vcf(path: Path) -> dict[tuple[str, int, str, str], dict[str, str]]:
+    calls = {}
+    with gzip.open(path, "rt") as stream:
+        for line in stream:
+            if line.startswith("#"):
+                continue
+            contig, position, _, ref, alts, _, keep, _, keys, values = line.rstrip("\n").split("\t")[:10]
+            fields = dict(zip(keys.split(":"), values.split(":"), strict=False)) | {"FILTER": keep}
+            for alt in alts.split(","):
+                calls[contig, int(position), ref, alt] = fields
+    return calls
+
+
+def check(sample: str, results: Path, truth: list[dict[str, str]]) -> list[str]:
+    problems = []
+    calls = read_vcf(results / "results" / f"{sample}.vcf.gz")
+    passed = {key: f for key, f in calls.items() if f["FILTER"] in ("PASS", ".")}
+    expected = set()
+    for row in truth:
+        key = (row["contig"], int(row["position"]), row["ref"], row["alt"])
+        fraction = float(row["fraction"])
+        if len(row["ref"]) > SMALL:
+            continue
+        expected.add(key)
+        low = key[0] == MITO and fraction < 0.05
+        if low:  # reported, but marked as not reliable
+            expected.discard(key)
+            if calls.get(key, {}).get("FILTER") != "low_fraction":
+                problems.append(f"{key[0]}:{key[1]} at fraction {fraction} should be marked low_fraction")
+            continue
+        call = passed.get(key)
+        if call is None:
+            state = calls[key]["FILTER"] if key in calls else "not called"
+            problems.append(f"missed {key[0]}:{key[1]} {key[2]}>{key[3]} at fraction {fraction} ({state})")
+            continue
+        genotype = call["GT"].replace("|", "/")
+        if key[0] == MITO:
+            right = {"1"} if fraction > 0.55 else {"0/1"} if fraction < 0.45 else {"1", "0/1"}
+            if abs(float(call["AF"]) - fraction) > 0.08:
+                problems.append(f"{key[0]}:{key[1]} has fraction {call['AF']}, expected {fraction}")
+        elif key[0] in HAPLOID:
+            right = {"1"}
+        else:
+            right = {"1/1"} if fraction == 1.0 else {"0/1", "1/0"}
+        if genotype not in right:
+            problems.append(
+                f"{key[0]}:{key[1]} has genotype {genotype}, expected {' or '.join(sorted(right))}"
+            )
+    extra = sorted(set(passed) - expected)
+    problems += [f"extra call {c}:{p} {r}>{a} {passed[c, p, r, a]}" for c, p, r, a in extra]
+
+    large = [r for r in truth if len(r["ref"]) > SMALL]
+    found = read_vcf(results / "results" / f"{sample}.sv.vcf.gz")
+    for row in large:
+        near = [k for k in found if k[0] == row["contig"] and abs(k[1] - int(row["position"])) < 20]
+        if not near:
+            problems.append(f"missed structural variant {row['contig']}:{row['position']}")
+    copies = json.loads((results / "qc" / f"{sample}.copies.json").read_text())
+    if copies["sex_chromosomes"] != "XY":
+        problems.append(f"sex chromosomes are {copies['sex_chromosomes']}, expected XY")
+    if not 145 < copies["mitochondrial_copies_per_cell"] < 200:  # 2 x 3000 / 35
+        problems.append(
+            f"mitochondrial copies are {copies['mitochondrial_copies_per_cell']}, expected about 171"
+        )
+    print(
+        f"{sample}: {len(expected)} small variants expected, {len(passed)} passed, {len(problems)} problems"
+    )
+    return [f"{sample}: {p}" for p in problems]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("truth", type=Path)
+    parser.add_argument("results", type=Path, help="run folder")
+    parser.add_argument("samples", nargs="+")
+    args = parser.parse_args()
+    with args.truth.open() as stream:
+        truth = list(csv.DictReader(stream, delimiter="\t"))
+    problems = [p for sample in args.samples for p in check(sample, args.results, truth)]
+    print("\n".join(problems))
+    sys.exit(bool(problems))
+
+
+if __name__ == "__main__":
+    main()

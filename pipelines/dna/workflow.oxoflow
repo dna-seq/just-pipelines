@@ -1,0 +1,168 @@
+# Short-read whole genomes to variants, for any genome with a profile.
+# The alignment comes from modules/short_reads.oxoflow. `just-pipelines init` adds the containers,
+# the samples and the genome.
+
+[workflow]
+name = "dna"
+version = "0.1.0"
+
+# Settings. Change them with `just-pipelines init --set NAME=VALUE`.
+[config]
+mito_caller = "pileup"       # pileup: our own caller. mutect2: GATK, older and slower, to compare
+mito_min_fraction = 0.02     # report mitochondrial variants from this share of the reads; below 0.05 marked low_fraction
+
+# --------------------------------------------------------------------------------- quality control
+
+[[rules]]
+name = "copies"
+description = "Mitochondrial copy number, X and Y count"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = { counts = "qc/{sample}.idxstats.tsv", copies = "qc/{sample}.copies.json" }
+log = "logs/{sample}.copies.log"
+env_group = "tools"
+shell = """
+{ samtools idxstats -@ 7 --input-fmt-option reference={config.reference}/ref.fa {input.cram} > {output.counts}
+python3 scripts/copies.py {output.counts} {config.reference}/contigs.tsv genome.toml {meta.sex} {output.copies}
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 8
+memory = "8G"
+time_limit = "4h"
+
+[[rules]]
+name = "metrics"
+description = "Coverage, insert size, GC bias and alignment metrics in one pass"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = ["qc/{sample}.wgs-metrics.txt"]
+log = "logs/{sample}.metrics.log"
+env_group = "tools"
+shell = "riker multi --threads 8 -i {input.cram} -r {config.reference}/ref.fa -o qc/{sample} --tools wgs alignment isize basic gcbias 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 8
+memory = "16G"
+time_limit = "6h"
+
+# ----------------------------------------------------------------------------------- small variants
+
+[[rules]]
+name = "small_variants"
+description = "SNVs and indels on the nuclear chromosomes (DeepVariant)"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai", copies = "qc/{sample}.copies.json" }
+output = { vcf = "deepvariant/{sample}.vcf.gz", gvcf = "deepvariant/{sample}.g.vcf.gz" }
+log = "logs/{sample}.small_variants.log"
+benchmark = "benchmarks/{sample}.small_variants.json"
+env_group = "deepvariant"
+shell = "bash scripts/small_variants.sh {sample} {input.cram} {config.reference} {input.copies} {config.haploid_contigs} {config.par_bed} {threads} {config.tmp} {output.vcf} {output.gvcf} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 40
+memory = "120G"
+time_limit = "24h"
+
+# ------------------------------------------------------------------------------------ mitochondria
+
+[[rules]]
+name = "mito_align"
+description = "Align mitochondrial reads to the plain and the rotated copy of the circle"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = { plain = "mito/{sample}.plain.bam", rotated = "mito/{sample}.rotated.bam" }
+log = "logs/{sample}.mito_align.log"
+env_group = "tools"
+shell = "bash scripts/mito_align.sh {sample} {input.cram} {config.reference}/ref.fa {config.reference}/mito {config.mito_contig} {threads} {config.tmp} mito/{sample} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 8
+memory = "16G"
+time_limit = "4h"
+
+[[rules]]
+name = "mito_call"
+description = "Mitochondrial variants with their share of molecules, from read counts on both copies"
+when = "config.mito_caller == 'pileup'"
+input = { plain = "mito/{sample}.plain.bam", rotated = "mito/{sample}.rotated.bam", coverage = "qc/{sample}.wgs-metrics.txt" }
+output = { vcf = "mito/{sample}.vcf.gz", index = "mito/{sample}.vcf.gz.tbi" }
+log = "logs/{sample}.mito_call.log"
+env_group = "tools"
+shell = "bash scripts/mito_call.sh {sample} mito/{sample} {config.reference}/mito {config.mito_contig} mito_mask.bed {input.coverage} {config.mito_min_fraction} {threads} {config.tmp} {output.vcf} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 2
+memory = "4G"
+time_limit = "2h"
+
+[[rules]]
+name = "mito_call_mutect2"
+description = "The same with GATK Mutect2, to compare"
+when = "config.mito_caller == 'mutect2'"
+input = { plain = "mito/{sample}.plain.bam", rotated = "mito/{sample}.rotated.bam", coverage = "qc/{sample}.wgs-metrics.txt" }
+output = { vcf = "mito/{sample}.vcf.gz", index = "mito/{sample}.vcf.gz.tbi" }
+log = "logs/{sample}.mito_call.log"
+env_group = "gatk"
+shell = "bash scripts/mito_call_mutect2.sh mito/{sample} {config.reference}/mito mito_mask.bed {input.coverage} {threads} {config.tmp} {output.vcf} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 4
+memory = "12G"
+time_limit = "4h"
+
+# ----------------------------------------------------------------------------- structural variants
+
+[[rules]]
+name = "structural_variants"
+description = "Deletions, insertions, inversions, duplications, translocations (dysgu)"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = { vcf = "results/{sample}.sv.vcf.gz", index = "results/{sample}.sv.vcf.gz.tbi" }
+log = "logs/{sample}.structural_variants.log"
+env_group = "tools"
+shell = """
+{ source scripts/step.sh {threads} {config.tmp}
+dysgu run -p "$THREADS" --clean --exclude {config.reference}/mito.bed -o "$WORK/sv.vcf" {config.reference}/ref.fa "$WORK/dysgu" {input.cram}
+bcftools sort -T "$WORK/sort" -Oz -o {output.vcf} --write-index=tbi "$WORK/sv.vcf"
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 8
+memory = "32G"
+time_limit = "12h"
+
+# ----------------------------------------------------------------------------------------- results
+
+[[rules]]
+name = "final_vcf"
+description = "Nuclear and mitochondrial variants in one VCF for just-dna-lite"
+target = true
+input = { nuclear = "deepvariant/{sample}.vcf.gz", mito = "mito/{sample}.vcf.gz", copies = "qc/{sample}.copies.json" }
+output = { vcf = "results/{sample}.vcf.gz", index = "results/{sample}.vcf.gz.tbi" }
+log = "logs/{sample}.final_vcf.log"
+env_group = "tools"
+shell = "bash scripts/final_vcf.sh {sample} {input.nuclear} {input.mito} {config.reference}/ref.fa {config.assembly} {input.copies} {config.haploid_contigs} {config.par_bed} {config.tmp} {output.vcf} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 4
+memory = "8G"
+time_limit = "2h"
+
+[[rules]]
+name = "report"
+description = "One quality report for all samples (MultiQC)"
+target = true
+input = []
+expand_inputs = [
+  { pattern = "qc/{sample}.wgs-metrics.txt", variables = { sample = "config.sample_names" } },
+  { pattern = "qc/{sample}.copies.json", variables = { sample = "config.sample_names" } },
+  { pattern = "results/{sample}.vcf.gz", variables = { sample = "config.sample_names" } },
+  { pattern = "results/{sample}.sv.vcf.gz", variables = { sample = "config.sample_names" } },
+]
+output = ["results/quality_report.html"]
+log = "logs/report.log"
+env_group = "tools"
+shell = "multiqc --force --no-version-check --filename quality_report --outdir results qc 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 2
+memory = "8G"
+time_limit = "1h"

@@ -1,0 +1,174 @@
+"""Command line: prepare references and run folders, and start oxo-flow on them."""
+
+import os
+import shutil
+import subprocess
+import tomllib
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from just_pipelines.genomes import REPO, known_genomes, load_genome
+from just_pipelines.pipelines import default_settings, known_pipelines, load_pipeline
+from just_pipelines.rundir import ENGINES, init_reference, init_run
+
+app = typer.Typer(
+    no_args_is_help=True, add_completion=False, help=__doc__, pretty_exceptions_show_locals=False
+)
+
+ProfileOption = Annotated[str | None, typer.Option(help="Where to run, for example haumea; default: here")]
+EngineOption = Annotated[str, typer.Option(help="apptainer, or docker (also for Podman)")]
+GENOME_HELP = "human, dog, cat, or the path of a genome profile (TOML)"
+
+
+@contextmanager
+def explained() -> Iterator[None]:
+    """Show mistakes of the user as one message instead of a traceback."""
+    try:
+        yield
+    except (ValueError, FileNotFoundError) as error:
+        typer.secho(str(error), fg="red", err=True)
+        raise typer.Exit(2) from error
+
+
+def oxo_flow() -> str:
+    """The pinned oxo-flow of this checkout, or else the one on the PATH."""
+    pinned = REPO / ".tools" / "bin" / "oxo-flow"
+    found = str(pinned) if pinned.is_file() else shutil.which("oxo-flow")
+    if found is None:
+        raise typer.BadParameter("oxo-flow is missing. Get it with scripts/get-oxo-flow.sh")
+    return found
+
+
+def launch_environment(run_dir: Path, profile: str | None) -> dict[str, str]:
+    """oxo-flow mounts only the run folder into Apptainer. The folders of the inputs are added here."""
+    config = tomllib.loads((run_dir / "main.oxoflow").read_text())["config"]
+    if profile:
+        settings = tomllib.loads((run_dir / "profiles" / f"{profile}.toml").read_text())
+        config |= settings.get("config", {})
+    gone = [folder for folder in config["binds"] if not Path(folder).is_dir()]
+    if gone:
+        raise typer.BadParameter(f"these input folders are missing on this computer: {', '.join(gone)}")
+    binds = [f"{folder}:{folder}:ro" for folder in config["binds"]]
+    if Path(config["tmp"]).is_absolute():
+        binds.append(config["tmp"])
+    cache = REPO / ".cache"
+    environment = dict(os.environ)
+    already = environment.get("APPTAINER_BIND")
+    environment["APPTAINER_BIND"] = ",".join(([already] if already else []) + binds)
+    environment.setdefault("APPTAINER_CACHEDIR", str(cache / "apptainer"))
+    passed_on = [v for v in ("http_proxy", "https_proxy", "no_proxy") if v in environment]
+    listed = environment.get("OXO_FLOW_ENV_PASSTHROUGH")
+    environment["OXO_FLOW_ENV_PASSTHROUGH"] = ",".join(([listed] if listed else []) + passed_on)
+    Path(environment["APPTAINER_CACHEDIR"]).mkdir(parents=True, exist_ok=True)
+    return environment
+
+
+def start(run_dir: Path, profile: str | None, jobs: int, dry_run: bool, extra: list[str]) -> None:
+    command = [oxo_flow(), "dry-run" if dry_run else "run", "main.oxoflow"]
+    if profile:
+        command += ["--profile", profile]
+    if not dry_run:
+        command += ["-j", str(jobs), "--provenance", "--cache-dir", str(REPO / ".cache" / "images")]
+    result = subprocess.run(
+        command + extra, cwd=run_dir, env=launch_environment(run_dir, profile), check=False
+    )
+    raise typer.Exit(result.returncode)
+
+
+def _check_engine(engine: str) -> None:
+    if engine not in ENGINES:
+        raise typer.BadParameter(f"--engine must be one of {', '.join(ENGINES)}")
+
+
+@app.command("list")
+def list_all() -> None:
+    """Show the pipelines with their settings, and the genomes."""
+    typer.echo("Pipelines")
+    for name in known_pipelines():
+        pipeline = load_pipeline(name)
+        typer.echo(f"  {name:<12} {pipeline.title}")
+        typer.echo(f"  {'':<12} input: {', '.join(sorted(pipeline.inputs))}")
+        for column, details in pipeline.columns.items():
+            typer.echo(f"  {'':<12} column {column}: {details.description}")
+        for key, value in default_settings(pipeline.rule_files).items():
+            typer.echo(f"  {'':<12} setting {key} = {value}")
+    typer.echo("Genomes")
+    for name in known_genomes():
+        genome, _ = load_genome(name)
+        typer.echo(f"  {name:<12} {genome.scientific_name}, {genome.assembly}")
+
+
+@app.command()
+def reference(
+    genome: Annotated[str, typer.Argument(help=GENOME_HELP)],
+    pipelines: Annotated[list[str], typer.Argument(help="Pipelines whose indexes to build")],
+    directory: Annotated[Path, typer.Option("--dir", help="Folder for all references")] = Path("references"),
+    profile: ProfileOption = None,
+    engine: EngineOption = "apptainer",
+    jobs: Annotated[int, typer.Option("-j", help="Steps at the same time")] = 2,
+    dry_run: Annotated[bool, typer.Option(help="Only show the plan")] = False,
+) -> None:
+    """Download a genome and build the indexes of some pipelines. More can be added later."""
+    _check_engine(engine)
+    with explained():
+        chosen, _ = load_genome(genome)
+        target = directory / chosen.name
+        init_reference(chosen, [load_pipeline(name) for name in pipelines], target, engine)
+    start(target, profile, jobs, dry_run, [])
+
+
+@app.command()
+def init(
+    pipeline: Annotated[str, typer.Argument(help="Name of the pipeline, see `just-pipelines list`")],
+    run_dir: Annotated[Path, typer.Argument(help="New folder for this run")],
+    samples: Annotated[Path, typer.Option(help="Sample sheet (tab-separated)", exists=True)],
+    genome: Annotated[str, typer.Option(help=GENOME_HELP)],
+    directory: Annotated[Path, typer.Option("--references", help="Folder of the references")] = Path(
+        "references"
+    ),
+    settings: Annotated[list[str] | None, typer.Option("--set", help="NAME=VALUE, may be repeated")] = None,
+    realign: Annotated[bool, typer.Option(help="Align again even if the alignment could be reused")] = False,
+    engine: EngineOption = "apptainer",
+) -> None:
+    """Check the inputs and write a run folder. Nothing is computed yet."""
+    _check_engine(engine)
+    pairs = [text.partition("=") for text in settings or []]
+    if any(not separator for _, separator, _ in pairs):
+        raise typer.BadParameter("--set needs NAME=VALUE")
+    changes = {key.strip(): value.strip() for key, _, value in pairs}
+    with explained():
+        chosen, file = load_genome(genome)
+        decisions = init_run(
+            load_pipeline(pipeline),
+            chosen,
+            file,
+            samples,
+            directory / chosen.name,
+            run_dir,
+            changes,
+            realign,
+            engine,
+        )
+    for name, decision in decisions.items():
+        typer.echo(f"{name}: {decision.route} ({decision.reason})")
+    typer.echo(f"\nNext: just-pipelines run {run_dir}")
+
+
+@app.command(context_settings={"allow_extra_args": True, "ignore_unknown_options": True})
+def run(
+    context: typer.Context,
+    run_dir: Annotated[Path, typer.Argument(help="Folder made by init", exists=True)],
+    profile: ProfileOption = None,
+    jobs: Annotated[int, typer.Option("-j", help="Steps at the same time")] = 4,
+    dry_run: Annotated[bool, typer.Option(help="Only show the plan")] = False,
+) -> None:
+    """Run, or continue, a run folder. Further options are passed on to oxo-flow."""
+    start(run_dir, profile, jobs, dry_run, context.args)
+
+
+if __name__ == "__main__":
+    app()

@@ -1,0 +1,4 @@
+# Python tools of this image. After a change, lock them again:
+#   uv pip compile --generate-hashes --python-version 3.13 --python-platform x86_64-manylinux_2_28 --no-build -o containers/tools/requirements.txt containers/tools/requirements.in
+dysgu==1.10.0
+multiqc==1.35

@@ -1,0 +1,151 @@
+"""Read the sample sheet.
+
+A tab-separated table with a header. Every row gives one kind of input:
+
+    sample     required; repeat it on several rows for several lanes
+    sex        XX, XY or empty (then it is estimated from the reads)
+    reads1     FASTQ file: first reads of pairs, or all reads if there are no pairs
+    reads2     FASTQ file: second reads of pairs
+    alignment  BAM or CRAM file, aligned or not
+    signal     folder of raw nanopore signal (POD5)
+    reference  FASTA the CRAM was written with; needed only if it is not our reference
+
+A pipeline accepts some of these kinds and may add columns of its own (see its pipeline.toml).
+Relative paths start at the folder of the sheet.
+"""
+
+import csv
+import re
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+
+from just_pipelines.pipelines import Pipeline
+
+NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+VALUE = re.compile(r"^[A-Za-z0-9_.+-]+$")
+FILES = ("reads1", "reads2", "alignment", "signal", "reference")
+
+
+class SheetError(ValueError):
+    """The sample sheet, or a file it names, cannot be used."""
+
+
+class Row(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    sample: str
+    sex: str = "unknown"
+    reads1: Path | None = None
+    reads2: Path | None = None
+    alignment: Path | None = None
+    signal: Path | None = None
+    reference: Path | None = None
+    extra: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("sample")
+    @classmethod
+    def _plain_name(cls, value: str) -> str:
+        if not NAME.match(value):
+            raise ValueError(f"sample name {value!r} may hold only letters, digits, '_', '-' and '.'")
+        return value
+
+    @field_validator("sex")
+    @classmethod
+    def _known_sex(cls, value: str) -> str:
+        if value not in {"XX", "XY", "unknown"}:
+            raise ValueError(f"sex must be XX, XY or empty, not {value!r}")
+        return value
+
+    @model_validator(mode="after")
+    def _one_kind_of_input(self) -> "Row":
+        if self.reads2 is not None and self.reads1 is None:
+            raise ValueError("reads2 needs reads1")
+        if sum(p is not None for p in (self.reads1, self.alignment, self.signal)) != 1:
+            raise ValueError("give one of: reads1 (with or without reads2), alignment, signal")
+        if self.reference is not None and self.alignment is None:
+            raise ValueError("reference goes with alignment")
+        return self
+
+    @property
+    def kind(self) -> str:
+        if self.reads1 is not None:
+            return "single" if self.reads2 is None else "paired"
+        return "alignment" if self.alignment is not None else "signal"
+
+    @property
+    def files(self) -> list[Path]:
+        return [p for name in FILES if (p := getattr(self, name)) is not None]
+
+
+def _extra_columns(cells: dict[str, str], pipeline: Pipeline) -> dict[str, str]:
+    """Take the columns that only this pipeline knows out of `cells`, and check them."""
+    extra = {}
+    for name, column in pipeline.columns.items():
+        value = cells.pop(name, None)
+        if value is None:
+            if column.required:
+                raise SheetError(f"column {name} is needed ({column.description})")
+            value = column.default
+        elif column.choices and value not in column.choices:
+            raise SheetError(f"{name} must be one of {', '.join(column.choices)}, not {value!r}")
+        elif not VALUE.match(value):
+            raise SheetError(f"{name} may hold only letters, digits and _ . + -, not {value!r}")
+        extra[name] = value
+    return extra
+
+
+def _locate(row: Row, folder: Path) -> None:
+    """Make the paths of a row absolute and check that they can be used."""
+    for name in FILES:
+        value = getattr(row, name)
+        if value is None:
+            continue
+        absolute = (folder / value.expanduser()).resolve()
+        if not (absolute.is_dir() if name == "signal" else absolute.is_file()):
+            raise SheetError(f"{name} {value} does not exist")
+        if re.search(r"[\s,:]", str(absolute)):
+            raise SheetError(f"{absolute}: paths with spaces, commas or colons cannot be mounted")
+        setattr(row, name, absolute)
+    if row.reads1 is not None and row.reads1 == row.reads2:
+        raise SheetError("reads1 and reads2 are the same file")
+
+
+def read_sheet(path: Path, pipeline: Pipeline) -> dict[str, list[Row]]:
+    """Return the rows of each sample, in the order of the sheet."""
+    samples: dict[str, list[Row]] = {}
+    used: dict[Path, int] = {}
+    with path.open(newline="") as stream:
+        lines = [line for line in stream if line.strip() and not line.startswith("#")]
+    for number, raw in enumerate(csv.DictReader(lines, delimiter="\t"), start=1):
+        cells = {k.strip(): v.strip() for k, v in raw.items() if k and v and v.strip()}
+        try:
+            extra = _extra_columns(cells, pipeline)
+            row = Row.model_validate(cells | {"extra": extra})
+            _locate(row, path.parent)
+        except ValidationError as error:
+            details = "; ".join(
+                f"unknown column {e['loc'][0]}"
+                if e["type"] == "extra_forbidden"
+                else e["msg"].removeprefix("Value error, ")
+                for e in error.errors()
+            )
+            raise SheetError(f"{path.name}, sample row {number}: {details}") from error
+        except SheetError as error:
+            raise SheetError(f"{path.name}, sample row {number}: {error}") from error
+        if row.kind not in pipeline.inputs:
+            raise SheetError(
+                f"{path.name}, sample row {number}: the pipeline {pipeline.name} does not read "
+                f"{row.kind} input, only {', '.join(sorted(pipeline.inputs))}"
+            )
+        for file in row.files:
+            if file != row.reference and used.setdefault(file, number) != number:
+                raise SheetError(f"{path.name}: {file} is used in rows {used[file]} and {number}")
+        samples.setdefault(row.sample, []).append(row)
+    if not samples:
+        raise SheetError(f"{path.name} names no samples")
+    for name, rows in samples.items():
+        for what in ("sex", "extra"):
+            if any(getattr(r, what) != getattr(rows[0], what) for r in rows):
+                raise SheetError(f"{name}: its rows differ in {'sex' if what == 'sex' else 'their columns'}")
+    return samples

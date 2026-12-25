@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# just-pipelines
+containers/*.sif
+data/
+results/
+references/
+.oxo-flow/
+.tools/
+.cache/
+logs/
+runs/
