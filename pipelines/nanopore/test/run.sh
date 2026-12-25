@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Run the nanopore pipeline on a tiny made-up genome and compare with what was put into the reads.
-#   pipelines/nanopore/test/run.sh WORK_DIR [first|inputs|signal] [options for just-pipelines run]
+#   pipelines/nanopore/test/run.sh WORK_DIR [first|inputs|depth|signal] [options for just-pipelines run]
 #
 # first   unaligned BAM with modified bases, as Dorado writes it, and FASTQ
 # inputs  a finished alignment (CRAM, kept), an alignment that cannot be trusted (BAM, repeated) and
 #         PacBio HiFi reads. Needs a finished `first`.
+# depth   the finished alignment again, with a limit for the depth of small variants. Needs a finished `first`.
 # signal  only shows the plan and the command for raw signal: basecalling needs a GPU and real signal
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -43,6 +44,13 @@ inputs)
     cut -f1,2 "$work/inputs/samples.tsv" | diff - <(printf 'sample\troute\nfinished\treuse\nunproven\trealign\nhifi\trealign\n')
     "${jp[@]}" run "$work/inputs" "$@"
     check "$work/inputs" finished unproven hifi
+    ;;
+depth)
+    cp "$work/first/aligned/ubam.cram" "$data/deep.cram"
+    printf 'sample\talignment\ndeep\tdeep.cram\n' > "$data/depth.tsv"
+    "${jp[@]}" init nanopore "$work/depth" --samples "$data/depth.tsv" "${start[@]}" --set small_variants_max_depth=25
+    "${jp[@]}" run "$work/depth" "$@"
+    check "$work/depth" deep --limit 25
     ;;
 signal)
     mkdir -p "$data/pod5"

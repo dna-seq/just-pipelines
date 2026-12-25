@@ -11,9 +11,10 @@ from collections import Counter, defaultdict
 from collections.abc import Iterator
 from itertools import pairwise
 from pathlib import Path
+from statistics import median
 
 from make_data import methylation
-from synthetic import results_on_decoy
+from synthetic import results_on_decoy, sites_without_call
 
 MITO, HAPLOID = "MT", ("X", "Y")
 BLOCK = 20_000  # the methylation is the same within such a block
@@ -188,11 +189,29 @@ def numbers(checks: Checks, run: Path, depth: float, mito: float) -> None:
         checks.expect(total - kept in (0, 100), f"{total - kept} reads filtered out of {total}")
 
 
+def reads_used(checks: Checks, run: Path, depth: float, limit: float) -> None:
+    """The caller of small variants got no more reads than the limit allows, and the report says so."""
+    share = min(1.0, limit / depth) if limit else 1.0
+    table = run / "results" / "quality_report_data" / "multiqc_long_reads_table.txt"
+    header, *rows = [line.split("\t") for line in table.read_text().splitlines()]
+    shown = next(float(row[header.index("share")]) for row in rows if row[0] == checks.sample) / 100
+    checks.expect(abs(shown - share) < 0.02, f"the report names a share of {shown:.1%}, expected {share:.1%}")
+    calls = records(run / "deepvariant" / f"{checks.sample}.vcf.gz")
+    seen = median(int(v["DP"]) for f, _, v in calls if f[0] in "12" and f[6] == "PASS")
+    wanted = share * depth
+    checks.expect(
+        abs(seen - wanted) < 0.1 * wanted, f"median depth of the calls {seen}, expected {wanted:.0f}"
+    )
+    left_out, counted = sites_without_call(run, checks.sample)
+    checks.expect(left_out == counted, f"{left_out} sites without a call, {counted} in the report")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("truth", type=Path)
     parser.add_argument("run", type=Path, help="run folder")
     parser.add_argument("samples", nargs="+", help="NAME, or NAME:plain if its reads carry no modified bases")
+    parser.add_argument("--limit", type=float, default=0, help="small_variants_max_depth of the run")
     args = parser.parse_args()
     truth = json.loads(args.truth.read_text())
     problems = 0
@@ -209,6 +228,7 @@ def main() -> None:
         else:
             modified_bases(checks, results, first)
         numbers(checks, args.run, depth=36, mito=1000)
+        reads_used(checks, args.run, depth=36, limit=args.limit)
         problems += checks.problems
     for name in results_on_decoy(args.run / "results"):
         print(f"BAD {name} has results on the decoy")

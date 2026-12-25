@@ -121,6 +121,17 @@ decoy = true
     (folder / "synthetic.par.bed").write_text("X\t0\t1000\nY\t0\t1000\n")
 
 
+def sites_without_call(run: Path, sample: str) -> tuple[int, int]:
+    """Nuclear sites with the genotype ./. in the output of DeepVariant, and as the report counts them."""
+    with gzip.open(run / "deepvariant" / f"{sample}.vcf.gz", "rt") as stream:
+        genotypes = [line.split("\t")[9].split(":")[0] for line in stream if not line.startswith("#")]
+    table = run / "results" / "quality_report_data" / "multiqc_general_stats.txt"
+    header, *rows = [line.split("\t") for line in table.read_text().splitlines()]
+    column = next(n for n, name in enumerate(header) if name.endswith("-no_call"))
+    shown = next(row[column] for row in rows if row[0] == sample)
+    return sum(set(g) <= set("./|") for g in genotypes), int(float(shown))
+
+
 def results_on_decoy(folder: Path) -> list[str]:
     """Tables below `folder` with a line for the decoy. Its reads are in the data, so an empty list means something."""
     found = []

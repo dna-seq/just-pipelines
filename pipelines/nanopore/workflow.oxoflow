@@ -9,6 +9,7 @@ version = "0.1.0"
 [config]
 min_read_quality = 10                   # leave out reads with a lower mean quality
 min_read_length = 500                   # and shorter reads
+small_variants_max_depth = 55           # above this depth, small variants are called from a random share of the reads; 0: always all
 mito_min_fraction = 0.05                # report mitochondrial variants from this share of the reads
 repeats = "yes"                         # yes or no: measure short tandem repeats
 basecall_model = "sup"                  # raw signal only: sup is the most accurate model, hac is faster
@@ -86,14 +87,16 @@ time_limit = "4h"
 [[rules]]
 name = "small_variants"
 description = "SNVs and indels on the nuclear chromosomes (DeepVariant)"
-input = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai", copies = "qc/{sample}.copies.json" }
-output = { vcf = "deepvariant/{sample}.vcf.gz", gvcf = "deepvariant/{sample}.g.vcf.gz" }
+input = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai", copies = "qc/{sample}.copies.json", depth = "qc/{sample}.mosdepth.summary.txt" }
+output = { vcf = "deepvariant/{sample}.vcf.gz", gvcf = "deepvariant/{sample}.g.vcf.gz", share = "qc/{sample}.read_share.tsv" }
 log = "logs/{sample}.small_variants.log"
 benchmark = "benchmarks/{sample}.small_variants.json"
 env_group = "deepvariant"
 shell = """
 if [[ {meta.platform} == ont ]]; then model=ONT_R104; else model=PACBIO; fi
-bash scripts/small_variants.sh {sample} {input.cram} {config.reference} {input.copies} {config.haploid_contigs} {config.par_bed} {threads} {config.tmp} {output.vcf} {output.gvcf} $model 2>&1 | tee {log}
+{ python3 scripts/read_share.py {input.depth} {config.reference}/nuclear.bed {config.small_variants_max_depth} {output.share}
+bash scripts/small_variants.sh {sample} {input.cram} {config.reference} {input.copies} {config.haploid_contigs} {config.par_bed} {threads} {config.tmp} {output.vcf} {output.gvcf} $model $(tail -n 1 {output.share} | cut -f 3)
+} 2>&1 | tee {log}
 """
 
 [rules.resources]
@@ -215,10 +218,10 @@ name = "final_vcf"
 description = "Nuclear and mitochondrial variants in one VCF for just-dna-lite"
 target = true
 input = { nuclear = "phased/{sample}.vcf.gz", mito = "mito/{sample}.vcf.gz", copies = "qc/{sample}.copies.json" }
-output = { vcf = "results/{sample}.vcf.gz", index = "results/{sample}.vcf.gz.tbi" }
+output = { vcf = "results/{sample}.vcf.gz", index = "results/{sample}.vcf.gz.tbi", no_call = "qc/{sample}.no_call_mqc.json" }
 log = "logs/{sample}.final_vcf.log"
 env_group = "tools"
-shell = "bash scripts/final_vcf.sh {sample} {input.nuclear} {input.mito} {config.reference}/ref.fa {config.assembly} {input.copies} {config.haploid_contigs} {config.par_bed} {config.tmp} {output.vcf} 2>&1 | tee {log}"
+shell = "bash scripts/final_vcf.sh {sample} {input.nuclear} {input.mito} {config.reference}/ref.fa {config.assembly} {input.copies} {config.haploid_contigs} {config.par_bed} {config.tmp} {output.vcf} {output.no_call} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 4
@@ -233,8 +236,10 @@ input = []
 expand_inputs = [
   { pattern = "qc/{sample}.mosdepth.summary.txt", variables = { sample = "config.sample_names" } },
   { pattern = "qc/{sample}.copies.json", variables = { sample = "config.sample_names" } },
+  { pattern = "qc/{sample}.read_share.tsv", variables = { sample = "config.sample_names" } },
   { pattern = "qc/{sample}.cramino.json", variables = { sample = "config.sample_names" } },
   { pattern = "qc/{sample}.methylation.tsv", variables = { sample = "config.sample_names" } },
+  { pattern = "qc/{sample}.no_call_mqc.json", variables = { sample = "config.sample_names" } },
   { pattern = "results/{sample}.vcf.gz", variables = { sample = "config.sample_names" } },
   { pattern = "results/{sample}.sv.vcf.gz", variables = { sample = "config.sample_names" } },
 ]

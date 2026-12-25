@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Call small variants on the nuclear chromosomes with DeepVariant.
-#   small_variants.sh SAMPLE CRAM REFERENCE_DIR COPIES_JSON HAPLOID_CONTIGS PAR_BED THREADS TMP VCF GVCF MODEL
+#   small_variants.sh SAMPLE CRAM REFERENCE_DIR COPIES_JSON HAPLOID_CONTIGS PAR_BED THREADS TMP VCF GVCF MODEL [SHARE]
 # MODEL is the name of a model of DeepVariant, for example WGS, ONT_R104 or PACBIO.
+# SHARE below 1 calls from a random share of the reads, always the same ones. They are chosen by name, so the number
+# of threads does not matter, as it does for the option downsample_fraction of DeepVariant.
 #
 # A whole genome takes hours, so whole chromosomes are called in up to about ten parts. Finished parts wait in
 # VCF.parts, and a step that was stopped goes on after the last one. They are deleted when all are joined.
 source "$(dirname "$0")/step.sh" "$7" "$8"
-sample=$1 cram=$2 reference=$3 copies=$4 haploid=$5 par=$6 vcf=$9 gvcf=${10} model=${11}
+sample=$1 cram=$2 reference=$3 copies=$4 haploid=$5 par=$6 vcf=$9 gvcf=${10} model=${11} share=${12:-1}
 
 options=()
 if [[ $haploid != - ]] && grep -q '"sex_chromosomes": "XY"' "$copies"; then
@@ -15,9 +17,9 @@ fi
 # The last stage needs 2 to 3 GB of memory for each of its processes.
 last=$(( MEMORY_GB / 4 < THREADS ? MEMORY_GB / 4 : THREADS ))
 
-# Parts of another alignment, model, sex or list of chromosomes are of no use.
+# Parts of another alignment, model, share, sex or list of chromosomes are of no use.
 parts=$vcf.parts
-made_from=$(stat -L -c '%s %Y' "$cram"; echo "$model ${options[*]}"; cksum "$reference/nuclear.bed" "$0")
+made_from=$(stat -L -c '%s %Y' "$cram"; echo "$model ${options[*]} share=$share"; cksum "$reference/nuclear.bed" "$0")
 if [[ $(cat "$parts/made_from" 2> /dev/null) != "$made_from" ]]; then
     rm -rf "$parts"
     mkdir -p "$parts"
@@ -39,11 +41,18 @@ for bed in "$WORK"/*.bed; do
         continue
     fi
     echo "Part $part: $(cut -f1 "$bed" | head -n 5 | paste -sd ' ')"
-    /opt/deepvariant/bin/run_deepvariant --model_type="$model" --ref="$reference/ref.fa" --reads="$cram" \
+    reads=$cram
+    if [[ $share != 1 ]]; then
+        reads=$WORK/reads.bam
+        samtools view --threads "$THREADS" -b --subsample "$share" --subsample-seed 1 -T "$reference/ref.fa" \
+            -M -L "$bed" --write-index -o "$reads##idx##$reads.bai" "$cram"
+        echo "Part $part: called from a share of $share of the reads"
+    fi
+    /opt/deepvariant/bin/run_deepvariant --model_type="$model" --ref="$reference/ref.fa" --reads="$reads" \
         --regions="$bed" --sample_name="$sample" --num_shards="$THREADS" \
         --postprocess_cpus="$(( last > 0 ? last : 1 ))" --intermediate_results_dir="$WORK/deepvariant" \
         --output_vcf="$parts/$part.vcf.gz" --output_gvcf="$parts/$part.g.vcf.gz" "${options[@]}"
-    rm -rf "$WORK/deepvariant"
+    rm -rf "$WORK/deepvariant" "$WORK/reads.bam" "$WORK/reads.bam.bai"
     touch "$parts/$part.done"
 done
 

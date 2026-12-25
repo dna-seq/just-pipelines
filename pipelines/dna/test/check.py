@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from synthetic import results_on_decoy
+from synthetic import results_on_decoy, sites_without_call
 
 MITO = "MT"
 HAPLOID = {"X", "Y"}
@@ -78,6 +78,9 @@ def check(sample: str, results: Path, truth: list[dict[str, str]]) -> list[str]:
         problems.append(
             f"mitochondrial copies are {copies['mitochondrial_copies_per_cell']}, expected about 171"
         )
+    left_out, shown = sites_without_call(results, sample)
+    if left_out != shown:
+        problems.append(f"{left_out} sites have no call, the report says {shown}")
     print(
         f"{sample}: {len(expected)} small variants expected, {len(passed)} passed, {len(problems)} problems"
     )

@@ -123,10 +123,10 @@ name = "final_vcf"
 description = "Nuclear and mitochondrial variants in one VCF for just-dna-lite"
 target = true
 input = { nuclear = "deepvariant/{sample}.vcf.gz", mito = "mito/{sample}.vcf.gz", copies = "qc/{sample}.copies.json" }
-output = { vcf = "results/{sample}.vcf.gz", index = "results/{sample}.vcf.gz.tbi" }
+output = { vcf = "results/{sample}.vcf.gz", index = "results/{sample}.vcf.gz.tbi", no_call = "qc/{sample}.no_call_mqc.json" }
 log = "logs/{sample}.final_vcf.log"
 env_group = "tools"
-shell = "bash scripts/final_vcf.sh {sample} {input.nuclear} {input.mito} {config.reference}/ref.fa {config.assembly} {input.copies} {config.haploid_contigs} {config.par_bed} {config.tmp} {output.vcf} 2>&1 | tee {log}"
+shell = "bash scripts/final_vcf.sh {sample} {input.nuclear} {input.mito} {config.reference}/ref.fa {config.assembly} {input.copies} {config.haploid_contigs} {config.par_bed} {config.tmp} {output.vcf} {output.no_call} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 4
@@ -141,6 +141,7 @@ input = []
 expand_inputs = [
   { pattern = "qc/{sample}.wgs-metrics.txt", variables = { sample = "config.sample_names" } },
   { pattern = "qc/{sample}.copies.json", variables = { sample = "config.sample_names" } },
+  { pattern = "qc/{sample}.no_call_mqc.json", variables = { sample = "config.sample_names" } },
   { pattern = "results/{sample}.vcf.gz", variables = { sample = "config.sample_names" } },
   { pattern = "results/{sample}.sv.vcf.gz", variables = { sample = "config.sample_names" } },
 ]
