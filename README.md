@@ -80,6 +80,20 @@ uv run just-pipelines run runs/family
 `init` computes nothing. It checks the files, says for each sample what will be done and why, and writes a run folder with
 the workflow, its scripts and all settings. `run --dry-run` shows every command. Repeating `run` continues where it stopped.
 
+### Public reads
+
+`fetch` downloads public reads, checks every file against its checksum, and writes the sample sheet:
+
+```bash
+uv run just-pipelines fetch SRR34539791 --dir data/dogs
+```
+
+It takes runs, experiments, samples and projects (`ERR...`, `SRR...`, `SAMEA...`, `PRJEB...`) and names of GEO (`GSM...`, `GSE...`). The archive at EBI (ENA)
+comes first; NCBI is asked only for what EBI does not have, and its files are converted. `--dry-run` shows the files and their size.
+Repeating the command continues an interrupted download. Then use `data/dogs/samples.tsv` with `init`; the sex is left empty, fill it in if you know it.
+
+Settings of your computer, such as `https_proxy` or `APPTAINER_CACHEDIR`, can be put into a file `.env` in this folder.
+
 ### Another species, reference or setting
 
 A genome is one small file in [`genomes/`](genomes). To use another reference or species, copy one, change the links, and give its path:

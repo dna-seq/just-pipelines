@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from dotenv import load_dotenv
 
+from just_pipelines import ena
 from just_pipelines import ui as web
 from just_pipelines.genomes import REPO, known_genomes, load_genome
 from just_pipelines.pipelines import default_settings, known_pipelines, load_pipeline
@@ -19,6 +21,13 @@ from just_pipelines.rundir import ENGINES, init_reference, init_run
 app = typer.Typer(
     no_args_is_help=True, add_completion=False, help=__doc__, pretty_exceptions_show_locals=False
 )
+
+
+@app.callback()
+def settings() -> None:
+    """Cross-species sequencing pipelines: prepare references and run folders, and start oxo-flow on them."""
+    load_dotenv(REPO / ".env")  # for example the proxy or APPTAINER_CACHEDIR; what is set already wins
+
 
 ProfileOption = Annotated[str | None, typer.Option(help="Where to run, for example haumea; default: here")]
 EngineOption = Annotated[str, typer.Option(help="apptainer, or docker (also for Podman)")]
@@ -124,6 +133,55 @@ def reference(
         target = directory / chosen.name
         init_reference(chosen, [load_pipeline(name) for name in pipelines], target, engine)
     start(target, profile, jobs, dry_run, [])
+
+
+@app.command()
+def fetch(
+    accessions: Annotated[
+        list[str],
+        typer.Argument(help="Runs, samples or projects, such as ERR1955491, PRJEB16012 or GSM2692389"),
+    ],
+    directory: Annotated[Path, typer.Option("--dir", help="Folder for the reads")] = Path("data/ena"),
+    files: Annotated[
+        str, typer.Option(help="fastq, or submitted for the BAM or CRAM file that was handed in")
+    ] = "fastq",
+    source: Annotated[
+        str, typer.Option(help="auto: EBI, and NCBI only for what EBI does not have; or ebi, or ncbi")
+    ] = "auto",
+    jobs: Annotated[int, typer.Option("-j", min=1, max=8, help="Files at the same time")] = 4,
+    threads: Annotated[int, typer.Option(min=1, help="Threads to convert files of NCBI")] = 4,
+    dry_run: Annotated[bool, typer.Option(help="Only show what would be downloaded")] = False,
+) -> None:
+    """Download public reads from ENA (EMBL-EBI), or else NCBI, check them, and write their sample sheet."""
+    if files not in ena.KINDS:
+        raise typer.BadParameter(f"--files must be one of {', '.join(ena.KINDS)}")
+    if source not in ena.SOURCES:
+        raise typer.BadParameter(f"--source must be one of {', '.join(ena.SOURCES)}")
+    if source == "ncbi" and files == "submitted":
+        raise typer.BadParameter("--files submitted works only with EBI")
+    with explained():
+        found = {run.accession: run for name in accessions for run in ena.find_runs(name, files, source)}
+        runs = list(found.values())
+        names = ena.sample_names(runs)
+        for run in runs:
+            size = sum(file.size for file in run.files) / 1e9
+            typer.echo(
+                f"{run.accession} ({'NCBI' if run.is_sra else 'EBI'}): {names[run.sample_accession]}, {run.species}, {run.strategy}, {run.platform}, "
+                f"{run.bases / 1e9:.1f} Gb in {len(run.files)} file(s), {size:.1f} GB"
+            )
+            if run.left_out:
+                typer.echo(f"  left out: {', '.join(run.left_out)}")
+        needed = ena.missing_bytes([file for run in runs for file in run.files], directory)
+        typer.echo(f"To download: {needed / 1e9:.1f} GB")
+        if dry_run:
+            return
+        sheets = ena.fetch(runs, directory, jobs, typer.echo, threads)
+    for sheet in sheets:
+        typer.echo(f"Sample sheet: {sheet}")
+    if any(run.files[0].path.suffix == ".cram" for run in runs):
+        typer.echo(
+            "CRAM files need the FASTA they were written with, unless it is ours: add the column `reference`."
+        )
 
 
 @app.command()

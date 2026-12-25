@@ -8,3 +8,6 @@ Newest first.
 - `dna` and the other short-read pipelines give MultiQC a trimming report it can read. Not run yet.
 - Profile `haumea-requeue`: steps go to the Slurm account `cluster`. Not run yet.
 - The plan moved from `docs/next-steps.md` to `docs/ROADMAP.md`; the runs to do are in `docs/RUNS.md`.
+- `just-pipelines fetch` downloads public reads from EBI, or else from NCBI, and writes their sample sheet. Tried on three tiny runs, one of
+  them converted from NCBI and equal to the copy at EBI; not yet on a whole genome.
+- The command line reads a file `.env`.
