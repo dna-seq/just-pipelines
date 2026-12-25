@@ -2,6 +2,24 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — `rna` on SEQC again, for the coverage tracks: the tracks agree with the reads
+
+Commit `00cacee`, job 7028951, 1 h 20 min on 16 cores, 23 GB of memory. The tables of genes and transcripts are identical, byte for byte, to those of the first run at `5218a9a`.
+
+Checked on chromosome 21 of A and D, counting the aligned bases from the reads with other code than the pipeline's:
+
+| Sample | Reads | Aligned bases in the reads | Sum of the track |
+|---|---|---|---|
+| A | with one place | 29,231,020 | 29,231,020 |
+| A | with several places | 720,242,617 | 720,242,617 |
+| D | with one place | 36,687,502 | 36,687,502 |
+| D | with several places | 546,309,112 | 546,309,112 |
+
+All values are whole numbers. The reads with several places are 15 to 25 times as many as the others on this chromosome; why was not looked at. The libraries of SEQC are not stranded, so the tracks per strand
+have been tested on simulated reads only. The other chromosomes, and the samples B and C, were not checked.
+
+The step `coverage` took 9 to 12 minutes for each sample. It reserves 8 threads and works mostly with one process for each track, so that the samples ran one after the other.
+
 ## 2026-12-25 — simulated tests of `rna` and `chromatin` with the coverage tracks: passed
 
 Commit `00cacee`, 8 cores each on `compute`, the stages `first` and `inputs`. `rna`: job 7028949, 3 min 47 s. `chromatin`: job 7028950, 4 min 15 s. All checks passed in both.
