@@ -54,7 +54,7 @@ lost. So the mitochondrial reads are aligned twice: to the normal sequence, and 
 Every position is called from the copy where it lies far from the cut. The borders depend only on the length, so this works
 for any species.
 
-Our caller, [mito_pileup.py](scripts/mito_pileup.py), then counts the reads of each allele and measures the error rate of the sample for each
+Our caller, [mito_pileup.py](../../modules/scripts/mito_pileup.py), then counts the reads of each allele and measures the error rate of the sample for each
 kind of base change. It is short and new. We found no ready tool without Java that handles substitutions, deletions, a circular genome
 and any species. The final VCF has:
 
