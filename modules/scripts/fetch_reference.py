@@ -7,51 +7,37 @@ blacklist.bed (both empty if the profile names none), and sources.json: what was
 import argparse
 import gzip
 import hashlib
-import http.client
 import json
 import shutil
-import tempfile
-import time
 import tomllib
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import TextIO
 
+import downloads
 from fasta import read_fasta, write_record
 
 
-def download(url: str, target: Path, attempts: int = 5) -> tuple[str, str]:
-    """Save a URL or a local path and return its MD5 and SHA-256. A broken transfer is continued."""
-    if "://" not in url and not Path(url).is_file():
-        raise SystemExit(f"{url} does not exist")
-    source = url if "://" in url else Path(url).resolve().as_uri()
-    target.write_bytes(b"")
-    for attempt in range(1, attempts + 1):
-        have = target.stat().st_size
-        request = urllib.request.Request(source, headers={"Range": f"bytes={have}-"} if have else {})
-        try:
-            with urllib.request.urlopen(request, timeout=120) as response:
-                if have and response.status != 206:  # the server sends the whole file again
-                    have = 0
-                size = response.headers.get("Content-Length")
-                with target.open("ab" if have else "wb") as out:
-                    shutil.copyfileobj(response, out, 1 << 20)
-            # Python reports a connection that closes too early as the normal end of the file.
-            if size is None or target.stat().st_size == have + int(size):
-                break
-            problem = f"{target.stat().st_size:,} of {have + int(size):,} bytes"
-        except urllib.error.HTTPError as error:
-            if error.code < 500 and error.code != 429:
-                raise SystemExit(f"{url}: {error}") from error
-            problem = str(error)
-        except (OSError, http.client.HTTPException) as error:
-            problem = str(error)
-        print(f"Transfer broke off ({problem}), attempt {attempt} of {attempts}", flush=True)
-        if attempt == attempts:
-            raise SystemExit(f"{url}: could not be downloaded")
-        time.sleep(5 * attempt)
-    with target.open("rb") as stream:
+def download(url: str, folder: Path, md5: str | None = None, pause: float = 10) -> Path:
+    """Save a URL or a local path in the folder. What an earlier, interrupted run saved there is continued."""
+    if "://" not in url:
+        if not Path(url).is_file():
+            raise SystemExit(f"{url} does not exist")
+        return Path(url)
+    try:
+        remote = downloads.ask(url, pause)
+        # A file that changed on the server gets another name, so parts of two versions are never joined.
+        version = hashlib.sha256(f"{url} {remote.size} {remote.changed}".encode()).hexdigest()[:16]
+        target = folder / version
+        if not target.is_file() or remote.size is None:  # without a size nobody knows if it is the same
+            downloads.download(url, remote.size, md5, target, pause)
+    except downloads.DownloadError as error:
+        raise SystemExit(f"{url}: could not be downloaded: {error}") from error
+    return target
+
+
+def checksums(file: Path) -> tuple[str, str]:
+    """MD5 and SHA-256."""
+    with file.open("rb") as stream:
         md5 = hashlib.file_digest(stream, "md5").hexdigest()
         stream.seek(0)
         return md5, hashlib.file_digest(stream, "sha256").hexdigest()
@@ -59,10 +45,12 @@ def download(url: str, target: Path, attempts: int = 5) -> tuple[str, str]:
 
 def fetch(source: dict, folder: Path, record: list[dict]) -> TextIO:
     """Download one source, check it, note its checksums, and open it as text."""
-    raw = folder / str(len(record))
     print(f"Downloading {source['url']}", flush=True)
-    md5, sha256 = download(source["url"], raw)
+    raw = download(source["url"], folder, source.get("md5"))
+    md5, sha256 = checksums(raw)
     if source.get("md5", md5) != md5:
+        if raw.parent == folder:
+            raw.unlink()
         raise SystemExit(f"{source['url']}: MD5 is {md5}, the profile expects {source['md5']}")
     record.append({"url": source["url"], "md5": md5, "sha256": sha256})
     with raw.open("rb") as stream:
@@ -143,17 +131,17 @@ def main() -> None:
     mito_contig = profile["mito_contig"]
     record: list[dict[str, str]] = []
     part = args.outdir / "ref.fa.part"
-    with tempfile.TemporaryDirectory(dir=args.outdir) as tmp:
-        folder = Path(tmp)
-        with part.open("w") as out:
-            contigs, decoys = join_sequences(profile["sources"], folder, record, out)
-        if mito_contig not in contigs:
-            raise SystemExit(
-                f"The reference has no mitochondrial sequence {mito_contig}. Add it as one more [[sources]], "
-                "as genomes/dog.toml does."
-            )
-        for key, name in (("annotation", "genes.gtf"), ("blacklist", "blacklist.bed")):
-            join_regions(profile.get(key, []), folder, record, set(contigs), args.outdir / name)
+    folder = args.outdir / "downloads"  # stays if this step is stopped, to go on from there
+    folder.mkdir(exist_ok=True)
+    with part.open("w") as out:
+        contigs, decoys = join_sequences(profile["sources"], folder, record, out)
+    if mito_contig not in contigs:
+        raise SystemExit(
+            f"The reference has no mitochondrial sequence {mito_contig}. Add it as one more [[sources]], "
+            "as genomes/dog.toml does."
+        )
+    for key, name in (("annotation", "genes.gtf"), ("blacklist", "blacklist.bed")):
+        join_regions(profile.get(key, []), folder, record, set(contigs), args.outdir / name)
 
     left_out = {mito_contig, *decoys}
     rows = [f"{name}\t{length}\t{known}\n" for name, (length, known) in contigs.items()]
@@ -165,6 +153,7 @@ def main() -> None:
         json.dumps({"assembly": profile["assembly"], "sources": record}, indent=2) + "\n"
     )
     part.rename(args.outdir / "ref.fa")
+    shutil.rmtree(folder)
     print(f"{len(contigs)} sequences, {sum(length for length, _ in contigs.values()):,} bases")
 
 

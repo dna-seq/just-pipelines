@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from just_pipelines import ena
+from just_pipelines import downloads, ena
 from just_pipelines.pipelines import load_pipeline
 from just_pipelines.samples import read_sheet
 
@@ -234,7 +234,7 @@ def remote(server: Server, md5: str = MD5) -> ena.RemoteFile:
 def test_download_in_segments(
     server: Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ranges: bool, segment: int
 ) -> None:
-    monkeypatch.setattr(ena, "SEGMENT", segment)
+    monkeypatch.setattr(downloads, "SEGMENT", segment)
     server.ranges, server.short = ranges, 2
     assert ena.download(remote(server), tmp_path, pause=0)
     assert (tmp_path / "ERR1/x.fastq.gz").read_bytes() == DATA
@@ -243,7 +243,7 @@ def test_download_in_segments(
 
 
 def test_many_lost_connections_are_no_reason_to_give_up(server: Server, tmp_path: Path) -> None:
-    server.short = 3 * ena.TRIES  # each brings half of what is missing
+    server.short = 3 * downloads.TRIES  # each brings half of what is missing
     assert ena.download(remote(server), tmp_path, pause=0)
 
 
@@ -252,7 +252,7 @@ def test_a_server_that_sends_nothing(server: Server, tmp_path: Path) -> None:
     told: list[str] = []
     run = ena.parse_run(record("ERR1", ["ERR1.fastq.gz"]))
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(ena.time, "sleep", lambda _: None)
+        patch.setattr(downloads.time, "sleep", lambda _: None)
         object.__setattr__(run, "files", (remote(server),))
         with pytest.raises(ena.EnaError, match="Repeat the command"):
             ena.fetch([run], tmp_path, 1, told.append)
@@ -264,7 +264,7 @@ def test_finished_segments_are_not_fetched_again(
     server: Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, listed: bool
 ) -> None:
     """Also what an older version left, which has no list: there everything up to the end is right."""
-    monkeypatch.setattr(ena, "SEGMENT", 500_000)
+    monkeypatch.setattr(downloads, "SEGMENT", 500_000)
     (tmp_path / "ERR1").mkdir()
     part = tmp_path / "ERR1/x.fastq.gz.part"
     if listed:

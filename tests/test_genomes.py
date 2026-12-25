@@ -1,17 +1,20 @@
 import hashlib
+import random
+import subprocess
 import sys
 import threading
 import tomllib
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import ClassVar
 
+import downloads
 import fetch_reference
 import pytest
 from pydantic import ValidationError
 
 from just_pipelines.genomes import Genome
-from just_pipelines.rundir import _genome_toml
+from just_pipelines.pipelines import load_pipeline
+from just_pipelines.rundir import _genome_toml, init_reference
 
 MINIMAL = {
     "name": "x",
@@ -102,41 +105,124 @@ def test_a_wrong_checksum_stops_the_download(tmp_path: Path, monkeypatch: pytest
         _build(_profile(tmp_path, text), monkeypatch)
 
 
-class _Unreliable(BaseHTTPRequestHandler):
-    """Sends at most 1000 bytes per connection, but announces the whole rest."""
+class _Server(ThreadingHTTPServer):
+    """Sends its content, but at most so many bytes for each connection, although it announces all of them."""
 
-    content = bytes(range(256)) * 10
-    ranges: ClassVar[list[str | None]] = []
+    content = random.Random(1).randbytes(300_000)
+    most = 1 << 30
+    ranges = True
+    size = True
+    changed = "Thu, 26 Mar 2026 14:40:54 GMT"
+    asked: list[str | None]
+
+
+class _Handler(BaseHTTPRequestHandler):
+    server: _Server
 
     def do_GET(self) -> None:
         wanted = self.headers.get("Range")
-        self.ranges.append(wanted)
-        rest = self.content[int(wanted.removeprefix("bytes=").rstrip("-")) :] if wanted else self.content
-        self.send_response(206 if wanted else 200)
-        self.send_header("Content-Length", str(len(rest)))
+        self.server.asked.append(wanted)
+        if self.path != "/x":
+            self.send_error(404)
+            return
+        content, ranges = self.server.content, wanted is not None and self.server.ranges
+        first, last = map(int, wanted.removeprefix("bytes=").split("-")) if ranges else (0, len(content) - 1)
+        data = content[first : last + 1]
+        self.send_response(206 if ranges else 200)
+        if ranges:
+            self.send_header("Content-Range", f"bytes {first}-{last}/{len(content)}")
+        if self.server.size:
+            self.send_header("Content-Length", str(len(data)))
+        self.send_header("Last-Modified", self.server.changed)
         self.end_headers()
-        self.wfile.write(rest[:1000])
+        self.wfile.write(data[: self.server.most])
 
     def log_message(self, *_: object) -> None:
         pass
 
 
-def test_broken_transfers_are_continued(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(fetch_reference.time, "sleep", lambda _: None)
-    server = HTTPServer(("127.0.0.1", 0), _Unreliable)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    try:
-        md5, _ = fetch_reference.download(f"http://127.0.0.1:{server.server_port}/x", tmp_path / "x")
-        assert (tmp_path / "x").read_bytes() == _Unreliable.content
-        assert md5 == hashlib.md5(_Unreliable.content).hexdigest()
-        assert _Unreliable.ranges == [None, "bytes=1000-", "bytes=2000-"]
-        with pytest.raises(SystemExit, match="could not be downloaded"):
-            fetch_reference.download(f"http://127.0.0.1:{server.server_port}/x", tmp_path / "x", attempts=2)
-    finally:
-        server.shutdown()
-        server.server_close()
+@pytest.fixture
+def server(monkeypatch: pytest.MonkeyPatch):
+    for name in ("http_proxy", "HTTP_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(downloads.time, "sleep", lambda _: None)
+    with _Server(("127.0.0.1", 0), _Handler) as running:
+        running.asked = []
+        threading.Thread(target=running.serve_forever, daemon=True).start()
+        yield running
+        running.shutdown()
+
+
+def _url(server: _Server, path: str = "x") -> str:
+    return f"http://127.0.0.1:{server.server_port}/{path}"
+
+
+def _md5(content: bytes) -> str:
+    return hashlib.md5(content, usedforsecurity=False).hexdigest()
+
+
+def test_many_broken_connections_are_no_reason_to_give_up(server: _Server, tmp_path: Path) -> None:
+    server.most = 10_000  # 30 connections, each brings something
+    file = fetch_reference.download(_url(server), tmp_path, _md5(server.content))
+    assert file.read_bytes() == server.content
+    assert len(server.asked) > 5 * downloads.TRIES
+
+
+def test_a_new_run_goes_on_where_the_last_one_stopped(
+    server: _Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(downloads, "SEGMENT", 100_000)
+    server.most = 0
+    with pytest.raises(SystemExit, match="could not be downloaded"):
+        fetch_reference.download(_url(server), tmp_path)
+    (part,) = tmp_path.glob("*.part")
+    part.write_bytes(server.content[:200_000] + bytes(100_000))
+    part.with_name(part.name + ".json").write_text("[0, 1]")
+    server.most = 1 << 30
+    server.asked.clear()
+    file = fetch_reference.download(_url(server), tmp_path)
+    assert file.read_bytes() == server.content
+    assert server.asked == ["bytes=0-0", "bytes=200000-299999"]
+    server.asked.clear()
+    assert fetch_reference.download(_url(server), tmp_path) == file and server.asked == ["bytes=0-0"]
+    # Another version of the file on the server is not joined with parts of the old one.
+    server.changed, server.content = "Fri, 27 Mar 2026 00:00:00 GMT", server.content[::-1]
+    assert fetch_reference.download(_url(server), tmp_path).read_bytes() == server.content
+
+
+@pytest.mark.parametrize("size", [True, False])
+def test_a_server_without_ranges(server: _Server, tmp_path: Path, size: bool) -> None:
+    server.ranges, server.size = False, size  # as NCBI's efetch, which does not say the size either
+    for _ in range(2):
+        assert fetch_reference.download(_url(server), tmp_path).read_bytes() == server.content
+
+
+def test_a_file_that_does_not_exist_is_named_at_once(server: _Server, tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="404"):
+        fetch_reference.download(_url(server, "none"), tmp_path)
+    assert len(server.asked) == 1
+
+
+def test_a_wrong_checksum_of_a_download_leaves_nothing(server: _Server, tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="checksum is wrong, twice"):
+        fetch_reference.download(_url(server), tmp_path, "0" * 32)
+    assert not list(tmp_path.iterdir())
+
+
+def test_the_step_works_as_a_script_in_the_folder_of_a_reference(server: _Server, tmp_path: Path) -> None:
+    """In the container there is no package just_pipelines, only the scripts that were copied."""
+    server.content = b">1\n" + b"ACGT" * 50_000 + b"\n>MT\nACGTACGT\n"
+    server.most = 70_000
+    source = {"url": _url(server), "md5": _md5(server.content)}
+    genome = Genome.model_validate(MINIMAL | {"sources": [source]})
+    folder = tmp_path / "ref"
+    init_reference(genome, [load_pipeline("dna")], folder)
+    command = [sys.executable, "-S", "scripts/fetch_reference.py", "genome.toml", "."]
+    subprocess.run(command, cwd=folder, check=True, capture_output=True)
+    assert (folder / "contigs.tsv").read_text() == "1\t200000\t200000\nMT\t8\t8\n"
+    assert not (folder / "downloads").exists()
 
 
 def test_a_missing_local_file_is_named_at_once(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="does not exist"):
-        fetch_reference.download(str(tmp_path / "none.fa"), tmp_path / "x")
+        fetch_reference.download(str(tmp_path / "none.fa"), tmp_path)

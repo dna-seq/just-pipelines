@@ -73,7 +73,8 @@ recipe and asks for a new number. New sequences or genes are found in another wa
 5. **Few settings**, each with a default that is right for most users and a comment that explains it.
 6. **Scripts** start with `source "$(dirname "$0")/step.sh" THREADS TMP`. It sets `THREADS`, `MEMORY_GB` and `WORK`,
    a temporary folder that is removed at the end. Python scripts use only the standard library unless their image has
-   more. Script names are unique in the whole repository.
+   more. Script names are unique in the whole repository. Code that both a script and the package `just_pipelines` need lies in
+   `modules/scripts/`, and the package reaches it through a link, as `src/just_pipelines/downloads.py`.
 7. **Every rule** has a description, a log, a container, and `threads`, `memory` and `time_limit`. Results go to
    `results/`, quality data to `qc/`.
 8. **Tests compare with a known truth.** `test/run.sh WORK_DIR` simulates small data, runs the real pipeline and checks

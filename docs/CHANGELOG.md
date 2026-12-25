@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- The downloads of `just-pipelines reference` work like those of `fetch` now, with the same code: a broken connection counts as a failure only if it brought nothing, and an interrupted download goes on where it stopped, also in a new run. Files without ranges, such as the mitochondria from NCBI, still begin anew. Tried on simulated broken connections and on two real files.
+
 - `fetch` no longer overwrites a sample sheet that was filled in. It adds only the runs that the sheet lacks, or writes `samples.2.tsv` beside it and says so.
 
 - Indexes carry the number of the recipe that built them. `reference` and `init` warn in one line when an index is from another recipe, or from before the recipes had numbers, and go on with it. `just-pipelines reference GENOME PIPELINE --rebuild NAME` deletes that index and builds it again; nothing is rebuilt unasked.
