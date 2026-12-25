@@ -21,7 +21,7 @@ SHIFT = 100_000
 
 def peaks(path: Path) -> pl.DataFrame:
     """Peaks on the main chromosomes. Those that touch each other become one."""
-    table = pl.read_csv(path, separator="\t", has_header=False, infer_schema=False)
+    table = pl.read_csv(path, separator="\t", has_header=False, infer_schema=False, comment_prefix="#")
     contig, start, end = table.columns[:3]
     table = table.select(contig=contig, start=pl.col(start).cast(pl.Int64), end=pl.col(end).cast(pl.Int64))
     table = table.with_columns(pl.col("contig").str.strip_prefix("chr"))

@@ -49,6 +49,8 @@ class Column(BaseModel):
     choices: list[str] = Field(default_factory=list)
     default: str = "-"
     names_sample: bool = False  # the value must be another sample of the same sheet, for example a control
+    # Other columns, and the values there with which this one must stay empty or at its default
+    not_with: dict[str, list[str]] = Field(default_factory=dict)
 
 
 class Pipeline(BaseModel):

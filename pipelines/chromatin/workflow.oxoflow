@@ -1,4 +1,4 @@
-# ATAC-seq, ChIP-seq, CUT&RUN and CUT&Tag, for any genome with a profile.
+# ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN and CUT&Tag, for any genome with a profile.
 # The alignment comes from modules/short_reads.oxoflow. From it one file of fragments is made per sample,
 # and every later step reads only that.
 
@@ -76,7 +76,7 @@ time_limit = "6h"
 # The length of single reads can come from other samples, so this waits for the quality of all.
 [[rules]]
 name = "raw_tracks"
-description = "Raw counts at every base: cuts for ATAC-seq, fragments for the others and for controls"
+description = "Raw counts at every base: cuts for ATAC-seq and DNase-seq, fragments for the others and for controls"
 input = ["fragments/{sample}.bed.gz", "qc/{sample}.reads.tsv"]
 expand_inputs = [{ pattern = "qc/{every}.signal.json", variables = { every = "config.sample_names" } }]
 output = { bigwig = "results/coverage/{sample}.raw.bw", description = "qc/{sample}.tracks.tsv" }

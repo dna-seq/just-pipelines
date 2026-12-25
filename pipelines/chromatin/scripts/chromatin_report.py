@@ -5,6 +5,7 @@ import csv
 import json
 from pathlib import Path
 
+NO_STRAND_CORRELATION = ("atac", "dnase")  # it is made for reads on both sides of a bound protein
 COLUMNS = {
     "assay": "Assay",
     "fragments": "Different fragments or single reads that all later steps use",
@@ -13,28 +14,32 @@ COLUMNS = {
     "nrf": "Library complexity, NRF: different / all fragments. ENCODE wants 0.9 or more",
     "pbc1": "Library complexity, PBC1: seen once / different. ENCODE wants 0.9 or more",
     "pbc2": "Library complexity, PBC2: seen once / seen twice. ENCODE wants 3 (ATAC) or 10 (ChIP) or more",
-    "fragment_length": "Median length of the fragments, or estimate from the strand correlation (single reads)",
-    "tss_enrichment": "Signal at gene starts compared with 2 kb away. For ATAC-seq 7 or more is good, below 5 is poor",
+    "fragment_length": "Median length of the fragments, or estimate from the strand correlation (single reads; none for DNase-seq)",
+    "tss_enrichment": "Signal at gene starts compared with 2 kb away. For ATAC-seq 7 or more is good, below 5 is poor; there is no such limit for DNase-seq",
     "nsc": "Strand correlation, NSC. ChIP-seq: 1.05 or more",
     "rsc": "Strand correlation, RSC. ChIP-seq: 0.8 or more",
     "peaks": "Peaks of this sample alone",
-    "frip": "Share of the fragments in peaks of this sample. ENCODE wants 0.3 or more for ATAC-seq, 0.01 for ChIP-seq",
+    "frip": "Share of the fragments in peaks of this sample, for DNase-seq of the cuts. ENCODE wants 0.3 or more for ATAC-seq, "
+    "0.01 for ChIP-seq, and for DNase-seq 0.4 in its own hotspots (SPOT), which are wider than our peaks",
     "common_peaks": "Peaks common to all samples of this assay and target",
-    "frip_common": "Share of the fragments in these common peaks",
+    "frip_common": "Share of the fragments, for DNase-seq of the cuts, in these common peaks",
 }
 
 
 def one_row(signal: dict, peaks: dict[str, str]) -> dict:
+    strands = signal["strands"]
+    correlated = signal["assay"] not in NO_STRAND_CORRELATION
+    length_known = signal["paired"] or signal["assay"] != "dnase"
     row = {
         "assay": signal["assay"],
         "fragments": signal["fragments"],
         "mitochondrial": signal["mitochondrial"] / max(1, signal["mapped"]),
         "duplicates": signal["nuclear_duplicates"] / max(1, signal["nuclear"]),
         **{name: signal[name] for name in ("nrf", "pbc1", "pbc2")},
-        "fragment_length": signal["strands"]["fragment_length"],
+        "fragment_length": strands["fragment_length"] if length_known else None,
         "tss_enrichment": signal["tss"]["score"],
-        "nsc": signal["strands"]["nsc"] if signal["assay"] != "atac" else None,
-        "rsc": signal["strands"]["rsc"] if signal["assay"] != "atac" else None,
+        "nsc": strands["nsc"] if correlated else None,
+        "rsc": strands["rsc"] if correlated else None,
         **{
             name: float(peaks[name]) if name in peaks else None
             for name in COLUMNS
@@ -90,7 +95,8 @@ def main() -> None:
         section(
             "sizes",
             "Fragment sizes",
-            "ATAC-seq shows a maximum below 100 bases (open DNA), and more near 200 and 400 (one and two nucleosomes).",
+            "ATAC-seq shows a maximum below 100 bases (open DNA), and more near 200 and 400 (one and two nucleosomes). "
+            "DNase-seq libraries are cut to a range of sizes, which this shows. Single reads do not tell their size.",
             "linegraph",
             {"xlab": "Fragment length", "ylab": "Share of the fragments"},
             sizes,
@@ -112,7 +118,7 @@ def main() -> None:
             {
                 s["sample"]: s["strands"]["profile"]
                 for s in signals
-                if s["assay"] != "atac" and s["strands"]["profile"]
+                if s["assay"] not in NO_STRAND_CORRELATION and s["strands"]["profile"]
             },
         ),
     ]

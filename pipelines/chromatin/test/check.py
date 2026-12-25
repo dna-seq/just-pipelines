@@ -16,8 +16,12 @@ from pathlib import Path
 from make_data import SIZES
 from synthetic import results_on_decoy
 
-HOT_CUT = ("X", 50_004)  # the middle of the 9 bases that the transposase copies
+# Where the left and the right ends of fragments pile up at the cut that many share. The transposase copies 9
+# bases and both ends are moved to the middle one. DNase I cuts between two bases, and nothing is moved.
+HOT_CUT = {"atac": ("X", 50_004, 50_004), "dnase": ("X", 50_000, 49_999)}
+BY_CUT = ("atac", "dnase")
 Region = tuple[str, int, int]
+Fragment = tuple[str, int, int, str]  # with the strand of a single read, or "." for a pair
 
 
 def table(path: Path) -> list[dict[str, str]]:
@@ -34,7 +38,17 @@ def regions(path: Path) -> list[Region]:
     return [(c[0], int(c[1]), int(c[2])) for c in lines(path)]
 
 
-def near(a: Region, b: Region, distance: int = 0) -> bool:
+def cuts(fragment: Fragment) -> list[int]:
+    _, start, end, strand = fragment
+    return [at for at, other in ((start, "-"), (end - 1, "+")) if strand != other]
+
+
+def moved(fragments: list[Fragment], bases: int) -> list[Fragment]:
+    """Every end moved inwards, as is right for ATAC-seq only."""
+    return [(c, s + bases * (d != "-"), e - bases * (d != "+"), d) for c, s, e, d in fragments]
+
+
+def near(a: tuple, b: Region, distance: int = 0) -> bool:
     return a[0] == b[0] and a[1] < b[2] + distance and a[2] > b[1] - distance
 
 
@@ -55,43 +69,50 @@ class Truth:
     """The fragments of one sample as they were simulated."""
 
     def __init__(self, folder: Path, sample: str) -> None:
-        self.fragments = regions(folder / f"{sample}.bed.gz")
-        self.by_cut = sample.startswith("atac")
-        self.places: dict[str, list[Region]] = defaultdict(list)
+        rows = lines(folder / f"{sample}.bed.gz")
+        self.fragments = [(r[0], int(r[1]), int(r[2]), r[5] if len(r) > 5 else ".") for r in rows]
+        self.sequenced = sum(int(r[4]) for r in rows) if len(rows[0]) > 5 else len(rows) * 8 / 7
+        self.by_cut = sample.startswith(BY_CUT)
+        self.dnase = sample.startswith("dnase")
+        self.cuts = sum(len(cuts(f)) for f in self.fragments)
+        self.places: dict[str, list[Fragment]] = defaultdict(list)
         for fragment in self.fragments:
             self.places[fragment[0]].append(fragment)
         self.starts = {contig: [f[1] for f in found] for contig, found in self.places.items()}
 
-    def around(self, region: Region) -> list[Region]:
+    def around(self, region: Region) -> list[Fragment]:
         """Fragments that may touch the region; none is longer than 600 bases."""
         starts = self.starts.get(region[0], [])
         found = slice(bisect_left(starts, region[1] - 600), bisect_right(starts, region[2]))
         return self.places[region[0]][found]
 
-    def inside(self, region: Region) -> set[Region]:
+    def inside(self, region: Region) -> set[Fragment]:
         if not self.by_cut:
             return {f for f in self.around(region) if near(f, region)}
-        return {
-            f for f in self.around(region) if any(region[1] <= cut < region[2] for cut in (f[1], f[2] - 1))
-        }
+        return {f for f in self.around(region) if any(region[1] <= cut < region[2] for cut in cuts(f))}
 
     def share_in(self, peaks: list[Region]) -> float:
+        if self.dnase:  # of the cuts, not of the fragments
+            found = (
+                region[1] <= at < region[2] for region in peaks for f in self.around(region) for at in cuts(f)
+            )
+            return sum(found) / self.cuts
         return len(set().union(*(self.inside(peak) for peak in peaks))) / len(self.fragments)
 
     def coverage(self, region: Region) -> float:
         """Average depth per million fragments, or of cuts widened to 150 bases per million cuts."""
         depth = 0
-        for _, start, end in self.around((region[0], region[1] - 100, region[2] + 100)):
-            spans = [(cut - 75, cut + 75) for cut in (start, end - 1)] if self.by_cut else [(start, end)]
+        for fragment in self.around((region[0], region[1] - 100, region[2] + 100)):
+            spans = [(cut - 75, cut + 75) for cut in cuts(fragment)] if self.by_cut else [fragment[1:3]]
             depth += sum(max(0, min(e, region[2]) - max(s, region[1])) for s, e in spans)
-        number = len(self.fragments) * (2 if self.by_cut else 1)
+        number = self.cuts if self.by_cut else len(self.fragments)
         return depth / (region[2] - region[1]) / number * 1e6
 
     def enrichment(self, genes: list[tuple[str, int, int]]) -> float:
         profile: Counter[int] = Counter()
         for contig, at, strand in genes:
-            for _, start, end in self.around((contig, at - 2100, at + 2100)):
-                for point in (start, end - 1) if self.by_cut else ((start + end) // 2,):
+            for fragment in self.around((contig, at - 2100, at + 2100)):
+                for point in cuts(fragment) if self.by_cut else ((fragment[1] + fragment[2]) // 2,):
                     profile[(point - at) * strand] += 1
         flank = sum(profile[d] + profile[-d] for d in range(1901, 2001)) / 200
         return max(sum(profile[d + i] for i in range(100)) for d in range(-2000, 1901, 5)) / 100 / flank
@@ -130,29 +151,38 @@ class Check:
         )
         truth = self.truth[name].fragments
         if name.startswith("single"):  # a read shows one end of its fragment
-            left, right = {(c, s) for c, s, _ in truth}, {(c, e) for c, _, e in truth}
+            left, right = {(c, s) for c, s, *_ in truth}, {(c, e) for c, _, e, _ in truth}
             good = sum(
                 (f[0], int(f[1])) in left if f[5] == "+" else (f[0], int(f[2])) in right for f in found
             )
+        elif name == "dnase_single":  # its cut, at the exact base and on the right strand
+            good = len(
+                {(f[0], int(f[1]) if f[5] == "+" else int(f[2]) - 1, f[5]) for f in found}
+                & {(f[0], f[1], f[3]) for f in truth}
+            )
         else:
-            good = len({(f[0], int(f[1]), int(f[2])) for f in found} & set(truth))
+            good = len({(f[0], int(f[1]), int(f[2]), f[5]) for f in found} & set(truth))
         recall, precision = good / len(truth), good / len(found)
         self.expect(recall > 0.95 and precision > 0.96, f"{name}: fragments {recall=:.3f} {precision=:.3f}")
-        transposase = name.startswith(("atac", "tag"))
+        with_mitochondria = name.startswith(("atac", "tag", "dnase"))
         row = self.quality[name]
+        different = len(truth) / self.truth[name].sequenced
         self.close(
-            f"{name}: mitochondrial share", float(row["mitochondrial"]), 0.25 if transposase else 0, 0.02
+            f"{name}: mitochondrial share",
+            float(row["mitochondrial"]),
+            0.25 if with_mitochondria else 0,
+            0.02,
         )
-        self.close(f"{name}: duplicates", float(row["duplicates"]), 1 / 8, 0.02)
-        self.close(f"{name}: NRF", float(row["nrf"]), 7 / 8, 0.02)
-        if name.startswith("atac"):
-            left = Counter(int(f[1]) for f in found if f[0] == HOT_CUT[0])
-            right = Counter(int(f[2]) - 1 for f in found if f[0] == HOT_CUT[0])
-            for ends in (left, right):
+        self.close(f"{name}: duplicates", float(row["duplicates"]), 1 - different, 0.02)
+        self.close(f"{name}: NRF", float(row["nrf"]), different, 0.02)
+        # Of single reads that begin at the same base of the same strand only one is kept, so nothing piles up.
+        if name.startswith(BY_CUT) and name != "dnase_single":
+            contig, *expected = HOT_CUT[name.split("_")[0]]
+            left = Counter(int(f[1]) for f in found if f[0] == contig)
+            right = Counter(int(f[2]) - 1 for f in found if f[0] == contig)
+            for ends, wanted in zip((left, right), expected, strict=True):
                 at, number = max(ends.items(), key=lambda item: item[1])
-                self.expect(
-                    at == HOT_CUT[1] and number > 30, f"{name}: the cut at {HOT_CUT[1]} was found at {at}"
-                )
+                self.expect(at == wanted and number > 30, f"{name}: the cut at {wanted} was found at {at}")
         print(
             f"{name}: {len(found)} fragments, {recall=:.3f}, {precision=:.3f}, enrichment {row['tss_enrichment']}, FRiP {row['frip']}"
         )
@@ -163,6 +193,10 @@ class Check:
         self.close(f"{name}: FRiP", float(row["frip"]), truth.share_in(own), 0.02)
         expected = truth.enrichment(self.genes)
         self.close(f"{name}: TSS enrichment", float(row["tss_enrichment"]), expected, 0.12 * expected)
+        if truth.dnase:
+            self.expect(not row["nsc"] and not row["rsc"], f"{name}: a strand correlation is reported")
+            single = name == "dnase_single"
+            self.expect((not row["fragment_length"]) == single, f"{name}: length {row['fragment_length']}")
         if name.startswith("single"):
             self.close(f"{name}: fragment length", float(row["fragment_length"]), 260, 20)
 
@@ -226,7 +260,7 @@ class Check:
     def raw_tracks(self, name: str) -> None:
         """The track must agree exactly with the fragments of the run, and nearly with those simulated."""
         row = self.tracks[name]
-        cut, single = name.startswith("atac"), name.startswith("single")
+        cut, single = name.startswith(BY_CUT), name.startswith("single")
         found = lines(self.run / "fragments" / f"{name}.bed.gz")
         length = int(row["reads_extended_to"]) if single else 0
         if single:
@@ -236,11 +270,12 @@ class Check:
                 f"{name}: treatment and control were extended to different lengths",
             )
 
-        def counted(fragments: list[tuple[str, int, int, str]]) -> dict[str, list[int]]:
+        def counted(fragments: list[Fragment]) -> dict[str, list[int]]:
             spans = []
-            for contig, start, end, strand in fragments:
+            for fragment in fragments:
+                contig, start, end, strand = fragment
                 if cut:
-                    spans += [(contig, start, start + 1, 1), (contig, end - 1, end, 1)]
+                    spans += [(contig, at, at + 1, 1) for at in cuts(fragment)]
                 elif strand == "+":
                     spans.append((contig, start, start + length, 1))
                 elif strand == "-":
@@ -256,9 +291,9 @@ class Check:
         total = sum(map(sum, track.values()))
         off = difference(track, counted([(f[0], int(f[1]), int(f[2]), f[5]) for f in found]))
         self.expect(off == 0, f"{name}: raw track differs from the fragments by {off}")
+        size = len(found) * (2 if cut and name != "dnase_single" else 1)
         if cut:
-            self.expect(total == 2 * len(found), f"{name}: {total} cuts of {len(found)} fragments")
-        size = len(found) * (2 if cut else 1)
+            self.expect(total == size, f"{name}: {total} cuts of {len(found)} fragments")
         wanted = {
             "file": f"{name}.raw.bw",
             "counted": "cuts" if cut else "fragments",
@@ -272,10 +307,15 @@ class Check:
         )
         compared = "truth not compared"
         if not single:  # a read shows only one end of its fragment
-            true = counted([(*f, ".") for f in self.truth[name].fragments])
+            simulated = self.truth[name].fragments
+            true = counted(simulated)
             share = difference(track, true) / sum(map(sum, true.values()))
             self.expect(share < 0.08, f"{name}: {share:.3f} of the raw track differs from the truth")
             compared = f"{share:.4f} differs from the truth"
+            if name.startswith("dnase"):  # the same comparison must notice the shift of ATAC-seq
+                shifted = difference(track, counted(moved(simulated, 4))) / sum(map(sum, true.values()))
+                self.expect(shifted > 1, f"{name}: the track fits cuts moved by 4 bases ({shifted:.3f})")
+                compared += f", {shifted:.4f} from the truth moved by 4 bases"
         print(f"{name}: raw track of {size} {row['counted']}, sum {total}, {compared}")
 
     def names(self) -> None:
@@ -301,14 +341,18 @@ def main() -> None:
         check.peaks("results/peaks/atac_1.narrowPeak", "open", ("one_replicate",))
         check.peaks("results/peaks/atac_2.narrowPeak", "open")
         check.peaks("results/consensus/atac.narrow.cells.narrowPeak", "open")
+        check.peaks("results/peaks/dnase_1.narrowPeak", "open", ("one_replicate",))
+        for name in ("dnase_2", "dnase_single"):
+            check.peaks(f"results/peaks/{name}.narrowPeak", "open")
+        check.peaks("results/consensus/dnase.narrow.cells.narrowPeak", "open")
         for name in ("tf_1", "tf_2", "single", "tag"):
             check.peaks(f"results/peaks/{name}.narrowPeak", "sites")
             check.summits(name, "sites", 60)
         check.peaks("results/consensus/chip.TF.narrow.cells.narrowPeak", "sites")
         check.domains("mark")
-        for name in ("atac.narrow", "chip.TF.narrow", "chip.MARK.broad", "cuttag.TF.narrow"):
+        for name in ("atac.narrow", "dnase.narrow", "chip.TF.narrow", "chip.MARK.broad", "cuttag.TF.narrow"):
             check.counts(name)
-        for name in ("atac_1", "tf_1"):
+        for name in ("atac_1", "dnase_1", "dnase_single", "tf_1"):
             check.coverage(name)
     for folder in ("fragments", "results"):
         for name in results_on_decoy(args.run / folder):

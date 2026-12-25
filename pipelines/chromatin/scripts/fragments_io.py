@@ -8,6 +8,7 @@ import polars_bio as pb
 REGION = ["contig", "start", "end"]
 FRAGMENT = [*REGION, "name", "copies", "strand"]
 PEAK = [*REGION, "name", "score", "strand", "signal", "p", "q", "summit"]  # broadPeak has no summit
+CUT_ASSAYS = ("atac", "dnase")  # what counts is where the DNA was cut, not what lies between two cuts
 NUMBERS = {"start": pl.Int64, "end": pl.Int64, "copies": pl.Int64}
 
 pb.set_progress_bar(False)

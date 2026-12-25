@@ -11,6 +11,7 @@
 #
 # ATAC-seq and CUT&Tag cut with the transposase Tn5, which copies the 9 bases it lands on to both sides.
 # Moving each end 4 bases inwards puts it on the middle base, the same one for the fragments on both sides.
+# DNase I cuts between two bases and copies nothing, so the ends of DNase-seq stay where the reads begin.
 source "$(dirname "$0")/step.sh" "$6" "$7"
 cram=$1 reference=$2 mito=$3 assay=$4 min_mapq=$5 bed=$8 counts=$9
 export LC_ALL=C

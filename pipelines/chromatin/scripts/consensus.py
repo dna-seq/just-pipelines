@@ -14,7 +14,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import polars as pl
-from fragments_io import hits, join, overlap, read_counts, read_peaks, scan_fragments
+from fragments_io import CUT_ASSAYS, cuts, hits, join, overlap, read_counts, read_peaks, scan_fragments
 from peaks import call_peaks
 
 Row = dict[str, str]
@@ -51,6 +51,13 @@ def replicate_peaks(rows: list[Row], args: argparse.Namespace, target: Path) -> 
     named.write_csv(f"{target}.{shape}Peak", separator="\t", include_header=False, quote_style="never")
     print(f"{target.name}: {len(kept)} of {len(pooled)} peaks are supported by most of {', '.join(names)}")
     return kept
+
+
+def share_of_cuts(fragments: pl.LazyFrame, regions: pl.DataFrame) -> float:
+    """Share of the cuts that lie in the regions, which must not overlap. Like SPOT, ENCODE's measure for DNase-seq."""
+    points = cuts(fragments).with_columns(start="at", end=pl.col("at") + 1)
+    inside = overlap(points, regions).select(pl.len()).collect(engine="streaming").item()
+    return inside / points.select(pl.len()).collect().item()
 
 
 def main() -> None:
@@ -91,14 +98,18 @@ def main() -> None:
             fragments = scan_fragments(Path(f"fragments/{sample}.bed.gz")).collect().lazy()
             length = json.loads(Path(f"qc/{sample}.signal.json").read_text())["strands"]["fragment_length"]
             in_own, in_common = (
-                hits(fragments, regions, length, row["assay"] == "atac").collect(engine="streaming")
+                hits(fragments, regions, length, row["assay"] in CUT_ASSAYS).collect(engine="streaming")
                 for regions in (own_joined, common)
             )
             counts = in_common.group_by(name="name_right").agg(pl.len().alias(sample))
             table = table.join(counts, on="name", how="left", maintain_order="left").with_columns(
                 pl.col(sample).fill_null(0)
             )
-            total = read_counts(Path(f"qc/{sample}.reads.tsv"))["fragments"]
+            if row["assay"] == "dnase":
+                frip, frip_common = (share_of_cuts(fragments, regions) for regions in (own_joined, common))
+            else:
+                total = read_counts(Path(f"qc/{sample}.reads.tsv"))["fragments"]
+                frip, frip_common = (found["fragment"].n_unique() / total for found in (in_own, in_common))
             summary.append(
                 {
                     "sample": sample,
@@ -106,9 +117,9 @@ def main() -> None:
                     "group": row["group"],
                     "peaks": len(own),
                     "bases_in_peaks": (own_joined["end"] - own_joined["start"]).sum(),
-                    "frip": round(in_own["fragment"].n_unique() / total, 4),
+                    "frip": round(frip, 4),
                     "common_peaks": len(common),
-                    "frip_common": round(in_common["fragment"].n_unique() / total, 4),
+                    "frip_common": round(frip_common, 4),
                 }
             )
         table.write_csv(f"results/counts/{name}.tsv", separator="\t")

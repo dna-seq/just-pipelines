@@ -8,7 +8,7 @@ import pytest
 from just_pipelines.cli import launch_environment
 from just_pipelines.genomes import load_genome
 from just_pipelines.headers import read_header
-from just_pipelines.pipelines import Column, Container, Pipeline
+from just_pipelines.pipelines import Column, Container, Pipeline, load_pipeline
 from just_pipelines.rundir import _genome_toml, init_reference, init_run
 from just_pipelines.samples import SheetError, read_sheet
 
@@ -108,6 +108,29 @@ def test_a_column_may_name_another_sample(tmp_path: Path) -> None:
     for wrong in ("C", "A"):
         with pytest.raises(SheetError, match="A: control must name another sample of this sheet"):
             read_sheet(_sheet(tmp_path, good.replace("\tB\n", f"\t{wrong}\n", 1)), pipeline)
+
+
+@pytest.mark.parametrize(
+    ("cells", "message"),
+    [
+        ("dnase\t\t\t", None),
+        ("dnase\t\t\tnarrow", None),
+        ("dnase\tB\t\t", "control 'B' does not go with assay 'dnase'"),
+        ("dnase\t\tCTCF\t", "target 'CTCF' does not go with assay 'dnase'"),
+        ("dnase\t\t\tbroad", "peaks 'broad' does not go with assay 'dnase'"),
+        ("chip\tB\tCTCF\tbroad", None),
+    ],
+)
+def test_dnase_has_no_control_no_target_and_no_broad_peaks(
+    tmp_path: Path, cells: str, message: str | None
+) -> None:
+    text = f"sample\tassay\tcontrol\ttarget\tpeaks\treads1\nA\t{cells}\ta1.fq\nB\tcontrol\t\t\t\ta2.fq\n"
+    sheet, chromatin = _sheet(tmp_path, text), load_pipeline("chromatin")
+    if message is None:
+        assert read_sheet(sheet, chromatin)["A"][0].extra["assay"] == cells.split("\t")[0]
+    else:
+        with pytest.raises(SheetError, match=message):
+            read_sheet(sheet, chromatin)
 
 
 def _reference(folder: Path) -> Path:

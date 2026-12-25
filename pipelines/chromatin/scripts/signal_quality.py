@@ -13,7 +13,7 @@ from pathlib import Path
 from statistics import fmean, median
 
 import polars as pl
-from fragments_io import cuts, dna, overlap, read_counts, scan_fragments
+from fragments_io import CUT_ASSAYS, cuts, dna, overlap, read_counts, scan_fragments
 
 FLANK = 2000  # bases on each side of a gene start
 SMOOTH = 100
@@ -148,7 +148,7 @@ def main() -> None:
         strands["fragment_length"] = result["sizes"].get("median", TYPICAL)
     result["strands"] = strands
 
-    if args.assay == "atac":
+    if args.assay in CUT_ASSAYS:
         points = cuts(fragments.lazy())
     else:
         middle = (pl.col("start") + pl.col("end")) // 2

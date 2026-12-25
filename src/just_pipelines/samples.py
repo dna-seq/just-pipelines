@@ -92,6 +92,10 @@ def _extra_columns(cells: dict[str, str], pipeline: Pipeline) -> dict[str, str]:
         elif not VALUE.match(value):
             raise SheetError(f"{name} may hold only letters, digits and _ . + -, not {value!r}")
         extra[name] = value
+    for name, column in pipeline.columns.items():
+        for other, values in column.not_with.items():
+            if extra[name] != column.default and extra[other] in values:
+                raise SheetError(f"{name} {extra[name]!r} does not go with {other} {extra[other]!r}")
     return extra
 
 

@@ -2,7 +2,7 @@
 
 raw_tracks.py SAMPLE ASSAY CONTIGS THREADS WORK_DIR BIGWIG DESCRIPTION
 
-    ATAC-seq           cuts: both ends of a pair, the first base of a single read
+    ATAC-seq, DNase    cuts: both ends of a pair, the first base of a single read
     everything else    fragments that cover the base, controls included. Single reads are made as long as the
                        fragments; those of a control as long as those of the samples it belongs to.
 
@@ -15,7 +15,7 @@ from pathlib import Path
 from statistics import fmean
 
 import polars as pl
-from fragments_io import cuts, dna, read_counts, scan_fragments
+from fragments_io import CUT_ASSAYS, cuts, dna, read_counts, scan_fragments
 from peaks import write_bigwig
 
 
@@ -63,7 +63,7 @@ def main() -> None:
     counts = read_counts(Path(f"qc/{args.sample}.reads.tsv"))
     fragments = scan_fragments(Path(f"fragments/{args.sample}.bed.gz"))
     counted, size, length = "fragments", counts["fragments"], None
-    if args.assay == "atac":
+    if args.assay in CUT_ASSAYS:
         counted, size = "cuts", size * (2 if counts["paired"] else 1)
         regions = cuts(fragments).select("contig", start="at", end=pl.col("at") + 1)
     else:

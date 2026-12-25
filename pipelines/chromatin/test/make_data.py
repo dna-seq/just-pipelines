@@ -1,6 +1,6 @@
-"""Make a tiny genome with genes, and reads of ATAC-seq, ChIP-seq and CUT&Tag with peaks at known places.
+"""Make a tiny genome with genes, and reads of ATAC-seq, DNase-seq, ChIP-seq and CUT&Tag with peaks at known places.
 
-Samples: two ATAC replicates, two ChIP replicates with input, a broad mark, a single-end ChIP with its own
+Samples: two ATAC replicates, two DNase replicates of pairs and one of single reads, all of 36 bases, two ChIP replicates with input, a broad mark, a single-end ChIP with its own
 input, CUT&Tag without control. Traps: mitochondrial reads, PCR duplicates, adapters in short fragments,
 a repeat, a blacklisted region, regions that are high in the input too, peaks in only one replicate.
 """
@@ -8,6 +8,7 @@ a repeat, a blacklisted region, regions that are high in the input too, peaks in
 import argparse
 import gzip
 import random
+from collections import Counter
 from pathlib import Path
 
 from synthetic import COMPLEMENT, DECOY, decoy, sequence, write_fasta, write_pairs, write_profile
@@ -59,6 +60,13 @@ def tn5(rng: random.Random, contig: str, cut: int) -> Fragment:
     return contig, min(cut, other), max(cut, other) + 9
 
 
+def dnase(rng: random.Random, contig: str, cut: int) -> Fragment:
+    """DNase I cuts before the base `cut` and copies nothing: what lies left of it ends there. The shortest
+    fragments are shorter than a read, so that it runs into the adapter."""
+    other = cut + min(180, int(32 + rng.expovariate(1 / 35))) * rng.choice((1, -1))
+    return contig, min(cut, other), max(cut, other)
+
+
 def sheared(rng: random.Random, contig: str, site: int, average: int = 200) -> Fragment:
     size = max(100, int(rng.gauss(average, 30)))
     start = site - rng.randrange(size)
@@ -96,6 +104,12 @@ def read_pair(
     return pair
 
 
+def first_cut(fragment: Fragment, turned: bool) -> tuple[str, int, str]:
+    """The first base of the first read of a fragment, and its strand."""
+    contig, start, end = fragment
+    return (contig, end - 1, "-") if turned else (contig, start, "+")
+
+
 def overlaps(fragment: Fragment, region: Fragment) -> bool:
     return fragment[0] == region[0] and fragment[1] < region[2] and fragment[2] > region[1]
 
@@ -123,9 +137,9 @@ def main() -> None:
     with (out / "synthetic.toml").open("a") as profile:
         profile.write('\n[[blacklist]]\nurl = "blacklist.bed"\n')
 
-    def opened(centres) -> list[Fragment]:
+    def opened(centres, make=tn5) -> list[Fragment]:
         return [
-            tn5(rng, c, at + rng.randrange(-125, 125))
+            make(rng, c, at + rng.randrange(-125, 125))
             for c, at, n in centres
             for _ in range(int(n * rng.uniform(0.9, 1.1)))
         ]
@@ -142,6 +156,10 @@ def main() -> None:
         samples[name] = background(rng, BACKGROUND, tn5) + opened(known["open"]) + hot
         samples[name] += within(rng, [BLACKLIST], 0.5, tn5)
     samples["atac_1"] += opened(known["one_replicate"])
+    for name in ("dnase_1", "dnase_2", "dnase_single"):
+        samples[name] = background(rng, BACKGROUND, dnase) + opened(known["open"], dnase)
+        samples[name] += [dnase(rng, *HOT_CUT) for _ in range(150)] + within(rng, [BLACKLIST], 0.5, dnase)
+    samples["dnase_1"] += opened(known["one_replicate"], dnase)
     for name in ("tf_1", "tf_2", "single", "mark", "input", "single_input"):
         make = longer if name.startswith("single") else sheared
         samples[name] = background(rng, BACKGROUND, make) + within(rng, everywhere, 0.15, make)
@@ -153,23 +171,31 @@ def main() -> None:
 
     for name, fragments in samples.items():
         transposase = name.startswith(("atac", "tag"))
-        single = name.startswith("single")
+        single = name.startswith("single") or name == "dnase_single"
+        length = 36 if name.startswith("dnase") else 50 if single else 75
         unique = list(dict.fromkeys(fragments))
         move = 4 if transposase else 0
         lost = (BLACKLIST, REPEAT, ("Y", 40_000, 43_000))
         kept = [f for f in unique if not any(overlaps(f, region) for region in lost)]
-        with gzip.open(out / "truth" / f"{name}.bed.gz", "wt") as truth:
-            truth.writelines(f"{c}\t{s + move}\t{e - move}\n" for c, s, e in sorted(kept))
         molecules = list(unique)
-        if transposase:
+        if transposase or name.startswith("dnase"):
             mito = SIZES["MT"]
             molecules += [tn5(rng, "MT", rng.randrange(600, mito - 600)) for _ in range(len(unique) // 3)]
         molecules += [(DECOY, at, at + 180) for at in range(5_000, 5_300)]  # would be a peak
         # Which end is read first belongs to the molecule: its copies begin at the same end.
         turned = {molecule: rng.random() < 0.5 for molecule in molecules}
         molecules += rng.sample(molecules, len(molecules) // 7)  # duplicates
+        with gzip.open(out / "truth" / f"{name}.bed.gz", "wt") as truth:
+            if name == "dnase_single":  # one read shows one cut; the strand tells which end of the read it is
+                cuts = Counter(first_cut(m, turned[m]) for m in molecules if m[0] in SIZES and m[0] != "MT")
+                for (contig, at, strand), copies in sorted(cuts.items()):
+                    read = (contig, at, at + length) if strand == "+" else (contig, at + 1 - length, at + 1)
+                    if not any(overlaps(read, region) for region in lost):
+                        truth.write(f"{contig}\t{at}\t{at + 1}\t.\t{copies}\t{strand}\n")
+            else:
+                truth.writelines(f"{c}\t{s + move}\t{e - move}\n" for c, s, e in sorted(kept))
         rng.shuffle(molecules)
-        length, adapter = 50 if single else 75, ADAPTERS["tn5" if transposase else "truseq"]
+        adapter = ADAPTERS["tn5" if transposase else "truseq"]
         pairs = []
         for number, fragment in enumerate(molecules):
             first, second = read_pair(rng, genome, fragment, turned[fragment], length, adapter)
@@ -198,6 +224,8 @@ def main() -> None:
         sheet.append(f"atac_1\tatac\t\tcells\t\t\tatac_1_{lane}_R1.fastq.gz\tatac_1_{lane}_R2.fastq.gz")
     for name, design in {
         "atac_2": "atac\t\tcells\t\t",
+        "dnase_1": "dnase\t\tcells\t\t",
+        "dnase_2": "dnase\t\tcells\t\t",
         "tf_1": "chip\tTF\tcells\tinput\t",
         "tf_2": "chip\tTF\tcells\tinput\t",
         "mark": "chip\tMARK\t\tinput\tbroad",
@@ -207,6 +235,7 @@ def main() -> None:
         sheet.append(f"{name}\t{design}\t{name}_R1.fastq.gz\t{name}_R2.fastq.gz")
     sheet.append("single\tchip\tTF\tother\tsingle_input\t\tsingle.fastq.gz\t")
     sheet.append("single_input\tcontrol\t\t\t\t\tsingle_input.fastq.gz\t")
+    sheet.append("dnase_single\tdnase\t\tsingle\t\t\tdnase_single.fastq.gz\t")
     (out / "first.tsv").write_text("\n".join(sheet) + "\n")
 
 

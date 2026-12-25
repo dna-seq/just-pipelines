@@ -1,7 +1,7 @@
 """Call peaks of one sample, or of replicates together, with MACS3, and write its signal as bigWig.
 
 What MACS3 counts depends on the data:
-    ATAC-seq           every cut, widened to 150 bases around it. Whole fragments would also fill
+    ATAC-seq, DNase    every cut, widened to 150 bases around it. Whole fragments would also fill
                        the nucleosomes between two open regions.
     other pairs        the sequenced fragments themselves
     other single ends  reads made as long as the fragments, a length that comes from the strand correlation
@@ -15,7 +15,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from fragments_io import read_counts
+from fragments_io import CUT_ASSAYS, read_counts
 
 CUT_WINDOW = 150
 BROAD_CUTOFF = "0.1"
@@ -37,7 +37,7 @@ def macs3_options(samples: list[str], controls: list[str], assay: str, work: Pat
         raise SystemExit(f"{', '.join(counts)}: paired and single-end samples cannot be compared or joined")
     paired = counts[samples[0]]["paired"]
     options = ["-g", str(counts[samples[0]]["effective_genome_size"])]
-    if assay == "atac":
+    if assay in CUT_ASSAYS:
         write_cuts(samples, work / "cuts.bed")
         half = CUT_WINDOW // 2
         options += ["-t", str(work / "cuts.bed"), "-f", "BED", "--nomodel", "--shift", str(-half)]

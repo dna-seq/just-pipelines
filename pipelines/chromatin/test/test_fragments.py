@@ -2,8 +2,10 @@ import gzip
 import random
 from pathlib import Path
 
+import chromatin_report
 import consensus
 import fragments_io
+import peaks
 import polars as pl
 import polars_bio as pb
 import pytest
@@ -136,3 +138,43 @@ def test_overlapping_peaks_are_joined() -> None:
     two = regions([("1", 120, 130), ("1", 450, 480), ("2", 5, 20)])
     assert fragments_io.join([one, two]).rows() == [("1", 100, 500), ("1", 500, 600), ("2", 0, 20)]
     assert fragments_io.join([one.clear(), two.clear()]).is_empty()
+
+
+def test_share_of_cuts_counts_ends_not_fragments() -> None:
+    # Cuts at 100, 199, 100, 299, and 149 of the read on the reverse strand; the read forward cuts at 180.
+    found = fragments([(100, 200, "."), (100, 300, "."), (100, 150, "-"), (180, 230, "+")])
+    peaks = regions([("1", 100, 101), ("1", 149, 150), ("1", 200, 230)])
+    assert consensus.share_of_cuts(found, peaks) == pytest.approx(3 / 6)
+    assert consensus.share_of_cuts(found, peaks.clear()) == 0
+
+
+@pytest.mark.parametrize(
+    ("assay", "paired", "shown"), [("dnase", 0, None), ("dnase", 1, 90), ("chip", 0, 90)]
+)
+def test_report_claims_nothing_that_single_dnase_reads_do_not_show(assay, paired, shown) -> None:
+    names = ("fragments", "mitochondrial", "mapped", "nuclear_duplicates", "nuclear", "nrf", "pbc1", "pbc2")
+    strands = {"fragment_length": 90, "nsc": 1.1, "rsc": 1.2}
+    signal = dict.fromkeys(names, 1) | {
+        "assay": assay,
+        "paired": paired,
+        "strands": strands,
+        "tss": {"score": 9},
+    }
+    row = chromatin_report.one_row(signal, {})
+    assert row["fragment_length"] == shown
+    assert row["nsc"] == (None if assay == "dnase" else 1.1)
+
+
+@pytest.mark.parametrize("assay", ["atac", "dnase"])
+def test_peaks_of_cuts_look_at_both_sides_of_the_cut(tmp_path: Path, monkeypatch, assay: str) -> None:
+    monkeypatch.chdir(tmp_path)
+    for folder in ("fragments", "qc"):
+        (tmp_path / folder).mkdir()
+    (tmp_path / "qc/a.reads.tsv").write_text("paired\t0\neffective_genome_size\t1000\n")
+    lines = b"1\t100\t136\t.\t1\t+\n1\t100\t136\t.\t1\t-\n1\t100\t136\t.\t1\t.\n"
+    (tmp_path / "fragments/a.bed.gz").write_bytes(gzip.compress(lines))
+    options = peaks.macs3_options(["a"], [], assay, tmp_path)
+    assert options[options.index("--shift") + 1] == "-75"
+    assert options[options.index("--extsize") + 1] == "150"
+    starts = [int(line.split("\t")[1]) for line in (tmp_path / "cuts.bed").read_text().splitlines()]
+    assert starts == [100, 135, 100, 135]

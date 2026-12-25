@@ -9,7 +9,8 @@ def test_overlap_in_both_directions(tmp_path: Path) -> None:
     (tmp_path / "ours.bed").write_text("1\t100\t200\n1\t500\t600\nX\t50\t60\n2\t10\t20\nEBV\t1\t9\n")
     more = "\t.\t0\t.\t5.1\t-1\t3.2\t50\n"  # narrowPeak
     (tmp_path / "theirs.bed").write_text(
-        more.join(["chr1\t200\t300", "chr1\t599\t700", "chr1\t650\t800", "chrX\t10\t900", ""])
+        "#chr\tstart\tend\n"
+        + more.join(["chr1\t200\t300", "chr1\t599\t700", "chr1\t650\t800", "chrX\t10\t900", ""])
     )
     done = subprocess.run(
         [str(SCRIPT), "ours.bed", "theirs.bed"], cwd=tmp_path, check=True, capture_output=True, text=True
