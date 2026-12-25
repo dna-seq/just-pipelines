@@ -190,7 +190,7 @@ or, for the input, without one but some adapters twice; single reads; a size-mat
 
 - **Exact base and strand:** 0.3 to 1.0 % of the cDNAs are missing or at another base in the tracks with one place, 0.2 to 1.5 % in those with several.
 - **Counter-checks**, which have to fail: moved by one base the difference is 100 to 160 %, with plus and minus exchanged 180 % or more, with the copies of the PCR left in 100 %, and with the input in the place of the sample 160 % or more.
-- **Sites:** 37 to 42 % of the counts of a sample lie on the 54 bases, and none of an input. `init` refuses the sheet without the input.
+- **Sites:** 37 to 43 % of the counts of a sample with one place lie on these bases, and next to none of an input. `init` refuses the sheet without the input.
 - **Without `pair_ends.py`** 4 to 6 % of the input would be missing or wrong.
 
 Starts whose extra G cannot be seen, because the genome has a G there as well, are expected one base early, as described above.
@@ -198,7 +198,8 @@ Starts whose extra G cannot be seen, because the genome has a G there as well, a
 **Real data:** two PRO-cap libraries of K562 cells from ENCODE put the starts on the same bases as ENCODE's own tracks, with a correlation of 0.95 to 0.98 on
 chromosome 1 and about 0 after a move by one base in one of them, 0.16 at most in the other: [results](../../docs/VALIDATION.md#ends-results-on-pro-cap-of-k562).
 
-REALECLIP
+**Real eCLIP:** RBFOX2 in HepG2 cells and its input, from ENCODE. The crosslinks lie exactly on the two Gs of its motif GCAUG, on the first one 30 times more often than those of the input. 96 to 99 % of ENCODE's crosslinks are at the same
+base here. The `unique` tracks also have high stacks of reads at genes of small RNAs, which ENCODE removes: [results](../../docs/VALIDATION.md#ends-results-on-eclip-of-rbfox2).
 
 Not tested: iCLIP, irCLIP and real seCLIP; eCLIP samples with a 10-base random barcode on real data; CAGE and RAMPAGE on real data, so neither the share of extra Gs nor the cut of 6 and 15 bases; paired PRO-cap that starts with read 1; a UMI together with `trim1`; single PRO-cap reads on real data;
 the tracks with several places on real data; related assays; other species than human; Docker and Podman.

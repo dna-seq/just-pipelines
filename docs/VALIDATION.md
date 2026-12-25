@@ -20,6 +20,7 @@ human sample, compared with a result from outside this project where one exists.
 | **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
 | **Contact maps**, Hi-C | `contacts` | 4DN, GM12878 | [**correlation 0.98** at 1 Mb with 4DN's map of the same reads](#contacts-results-on-hi-c-of-gm12878) | ✅ | ✅ |
 | **5' ends of RNA**, PRO-cap | `ends` | ENCODE, K562 | [**correlation 0.95 to 0.98** per base with ENCODE's tracks of the same reads](#ends-results-on-pro-cap-of-k562) | ✅ | ✅ |
+| **Crosslinks of a protein to RNA**, eCLIP | `ends` | ENCODE, RBFOX2 in HepG2 | [**96 to 99 %** of ENCODE's crosslinks at the same base; the known motif is 30 times more often exactly there than in the input](#ends-results-on-eclip-of-rbfox2) | ✅ | ✅ |
 | **Enhancer activity**, STARR-seq | `chromatin` | published fly data | [activity **correlates 0.88 to 0.90**; under half of the published peaks found](#chromatin-results-on-starr-seq-of-fly-cells) | ✅ | 🟡 |
 | **Signal tracks** per base, RNA-seq | `rna` | the reads themselves, SEQC | sums over one chromosome agree for two samples; stranded libraries not run | ✅ | 🟡 |
 | Structural variants, mitochondria, X and Y | `dna` | nothing yet | [ran on HG002; one X and one Y found](#numbers-of-x-and-y-hg002) | ✅ | 🟡 |
@@ -27,7 +28,6 @@ human sample, compared with a result from outside this project where one exists.
 | Small variants from **single reads** | `dna` | the simulated truth | 99.1 % of single bases found, against 100 % with pairs | ✅ | ⬜ |
 | 5' ends of RNA, CAGE and RAMPAGE | `ends` | | | ✅ | ⬜ |
 | ChIP-seq, CUT&RUN, CUT&Tag | `chromatin` | | | ✅ | ⬜ |
-| eCLIP | being built | | | ⬜ | ⬜ |
 
 ✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet
 
@@ -434,3 +434,56 @@ scripts/compare_ends.py ours.txt theirs.txt
   explains.
 - **ENCSR114HGS hardly shows starts of genes:** 4 % of its ends lie near one, against 49 % in the library with a cap. This fits its description. For a signal of starts, ENCSR261KBX is the better choice.
 - **Not measured:** other chromosomes, the tracks with several places, CAGE, RAMPAGE and other cells.
+
+## `ends`: results on eCLIP of RBFOX2
+
+The example of the [eCLIP paper](https://doi.org/10.1038/nmeth.3810), 2026-12-25, human reference from Ensembl 116, scripts as in commit `b91d488`. The run took 27 minutes on 8 cores, with 52 GB of memory.
+
+- **ENCSR987FTF**, replicate 1 (ENCFF172GUS, ENCFF647KDW): RBFOX2 in HepG2 cells.
+- **ENCSR799EKA** (ENCFF264UQQ, ENCFF648TWD): its size-matched input, by the entry of ENCODE.
+
+Sheet: `assay` eclip and eclip_input, `control`, and `umi` name, because ENCODE has moved the random barcode to the names of the reads.
+
+| Library | Pairs sequenced | After trimming | With a random barcode | One place | 2 to 20 places | Copies left out | Crosslinks counted | Of these with one place | On the strand of the gene | Ribosomal |
+|---|---|---|---|---|---|---|---|---|---|---|
+| RBFOX2 | 10,038,858 | 9,727,657 | all | 57.2 % | 23.3 % | 22.3 % | 6,082,092 | 4,406,505 | 97.3 % | 1.0 % |
+| Input | 15,882,317 | 15,278,342 | all | 30.3 % | 56.8 % | 19.4 % | 10,732,082 | 4,293,751 | 97.3 % | 3.7 % |
+
+**Is it the right base? The motif says so.** RBFOX2 binds GCAUG, and the paper found that reverse transcription stops at its two Gs. On chromosome 1, each base with a crosslink counted once:
+
+| Crosslinks with one place | Bases | Motif within 10 bases | On the first G | One base before | One base after | On the second G |
+|---|---|---|---|---|---|---|
+| RBFOX2 | 244,317 | 7.3 % | 1.31 % | 0.37 % | 0.30 % | 0.94 % |
+| Input | 250,884 | 2.4 % | 0.04 % | 0.08 % | 0.13 % | 0.10 % |
+| RBFOX2, 3 reads or more | 7,041 | 20.9 % | 7.40 % | 0.74 % | 0.67 % | 4.16 % |
+| Input, 3 reads or more | 2,756 | 3.4 % | 0.07 % | 0.11 % | 0.11 % | 0.15 % |
+
+So the crosslinks are 30 times more often on the first G than those of the input, and a count that is one base off would show at once. A shuffled motif, GTACG, is as rare beside both (0.32 and 0.24 %).
+
+**Compared with ENCODE's alignments** of the same reads, from which ENCODE has removed the copies (ENCFF239CML, ENCFF515BTB): the base before each read 2, on chromosome 1.
+
+| Library | Strand | Our crosslinks | ENCODE's | ENCODE's that we have at the same base | Same count, of all bases | Correlation per base | After a move by one base |
+|---|---|---|---|---|---|---|---|
+| RBFOX2 | plus | 151,979 | 147,089 | 96.0 % | 88.1 % | 0.965 | 0.35 and 0.34 |
+| RBFOX2 | minus | 140,654 | 135,440 | 96.1 % | 88.0 % | 0.884 | -0.22 and -0.22 |
+| Input | plus | 160,714 | 127,655 | 98.8 % | 90.2 % | **0.366** | 0.35 and 0.14 |
+| Input | minus | 148,584 | 133,446 | 98.8 % | 90.5 % | **0.702** | 0.24 and 0.24 |
+
+**Compared with ENCODE's signal files** (ENCFF240NTF, ENCFF752HWB, ENCFF139QQP, ENCFF582MIQ). They hold the coverage by the whole read 2, not crosslinks, so we made the same from our reads: correlation 0.991 and 0.979 for RBFOX2, 0.512 and 0.704 for the
+input. Coverage changes little from base to base, so this does not test the exact base (0.991 after a move by one).
+
+- **Why the input correlates badly:** we have nearly all crosslinks of ENCODE and 11 to 26 % more. The surplus lies in a few places with thousands of reads, mostly genes of small RNAs such as SNORA73A and SNORA73B. ENCODE removes most of these
+  reads beforehand, because they fit its library of repeats. Without the five windows of 500 bases with the largest surplus, chosen after looking, the correlation is 0.989 and 0.977. **Who trains on the tracks should limit very high counts
+  or mask the genes of small RNAs.**
+- **An error found here:** at first a third of the input's reads were lost, because read 1 kept the random barcode in short fragments. `pair_ends.py` cuts it now; the simulated input has such reads since then.
+- **Not independent:** the reads are the same as ENCODE's. Only the motif tests the exact base without ENCODE.
+- **Not measured:** the second replicate, other proteins and chromosomes, single-end eCLIP, the tracks with several places, and the table of ratios.
+
+To repeat it: `bigtools bigwigtobedgraph --chrom 1` for our tracks, `samtools faidx ref.fa 1 > 1.fa`, then
+
+```bash
+scripts/compare_ends.py ours.txt theirs.txt
+scripts/motif_at_crosslinks.py 1.fa ip.plus.txt ip.minus.txt input.plus.txt input.minus.txt --motif GCATG
+```
+
+with `theirs.txt` as bedGraph lines of the base before the first base of each read 2 of ENCODE's BAM file.
