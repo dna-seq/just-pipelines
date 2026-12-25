@@ -25,6 +25,10 @@ cmd = "sh kit:bin/py.sh kit:classes/desk/watch-answers.py just-pipelines lead"
 [seat.lead.watch.issues]
 cmd = "sh kit:bin/py.sh kit:drivers/github/watch-issues.py --origin"
 
+# Final releases of the key Python packages: no liaison seat here, so the lead holds this. oxo-flow is not on that index.
+[seat.lead.watch.upstream-index]
+cmd = "sh kit:bin/py.sh kit:drivers/pypi/watch-pypi.py --upstream --final polars polars-bio multiqc"
+
 # The runner (docs/seats/RUNNER.md): keeps the runs of docs/RUNS.md going on the cluster, logs each one.
 [seat.runner]
 wake_from = "just-pipelines/lead */secretary"
