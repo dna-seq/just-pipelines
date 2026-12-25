@@ -2,6 +2,16 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — simulated tests at main, with eCLIP: passed
+
+Commit `984c8ce`, on `test`, 8 cores each, the stages `first` and `inputs` of each.
+
+| Pipeline | Job | Time |
+|---|---|---|
+| `ends` | 7032913 | 2 min 15 s |
+| `rna` | 7032914 | 2 min 21 s |
+| `chromatin` | 7032915 | 5 min 47 s |
+
 ## 2026-12-25 — the trio: the child's variants fit the parents
 
 HG002, HG003 and HG004, each called alone by `dna`. Chromosomes 1 to 22, only where the trusted regions of all three people overlap; `bcftools` 1.25 with `+mendelian2`, one minute.
