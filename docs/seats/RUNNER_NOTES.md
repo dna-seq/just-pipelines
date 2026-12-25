@@ -3,7 +3,9 @@
 First seated 2026-12-25.
 
 - Running: R8, launcher job 7024581 on `itmz`; its steps are jobs in `requeue` that the watcher does not see. Logs in `logs/`.
-- R5, R6 and R7 wait for fixes by the lead. Run them again from a new checkout and a new work folder.
+- R9 7024655-7024657, R10 7024658, R11 7024661-7024663 (`.cache/runs/fetch.sbatch`, into `data/trio`, `data/dogs`, `data/cats`),
+  R12 7024664-7024666 (`.cache/runs/reference.sbatch`). If a job of R12 is stopped, move its folder in `references/` away and submit it again.
+- After R11: fill in the sex in the sample sheets, from the table of RM14.
 - Set-up: `.cache/runs/test.sbatch CHECKOUT PIPELINE WORK STAGE...`; checkouts `.worktrees/run-NAME`, one per run, since the launcher
   writes its image cache below its own checkout. Work folders `.cache/runs/DATE-NAME`. A new one:
   `.cache/runs/checkout.sh NAME COMMIT`.

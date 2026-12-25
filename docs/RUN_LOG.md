@@ -2,6 +2,19 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R9 to R12, submitted
+
+Commit `735a4f5`, a clean checkout for each run, all three downloads from one. Account `cluster`.
+
+- R9, partition `test`: `nanopore` 7024655, `methylation` 7024656, `chromatin` 7024657, all stages from the start.
+- R10, partition `test`: `dna` 7024658, `first` again and then `inputs`.
+- R11, partition `requeue`: `just-pipelines fetch` of the trio 7024661 (100.5 GB), the dogs 7024662 (197.5 GB) and the cats 7024663 (198.0 GB). A job
+  that is stopped starts again and continues. Four files at once came with 9 MB/s together in a test of 20 s; at that rate all three
+  need about 15 hours, if they share it. Limit: 2 days.
+- R12, partition `requeue`: `just-pipelines reference GENOME dna` for human 7024664, dog 7024665 and cat 7024666, each on one node with 16 cores and
+  120 GB, as the step for the index asks. Limit: 14 hours, the sum of the steps' own limits. These are not requeued by themselves, as a step
+  that is stopped could leave half a file. The old human reference was moved to `references/human.old-2026-12-25`.
+
 ## 2026-12-25 — R8, running
 
 Commit `9c01ee3`, launcher job 7024581: R1 with `--profile haumea-requeue`. The launcher has 2 cores on `itmz`, partition `compute`, so that

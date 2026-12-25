@@ -1,12 +1,16 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 03:06 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 03:19 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | R8 | 7024581 | `dna` on simulated data, each step as a job in `requeue` |
+| R9 | 7024655, 7024656, 7024657 | `nanopore`, `methylation`, `chromatin` again |
+| R10 | 7024658 | `dna` again |
+| R11 | 7024661, 7024662, 7024663 | download the trio, the dogs, the cats (496 GB) |
+| R12 | 7024664, 7024665, 7024666 | references and indexes for `dna`: human, dog, cat |
 
 ## Done
 
@@ -37,8 +41,8 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-R5, R6 and R7 again, once their faults are fixed.
+R13, `dna` on HG002, after R10, R11 and R12. The first samples do not need all downloads: HG002 only needs the trio.
 
 ## Waits on
 
-The lead: the faults of R5, R6 and R7.
+The queue of `requeue`: R8, R11 and R12 have no start time yet.
