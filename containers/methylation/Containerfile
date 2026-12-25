@@ -1,0 +1,155 @@
+# The image `methylation`: everything the methylation pipeline calls, except MultiQC, which is in `tools`.
+# How to build it: containers/README.md.
+#
+# The alignment is one stream, and a stream cannot cross containers. So the tools of that stream are here as
+# well: bwa-mem3, samtools, mako, fasterp and dupblaster, in the same versions as in containers/tools.
+#
+# JOBS is how many compiler processes each stage starts. The stages do not depend on each other:
+# BuildKit builds them at the same time, Podman does with --jobs.
+#
+# No conda. Versions are pinned here; downloads are checked by SHA-256, base images by digest.
+# Only linux/amd64: mako and fasterp are used as published x86-64 binaries.
+#
+# APT::Sandbox::User=root and --no-same-owner let the build also run where only one user id
+# is mapped, that is rootless Podman on a cluster without /etc/subuid entries.
+
+ARG JOBS=4
+
+# rust:1.100-trixie
+FROM docker.io/library/rust@sha256:d8efef4176c256ac3b3a94cb964ce570e37906df5a818b4e8a0993a886b5932f AS toolchain
+RUN set -eu; \
+    [ "$(uname -m)" = x86_64 ] || { echo "x86-64 only: build with --platform linux/amd64" >&2; exit 1; }; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends \
+        clang lld libomp-dev cmake pkg-config autoconf automake autoconf-archive libtool \
+        zlib1g-dev libdeflate-dev libbz2-dev liblzma-dev libcurl4-openssl-dev bzip2 >/dev/null; \
+    rm -rf /var/lib/apt/lists/*; \
+    printf '%s\n' '#!/bin/sh' '# fetch URL SHA256 FILE' 'set -eu' \
+        'curl -fsSL --retry 3 -o "$3" "$1"' 'echo "$2  $3" | sha256sum -c -' > /usr/local/bin/fetch; \
+    chmod 755 /usr/local/bin/fetch; \
+    mkdir -p /opt/tools/bin /build
+WORKDIR /build
+
+# bwa-mem3 needs clang >= 19, which is trixie's default. The binary picks AVX2 or AVX-512 at run time.
+FROM toolchain AS bwa-mem3
+ARG JOBS
+RUN set -eu; \
+    fetch https://github.com/fg-labs/bwa-mem3/releases/download/v0.19.0/Source_code_including_submodules.tar.gz \
+        a63b3620eee852c70266e6bfe2b2d5f41e176dd5f920142717c1894ccb446e79 bwa-mem3.tar.gz; \
+    tar --no-same-owner -xzf bwa-mem3.tar.gz; \
+    make -C bwa-mem3-0.19.0 CXX=clang++ CC=clang -j "$JOBS"; \
+    install -s -m 755 bwa-mem3-0.19.0/bwa-mem3 /opt/tools/bin/; \
+    rm -rf /build/*
+
+FROM toolchain AS samtools
+ARG JOBS
+RUN set -eu; \
+    fetch https://github.com/samtools/samtools/releases/download/1.25/samtools-1.25.tar.bz2 \
+        8bbd2b3cb447953149a74ab0b00e3ec4e88a789a27b8373a31fa6b5b2dee02b1 samtools.tar.bz2; \
+    tar --no-same-owner -xjf samtools.tar.bz2; \
+    cd samtools-1.25; \
+    ./configure --prefix=/opt/tools --without-curses >/dev/null; \
+    make -j "$JOBS" >/dev/null; \
+    make install >/dev/null; \
+    make -C htslib-1.25 -j "$JOBS" bgzip tabix >/dev/null; \
+    install -m 755 htslib-1.25/bgzip htslib-1.25/tabix /opt/tools/bin/; \
+    strip /opt/tools/bin/samtools /opt/tools/bin/bgzip /opt/tools/bin/tabix; \
+    rm -rf /opt/tools/share /build/*
+
+# MethylDackel publishes no binaries. It needs htslib and, for mappability files, libBigWig.
+FROM toolchain AS methyldackel
+ARG JOBS
+RUN set -eu; \
+    fetch https://github.com/samtools/htslib/releases/download/1.25/htslib-1.25.tar.bz2 \
+        158c271e4e2986bb2dd11283b640edc10c56695b293df77a109ce99480303730 htslib.tar.bz2; \
+    fetch https://github.com/dpryan79/libBigWig/archive/refs/tags/0.4.12.tar.gz \
+        9b9898a005daf942507fc9d39d43372f46a62f8da8516a2f1b30964ce654b710 libBigWig.tar.gz; \
+    fetch https://github.com/dpryan79/MethylDackel/archive/refs/tags/0.6.2.tar.gz \
+        ee8d7c114599ce35b41b999bf82527a21bc85eb23281d5d39bff28f81c258882 MethylDackel.tar.gz; \
+    tar --no-same-owner -xjf htslib.tar.bz2; \
+    tar --no-same-owner -xzf libBigWig.tar.gz; \
+    tar --no-same-owner -xzf MethylDackel.tar.gz; \
+    (cd htslib-1.25 && ./configure --prefix=/opt/tools >/dev/null && make -j "$JOBS" >/dev/null && make install >/dev/null); \
+    make -C libBigWig-0.4.12 -j "$JOBS" lib-static >/dev/null; \
+    ln -s ../libBigWig-0.4.12 MethylDackel-0.6.2/libBigWig; \
+    make -C MethylDackel-0.6.2 CC=clang \
+        CFLAGS="-O3 -Wall -pthread -I/opt/tools/include -I/build/libBigWig-0.4.12" \
+        LIBS="-L/opt/tools/lib -Wl,-rpath,/opt/tools/lib" LIBBIGWIG=/build/libBigWig-0.4.12/libBigWig.a; \
+    install -s -m 755 MethylDackel-0.6.2/MethylDackel /opt/tools/bin/; \
+    find /opt/tools/bin -type f ! -name MethylDackel -delete; \
+    rm -rf /opt/tools/share /opt/tools/include /opt/tools/lib/pkgconfig /opt/tools/lib/*.a /build/*
+
+# Published binaries of mako and fasterp.
+FROM toolchain AS prebuilt
+RUN set -eu; \
+    fetch https://github.com/fg-labs/mako/releases/download/v0.1.9/mako-0.1.9-x86_64-unknown-linux-gnu.tar.gz \
+        601975aacfe44d058067511a035c16804f6ed6c491c123bf4c07ae5e31208f59 mako.tar.gz; \
+    fetch https://github.com/drbh/fasterp/releases/download/v0.4.0/fasterp-v0.4.0-linux-x86_64.tar.gz \
+        f885d9ce72fa93d984ca573904fa544fe9e364a1a5bf95bff460aaa6e620e52b fasterp.tar.gz; \
+    mkdir unpacked; \
+    for f in mako fasterp; do tar --no-same-owner -xzf $f.tar.gz -C unpacked; done; \
+    find unpacked -type f \( -name mako -o -name fasterp \) -exec install -s -m 755 {} /opt/tools/bin/ \; ; \
+    rm -rf /build/*
+
+FROM toolchain AS dupblaster
+ARG JOBS
+RUN CARGO_HOME=/build/cargo cargo install --locked --jobs "$JOBS" --root /opt/tools dupblaster@0.3.1 \
+    && strip /opt/tools/bin/dupblaster && rm -rf /opt/tools/.crates* /build/*
+
+FROM toolchain AS methylsieve
+ARG JOBS
+RUN CARGO_HOME=/build/cargo cargo install --locked --jobs "$JOBS" --root /opt/tools methylsieve@0.3.0 \
+    && strip /opt/tools/bin/methylsieve && rm -rf /opt/tools/.crates* /build/*
+
+# Its published binary needs a newer glibc than Debian trixie has.
+FROM toolchain AS trim-galore
+ARG JOBS
+RUN CARGO_HOME=/build/cargo cargo install --locked --jobs "$JOBS" --root /opt/tools trim-galore@2.7.0 \
+    && strip /opt/tools/bin/trim_galore && rm -rf /opt/tools/.crates* /build/*
+
+FROM toolchain AS bigtools
+ARG JOBS
+RUN CARGO_HOME=/build/cargo cargo install --locked --jobs "$JOBS" --root /opt/tools \
+        --no-default-features --features cli --bin bigtools bigtools@0.5.8 \
+    && strip /opt/tools/bin/bigtools && rm -rf /opt/tools/.crates* /build/*
+
+# python:3.13-slim-trixie
+FROM docker.io/library/python@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+LABEL org.opencontainers.image.source="https://github.com/dna-seq/just-pipelines" \
+      org.opencontainers.image.title="just-pipelines-methylation" \
+      org.opencontainers.image.description="Tools of the just-pipelines methylation pipeline" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
+RUN set -eu; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends \
+        libdeflate0 libomp5 libgomp1 libbz2-1.0 liblzma5 libcurl4t64 zlib1g procps >/dev/null; \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=samtools /opt/tools /opt/tools
+COPY --from=methyldackel /opt/tools /opt/tools
+COPY --from=prebuilt /opt/tools /opt/tools
+COPY --from=dupblaster /opt/tools /opt/tools
+COPY --from=methylsieve /opt/tools /opt/tools
+COPY --from=trim-galore /opt/tools /opt/tools
+COPY --from=bigtools /opt/tools /opt/tools
+COPY --from=bwa-mem3 /opt/tools /opt/tools
+# REF_PATH: never let samtools fetch a reference sequence from the network.
+ENV PATH=/opt/tools/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LC_ALL=C.UTF-8 \
+    REF_PATH=:
+
+# Every tool must start, or the build fails. oxo-flow runs rule commands with bash.
+RUN set -eu; \
+    for t in bash ps bwa-mem3 samtools bgzip tabix mako fasterp trim_galore dupblaster methylsieve \
+        MethylDackel bigtools; do \
+        command -v "$t" >/dev/null || { echo "missing: $t" >&2; exit 1; }; \
+    done; \
+    bwa-mem3 version; \
+    samtools --version >/tmp/v; head -n 1 /tmp/v; \
+    bgzip --version >/tmp/v; head -n 1 /tmp/v; \
+    tabix --version >/tmp/v; head -n 1 /tmp/v; \
+    mako --version; fasterp --version; trim_galore --version; dupblaster --version; methylsieve --version; \
+    MethylDackel --version; bigtools --version; \
+    rm -rf /tmp/* "$HOME/.config" "$HOME/.cache"
+CMD ["bash"]

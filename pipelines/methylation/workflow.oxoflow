@@ -1,0 +1,80 @@
+# Bisulfite, enzymatic and TAPS short reads to methylation per CpG, for any genome with a profile.
+# `just-pipelines init` adds the containers, the samples and the genome.
+
+[workflow]
+name = "methylation"
+version = "0.1.0"
+
+# Settings. Change them with `just-pipelines init --set NAME=VALUE`.
+[config]
+control_contigs = "lambda,pUC19"  # spike-ins, if the genome profile has them: they get their own conversion rate
+skip_unconverted = true           # leave out molecules that escaped the conversion; false for samples with real non-CpG methylation, such as neurons, embryonic stem cells and plants
+max_variant_fraction = 0.25       # leave out a CpG if this share of the reads of the other strand shows a variant
+
+[[rules]]
+name = "align"
+description = "Trim, align, mask biased read ends, mark unconverted and duplicate molecules, sort: one stream"
+input = { lanes = "lanes/{sample}.tsv" }
+output = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai", conversion = "qc/{sample}.methylsieve.summary.tsv" }
+log = "logs/{sample}.align.log"
+benchmark = "benchmarks/{sample}.align.json"
+env_group = "methylation"
+shell = "mkdir -p qc && bash scripts/align_methylation.sh {sample} {meta.library} {input.lanes} {config.reference} {threads} {config.tmp} {config.mito_contig},{config.control_contigs} {config.skip_unconverted} {output.cram} qc/{sample} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 40
+memory = "120G"
+time_limit = "24h"
+
+[[rules]]
+name = "calls"
+description = "Methylated and unmethylated reads per CpG, both strands together, without CpGs that carry a variant"
+target = true
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = { bed = "results/{sample}.CpG.bedmethyl.gz", index = "results/{sample}.CpG.bedmethyl.gz.tbi", bigwig = "results/{sample}.CpG.bw", counts = "qc/{sample}.cpgs.tsv" }
+log = "logs/{sample}.calls.log"
+env_group = "methylation"
+shell = "bash scripts/methylation_calls.sh {sample} {meta.library} {input.cram} {config.reference} {config.mito_contig} {config.control_contigs} {config.max_variant_fraction} {threads} {config.tmp} results/{sample}.CpG {output.counts} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 16
+memory = "32G"
+time_limit = "12h"
+
+[[rules]]
+name = "metrics"
+description = "Coverage, insert size, GC bias and alignment metrics in one pass"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = ["qc/{sample}.wgs-metrics.txt"]
+log = "logs/{sample}.metrics.log"
+env_group = "tools"
+shell = "riker multi --threads 8 -i {input.cram} -r {config.reference}/ref.fa -o qc/{sample} --tools wgs alignment isize basic gcbias 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 8
+memory = "16G"
+time_limit = "6h"
+
+[[rules]]
+name = "report"
+description = "Conversion, bias and coverage of all samples in one table and one quality report (MultiQC)"
+target = true
+input = []
+expand_inputs = [
+  { pattern = "qc/{sample}.methylsieve.summary.tsv", variables = { sample = "config.sample_names" } },
+  { pattern = "qc/{sample}.cpgs.tsv", variables = { sample = "config.sample_names" } },
+  { pattern = "qc/{sample}.wgs-metrics.txt", variables = { sample = "config.sample_names" } },
+]
+output = ["results/methylation_summary.tsv", "results/quality_report.html"]
+log = "logs/report.log"
+env_group = "tools"
+shell = """
+{ python3 scripts/methylation_report.py samples.tsv {config.mito_contig} qc results/methylation_summary.tsv
+multiqc --force --no-version-check --filename quality_report --outdir results qc
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 2
+memory = "8G"
+time_limit = "1h"
