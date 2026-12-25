@@ -5,35 +5,20 @@ owner. A done item leaves this file; `docs/CHANGELOG.md` says what landed.
 
 ## RM2 — see the profile haumea-requeue work
 
-**State:** after RM3 · **Owner:** runner
+**State:** unattended · **Owner:** runner
 
-`profiles/haumea-requeue.toml` submits steps to the account `cluster` (D4), but no run has used it. Run the `dna` test with it once, and see that a
+`profiles/haumea-requeue.toml` submits steps to the account `cluster` (D4), but no run has used it: on 2026-12-25 no step started there in over two hours. Run the `dna` test with it once, and see that a
 step that was stopped and requeued starts again cleanly. The earlier run with each step as a Slurm job was stopped halfway.
-
-## RM3 — every pipeline passes its simulated test
-
-**State:** building · **Owner:** runner
-
-The runs are in [RUNS.md](RUNS.md). `chromatin`, `methylation` and `nanopore` have never run as a whole: faults in the code come to the lead. "What is
-tested" in the README changes with each result.
-
-## RM4 — fetch references again, and build the indexes of a real genome
-
-**State:** after RM3 · **Owner:** runner
-
-The profiles of human, dog and cat changed (genes of the mitochondria, excluded regions, checksums), so a reference that was downloaded before is
-refused. Move the old folder away and run `just-pipelines reference` again. The `bwa_mem3_meth` index of a human genome needs about 144 GB
-of memory, according to the documentation of bwa-mem3.
 
 ## RM5 — `dna` on real data
 
-**State:** after RM4 · **Owner:** runner
+**State:** building · **Owner:** runner
 
 HG002 or HG003 against the truth set of Genome in a Bottle; then a dog and a cat.
 
 ## RM6 — `nanopore`, `chromatin`, `methylation` on real data
 
-**State:** after RM4 · **Owner:** runner
+**State:** unattended · **Owner:** runner
 
 `nanopore`: HG002, chromosome 20, which also checks the choice of Sniffles over dysgu. `chromatin` and `methylation`: one public sample each.
 Time and memory of the steps are estimates, and so are the limits for variants in `methylation`.
@@ -71,16 +56,16 @@ wrapper that solved both in small test workflows. The launcher does not use it y
 
 ## RM12 — Mutect2 instead of our mitochondrial caller
 
-**State:** after RM3 · **Owner:** runner
+**State:** unattended · **Owner:** runner
 
 The option has not been run to the end; its last run was stopped halfway.
 
 ## RM13 — publish the images
 
-**State:** after RM3 · **Owner:** lead
+**State:** after RM5 · **Owner:** lead
 
-Everyone has to build them now, and `.github/workflows/image.yml` has never run. Publishing is the maintainers' decision: once every simulated test
-has passed, the lead asks them.
+Everyone has to build them now, and `.github/workflows/image.yml` has never run. Publishing is the maintainers' decision. They were asked on 2026-12-25;
+without an answer it waits for the result of HG002.
 
 ## RM14 — public genomes called again on modern references, to test just-dna-lite
 
@@ -106,14 +91,14 @@ After the trio come HG005, HG006 and HG007. Then, with the go of antonkulaga (20
 PRJEB17529; the 11 with answers about their traits first) and the 23 of Genom Austria (BAM files on hg19). just-dna-lite downloads these and checks
 the terms. The 43 people of the Harvard project are known only as VCF files on hg19; no public reads were found.
 
-1. The tests pass (RM3), and the references with their indexes are built (RM4).
+1. The tests passed, and the references with their indexes are built: done on 2026-12-25.
 2. HG002 first, against its known variants (RM5); then its parents, one dog and one cat; then the rest.
 
 DeepVariant is trained on humans, so the calls of dogs and cats have an unknown accuracy, and the files say so.
 
 ## RM15 — European sources in the genome profiles
 
-**State:** after RM4 · **Owner:** lead
+**State:** unattended · **Owner:** lead
 
 D5. The profiles of human, mouse, dog and cat already take their genes from Ensembl 116, or GENCODE with the same ids. Left:
 
@@ -156,10 +141,3 @@ user: the images have to be built (RM13), and the human index took 56 GB of memo
 Still written several times: sorting with mako and writing the CRAM file (five places), restoring reads from BAM and CRAM (three places; `rna` and
 `methylation` drop the minority silently in a file that mixes pairs and single reads). Reads restored from BAM or CRAM are not trimmed in `dna` and
 `chromatin`. polars has two versions in the images. Not worth sharing: one alignment script for all, the report scripts, the check scripts.
-
-## RM21 — `fetch` loads large files in segments
-
-**State:** done in the commit "fetch in segments", residuals: none · **Owner:** lead
-
-EBI limits the speed of each connection and closes some without a reason. A file now comes in segments over several connections, and only connections in a
-row that bring nothing count as failures.
