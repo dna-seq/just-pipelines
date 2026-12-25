@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 04:03 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 04:06 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -11,7 +11,6 @@ Kept by the runner. As of 2026-12-25 04:03 CET, the clock of the scheduler.
 | R11 | 7024662, 7024663 | download the dogs and the cats (396 GB) |
 | R12 | 7024907 | reference and indexes for `dna`: human, from Ensembl 116, at `71f21d7`, in `test` |
 | R15 | 7024956, 7024957 | human EM-seq reads, after the trio; methylation index, after the human reference |
-| before R13 | 7024908 | `dna` on simulated data once more, at `71f21d7` |
 | R12 | 7024665, 7024666 | references and indexes for `dna`: dog, cat |
 
 ## Done
@@ -29,6 +28,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R7 | `chromatin` | failed in the step `fragments`; passed in R9 at `75a0892` |
 | R10 | `dna` again | passed at `735a4f5` |
 | R14 | `nanopore` again, all three stages | passed at `ce73db0` |
+| before R13 | `dna` once more, both stages | passed at `71f21d7` |
 
 ## Images in `containers/`
 
@@ -45,7 +45,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-R13, `dna` on HG002, after the trio, the human reference and the simulated `dna` test. Then the run of R15, `methylation` with `library` = `emseq`.
+R13, `dna` on HG002, after the trio and the human reference. Then the run of R15, `methylation` with `library` = `emseq`.
 
 ## Waits on
 

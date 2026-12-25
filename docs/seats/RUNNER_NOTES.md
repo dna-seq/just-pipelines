@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 04:03 CET that day.
+First seated 2026-12-25. State as of 04:06 CET that day.
 
 ## Running or pending
 
@@ -11,7 +11,7 @@ First seated 2026-12-25. State as of 04:03 CET that day.
   move its folder in `references/` away and submit it again.
 - R15: reads 7024956 into `data/emseq`, methylation index 7024957; both start by themselves after the jobs before them.
 - R13 needs a new checkout at `71f21d7` or later.
-- Before R13, `dna` on simulated data must pass at `71f21d7`: 7024908. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
+- `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores; the true variants are the files of version 4.2.1 that just-dna-curation listed.
 - Then R13, HG002: needs the trio and the human reference only.
 

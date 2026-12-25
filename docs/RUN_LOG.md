@@ -2,6 +2,11 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — `dna` passed again on simulated data, before R13
+
+Commit `71f21d7`, job 7024908, 9 min 38 s, 11.8 GB of memory at most, 16 cores. All 176 small variants and no problem, in `first` and in the four samples of `inputs`,
+with the changed step for structural variants.
+
 ## 2026-12-25 — R15, download and index submitted
 
 Both in `test`, each with its limit of 3 hours, both waiting for an earlier job:
