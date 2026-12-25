@@ -11,7 +11,7 @@ the first runs break, and keep the README honest about what is tested.
 
 ## What it owns
 
-- `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/CHANGELOG.md`, and `docs/next-steps.md` until its items are in the roadmap.
+- `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/CHANGELOG.md`.
 - The code: `src/`, `pipelines/`, `modules/`, `genomes/`, `containers/`, `profiles/`, `scripts/`, `tests/`, and the documents
   that describe it.
 - `docs/RUNS.md`, the brief of runs that the runner works through.

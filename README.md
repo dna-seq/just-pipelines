@@ -170,7 +170,7 @@ The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondria
 | Two deletions of 1200 bases | Both found. The test does not look for false structural variants |
 | Number of X, Y and mitochondrial copies | Right |
 
-[What to do next](docs/next-steps.md) is a list of its own. Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
+[What to do next](docs/ROADMAP.md) is a list of its own. Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
 
 - real human, dog or cat data, and the accuracy on a sample with known variants such as HG002;
 - building the indexes of the real genomes with our commands. The profiles are checked against their sources, but the border

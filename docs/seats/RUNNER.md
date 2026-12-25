@@ -43,8 +43,8 @@ CPU only, never a GPU node (`docs/DECISIONS.md` D4):
   what runs there must survive a restart; the log says when a job was requeued.
 - **`--account=itmz`: at most 16 cores at once**, over all running jobs of this seat, on the partition `compute`. For work that must not be
   interrupted. The group shares this account.
-- `--profile haumea` as it is sends up to 30 step jobs at once to `itmz`, which can pass 16 cores. Do not use it for a run until the
-  lead has added a profile for `cluster` and `requeue` (RM2).
+- `--profile haumea-requeue` submits the steps to `cluster`: use it. `--profile haumea` sends up to 30 step jobs at once to `itmz`, which can
+  pass 16 cores: do not use it.
 
 Memory and time come from a measured run or the script's own values, never a guess.
 

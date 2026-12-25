@@ -5,3 +5,6 @@ Newest first.
 ## Unreleased
 
 - The repository runs the seats kit: a lead and a runner (`docs/seats/`, `docs/DECISIONS.md` D1 to D3).
+- `dna` and the other short-read pipelines give MultiQC a trimming report it can read. Not run yet.
+- Profile `haumea-requeue`: steps go to the Slurm account `cluster`. Not run yet.
+- The plan moved from `docs/next-steps.md` to `docs/ROADMAP.md`; the runs to do are in `docs/RUNS.md`.
