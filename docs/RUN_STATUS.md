@@ -1,13 +1,12 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 08:23 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 08:33 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | R13 | 7026295, then 7026296, 7026297, 7025446 | `dna` on HG002: DeepVariant in parts, at `9e6da17`, in `test` since 07:28; each job goes on where the one before stopped. Estimated end 12:30, from the first of nine parts |
-| R19 | 7026393 | `chromatin` on ATAC-seq of GM12878, since 08:17 |
 | R11 | 7025391, then 7025392 | downloads: dogs, then cats |
 
 ## Done
@@ -25,6 +24,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R7 | `chromatin` | failed in the step `fragments`; passed in R9 at `75a0892` |
 | R16 | all five simulated tests with a decoy, on the branch `loop` | passed at `0cd5008`; both counter-checks failed, as they must |
 | R12 | references for `dna`: human, from Ensembl 116, dog and cat | ready, built at `71f21d7` |
+| R19 | `chromatin` on ATAC-seq of GM12878 | finished at `9e6da17`: agrees with the peaks of ENCODE |
 | R18 | `rna` on SEQC A, B, C and D | finished at `5218a9a`: the known mixtures are found again |
 | R15 | `methylation` on human EM-seq | passed at `65e3de4`: agrees with the counts of entropy-age |
 | R15 | methylation index, human | ready, built at `71f21d7` |

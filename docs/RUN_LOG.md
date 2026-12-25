@@ -2,6 +2,35 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R19 finished: `chromatin` on ATAC-seq of GM12878 agrees with the peaks of ENCODE
+
+Commit `9e6da17`, job 7026393, 12 min 45 s, 36 GB of memory at most as Slurm sampled it, 36 cores. All 11 steps ran.
+
+| Measure | Replicate 1 | Replicate 2 |
+|---|---|---|
+| Fragments kept | 26.2 M | 22.6 M |
+| Mitochondrial | 11.6 % | 10.7 % |
+| Duplicates | 7.7 % | 5.9 % |
+| Enrichment at gene starts | 12.6 | 12.1 |
+| Peaks | 126,040 | 115,564 |
+| Fragments in peaks | 46.6 % | 45.7 % |
+| Reads, line `decoy` (the virus EBV) | 97,228 of 68,606,182 | 92,312 of 57,281,892 |
+
+98,512 peaks are common to both. The table of counts names no decoy. Over these peaks the counts of the replicates correlate with r = 0.981 (log2).
+
+Compared with the peaks that ENCODE published for ENCSR637XSC, on chromosomes 1 to 22 and X, any overlap counts. In brackets the same after moving the first set by 100 kb, the
+level of chance.
+
+| Our peaks | Peaks of ENCODE | Ours that ENCODE has | ENCODE's that we have |
+|---|---|---|---|
+| Common to both replicates | ENCFF654BVB, conservative IDR | 92.3 % (7.3 %) | 83.9 % (6.9 %) |
+| Common to both replicates | ENCFF748UZH, the default set | 99.2 % (10.0 %) | 54.5 % (5.9 %) |
+| Replicate 1 | ENCFF764XLY, replicate 1 | 96.9 % (7.9 %) | 71.6 % (6.3 %) |
+| Replicate 2 | ENCFF078VWH, replicate 2 | 98.1 % (8.0 %) | 67.5 % (5.9 %) |
+
+ENCODE had more reads: four runs for each replicate, of which we used one, and in the first two rows a third replicate as well. That can explain peaks that we do not have, but it was
+not tested with all runs. The comparison is not independent of the reads: ours are part of theirs.
+
 ## 2026-12-25 — R18 finished: `rna` on SEQC, the known mixtures are found again
 
 Commit `5218a9a`, job 7026293, 39 min 6 s, 49 GB of memory at most as Slurm sampled it, 20 cores, 100 GB asked. All 15 steps ran. Alignment took 2.5 to 6.5 min for each sample.
