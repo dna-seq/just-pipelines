@@ -1,0 +1,105 @@
+# Bulk RNA-seq with short reads to counts per gene and per transcript, for any genome with genes.
+# `just-pipelines init` adds the containers, the samples and the genome.
+
+[workflow]
+name = "rna"
+version = "0.1.0"
+
+# -------------------------------------------------------------------------------------- alignment
+
+[[rules]]
+name = "align"
+description = "Trim, align to genome and splice junctions, mark duplicates, sort, in one stream"
+input = { lanes = "lanes/{sample}.tsv" }
+output = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai", junctions = "results/junctions/{sample}.SJ.out.tab", summary = "qc/{sample}.Log.final.out", duplicates = "qc/{sample}.duplicate-metrics.tsv" }
+log = "logs/{sample}.align.log"
+benchmark = "benchmarks/{sample}.align.json"
+env_group = "rna"
+shell = "bash scripts/rna_align.sh {sample} {input.lanes} {config.reference} {threads} {config.tmp} {output.cram} {output.junctions} qc/{sample} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 20
+memory = "48G"
+time_limit = "12h"
+
+# --------------------------------------------------------------------------------- quantification
+
+[[rules]]
+name = "genes"
+description = "Gene names and types, the gene of each transcript, places of ribosomal RNA"
+output = { genes = "results/genes.tsv", transcripts = "results/transcripts.tsv", rrna = "qc/rrna.bed" }
+log = "logs/genes.log"
+env_group = "tools"
+shell = "python3 scripts/rna_genes.py {config.reference}/genes.gtf {output.genes} {output.transcripts} {output.rrna} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 4
+memory = "16G"
+time_limit = "1h"
+
+[[rules]]
+name = "quantify"
+description = "Reads per transcript and the strandedness of the library (salmon)"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
+output = { quant = "results/salmon/{sample}/quant.sf", library = "results/salmon/{sample}/lib_format_counts.json" }
+log = "logs/{sample}.quantify.log"
+benchmark = "benchmarks/{sample}.quantify.json"
+env_group = "rna"
+shell = "bash scripts/rna_quantify.sh {input.cram} {config.reference} {meta.strandedness} {threads} {config.tmp} results/salmon/{sample} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 16
+memory = "24G"
+time_limit = "6h"
+
+[[rules]]
+name = "matrix"
+description = "Counts and TPM of all samples in one table each, for genes and transcripts"
+input = ["results/genes.tsv", "results/transcripts.tsv"]
+expand_inputs = [{ pattern = "results/salmon/{sample}/quant.sf", variables = { sample = "config.sample_names" } }]
+output = { counts = "results/gene_counts.tsv", tpm = "results/gene_tpm.tsv", transcript_counts = "results/transcript_counts.tsv", transcript_tpm = "results/transcript_tpm.tsv" }
+log = "logs/matrix.log"
+env_group = "tools"
+shell = "python3 scripts/rna_matrix.py results/transcripts.tsv results/genes.tsv results/salmon results {config.sample_names} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 1
+memory = "16G"
+time_limit = "2h"
+
+# --------------------------------------------------------------------------------- quality control
+
+[[rules]]
+name = "quality"
+description = "Coverage along genes, where the reads lie, duplicates, strand, ribosomal and mitochondrial share"
+input = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai", library = "results/salmon/{sample}/lib_format_counts.json", rrna = "qc/rrna.bed" }
+output = { shares = "qc/{sample}.shares.tsv" }
+log = "logs/{sample}.quality.log"
+benchmark = "benchmarks/{sample}.quality.json"
+env_group = "rna"
+shell = "bash scripts/rna_quality.sh {sample} {input.cram} {config.reference} {config.mito_contig} {input.library} {input.rrna} {threads} {config.tmp} qc/rustqc/{sample} {output.shares} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 16
+memory = "32G"
+time_limit = "6h"
+
+[[rules]]
+name = "report"
+description = "Table of the important numbers, and one quality report for all samples (MultiQC)"
+target = true
+input = ["results/gene_counts.tsv"]
+expand_inputs = [{ pattern = "qc/{sample}.shares.tsv", variables = { sample = "config.sample_names" } }]
+output = { report = "results/quality_report.html", numbers = "results/quality.tsv" }
+log = "logs/report.log"
+env_group = "tools"
+shell = """
+{ python3 scripts/rna_numbers.py qc results/salmon results/gene_counts.tsv {output.numbers} qc/rna_numbers_mqc.tsv {config.sample_names}
+multiqc --force --no-version-check --filename quality_report --outdir results qc results/salmon
+} 2>&1 | tee {log}
+"""
+
+[rules.resources]
+threads = 2
+memory = "8G"
+time_limit = "1h"

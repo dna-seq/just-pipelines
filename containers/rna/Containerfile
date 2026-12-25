@@ -1,0 +1,95 @@
+# Tools of the RNA pipeline: alignment and quantification.
+# How to build: containers/README.md. x86-64 only.
+#
+# fasterp, dupblaster, mako and samtools are also in the image `tools`. They are here again, in the
+# same versions, because the reads go from trimming to the sorted CRAM file in one stream, and a
+# stream cannot leave its container.
+
+ARG JOBS=4
+
+# rust:1.100-trixie
+FROM docker.io/library/rust@sha256:d8efef4176c256ac3b3a94cb964ce570e37906df5a818b4e8a0993a886b5932f AS toolchain
+RUN set -eu; \
+    [ "$(uname -m)" = x86_64 ] || { echo "x86-64 only: build with --platform linux/amd64" >&2; exit 1; }; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends \
+        clang cmake pkg-config zlib1g-dev libdeflate-dev libbz2-dev liblzma-dev bzip2 xz-utils >/dev/null; \
+    rm -rf /var/lib/apt/lists/*; \
+    printf '%s\n' '#!/bin/sh' '# fetch URL SHA256 FILE' 'set -eu' \
+        'curl -fsSL --retry 3 -o "$3" "$1"' 'echo "$2  $3" | sha256sum -c -' > /usr/local/bin/fetch; \
+    chmod 755 /usr/local/bin/fetch; \
+    mkdir -p /opt/tools/bin /build
+WORKDIR /build
+
+# STAR in Rust. The only release, 0.1.0 of May 2026, is older than the work that made its results equal
+# to STAR 2.7.11b, so a commit of 15 December 2026 is used. Take 0.2.0 when it is out.
+FROM toolchain AS rustar
+ARG JOBS
+RUN CARGO_HOME=/build/cargo CARGO_NET_GIT_FETCH_WITH_CLI=true cargo install --locked --jobs "$JOBS" --root /opt/tools \
+        --git https://github.com/scverse/rustar-aligner --rev a41c6ff8b8463b0253cff624333336d7deaa4b8c rustar-aligner \
+    && strip /opt/tools/bin/rustar-aligner && rm -rf /opt/tools/.crates* /build/*
+
+FROM toolchain AS dupblaster
+ARG JOBS
+RUN CARGO_HOME=/build/cargo cargo install --locked --jobs "$JOBS" --root /opt/tools dupblaster@0.3.1 \
+    && strip /opt/tools/bin/dupblaster && rm -rf /opt/tools/.crates* /build/*
+
+FROM toolchain AS samtools
+ARG JOBS
+RUN set -eu; \
+    fetch https://github.com/samtools/samtools/releases/download/1.25/samtools-1.25.tar.bz2 \
+        8bbd2b3cb447953149a74ab0b00e3ec4e88a789a27b8373a31fa6b5b2dee02b1 samtools.tar.bz2; \
+    tar --no-same-owner -xjf samtools.tar.bz2; \
+    cd samtools-1.25; \
+    ./configure --prefix=/opt/tools --without-curses --disable-libcurl >/dev/null; \
+    make -j "$JOBS" >/dev/null; \
+    install -s -m 755 samtools /opt/tools/bin/; \
+    rm -rf /build/*
+
+# Published binaries.
+FROM toolchain AS prebuilt
+RUN set -eu; \
+    fetch https://github.com/COMBINE-lab/salmon/releases/download/v2.14.0/salmon-cli-x86_64-unknown-linux-gnu.tar.xz \
+        4e44c7b5b486215ed4c5534a7710eed1f06ce87dd817a732e4d148db639155f9 salmon.tar.xz; \
+    fetch https://github.com/seqeralabs/RustQC/releases/download/v1.0.0/rustqc-linux-x86_64-v3.tar.gz \
+        623d0b18410145be060fd5868fb809b9a05f0816347e370ea524b926eb7fc36d rustqc.tar.gz; \
+    fetch https://github.com/fg-labs/mako/releases/download/v0.1.9/mako-0.1.9-x86_64-unknown-linux-gnu.tar.gz \
+        601975aacfe44d058067511a035c16804f6ed6c491c123bf4c07ae5e31208f59 mako.tar.gz; \
+    fetch https://github.com/drbh/fasterp/releases/download/v0.4.0/fasterp-v0.4.0-linux-x86_64.tar.gz \
+        f885d9ce72fa93d984ca573904fa544fe9e364a1a5bf95bff460aaa6e620e52b fasterp.tar.gz; \
+    mkdir unpacked; \
+    for f in *.tar.*; do tar --no-same-owner -xf "$f" -C unpacked; done; \
+    find unpacked -type f \( -name salmon -o -name rustqc -o -name mako -o -name fasterp \) \
+        -exec install -m 755 {} /opt/tools/bin/ \; ; \
+    rm -rf /build/*
+
+# python:3.13-slim-trixie, the same base as the image `tools`
+FROM docker.io/library/python@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+LABEL org.opencontainers.image.source="https://github.com/dna-seq/just-pipelines" \
+      org.opencontainers.image.title="just-pipelines-rna" \
+      org.opencontainers.image.description="Alignment, quantification and quality control of RNA-seq" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
+RUN set -eu; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends \
+        libdeflate0 libbz2-1.0 liblzma5 zlib1g procps >/dev/null; \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=samtools /opt/tools /opt/tools
+COPY --from=prebuilt /opt/tools /opt/tools
+COPY --from=dupblaster /opt/tools /opt/tools
+COPY --from=rustar /opt/tools /opt/tools
+# REF_PATH: never let samtools fetch a reference sequence from the network.
+ENV PATH=/opt/tools/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LC_ALL=C.UTF-8 \
+    REF_PATH=:
+
+# Every tool must start, or the build fails.
+RUN set -eu; \
+    command -v bash ps >/dev/null; \
+    rustar-aligner --version; salmon --version; rustqc --version; \
+    fasterp --version; mako --version; dupblaster --version; \
+    samtools --version >/tmp/v; head -n 1 /tmp/v; \
+    rm -rf /tmp/*
+CMD ["bash"]

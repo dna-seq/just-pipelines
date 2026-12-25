@@ -1,0 +1,16 @@
+name = "rna"
+title = "Bulk RNA-seq (short reads) to counts per gene and per transcript"
+inputs = ["paired", "single", "alignment"]
+reuse_alignment = false
+needs = ["annotation"]
+indexes = ["rustar"]
+modules = []
+
+[containers]
+tools = { build = "tools", version = "0.1.0" }
+rna = { build = "rna", version = "0.1.0" }
+
+[columns.strandedness]
+description = "How the library keeps the strand of the RNA; auto finds it from the reads"
+choices = ["auto", "unstranded", "forward", "reverse"]
+default = "auto"
