@@ -23,7 +23,7 @@ First seated 2026-12-25. State as of 22:50 CET that day.
   `run-ont20`, sheet `data/ont-hg002-chr20/samples.tsv`. Against the truth, 3 % of the SNVs are missed, nearly all as `NoCall`, because
   the depth is over about 65x (`.cache/validation/ont-nocall-test`). At half depth 29 are missed
   instead of 2,138; the lead builds a limit of 55x. The limit is on `main`: the repeat is 7029355,
-  folder `.cache/runs/2026-12-25-ont20-limit`, checkout `run-ont-limit`. Then `validate.sbatch` with chromosome 20.
+  folder `.cache/runs/2026-12-25-ont20-limit`, checkout `run-ont-limit`. Finished in 3 h 14 min; its comparison is 7034713, into `.cache/validation/our-HG002-ont-chr20-limit`.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores, as two jobs at the same time with `.cache/runs/validate.sbatch CHECKOUT CALLS_VCF OUT [CHROMOSOME]` (not yet run); the true variants are the files of version 4.2.1 that just-dna-curation listed.
 - R13, HG002 is finished: folder `.cache/runs/2026-12-25-hg002`, checkout `run-r13-parts`. Compared with the truth and reported: passed.
@@ -43,6 +43,7 @@ First seated 2026-12-25. State as of 22:50 CET that day.
 - Speed of DeepVariant: no Parabricks and no A100 for it, Anton decided on 25 December (topic runs), also because it has the older 1.9. The test of the fast mode of 1.10 goes on, on the
   same sample, the challenge genome, on one 2080 Ti: 7034633 (`.cache/runs/fast-deepvariant.sbatch`, on `GPUrequeue`), results in `.cache/validation/fast-mode`. Stop it if Anton says so.
   The first try, 7034363, failed in the last step: the name `c.tfrecord.gz` made DeepVariant pick up `call.ini` too. On chromosome 20 the candidates took 172 s, the network ended 2 s later.
+  Chromosome 20 of the second try is done; its comparison is 7034714, into `.cache/validation/fast-mode/compared-chr20`.
   Compare with 160 min on 32 cores without a card, and with the truth by `validate-any.sbatch`; report time and F1. A pipeline option is the lead's.
   The slow stage on 1 Mb, one core: pictures 30 %, aligning again 28 %, candidates 22 %, reading 11 %, small model 8 % (`.cache/validation/deepvariant-speed/measure.sh`).
   `deepvariant-rs` is only a skeleton.
