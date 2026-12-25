@@ -33,13 +33,14 @@ aligned=$work/first/aligned
 cp "$aligned/reverse.cram" "$data/aligned_pairs.cram"
 tools bash -c "samtools view -u -F 0x900 -T $ref $aligned/forward.cram | samtools reset -O BAM,level=0 -o - - \
     | samtools collate -o $data/unaligned_pairs.bam -"
+cp "$data/unaligned_pairs.bam" "$data/given.bam"
 tools samtools view -b -T "$ref" -o "$data/aligned_single.bam" "$aligned/single.cram"
 {
     printf 'sample\talignment\tstrandedness\n'
     printf 'aligned_pairs\taligned_pairs.cram\tauto\n'
     printf 'unaligned_pairs\tunaligned_pairs.bam\t\n'
     printf 'aligned_single\taligned_single.bam\tunstranded\n'
-    printf 'given\tunaligned_pairs.bam\tunstranded\n'
+    printf 'given\tgiven.bam\tunstranded\n'
 } > "$data/inputs.tsv"
 "${jp[@]}" init rna "$work/inputs" --samples "$data/inputs.tsv" --genome "$genome" --references "$work/references"
 "${jp[@]}" run "$work/inputs" "$@"
