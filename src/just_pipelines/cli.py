@@ -131,7 +131,13 @@ def reference(
     with explained():
         chosen, _ = load_genome(genome)
         target = directory / chosen.name
-        init_reference(chosen, [load_pipeline(name) for name in pipelines], target, engine)
+        missing, there = init_reference(chosen, [load_pipeline(name) for name in pipelines], target, engine)
+    names = {"base": "sequences and genes"}
+    if there:
+        typer.echo(f"There already, not built again: {', '.join(names.get(part, part) for part in there)}")
+    if not missing:
+        typer.echo(f"{target} is ready. To build an index again, delete its file in {target / 'index'}")
+        return
     start(target, profile, jobs, dry_run, [])
 
 

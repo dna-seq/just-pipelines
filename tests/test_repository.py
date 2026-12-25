@@ -17,7 +17,7 @@ from just_pipelines.pipelines import (
     known_pipelines,
     load_pipeline,
 )
-from just_pipelines.rundir import init_reference
+from just_pipelines.rundir import REFERENCE_FILES, init_reference
 
 RULE_FILES = sorted([*PIPELINES_DIR.glob("*/workflow.oxoflow"), *MODULES_DIR.rglob("*.oxoflow")])
 
@@ -100,6 +100,29 @@ def test_reference_can_be_prepared_for_all_pipelines_at_once(tmp_path) -> None:
     assert main["include"][0]["path"] == "rules/base.oxoflow"
     copied = tomllib.loads((tmp_path / "genome.toml").read_text())
     assert copied["sources"][1]["rename"] == {"NC_002008.4": "MT"}
+
+
+def test_finished_parts_of_a_reference_are_not_built_again(tmp_path) -> None:
+    """A changed limit made oxo-flow download a genome again, in a folder that a run was reading."""
+    genome, _ = load_genome("human")
+    pipelines = [load_pipeline("dna")]
+    missing, there = init_reference(genome, pipelines, tmp_path)
+    assert missing[0] == "base" and len(missing) > 1 and not there
+    for name in REFERENCE_FILES:
+        if name != "genome.toml":
+            (tmp_path / name).touch()
+    indexes = missing[1:]
+    (tmp_path / f"index/{indexes[0]}.done").touch()
+    assert init_reference(genome, pipelines, tmp_path) == (indexes[1:], ["base", indexes[0]])
+    included = tomllib.loads((tmp_path / "main.oxoflow").read_text())["include"]
+    assert [entry["path"] for entry in included] == [f"rules/{name}.oxoflow" for name in indexes[1:]]
+    for index in indexes:
+        (tmp_path / f"index/{index}.done").touch()
+    before = (tmp_path / "main.oxoflow").read_text()
+    assert init_reference(genome, pipelines, tmp_path) == ([], ["base", *indexes])
+    assert (tmp_path / "main.oxoflow").read_text() == before
+    (tmp_path / "ref.fa").unlink()
+    assert init_reference(genome, pipelines, tmp_path) == (["base", *indexes], [])
 
 
 def test_settings_keep_their_type_and_unknown_names_are_refused() -> None:

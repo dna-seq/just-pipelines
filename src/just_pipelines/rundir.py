@@ -99,13 +99,24 @@ def _copy_code(run_dir: Path, files: list[Path], script_folders: list[Path], gen
 
 def init_reference(
     genome: Genome, pipelines: list[Pipeline], run_dir: Path, engine: str = "apptainer"
-) -> None:
-    """Prepare the download of a genome and the indexes that the pipelines need."""
-    indexes = sorted({index for pipeline in pipelines for index in pipeline.indexes})
-    files = [MODULES_DIR / "reference" / f"{name}.oxoflow" for name in ("base", *indexes)]
+) -> tuple[list[str], list[str]]:
+    """Prepare the download of a genome and the indexes that the pipelines need. Returns what is missing, and what is there.
+
+    Finished parts are left out of the workflow. oxo-flow would build them again after small changes, such as another
+    time limit, while runs are reading them.
+    """
     # oxo-flow would see finished files and keep them, so the genes or sequences would be the old ones.
     if (run_dir / "ref.fa").is_file() and _built_from(run_dir) != _parts(_genome_toml(genome)):
         raise ValueError(_other_version(run_dir, genome))
+    indexes = sorted({index for pipeline in pipelines for index in pipeline.indexes})
+    ready = {"base": REFERENCE_FILES} | {index: (f"index/{index}.done",) for index in indexes}
+    there = [part for part, marks in ready.items() if all((run_dir / mark).is_file() for mark in marks)]
+    if "base" not in there:  # new sequences need new indexes
+        there = []
+    missing = [part for part in ready if part not in there]
+    if not missing:
+        return missing, there
+    files = [MODULES_DIR / "reference" / f"{part}.oxoflow" for part in missing]
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "index").mkdir(exist_ok=True)
     resolved = run_dir / "genome.resolved.toml"
@@ -129,6 +140,7 @@ def init_reference(
         engine,
     )
     (run_dir / "main.oxoflow").write_text(main)
+    return missing, there
 
 
 def _genome_toml(genome: Genome) -> str:

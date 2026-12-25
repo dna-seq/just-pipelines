@@ -108,3 +108,15 @@ scripts/compare_methylation.py results/SAMPLE.CpG.bedmethyl.gz BISMARK.CpG_repor
 - **CpGs only in Bismark's result:** we leave out 352,672 positions where the reads show a variant instead of a conversion. That is the likely reason,
   not checked one by one.
 - **Not measured:** bisulfite, RRBS and TAPS on real data, single reads, and accuracy against another method.
+
+## Numbers of X and Y: HG002
+
+HG002 is a man with one X and one Y. The first real run (commit `65e3de4`, 45x) counted **2.20 copies of Y**, which is wrong: one million bases of repeats held
+2.1 million reads. The count now uses the median over windows of 10 kb. On the same alignment, 2026-12-25:
+
+| Chromosome | Expected | Before | Now |
+|---|---|---|---|
+| X | 1 | 0.97 | 0.98 |
+| Y | 1 | 2.20 | 0.96 |
+
+The variants of that run are not affected: the sex was found rightly before, too. Counting takes 2 minutes on 8 cores. The same change in `nanopore` has only been tried on simulated reads.

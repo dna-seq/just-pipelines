@@ -74,7 +74,7 @@ def main() -> None:
     parser.add_argument("fasta", type=Path)
     parser.add_argument("profile", type=Path)
     parser.add_argument("--chromosomes", type=Path, required=True, help="nuclear.bed of the reference")
-    parser.add_argument("--bases", type=Path, required=True, help="output in the form of samtools idxstats")
+    parser.add_argument("--density", type=Path, required=True, help="output: depth of each chromosome")
     parser.add_argument("--median", type=Path, required=True, help="output: median depth of the autosomes")
     parser.add_argument("--windows", type=Path, required=True)
     parser.add_argument("--segments", type=Path, required=True)
@@ -83,9 +83,6 @@ def main() -> None:
 
     totals = pl.read_csv(args.summary, separator="\t", schema_overrides={"chrom": pl.String})
     totals = totals.filter(pl.col("chrom") != "total", ~pl.col("chrom").str.ends_with("_region"))
-    totals.select("chrom", "length", "bases", unmapped=0).write_csv(
-        args.bases, separator="\t", include_header=False
-    )
     chromosomes = [line.split("\t")[0] for line in args.chromosomes.read_text().splitlines()]
     windows = pl.read_csv(
         args.regions,
@@ -94,6 +91,11 @@ def main() -> None:
         schema={"chrom": pl.String, "start": pl.Int64, "end": pl.Int64, "depth": pl.Float64},
     ).filter(pl.col("chrom").is_in(chromosomes))
     typical, windows = copy_numbers(known_share(windows, args.fasta), profile["autosome_pattern"])
+    # The median of the windows, so that a few crowded repeats do not count. Mitochondria are smaller than two windows.
+    depths = windows.group_by("chrom", maintain_order=True).agg(pl.col("depth").median())
+    mito = totals.filter(pl.col("chrom") == profile["mito_contig"])
+    depths = pl.concat([depths, mito.select("chrom", depth=pl.col("bases") / pl.col("length"))])
+    depths.write_csv(args.density, separator="\t", include_header=False)
     args.median.write_text(f"median_coverage\n{typical:.2f}\n")
     write_bed(windows, args.windows)
     found = segments(windows)

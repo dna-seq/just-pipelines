@@ -28,3 +28,5 @@ Newest first.
 - Building an index asks for the memory and time it was measured to need: 80 GB for `bwa_mem3`, 2 hours for both.
 - `methylation` ran on a real human EM-seq sample and agrees with Bismark: correlation 0.994 over 16.8 million CpGs. `scripts/compare_methylation.py` makes the comparison.
 - `methylation`: the summary showed 0 masked bases for read pairs although the masking worked. The counts were right.
+- `just-pipelines reference` builds only the parts that are missing. Before, a changed time limit was enough to download a finished genome again, in a folder that runs may be reading.
+- `dna` and `nanopore`: the numbers of X, Y and mitochondrial copies come from the median depth of windows of 10 kb. Repeats had doubled the count of Y in a real 45x sample: 2.2 instead of 1. The sex itself was right. Both simulated tests passed.

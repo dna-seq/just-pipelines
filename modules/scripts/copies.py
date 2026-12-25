@@ -1,4 +1,4 @@
-"""Estimate mitochondrial copy number and the X and Y count from reads per chromosome."""
+"""Estimate mitochondrial copy number and the X and Y count from the depth of each chromosome."""
 
 import argparse
 import json
@@ -8,11 +8,8 @@ from pathlib import Path
 from statistics import median
 
 
-def summarise(
-    reads: dict[str, int], bases: dict[str, int], profile: dict, stated_sex: str
-) -> dict[str, str | float | None]:
-    """`bases` holds the non-N length of each sequence."""
-    density = {name: reads[name] / bases[name] for name in reads if bases.get(name)}
+def summarise(density: dict[str, float], profile: dict, stated_sex: str) -> dict[str, str | float | None]:
+    """`density` holds the reads, or the read bases, per base of each sequence."""
     autosomes = [d for name, d in density.items() if re.search(profile["autosome_pattern"], name)]
     typical = median(autosomes) if autosomes else 0.0
 
@@ -40,15 +37,17 @@ def summarise(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("idxstats", type=Path)
-    parser.add_argument("contigs", type=Path, help="name, length and non-N bases of each sequence")
+    parser.add_argument(
+        "density", type=Path, help="name of each sequence, and its reads or read bases per base"
+    )
     parser.add_argument("profile", type=Path)
     parser.add_argument("sex", choices=["XX", "XY", "unknown"])
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    reads = {f[0]: int(f[2]) for f in (r.split("\t") for r in args.idxstats.read_text().splitlines())}
-    bases = {f[0]: int(f[2]) for f in (r.split("\t") for r in args.contigs.read_text().splitlines())}
-    result = summarise(reads, bases, tomllib.loads(args.profile.read_text()), args.sex)
+    lines = (line.split("\t") for line in args.density.read_text().splitlines())
+    result = summarise(
+        {name: float(depth) for name, depth in lines}, tomllib.loads(args.profile.read_text()), args.sex
+    )
     if args.sex != "unknown" and result["sex_chromosomes_from_reads"] not in ("unknown", args.sex):
         print(
             f"WARNING: the sample sheet says {args.sex}, the reads say {result['sex_chromosomes_from_reads']}"

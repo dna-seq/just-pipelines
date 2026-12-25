@@ -25,7 +25,7 @@ target = true
 input = ["ref.fa"]
 output = { fai = "ref.fa.fai", dict = "ref.dict" }
 env_group = "tools"
-shell = "samtools faidx {input} && samtools dict -a {config.assembly} -s '{config.scientific_name}' -u ref.fa -o {output.dict} {input}"
+shell = "samtools faidx {input} && samtools dict -a {config.assembly} -s '{config.scientific_name}' -u ref.fa -o {output.dict}.part {input} && mv {output.dict}.part {output.dict}"
 
 [rules.resources]
 threads = 1

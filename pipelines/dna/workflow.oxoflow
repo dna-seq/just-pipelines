@@ -21,8 +21,8 @@ output = { counts = "qc/{sample}.idxstats.tsv", copies = "qc/{sample}.copies.jso
 log = "logs/{sample}.copies.log"
 env_group = "tools"
 shell = """
-{ samtools idxstats -@ 7 --input-fmt-option reference={config.reference}/ref.fa {input.cram} > {output.counts}
-python3 scripts/copies.py {output.counts} {config.reference}/contigs.tsv genome.toml {meta.sex} {output.copies}
+{ bash scripts/read_density.sh {input.cram} {config.reference} {config.mito_contig} {threads} qc/{sample}.density.tsv {output.counts}
+python3 scripts/copies.py qc/{sample}.density.tsv genome.toml {meta.sex} {output.copies}
 } 2>&1 | tee {log}
 """
 
