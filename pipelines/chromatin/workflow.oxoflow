@@ -33,7 +33,7 @@ input = { bed = "fragments/{sample}.bed.gz", counts = "qc/{sample}.reads.tsv" }
 output = ["qc/{sample}.signal.json"]
 log = "logs/{sample}.signal_quality.log"
 env_group = "chromatin"
-shell = "python3 scripts/signal_quality.py {sample} {meta.assay} {input.bed} {input.counts} {config.reference}/genes.gtf {output} 2>&1 | tee {log}"
+shell = "POLARS_MAX_THREADS={threads} python3 scripts/signal_quality.py {sample} {meta.assay} {input.bed} {input.counts} {config.reference}/genes.gtf {output} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 2
@@ -86,7 +86,7 @@ log = "logs/consensus.log"
 env_group = "chromatin"
 shell = """
 { source scripts/step.sh {threads} {config.tmp}
-python3 scripts/consensus.py samples.tsv {config.max_qvalue} "$THREADS" "$WORK" {output}
+POLARS_MAX_THREADS="$THREADS" python3 scripts/consensus.py samples.tsv {config.max_qvalue} "$THREADS" "$WORK" {output}
 } 2>&1 | tee {log}
 """
 

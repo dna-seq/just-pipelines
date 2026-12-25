@@ -89,7 +89,7 @@ SET is the assay, the target and the shape, for example `chip.CTCF.narrow`.
 |---|---|---|
 | Peaks | [MACS3](https://github.com/macs3-project/MACS) 3.1.0 (October 2026, BSD-3) | One caller for all these assays, with and without control, narrow and broad. Actively developed; this release made peak calling much faster |
 | bigWig | [bigtools](https://github.com/jackh726/bigtools) 0.5.8 (June 2026, MIT) | Rust, replaces UCSC's programs |
-| Consensus, counts, quality | our scripts with numpy and pandas | A few lines each on the fragment file, instead of bedtools, deepTools, featureCounts and phantompeakqualtools |
+| Consensus, counts, quality | our scripts with [polars-bio](https://github.com/biodatageeks/polars-bio) 0.38.0 (November 2026, Apache-2.0) | Rust core. A few lines each on the fragment file, instead of bedtools, deepTools, featureCounts and phantompeakqualtools |
 | Fragments | samtools, awk, sort | In a stream, without decoding bases and qualities |
 
 Looked at and not taken, December 2026:
@@ -111,7 +111,23 @@ SEACR, GoPeaks and LanceOtron, so MACS3 is used there as well.
 
 ## What is tested
 
-TESTED
+**The pipeline has not run from reads to results yet.** Its image has not been built with the present recipe, and `test/run.sh` has
+never run.
 
-Not tested: real data, CUT&RUN (it runs exactly like paired ChIP-seq), CUT&Tag with a control, a genome as large as the human one.
-The time and memory asked for each step are estimates.
+Tested on a laptop, without containers: everything after the fragment files, that is quality, peaks (MACS3 3.1.0), coverage,
+consensus, counts and the table of the report. The fragments came straight from the simulated truth of `test/make_data.py`: two
+ATAC-seq and two ChIP-seq replicates, a broad mark, CUT&Tag, a single-end ChIP-seq sample and two inputs on a genome of 2.7 million
+bases. `test/check.py` compares with numbers that it works out itself:
+
+- All 61 open places and all 18 binding sites were found, without a false peak; the consensus left out the 7 places that only one
+  replicate has.
+- 99.5 % of the bases in broad peaks lie in the two simulated domains.
+- Counts of pairs agree with the truth exactly; the share of fragments in peaks, the enrichment at gene starts, the coverage and
+  the fragment length of the single-end sample agree within the limits of the check.
+
+The simulated data are easy: strong peaks, an even background, no repeats of real genomes. They show that the steps are right, not how
+well peaks are found in real data.
+
+Not tested: alignment of single-end reads, making fragments from CRAM (`fragments.sh`), the MultiQC report, reuse and realignment of BAM
+and CRAM files, real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control, a genome as large as the human one. The
+time and memory asked for each step are estimates.

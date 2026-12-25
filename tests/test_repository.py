@@ -1,6 +1,7 @@
 """Rules that every pipeline, module and genome profile of this repository must follow."""
 
 import re
+import subprocess
 import tomllib
 from collections import Counter
 
@@ -72,6 +73,17 @@ def test_no_conda_anywhere() -> None:
         assert not re.search(r"conda|mamba|pixi|biocontainers", code), file
 
 
+def test_no_pandas_or_numpy_in_our_code() -> None:
+    """Tables and genome intervals are the work of polars and polars-bio."""
+    ours = [
+        p
+        for folder in ("src", "modules", "pipelines", "scripts", "tests")
+        for p in (REPO / folder).rglob("*.py")
+    ]
+    for file in ours:
+        assert not re.search(r"^\s*(import|from) (pandas|numpy)\b", file.read_text(), re.MULTILINE), file
+
+
 def test_reference_can_be_prepared_for_all_pipelines_at_once(tmp_path) -> None:
     genome, _ = load_genome("dog")
     init_reference(genome, [load_pipeline(name) for name in known_pipelines()], tmp_path)
@@ -94,3 +106,17 @@ def test_settings_keep_their_type_and_unknown_names_are_refused() -> None:
 
 def test_dna_settings_are_found() -> None:
     assert default_settings(load_pipeline("dna").rule_files)["mito_caller"] == "pileup"
+
+
+def test_no_big_files() -> None:
+    """Genomes, indexes, reads and images do not belong here, whatever they are called."""
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    files = [REPO / name for name in listed.stdout.split("\0") if name]
+    big = [str(f.relative_to(REPO)) for f in files if f.is_file() and f.stat().st_size > 1_000_000]
+    assert not big, "do not commit these files"

@@ -14,14 +14,7 @@ dependencies = [
 just-pipelines = "just_pipelines.cli:app"
 
 [dependency-groups]
-dev = [
-    "numpy>=2",
-    "pandas>=2.2",
-    "pytest>=9",
-    "ruff>=0.14",
-]
-# Python tools that live inside the container image, not on the host.
-container = ["dysgu==1.10.0", "multiqc==1.35"]
+dev = ["polars>=2.1", "polars-bio>=0.38", "pytest>=9", "ruff>=0.14"]
 
 [build-system]
 requires = ["hatchling"]

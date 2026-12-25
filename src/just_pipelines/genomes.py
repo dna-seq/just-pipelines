@@ -2,8 +2,9 @@
 
 import tomllib
 from pathlib import Path
+from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 REPO = Path(__file__).resolve().parents[2]
 GENOMES_DIR = REPO / "genomes"
@@ -16,6 +17,7 @@ class Source(BaseModel):
 
     url: str
     md5: str | None = None
+    only: list[str] = Field(default_factory=list)  # take only these sequences, by their names in the file
     rename: dict[str, str] = Field(default_factory=dict)
     length: int | None = None
 
@@ -32,10 +34,24 @@ class Genome(BaseModel):
     autosome_pattern: str
     haploid_contigs: list[str] = Field(default_factory=list)
     par_bed: str | None = None
-    mito_mask: list[int] = Field(default_factory=list)
+    mito_mask: list[int | tuple[int, int]] = Field(default_factory=list)  # positions, or [first, last]
     sources: list[Source] = Field(min_length=1)
     annotation: list[Source] = Field(default_factory=list)
     blacklist: list[Source] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _check_mask(self) -> Self:
+        for entry in self.mito_mask:
+            first, last = entry if isinstance(entry, tuple) else (entry, entry)
+            if not 1 <= first <= last:
+                raise ValueError(f"mito_mask: {entry} is not a position or [first, last], counted from 1")
+        return self
+
+    @property
+    def mito_mask_positions(self) -> list[int]:
+        """Every masked position, counted from 1."""
+        ranges = [entry if isinstance(entry, tuple) else (entry, entry) for entry in self.mito_mask]
+        return sorted({p for first, last in ranges for p in range(first, last + 1)})
 
     @property
     def local_folders(self) -> set[str]:

@@ -1,39 +1,55 @@
 # just-pipelines
 
-Pipelines for omics data, built from modern tools. The first one turns whole-genome sequencing reads of a
-**human, dog or cat** into variant files for [just-dna-lite](https://github.com/dna-seq/just-dna-lite).
+Pipelines that turn raw sequencing reads into clean result files, for **humans, dogs, cats** and any other species with a
+reference genome. Built from modern tools, run in containers.
 
-It replaces our old WDL pipeline, [dna-seq](https://github.com/dna-seq-legacy/dna-seq), and shares no code with it.
+Part of the [Just-DNA-Seq](https://github.com/dna-seq) ecosystem: these pipelines do the heavy computing, and
+**[just-dna-lite](https://github.com/dna-seq/just-dna-lite)** does the annotation and analysis that follow.
 
-> **Status:** first version. See [What is tested](#what-is-tested) before you trust a result.
+## Our philosophy
 
-## What we want to build
+**This is for research, not for the clinic.** We pick tools that are new and fast, and we accept that some of them are still
+rough. Many were written in the last year or two, often in Rust, often with the help of AI, to replace programs that have
+been with us for a decade. That makes a genome quicker and cheaper to process and lets us try ideas early. The price: most of these
+tools are tested mainly by their own authors, they change every few weeks, and some have bugs that nobody has met yet.
 
-This is the specification. If the code disagrees with it, one of them has to change.
+So:
 
-**Goal.** One pipeline, from raw reads to a VCF that just-dna-lite can read, that works the same way for several
-species, on a cluster or on one large computer.
+- **For research, teaching, citizen science and curiosity**: welcome, this is made for you. Tell us what breaks.
+- **For diagnosis or any decision about a patient**: use the classics. A pipeline around BWA-MEM, GATK and their
+  published best practices, such as [nf-core/sarek](https://nf-co.re/sarek), in a laboratory that has validated it, is slower and
+  well understood. That is what you want there. Do not use this repository.
 
-| Topic | Decision |
+We say openly [what is tested and what is not](#what-is-tested).
+
+## The Just-DNA-Seq ecosystem
+
+| Project | What it does with our results |
 |---|---|
-| Species | Human, dog and cat. A species is one [profile file](species/); the workflow itself knows none of them. |
-| Reference | One assembly per species, the one just-dna-lite uses: human GRCh38, dog ROS_Cfam_1.0, cat F.catus_Fca126_mat1.0. No support for older assemblies. |
-| Input | FASTQ, BAM or CRAM, chosen in the sample sheet. Several lanes per sample are fine. |
-| Existing alignments | Reused if they were made on exactly our reference, proven by the checksum of every sequence. Otherwise the reads are taken out and aligned again. |
-| Mitochondria | A full part of the pipeline: circular genome handled, heteroplasmy reported, copy number estimated. For every species. |
-| Output | One VCF per sample for just-dna-lite, plus gVCF, structural variants, CRAM and a quality report. |
-| Annotation | Done by just-dna-lite. This pipeline annotates nothing: no VEP or similar. |
-| Workflow runner | [oxo-flow](https://github.com/Traitome/oxo-flow). No WDL. |
-| Tools | As modern as possible. Newer Rust tools are preferred where they are proven. An older tool needs a reason, given [below](#tools-and-why). Versions are checked against the real releases, not from memory. |
-| Installation | Containers only. No conda, Bioconda, mamba or pixi, and no images built from them. |
-| Containers | Apptainer or Podman preferred over Docker. |
-| Where it runs | Slurm with Apptainer on the Haumea cluster (command line), and a Linux computer with enough memory (command line or graphical interface). |
-| Speed | Steps that do not depend on each other run at the same time. |
+| **[just-dna-lite](https://github.com/dna-seq/just-dna-lite)** | Open the VCF and read a report in plain language: longevity, heart, drugs, blood groups and more. Runs on your own computer |
+| [just-prs](https://github.com/dna-seq/just-prs) | Polygenic scores from the PGS Catalog |
+| [just-biomarkers](https://github.com/dna-seq/just-biomarkers) | Epigenetic clocks and other biomarkers from methylation data |
+| [Module catalog](https://module-registry.just-dna.life) and [just-module-creator](https://github.com/dna-seq/just-module-creator) | Find annotation modules, or write your own from a paper |
+
+**After the DNA pipeline, take `results/SAMPLE.vcf.gz` to [just-dna-lite](https://github.com/dna-seq/just-dna-lite).** We annotate nothing
+here on purpose.
+
+## Pipelines
+
+| Name | Input | Result | State |
+|---|---|---|---|
+| [`dna`](pipelines/dna) | Whole genomes, short reads: FASTQ, BAM, CRAM | Variants (nuclear and mitochondrial), structural variants, copy numbers | works on simulated data |
+| `rna` | RNA-seq | Gene and transcript counts | in work |
+| [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | written, not run yet |
+| `chromatin` | ATAC-seq, ChIP-seq | Peaks, coverage tracks, counts | in work |
+| `nanopore` | Oxford Nanopore whole genomes | Variants, phasing, methylation | in work |
+
+`just-pipelines list` shows them with their settings.
 
 ## Quick start
 
-You need Linux on x86-64, [uv](https://docs.astral.sh/uv/) and [Apptainer](https://apptainer.org/) (or Podman or Docker, see
-[Running locally](docs/running-locally.md)).
+You need Linux on x86-64, [uv](https://docs.astral.sh/uv/) and [Apptainer](https://apptainer.org/). Everything else comes in containers.
+Running on a laptop, how much memory you need, and the graphical interface: see [Running locally](docs/running-locally.md).
 
 ```bash
 git clone https://github.com/dna-seq/just-pipelines && cd just-pipelines
@@ -43,173 +59,132 @@ git clone https://github.com/dna-seq/just-pipelines && cd just-pipelines
 uv sync && scripts/get-oxo-flow.sh
 ```
 
-Get the container with our tools. Until it is published, build it (about 10 minutes):
+Build the container with our tools; [three ways to do it](containers/README.md) (they are not published yet).
+
+Download a genome and build the indexes that a pipeline needs, once:
 
 ```bash
-apptainer build containers/tools.sif containers/tools.def
+uv run just-pipelines reference human dna
 ```
 
-Download and index a reference, once per species:
+Describe your samples in a [table](#sample-sheet), check them, and run:
 
 ```bash
-uv run just-pipelines reference --species human
-```
-
-Describe your samples in a table, check them, and run:
-
-```bash
-uv run just-pipelines init runs/family --species human --samples samples.tsv
+uv run just-pipelines init dna runs/family --genome human --samples samples.tsv
 ```
 
 ```bash
 uv run just-pipelines run runs/family
 ```
 
-`init` computes nothing. It checks the files, says for each sample whether its alignment will be reused and why, and
-writes a run folder that holds the workflow, its scripts and all settings. `run --dry-run` shows every command.
-Repeating `run` continues where it stopped.
+`init` computes nothing. It checks the files, says for each sample what will be done and why, and writes a run folder with
+the workflow, its scripts and all settings. `run --dry-run` shows every command. Repeating `run` continues where it stopped.
 
-### On Haumea
+### Another species, reference or setting
 
-Add `--profile haumea` to `reference` and `run`. Each step then becomes a Slurm job with its own CPUs and memory, and
-temporary files go to the local disk of the node. Start `run` inside `tmux`: it has to stay alive to submit the next
-steps. The image is built as a job:
+A genome is one small file in [`genomes/`](genomes). To use another reference or species, copy one, change the links, and give its path:
 
 ```bash
-mkdir -p logs && sbatch scripts/build-image.sbatch
+uv run just-pipelines reference my_ferret.toml dna
 ```
+
+Settings are changed with `--set`, for example `init ... --set mito_min_fraction=0.05`.
+
+### On a cluster
+
+Add `--profile NAME` to `reference` and `run`; the profiles are in [`profiles/`](profiles). With `--profile haumea` each step becomes a Slurm
+job with its own CPUs and memory on the Haumea cluster in Rostock, and temporary files go to the local disk of the node. Start `run`
+inside `tmux`: it has to stay alive to submit the next steps.
 
 ### Sample sheet
 
-A tab-separated table. Paths may be relative to the table.
+A tab-separated table. Paths may be relative to the table. All samples of one run use one genome.
 
 | Column | Meaning |
 |---|---|
-| `sample` | Name. Repeat it on several rows for several lanes. |
-| `sex` | `XX`, `XY`, or empty to estimate it from the reads. |
-| `reads1`, `reads2` | FASTQ files of a pair. |
-| `alignment` | Instead of FASTQ: a BAM or CRAM file, aligned or not. |
-| `reference` | Only for a CRAM file written with another reference: that FASTA file. |
+| `sample` | Name. Repeat it on several rows for several lanes |
+| `sex` | `XX`, `XY`, or empty to estimate it from the reads |
+| `reads1`, `reads2` | FASTQ files of a pair. Pipelines that accept single reads need only `reads1` |
+| `alignment` | Instead of FASTQ: a BAM or CRAM file, aligned or not |
+| `signal` | Instead of FASTQ: a folder of raw nanopore signal |
+| `reference` | Only for a CRAM file written with another reference: that FASTA file |
 
 ```text
 sample	sex	reads1	reads2	alignment
 mother	XX	mother_L1_R1.fastq.gz	mother_L1_R2.fastq.gz	
 mother	XX	mother_L2_R1.fastq.gz	mother_L2_R2.fastq.gz	
 father	XY			father.cram
-rex				rex.bam
 ```
 
-All samples of one run belong to one species.
+## What we want to build
 
-### Results
+This is the specification. If the code disagrees with it, one of them has to change.
 
-| File | Content |
+| Topic | Decision |
 |---|---|
-| `results/SAMPLE.vcf.gz` | Small variants, nuclear and mitochondrial. **This is the file for just-dna-lite.** |
-| `results/SAMPLE.sv.vcf.gz` | Structural variants. |
-| `results/quality_report.html` | Quality report over all samples. |
-| `deepvariant/SAMPLE.g.vcf.gz` | gVCF, for joint calling later. |
-| `aligned/SAMPLE.cram` | Alignments, with duplicates marked. |
-| `qc/SAMPLE.copies.json` | Mitochondrial copies per cell, number of X and Y chromosomes. |
+| Aim | One set of pipelines for the common kinds of sequencing data that works the same way for every species, on a cluster or on one large computer. It replaces our old WDL pipeline [dna-seq](https://github.com/dna-seq-legacy/dna-seq) and shares no code with it |
+| Species | Human, dog and cat are included. Genome and species are easy to swap: one profile file, nothing about a species in the code |
+| Reference | The best one by default, and the one just-dna-lite uses: human GRCh38, dog ROS_Cfam_1.0, cat F.catus_Fca126_mat1.0 |
+| Input | FASTQ, BAM or CRAM, chosen in the sample sheet |
+| Existing alignments | Reused if they were made on exactly our reference, proven by the checksum of every sequence. Otherwise the reads are aligned again |
+| Mitochondria | A full part of the DNA pipelines, for every species: circular genome, heteroplasmy, copy number |
+| Annotation and analysis | Not here. The results go to just-dna-lite and the other projects of the ecosystem. No VEP or similar |
+| Tools | As modern as possible, preferably Rust, even if a bit rough. Legacy tools such as GATK are left out, or optional and off by default. Versions are checked at the source with `scripts/check_versions.py`, not from memory |
+| Workflow runner | [oxo-flow](https://github.com/Traitome/oxo-flow). No WDL |
+| Installation | Containers only. No conda, Bioconda, mamba or pixi, and no images built from them |
+| Python | Only with [uv](https://docs.astral.sh/uv/): `uv sync` and `uv run` for our command line, locked `uv` installs inside the images, `uvx` for a tool needed once |
+| Tables and genome intervals | [polars-bio](https://github.com/biodatageeks/polars-bio) (with polars) everywhere. The one exception is large joins: polars-bio writes Parquet and [DuckDB](https://duckdb.org/) joins it, which is more efficient there. No pandas or numpy in our code |
+| Containers | Apptainer or Podman rather than Docker. A few images: one with our small tools that work in one stream, one more per pipeline where needed, and official images of big tools |
+| Where it runs | Command line on the Haumea cluster (Slurm, Apptainer). Command line or graphical interface on a Linux computer |
+| Speed | Tools pass reads on in streams. Steps that do not depend on each other run at the same time |
 
-## How it works
+## How the repository is organised
 
-```mermaid
-flowchart LR
-    F[FASTQ] --> A
-    B[BAM / CRAM] -->|other reference| A[trim, align,<br/>mark duplicates, sort]
-    B -->|same reference| R[keep alignment]
-    A --> C[CRAM]
-    R --> C
-    C --> D[DeepVariant]
-    C --> M[mitochondria:<br/>two alignments, Mutect2]
-    C --> S[dysgu]
-    C --> Q[riker, copy numbers]
-    D --> V[VCF for<br/>just-dna-lite]
-    M --> V
-    S --> SV[structural variants]
-    Q --> P[quality report]
+```text
+pipelines/NAME/    one folder per pipeline: manifest, rules, scripts, test, README
+modules/           rules and scripts that several pipelines share, and one file per index
+genomes/           one profile per genome
+containers/        recipes of our images
+profiles/          settings per cluster
+src/               the command line: checks samples and writes run folders
 ```
 
-### Reusing an alignment
-
-A BAM or CRAM file is reused only if its header shows that every sequence of our reference is there with the same
-MD5 checksum, mitochondria included. Extra decoy sequences are harmless. Any other extra sequence, such as an ALT contig,
-may hold reads that belong on our reference, so such a file is aligned again. So is a file without checksums in its
-header, because nothing proves what it was aligned to. `init --realign` aligns everything again.
-
-A reused alignment is not changed. Only what is missing is added: duplicate marks, sort order, index, read group.
-
-### Mitochondria
-
-Mitochondrial DNA is a circle, but a reference file is a line. Reads across the cut align badly, and variants there get
-lost. So the mitochondrial reads are aligned twice: to the normal sequence, and to a copy rotated by half its length.
-Every position is called from the copy where it lies far from the cut. This follows GATK's method for human
-mitochondria, but the borders depend only on the length, so it works for any species.
-
-Mutect2 in mitochondria mode finds variants present in only a part of the molecules. The final VCF has:
-
-- `AF`, the share of molecules with the variant, and `AD`, the read counts;
-- one allele (`1`) if the variant is in at least half of the molecules, otherwise `0/1`. just-dna-lite compares
-  mitochondrial variants by a single allele, so a minor variant is not reported as the sample's sequence;
-- at the six positions of the human sequence known for false calls, the filter `unreliable_site`.
-
-Ensembl's dog and cat files contain no mitochondrial sequence. The profiles add it from RefSeq (NC_002008.4, NC_001700.1).
-
-### X and Y
-
-With one X and one Y, DeepVariant calls both with one copy, except in the regions they share (PAR), and the final VCF shows
-one allele there. This works for human. For dog and cat it is switched off until the PAR border on their assemblies is
-taken from a source and checked, so males get two-copy calls on X.
-
-### Tools and why
-
-| Step | Tool | Reason |
-|---|---|---|
-| Trimming, read statistics | [fasterp](https://github.com/drbh/fasterp) | fastp in Rust, same options and report |
-| Alignment | [bwa-mem3](https://github.com/fg-labs/bwa-mem3) | Successor of bwa-mem2 |
-| Duplicates | [dupblaster](https://github.com/fulcrumgenomics/dupblaster) | Works inside the stream, no extra pass. DeepVariant hardly needs it, but Mutect2 and dysgu do |
-| Sorting | [mako](https://github.com/fg-labs/mako) | Fast sorting in Rust |
-| Small variants | [DeepVariant](https://github.com/google/deepvariant) | Accurate, official container |
-| Mitochondria | [GATK Mutect2](https://github.com/broadinstitute/gatk) | Older, but the tested method for heteroplasmy |
-| Structural variants | [dysgu](https://github.com/kcleal/dysgu) | Python package, made for bwa alignments |
-| Quality | [riker](https://github.com/fulcrumgenomics/riker), [MultiQC](https://github.com/MultiQC/MultiQC) | All metrics in one pass; one report |
-| CRAM and VCF files | samtools, bcftools | Older, kept only to read, write and convert files |
-
-There are three containers. Our own holds the small tools, because they pass reads to each other in one stream.
-DeepVariant and GATK come as their makers' official images. Images are pinned by digest, downloads by SHA-256.
+[Adding a pipeline](docs/adding-a-pipeline.md) explains the rest.
 
 ## What is tested
 
-Being filled in.
+**So far only the DNA pipeline, and only on simulated data**: a tiny made-up genome with X, Y and a circular mitochondrial
+sequence, where we know every variant because we put it in. No real genome has been run yet.
 
-## Development
+| What | Result |
+|---|---|
+| FASTQ on two lanes; BAM and CRAM kept as they are; BAM aligned again; unaligned BAM | In each of the five cases all 176 small variants found, none too many |
+| Mitochondria | All 11 variants found, also next to the cut. The one in 3 % of the molecules is marked as not reliable, as intended |
+| Two deletions of 1200 bases | Both found. The test does not look for false structural variants |
+| Number of X, Y and mitochondrial copies | Right |
+
+Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
+
+- real human, dog or cat data, and the accuracy on a sample with known variants such as HG002;
+- building the indexes of the real genomes with our commands;
+- small variants in dogs and cats: DeepVariant is trained on humans;
+- Docker and Podman as the engine that runs the steps, ARM processors, macOS and Windows.
+
+Run the tests yourself. The second and third need Apptainer and our image, and take a few minutes on 16 cores:
 
 ```bash
 uv run pytest && uv run ruff check .
 ```
 
-The whole pipeline on a made-up species with known variants, in a few minutes on 16 cores:
-
 ```bash
-tests/run_synthetic.sh .cache/synthetic first
+pipelines/dna/test/run.sh .cache/test first
 ```
 
 ```bash
-tests/run_synthetic.sh .cache/synthetic inputs
+pipelines/dna/test/run.sh .cache/test inputs
 ```
-
-| Path | Content |
-|---|---|
-| `species/` | One profile per species |
-| `workflows/` | The oxo-flow workflows and the scripts of their steps |
-| `src/just_pipelines/` | The command line: sample sheet, reuse decision, run folders |
-| `profiles/` | Settings per cluster |
-| `containers/` | Recipe of our tools image |
-
-To add a species, copy a profile, set the assembly and its sources, and run `reference`.
 
 ## Licence
 
-AGPL-3.0. The tools have their own licences. oxo-flow's command line includes its web part, which is free for academic use
-only; see its licence files.
+AGPL-3.0. The tools in the containers have their own licences. The command line of oxo-flow is Apache-2.0; its graphical interface is free
+for academic and personal use only, see [Running locally](docs/running-locally.md).

@@ -1,24 +1,77 @@
-# Build the tools image and publish it to ghcr.io/dna-seq/just-pipelines-tools.
+# Build our images and publish them as ghcr.io/dna-seq/just-pipelines-NAME:VERSION.
+# NAME is a folder containers/NAME with a Containerfile. VERSION is the one that pipelines/*/pipeline.toml ask for.
+# A version that is already published is never replaced: raise it in pipeline.toml when a recipe changes.
+#
 # Publishing is a decision, so this runs only by hand (Actions > image > Run workflow)
 # or when a version tag such as v0.1.0 is pushed. Never on ordinary pushes.
 name: image
 
 on:
   workflow_dispatch:
+    inputs:
+      image:
+        description: Folder under containers/, or all
+        default: all
   push:
     tags: ["v*"]
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
-  group: image-${{ github.ref }}
+  group: image
 
 jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      images: ${{ steps.find.outputs.images }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Find the recipes and their versions
+        id: find
+        env:
+          WANTED: ${{ inputs.image || 'all' }}
+        shell: python -I {0}
+        run: |
+          import json, os, sys, tomllib
+          from pathlib import Path
+
+          versions = {}
+          for manifest in Path("pipelines").glob("*/pipeline.toml"):
+              for container in tomllib.loads(manifest.read_text())["containers"].values():
+                  if "build" in container:
+                      versions.setdefault(container["build"], set()).add(container["version"])
+          names = sorted(recipe.parent.name for recipe in Path("containers").glob("*/Containerfile"))
+          names = [name for name in names if os.environ["WANTED"] in ("all", name)]
+          images = []
+          for name in names:
+              found = sorted(versions.get(name, []))
+              if len(found) != 1:
+                  sys.exit(f"containers/{name}: the pipelines must ask for exactly one version, found {found}")
+              images.append({"name": name, "version": found[0]})
+          if not images:
+              sys.exit("no such image: " + os.environ["WANTED"])
+          print(images)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("images=" + json.dumps(images), file=output)
+
   build:
+    needs: find
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.find.outputs.images) }}
+    env:
+      IMAGE: ghcr.io/dna-seq/just-pipelines-${{ matrix.name }}:${{ matrix.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -32,35 +85,35 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # v0.1.0 -> 0.1.0, 0.1 and latest. A manual run -> dev and the commit.
-      - uses: docker/metadata-action@v6
-        id: meta
-        with:
-          images: ghcr.io/dna-seq/just-pipelines-tools
-          tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=dev,enable=${{ github.event_name == 'workflow_dispatch' }}
-            type=sha
-          # The licence label of the Containerfile is the project's own SPDX expression.
-          labels: |
-            org.opencontainers.image.licenses=AGPL-3.0-or-later
+      - name: Is this version published already?
+        id: published
+        run: |
+          if docker buildx imagetools inspect "$IMAGE" > /dev/null 2> error.txt; then
+              echo "$IMAGE is published already, nothing to do" | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+              cat error.txt
+          fi
 
-      # The last build step starts every tool, so a broken image fails here and is not pushed.
+      # The last step of a recipe starts every tool, so a broken image fails here and is not pushed.
       - uses: docker/build-push-action@v7
         id: build
+        if: steps.published.outputs.skip != 'true'
         with:
-          context: .
-          file: containers/Containerfile
+          context: containers/${{ matrix.name }}
+          file: containers/${{ matrix.name }}/Containerfile
           platforms: linux/amd64
           build-args: JOBS=4
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: ${{ env.IMAGE }}
+          labels: |
+            org.opencontainers.image.version=${{ matrix.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,scope=${{ matrix.name }},mode=max
 
-      - name: Show the digest to pin
+      - name: Show the digest
+        if: steps.published.outputs.skip != 'true'
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: echo "ghcr.io/dna-seq/just-pipelines-tools@$DIGEST" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: echo "$IMAGE@$DIGEST" | tee -a "$GITHUB_STEP_SUMMARY"

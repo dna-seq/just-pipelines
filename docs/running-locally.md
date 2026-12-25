@@ -72,7 +72,7 @@ apptainer exec docker://alpine:3 echo works
 ```
 
 Then follow the README. The image with our tools, `ghcr.io/dna-seq/just-pipelines-tools`, is **not published yet**, so
-build it as described there. DeepVariant (2.1 GB) is downloaded at the first run, and GATK (2.5 GB) only if you choose
+[build it](../containers/README.md) or copy `containers/tools.sif` from a computer that has it. DeepVariant (2.1 GB) is downloaded at the first run, and GATK (2.5 GB) only if you choose
 Mutect2 for the mitochondria.
 
 ## Run
@@ -124,49 +124,22 @@ No server, no login. The scientific results are in `runs/family/results/quality_
 
 ### Watch a run in the browser
 
-You can follow the steps live, read their logs, cancel and retry. Know this first:
-
-- The interface works on **its own copy** of the run folder. Results land in
-  `.cache/ui/workspace/users/default/runs/RUN_ID/`, not in `runs/family`. It cannot show a run started in the terminal.
-- The **Run button in the browser cannot start our runs**, because it sends only one file. Step 3 does it instead.
-
-**1. Get the interface.** The program from `scripts/get-oxo-flow.sh` comes without the web page. On Debian and Ubuntu,
-unpack the full package without installing it:
-
 ```bash
-mkdir -p .tools/ui && curl -fsSL -o .tools/ui/ui.deb https://github.com/Traitome/oxo-flow/releases/download/v0.38.1/oxo-flow-v0.38.1-desktop-amd64.deb
+uv run just-pipelines ui runs/family
 ```
 
-```bash
-echo "b79be6704bf73013c97334445384587c99c115307a1e1366ca268b7e704adf32  .tools/ui/ui.deb" | sha256sum -c && dpkg-deb -x .tools/ui/ui.deb .tools/ui
-```
+This starts the run and opens its page. The first time it asks whether your use fits the licence and downloads the
+interface (13 MB, needs `dpkg-deb`, so Debian, Ubuntu and relatives). **Ctrl-C** stops the run and the page.
 
-**2. Start it** and leave the terminal open. Replace the two folders by those listed under `binds` in
-`runs/family/main.oxoflow`. If one is missing here, the tools may not find your files.
-
-```bash
-mkdir -p .cache/ui && cd .cache/ui && APPTAINER_BIND=/data/reads:/data/reads:ro,/data/references/human:/data/references/human:ro OXO_FLOW_ENV_PASSTHROUGH=APPTAINER_BIND,APPTAINER_CACHEDIR ../../.tools/ui/usr/bin/oxo-flow serve --host 127.0.0.1 -p 18080
-```
-
-**3. Send the run**, in a second terminal. It prints the address to open:
-
-```bash
-python3 - runs/family <<'PY'
-import json, pathlib, sys, urllib.request
-server, run = "http://127.0.0.1:18080", pathlib.Path(sys.argv[1])
-names = [p for g in ("*.oxoflow", "*.tsv", "*.toml", "*.bed", "rules/*", "lanes/*", "scripts/*", "profiles/*") for p in run.glob(g)]
-files = {str(p.relative_to(run)): p.read_text() for p in names if p.is_file()}
-body = {"toml_content": files.pop("main.oxoflow"), "include_files": files, "max_jobs": 4}
-request = urllib.request.Request(f"{server}/api/runs", json.dumps(body).encode(), {"Content-Type": "application/json"})
-print(f"{server}/runs/" + json.load(urllib.request.urlopen(request))["run_id"])
-PY
-```
-
-**4. Watch.** The page of the run shows each step. If one fails, a red message names it, and its error text is in the
+The page of the run shows each step. If one fails, a red message names it, and its error text is in the
 **Logs** tab. **Retry** runs only what is missing. **Cancel** stops the steps.
 
-**5. Stop.** Cancel the run first, then press Ctrl-C in the first terminal. Steps that are still running when only the
-server stops go on to their end.
+Know this:
+
+- The interface works on **its own copy** of the run folder. Results land in
+  `.cache/ui/workspace/users/default/runs/RUN_ID/`, not in `runs/family`; the command prints the folder. It cannot show a
+  run started in the terminal.
+- The Run button in the browser cannot start our runs, because it sends only one file. Use the command above.
 
 Tried with a small made-up workflow of the same shape, not with a genome. Retry and Cancel were tried through the
 server's interface for programs, not by clicking.

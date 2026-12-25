@@ -2,12 +2,11 @@ import gzip
 import random
 from pathlib import Path
 
+import consensus
+import fragments_io
 import polars as pl
 import polars_bio as pb
 import pytest
-
-import consensus
-import fragments_io
 import signal_quality
 
 FRAGMENT = ["contig", "start", "end", "copies", "strand"]
@@ -110,7 +109,8 @@ def test_signal_at_gene_starts(tmp_path: Path) -> None:
     points = pl.LazyFrame({"contig": "1", "at": [*range(0, 30_000, 10), *downstream]})
     found = signal_quality.tss_enrichment(points, starts)
     assert found["score"] == pytest.approx(11, rel=0.05)
-    assert found["profile"][50] == pytest.approx(found["score"])
+    assert found["profile"][60] > 9  # downstream of both genes, also of the one on the other strand
+    assert found["profile"][-60] == pytest.approx(1)
     assert found["profile"][-1000] == pytest.approx(1)
 
 

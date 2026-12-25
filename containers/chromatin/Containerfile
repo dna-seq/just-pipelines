@@ -1,4 +1,4 @@
-# The image `chromatin`: MACS3 for peaks, bigtools for bigWig files, and numpy and pandas for our own scripts.
+# The image `chromatin`: MACS3 for peaks, bigtools for bigWig files, and polars-bio for our own scripts.
 # Reads are handled in the image `tools`; this one only sees fragments (BED).
 # How to build it: containers/README.md.
 #
@@ -58,6 +58,6 @@ RUN set -eu; \
         command -v "$t" >/dev/null || { echo "missing: $t" >&2; exit 1; }; \
     done; \
     macs3 --version; macs3 callpeak --help >/dev/null; bigtools --version; \
-    python3 -c 'import numpy, pandas; print("numpy", numpy.__version__, "pandas", pandas.__version__)'; \
+    python3 -c 'import polars, polars_bio; print("polars", polars.__version__, "polars-bio", polars_bio.__version__)'; \
     rm -rf /tmp/* "$HOME/.config" "$HOME/.cache"
 CMD ["bash"]
