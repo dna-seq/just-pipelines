@@ -12,7 +12,7 @@ human sample, compared with a result from outside this project where one exists.
 
 | What you get | Pipeline | Checked against | Result | Simulated | Real data |
 |---|---|---|---|:-:|:-:|
-| **Small variants**, short reads | `dna` | Genome in a Bottle, three people (HG002, HG003, HG004) | [**F1 0.997** single bases, **0.997 to 0.998** insertions and deletions](#dna-small-variants) | ✅ | ✅ |
+| **Small variants**, short reads | `dna` | Genome in a Bottle, three people (HG002, HG003, HG004) | [**F1 0.997** single bases, **0.997 to 0.998** insertions and deletions; 0.15 % of the child's variants do not fit the parents](#dna-small-variants) | ✅ | ✅ |
 | **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions, variant step alone](#nanopore-hg002-chromosome-20) | ✅ | ✅ |
 | **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](#rna-results-on-seqc) | ✅ | ✅ |
 | **Methylation per CpG** | `methylation` | Bismark, run by two other groups, two samples | [**correlation 0.994** and **0.984** over 16.8 and 26.7 million CpGs](#methylation-one-human-em-seq-sample) | ✅ | ✅ |
@@ -74,6 +74,16 @@ small variants at `9e6da17`. About 5 hours on 40 cores.
 
 The sex was found rightly from the reads: one X and one Y for the father (0.98 and 0.97 copies), two X for the mother (1.89). So the result of HG002 holds
 for two more people at a lower depth. All three are one family, and DeepVariant was trained on some of their data.
+
+**Do the child's variants fit the parents?** A check without a truth set, on chromosomes 1 to 22 in the regions that all three trust (2026-12-25).
+A person without a record at a place counts as having the reference there.
+
+| Variants | Places | Do not fit the parents | Control: father and child swapped |
+|---|---|---|---|
+| Single bases | 4,372,452 | 0.15 % | 23.0 % |
+| All others, mostly insertions and deletions | 572,044 | 0.17 % | 25.7 % |
+
+An error that happens to fit the parents is not seen this way. The same check will be used for families without a truth set.
 
 - **Chromosome 20** was kept out of the training of DeepVariant, and it is as good as the rest. So the result does not rest on the model knowing this person.
 - **Most errors are missed variants:** seven of eight errors at single bases. We did not look at where they lie.

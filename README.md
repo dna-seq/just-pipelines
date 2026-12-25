@@ -206,7 +206,7 @@ project. The samples, commands and limits behind each number are in [docs/VALIDA
 
 | What you get | Pipeline | Checked against | Result | Simulated | Real data |
 |---|---|---|---|:-:|:-:|
-| **Small variants**, short reads | `dna` | Genome in a Bottle, three people (HG002, HG003, HG004) | [**F1 0.997** single bases, **0.997 to 0.998** insertions and deletions](docs/VALIDATION.md#dna-small-variants) | ✅ | ✅ |
+| **Small variants**, short reads | `dna` | Genome in a Bottle, three people (HG002, HG003, HG004) | [**F1 0.997** single bases, **0.997 to 0.998** insertions and deletions; 0.15 % of the child's variants do not fit the parents](docs/VALIDATION.md#dna-small-variants) | ✅ | ✅ |
 | **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions, variant step alone](docs/VALIDATION.md#nanopore-hg002-chromosome-20) | ✅ | ✅ |
 | **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](docs/VALIDATION.md#rna-results-on-seqc) | ✅ | ✅ |
 | **Methylation per CpG** | `methylation` | Bismark, run by two other groups, two samples | [**correlation 0.994** and **0.984** over 16.8 and 26.7 million CpGs](docs/VALIDATION.md#methylation-one-human-em-seq-sample) | ✅ | ✅ |
