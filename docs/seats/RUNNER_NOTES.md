@@ -40,9 +40,13 @@ First seated 2026-12-25. State as of 22:50 CET that day.
 - Simulated test of `contacts` at main, as the lead asked: 7030507, checkout `run-contacts-main`, last in the line.
 - EM-seq of the newborn: done, logged, the lead has the path. The comparison is `.cache/validation/GSM8031499/compare_bigwig.py`, for bigWig files without depth; `uv run --python 3.13 --no-build`.
 
-- Asked Anton on 25 December, about 23:00 (topics runs and human decisions): may we test NVIDIA Parabricks on one A100 with the challenge genome? No GPU job before a yes; then the
-  lead plans it. The slow stage of DeepVariant on 1 Mb, one core: pictures 30 %, aligning again 28 %, candidates 22 %, reading 11 %, small model 8 %
-  (`.cache/validation/deepvariant-speed/measure.sh`). `deepvariant-rs` is only a skeleton.
+- Speed of DeepVariant: Anton ordered a test of NVIDIA Parabricks and of DeepVariant's fast mode on the same sample (25 December, topic runs), so these two may use a graphics card.
+  Sample: the challenge genome; now it takes 160 min for DeepVariant with 32 cores. Fast mode: 7034363 (`.cache/runs/fast-deepvariant.sbatch`, on `GPUrequeue`, a 2080 Ti),
+  results in `.cache/validation/fast-mode`. Parabricks 4.8.0: 7034364 only downloads the image into `.cache/images`; its run waits for a free A100, and no training is stopped for it.
+  Then compare both with the truth by `validate-any.sbatch` and report time and F1 of all three. A pipeline option is the lead's.
+  The slow stage on 1 Mb, one core: pictures 30 %, aligning again 28 %, candidates 22 %, reading 11 %, small model 8 % (`.cache/validation/deepvariant-speed/measure.sh`).
+  `deepvariant-rs` is only a skeleton.
+- The scoring jobs go before the UK genomes, the lead's wish: 7034266 waits for all six; 7030304 and 7030305 are on `compute`, 7033645 and 7030303 on `test`.
 
 ## How runs are set up
 
