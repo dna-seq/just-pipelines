@@ -7,7 +7,8 @@ Kept by the runner. As of 2026-12-25 03:19 CET, the clock of the scheduler.
 | Run | Job | What |
 |---|---|---|
 | R8 | 7024581 | `dna` on simulated data, each step as a job in `requeue` |
-| R9 | 7024655, 7024656, 7024657 | `nanopore`, `methylation`, `chromatin` again |
+| R9 | 7024655 | `nanopore` again |
+| R9 | 7024669 | `chromatin`, the stage `inputs` |
 | R10 | 7024658 | `dna` again |
 | R11 | 7024661, 7024662, 7024663 | download the trio, the dogs, the cats (496 GB) |
 | R12 | 7024664, 7024665, 7024666 | references and indexes for `dna`: human, dog, cat |
@@ -23,8 +24,8 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R3 | image `methylation` | passed |
 | R4 | image `chromatin` | passed |
 | R5 | `nanopore` | failed in the step `phase` |
-| R6 | `methylation` | failed in the check of `first` |
-| R7 | `chromatin` | failed in the step `fragments` |
+| R6 | `methylation` | failed in the check of `first`; passed in R9 at `735a4f5` |
+| R7 | `chromatin` | failed in the step `fragments`; in R9 only in the check of duplicates of single reads |
 
 ## Images in `containers/`
 
@@ -45,4 +46,5 @@ R13, `dna` on HG002, after R10, R11 and R12. The first samples do not need all d
 
 ## Waits on
 
-The queue of `requeue`: R8, R11 and R12 have no start time yet.
+- The lead: the duplicates in the test data of `chromatin`.
+- The queue of `requeue`: R8, R11 and R12 have no start time yet.

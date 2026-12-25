@@ -2,6 +2,19 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R9, `chromatin` failed in the check of `first`
+
+Commit `735a4f5`, job 7024657, 1 min 40 s, 1.0 GB of memory at most. All 39 steps ran; the peaks, the counts and the paired samples are right. Single reads
+have too few duplicates: 0.076 (`single`) and 0.067 (`single_input`), expected 0.125; the NRF differs in the same way.
+
+The cause is in the test data: `read_pair` in `make_data.py` turns each pair around at random, copies too, so half of the copies of a single read
+show the other end of the molecule. Measured in `single`: all 3832 reads that start like an earlier one are marked. The stage `inputs` runs on the same files
+as job 7024669, to find further faults.
+
+## 2026-12-25 — R9, `methylation` passed
+
+Commit `735a4f5`, job 7024656, 1 min 24 s, 1.4 GB of memory at most, 16 cores. `first` and `inputs` ended with "All as expected."
+
 ## 2026-12-25 — R9 to R12, submitted
 
 Commit `735a4f5`, a clean checkout for each run, all three downloads from one. Account `cluster`.
