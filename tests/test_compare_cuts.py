@@ -26,3 +26,16 @@ def test_reads_are_compared_by_their_first_base_and_strand() -> None:
     shifted = places([("1", 104, 136, "+"), ("1", 300, 332, "-")])
     assert compare_cuts.percent_shared(shifted, theirs, 0) == 0
     assert compare_cuts.percent_shared(shifted, theirs, -4) == 100
+
+
+def test_copies_count_when_cuts_are_compared() -> None:
+    rows = [("1", 100, 136, "+", 3), ("1", 300, 336, "-", 1), ("2", 5, 41, "+", 1)]
+    ours = compare_cuts.first_bases(
+        pl.LazyFrame(rows, schema=["contig", "start", "end", "strand", "copies"], orient="row")
+    )
+    assert ours["reads"].sum() == 5
+    theirs = places([("chr1", 100, 136, "+")] * 4 + [("chr1", 300, 336, "-")])
+    # Of the four reads at one base we have three, and the one at the other.
+    assert compare_cuts.cuts_shared(ours, theirs)[:2] == (80, 80)
+    once = ours.with_columns(reads=pl.lit(1, pl.Int64))
+    assert compare_cuts.cuts_shared(once, theirs)[:2] == (66.67, 40)

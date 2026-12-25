@@ -313,6 +313,21 @@ scripts/compare_cuts.py fragments/SAMPLE.bed.gz ENCFF425WDA.bam
 
 ENCODE's alignment has 92.3 % of its places in ours; 97.7 % of those with a mapping quality of 30 or more.
 
+**Duplicates.** On 2026-12-26 we changed the raw track: it now [counts copies, as ENCODE's signal does](../pipelines/chromatin/README.md#duplicates-of-dnase-seq). The same fragments, counted in both ways, against
+the 17,849,478 cuts in ENCODE's alignment:
+
+| | Each once (before) | With copies (now) |
+|---|---|---|
+| Our cuts | 14,433,815 | 17,026,582 |
+| Of ENCODE's cuts, we have at the same base and strand | 78.0 % | 91.5 % |
+| Of our cuts, ENCODE has | 96.4 % | 95.9 % |
+| Correlation of the counts per base and strand | -0.01 | 0.15 |
+| The same without the 276 places with more than 100 reads | 0.01 | 0.85 |
+| Correlation with ENCODE's signal file (ENCFF338LXW), chromosome 20, both in windows of 150 bases | 0.953 | 0.993 |
+
+- **The 276 places** hold 1.1 % of ENCODE's cuts. The highest ones, on chromosomes 1, 2 and 11, lie in the blacklist, which we leave out and ENCODE's alignment does not.
+- **ENCODE's file does contain the copies:** its own alignment, counted with them, gives its signal on chromosome 20 (99.8 % of the bins equal, correlation 0.999). Without them 13 % of the signal is missing (0.960).
+
 **3. Quality.**
 
 | | Single | Pairs |
@@ -322,12 +337,12 @@ ENCODE's alignment has 92.3 % of its places in ours; 97.7 % of those with a mapp
 | Mapped reads on mitochondria | 39 % | 30 % |
 | Nuclear reads that are duplicates | 28 % | 18 % |
 | Nuclear reads with a mapping quality below 30 | 34 % | 20 % |
-| Cuts in the raw track | 14,440,598 | 43,996,482 |
+| Cuts in the raw track without copies | 14,440,598 | 43,996,482 |
 | Share of the cuts in our peaks | 0.32 | 0.33 |
 | Enrichment at gene starts | 14.7 | 15.7 |
 
 - **Short reads cost much:** about a third of the nuclear single reads fit almost as well somewhere else. Of the pairs, 16 % of the reads were left out for low quality before the alignment.
-- **Duplicates of single reads** are only a guess: two cells cut at the same base look like copies. We did not measure how many true cuts are lost.
+- **Duplicates of single reads** are only a guess: two cells cut at the same base look like copies. We did not measure how many of them are.
 - **Not independent:** the reads are ENCODE's own.
 - **Not measured:** other widths of the window, other read lengths, biological replicates, footprints, the exact base of the cuts of pairs, and which of the peaks that only one side has are real.
 

@@ -5,9 +5,12 @@
 # ///
 """Compare where our single reads of DNase-seq begin with an alignment of the same reads that others published.
 
-Every base and strand at which a read begins counts once. The table shows how many of our places the other alignment
+In the table every base and strand at which a read begins counts once. It shows how many of our places the other alignment
 has, and how many after moving ours by a few bases towards the end of the read. If our cuts lie at the exact base,
 the row 0 is high and the others show what chance and neighbouring cuts give. Names of chromosomes may have `chr` or not.
+
+The last two lines compare how many reads begin at each base and strand, once with all copies on our side and once
+without. The other alignment counts as it is, with the copies that it holds.
 """
 
 from pathlib import Path
@@ -23,15 +26,18 @@ pb.set_progress_bar(False)
 
 
 def first_bases(reads: pl.LazyFrame) -> pl.DataFrame:
-    """Different places from contig, start, end (as in BED) and strand."""
+    """Different places from contig, start, end (as in BED) and strand, and how many reads begin there."""
+    copies = pl.col("copies") if "copies" in reads.collect_schema() else pl.lit(1, pl.Int64)
     at = pl.when(pl.col("strand") == "+").then("start").otherwise(pl.col("end") - 1)
-    table = reads.select(pl.col("contig").str.strip_prefix("chr"), "strand", at=at.cast(pl.Int64))
-    return table.filter(pl.col("contig").is_in(CHROMOSOMES)).unique().collect(engine="streaming")
+    contig = pl.col("contig").str.strip_prefix("chr")
+    table = reads.select(contig, "strand", at=at.cast(pl.Int64), reads=copies)
+    table = table.filter(pl.col("contig").is_in(CHROMOSOMES)).group_by("contig", "strand", "at")
+    return table.agg(pl.col("reads").sum()).collect(engine="streaming")
 
 
 def from_bed(path: Path) -> pl.DataFrame:
     names = ["contig", "start", "end", "name", "copies", "strand"]
-    schema = dict.fromkeys(names, pl.String) | {"start": pl.Int64, "end": pl.Int64}
+    schema = dict.fromkeys(names, pl.String) | {"start": pl.Int64, "end": pl.Int64, "copies": pl.Int64}
     return first_bases(pl.scan_csv(path, separator="\t", has_header=False, schema=schema))
 
 
@@ -49,6 +55,19 @@ def percent_shared(ours: pl.DataFrame, others: pl.DataFrame, bases: int) -> floa
     return round(100 * len(moved.join(others, on=["contig", "strand", "at"], how="semi")) / len(ours), 2)
 
 
+def cuts_shared(ours: pl.DataFrame, others: pl.DataFrame) -> tuple[float, float, float]:
+    """Percent of our cuts and of theirs that the other side has at the same base and strand; correlation of the counts.
+
+    Where one side has 5 and the other 3, they share 3. The correlation is over all places that either side has.
+    """
+    both = ours.join(others, on=["contig", "strand", "at"], how="full", coalesce=True, suffix="_others")
+    both = both.with_columns(pl.col("reads", "reads_others").fill_null(0))
+    shared = both.select(pl.min_horizontal("reads", "reads_others").sum()).item()
+    r = both.select(pl.corr("reads", "reads_others")).item()
+    percent = [round(100 * shared / side["reads"].sum(), 2) for side in (ours, others)]
+    return percent[0], percent[1], round(r, 3)
+
+
 def main(
     ours: Annotated[Path, typer.Argument(help="fragments/SAMPLE.bed.gz of single reads")],
     others: Annotated[Path, typer.Argument(help="BAM file of the same reads")],
@@ -61,6 +80,12 @@ def main(
     for bases in range(-5, 6):
         typer.echo(f"{bases:8}  {percent_shared(a, b, bases)}")
     typer.echo(f"percent of theirs that we have: {percent_shared(b, a, 0)}")
+    for name, side in (("all copies", a), ("each once", a.with_columns(reads=pl.lit(1, pl.Int64)))):
+        of_ours, of_theirs, r = cuts_shared(side, b)
+        typer.echo(
+            f"our cuts, {name}: {side['reads'].sum():,} against {b['reads'].sum():,}; "
+            f"shared {of_ours} % of ours, {of_theirs} % of theirs; correlation {r}"
+        )
 
 
 if __name__ == "__main__":
