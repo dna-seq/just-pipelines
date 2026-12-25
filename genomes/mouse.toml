@@ -1,0 +1,26 @@
+name = "mouse"
+scientific_name = "Mus musculus"
+assembly = "GRCm39"
+mito_contig = "chrM"
+x_contig = "chrX"
+y_contig = "chrY"
+autosome_pattern = '^chr[0-9]+$'
+
+# The PAR as NCBI states it in GCF_000001635.27_GRCm39_assembly_regions.txt.
+haploid_contigs = ["chrX", "chrY"]
+par_bed = "mouse.par.bed"
+# Not worked out yet for the mouse.
+mito_mask = []
+
+[[sources]]
+url = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M39/GRCm39.primary_assembly.genome.fa.gz"
+md5 = "bffa410b822ae1518413091fed1e4aa8"
+
+[[annotation]]
+url = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M39/gencode.vM39.primary_assembly.annotation.gtf.gz"
+md5 = "77592612d51d383c889113540a2fa60c"
+
+# mm39.excluderanges (3147 regions, 165 Mb) of Ogata et al. 2023, doi.org/10.1093/bioinformatics/btad198.
+# Converted to BED from mm39.excluderanges.rds, doi.org/10.5281/zenodo.21480958, CC-BY 4.0.
+[[blacklist]]
+url = "mouse.blacklist.bed"

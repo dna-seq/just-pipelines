@@ -6,13 +6,20 @@ x_contig = "X"
 y_contig = "Y"
 autosome_pattern = '^[0-9]+$'
 
-# X and Y of male dogs are called with two copies until the PAR boundary on ROS_Cfam_1.0
-# is checked against a source. Then set haploid_contigs and par_bed, as in human.toml.
-haploid_contigs = []
-mito_mask = []
+# X, Y and the two scaffolds of Y without a place on it. PROVISIONAL, not yet confirmed by the read depth of males:
+# the PAR of the Dog10K project (chrX 1-6605250 of UU_Cfam_GSD_1.0) carried over by alignment. X and Y of this
+# assembly become less alike at the same place, inside SHROOM2. The first Y scaffold ends with a copy of the last
+# 38 kb of the PAR, so reads from there may not be placed with certainty.
+haploid_contigs = ["X", "Y", "JAAUVH010000259.1", "JAAUVH010000289.1"]
+par_bed = "dog.par.bed"
+
+# Positions of NC_002008.4. 15512-15535 and 15990: masked by the Dog10K project (PMC10426128).
+# 16129-16451: tandem repeat.
+mito_mask = [[15512, 15535], 15990, [16129, 16451]]
 
 [[sources]]
 url = "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/dna/Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz"
+md5 = "a5290ef0495536e5bbcd68bda70734eb"
 
 # Ensembl's file has no mitochondrial sequence, so it is added from RefSeq.
 [[sources]]
@@ -22,3 +29,10 @@ length = 16727
 
 [[annotation]]
 url = "https://ftp.ensembl.org/pub/release-116/gtf/canis_lupus_familiaris/Canis_lupus_familiaris.ROS_Cfam_1.0.116.gtf.gz"
+md5 = "cb92a0fdca7f19165b1fb8672674df04"
+
+# The mitochondrial genes: Ensembl 104 had them, on the same sequence (NC_002008.4).
+[[annotation]]
+url = "https://ftp.ensembl.org/pub/release-104/gtf/canis_lupus_familiaris/Canis_lupus_familiaris.CanFam3.1.104.gtf.gz"
+md5 = "649131502eea20deb21e8bc26f8ff145"
+only = ["MT"]

@@ -7,12 +7,23 @@ x_contig = "X"
 autosome_pattern = '^[A-F][0-9]$'
 
 # X of male cats is called with two copies until the PAR boundary on this assembly is
-# checked against a source. Then set haploid_contigs and par_bed, as in human.toml.
+# checked against a source. Then set haploid_contigs = ["X"] and par_bed, as in dog.toml.
 haploid_contigs = []
-mito_mask = []
+
+# Positions of NC_001700.1. The two ranges are tandem repeats. The single positions are errors of this sequence:
+# all 119 cats of doi.org/10.1186/s12864-023-09789-1 and 10 mitochondria of other laboratories have another base
+# there (586, a base too many: checked only
+# in the 119). Two further positions of that paper, 2825 and 2831, are real variants, not errors.
+# We keep the sequence, because the literature, RefSeq and Ensembl count in its positions.
+mito_mask = [
+    134, 181, 245, 262, 264, [270, 582], 586, 676, 3713, 4248, 4373, 4786, 4792, 4973, 4997, 6230, 6590, 8800, 8801,
+    9614, 10812, 10900, 11105, 11111, 11197, 11199, 11469, 12098, 13179, 13419, 13534, 14322, 14850, 15538, 15576,
+    15618, 16090, 16315, 16381, 16488, 16489, [16504, 16780],
+]
 
 [[sources]]
 url = "https://ftp.ensembl.org/pub/release-116/fasta/felis_catus/dna/Felis_catus.F.catus_Fca126_mat1.0.dna.toplevel.fa.gz"
+md5 = "f94df71168e3eff9bdd8ab5cc57293f6"
 
 # Ensembl's file has no mitochondrial sequence, so it is added from RefSeq.
 [[sources]]
@@ -22,3 +33,10 @@ length = 17009
 
 [[annotation]]
 url = "https://ftp.ensembl.org/pub/release-116/gtf/felis_catus/Felis_catus.F.catus_Fca126_mat1.0.116.gtf.gz"
+md5 = "0649248b4cdfba84d01b6a8e55987ce2"
+
+# The mitochondrial genes: Ensembl 110 had them, on the same sequence (NC_001700.1).
+[[annotation]]
+url = "https://ftp.ensembl.org/pub/release-110/gtf/felis_catus/Felis_catus.Felis_catus_9.0.110.gtf.gz"
+md5 = "d80d2657065741d161e76a8b29c7ba1d"
+only = ["MT"]
