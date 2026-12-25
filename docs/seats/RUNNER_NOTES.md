@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 04:25 CET that day.
+First seated 2026-12-25. State as of 04:37 CET that day.
 
 ## Running or pending
 
@@ -8,7 +8,7 @@ First seated 2026-12-25. State as of 04:25 CET that day.
 - R11: the trio is 7025060 in `test` (3 hours), continued by 7025061 if the limit stops it. `fetch` gives up on a file after 5 lost connections and says so only at
   the end, so use `.cache/runs/fetch-retry.sbatch`, and compare the times of the `.part` files with the clock. The dogs
   7024662 and the cats 7024663 are in `requeue`. Into `data/trio`, `data/dogs`, `data/cats`. They continue after a stop. Then fill in the sex in the sample sheets, from RM14.
-- R12: human is ready. Dog 7025008 in `test`, 64 GB, checkout `run-ref-dog-2`; if it passes, propose the same for the cat, 7024666 in `requeue`. If a build is stopped,
+- R12: human and dog are ready. Cat 7025146 in `test`, 64 GB, checkout `run-ref-cat-2`. If a build is stopped,
   move its folder in `references/` away and submit it again.
 - R15: reads 7024956 into `data/emseq`, methylation index 7024957; the reads start after the trio, the index after R16.
 - R16 passed. The run of R15 waits until the branch `loop` is on `main`.

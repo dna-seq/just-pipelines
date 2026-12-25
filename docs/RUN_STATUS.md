@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 04:25 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 04:37 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -10,7 +10,7 @@ Kept by the runner. As of 2026-12-25 04:25 CET, the clock of the scheduler.
 | R11 | 7025060, then 7025061 if needed | download the trio, HG002 first, in `test` |
 | R11 | 7024662, 7024663 | download the dogs and the cats (396 GB) |
 | R15 | 7024956, 7024957 | human EM-seq reads, after the trio; methylation index, running |
-| R12 | 7025008, 7024666 | references and indexes for `dna`: dog, running in `test`; cat, in `requeue` |
+| R12 | 7025146 | reference and indexes for `dna`: cat, in `test` |
 
 ## Done
 
@@ -26,7 +26,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R6 | `methylation` | failed in the check of `first`; passed in R9 at `735a4f5` |
 | R7 | `chromatin` | failed in the step `fragments`; passed in R9 at `75a0892` |
 | R16 | all five simulated tests with a decoy, on the branch `loop` | passed at `0cd5008`; both counter-checks failed, as they must |
-| R12 | human reference for `dna`, from Ensembl 116 | ready, built at `71f21d7` |
+| R12 | references for `dna`: human, from Ensembl 116, and dog | ready, built at `71f21d7` |
 | R10 | `dna` again | passed at `735a4f5` |
 | R14 | `nanopore` again, all three stages | passed at `ce73db0` |
 | before R13 | `dna` once more, both stages | passed at `71f21d7` |

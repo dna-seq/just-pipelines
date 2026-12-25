@@ -2,6 +2,11 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R12: the dog reference is ready, the cat moved to `test`
+
+- Dog: commit `71f21d7`, job 7025008, 9 min 27 s in all, 43.9 GB of memory at most, 16 cores. The index of bwa-mem3 took 4 min 22 s. All 15 files are there.
+- Cat: 7024666 was cancelled in `requeue` before it began. The same build at `71f21d7` is job 7025146 in `test`, with 64 GB, as for the dog.
+
 ## 2026-12-25 — R11, the trio started again: the download had given up on files
 
 Job 7024760, commit `735a4f5`, was cancelled after 51 minutes with 30 of 100.5 GB. Four of the six files had stopped growing between 03:51 and 04:11, both files of HG002
