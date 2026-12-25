@@ -171,14 +171,14 @@ D10. Known so far: another path of the same image counts as a changed rule and r
 `{config.x}` is not replaced in `[env_groups]`; the web page adds up the threads of all steps and refuses our `dna` run. Filed on 2026-12-25 with small examples as
 issues 1717 to 1720 of Traitome/oxo-flow. Next: follow their answers, and offer a pull request where a fix is small.
 
-## RM23 — new code on an old run folder
+## RM23 — new code on an old run folder: what is left
 
 **State:** unattended · **Owner:** lead
 
-Found by the retrospective of 2026-12-25 and confirmed with a tiny workflow: oxo-flow does not see a changed script, so `init` with corrected code on a finished
-run folder keeps the old results without a word. `init` should say which scripts changed since the finished steps ran, and which steps they belong to. The
-same for an index: a `.done` mark should carry the version of its recipe. Also: `fetch` overwrites a sample sheet that the user filled in; the downloader of
-references still gives up after five broken connections; pytest and ruff do not run on GitHub.
+Done on 2026-12-25: `init` on a finished run folder names the changed scripts and the steps that used them (`--keep-results`, `--rerun-changed`); indexes carry
+the number of their recipe; `fetch` keeps a sample sheet that the user filled in; the downloader of references continues broken downloads; pytest and ruff run
+on GitHub. Left: a changed `genome.toml`, `mito_mask.bed` or `par.bed` on an old folder is not noticed, as no rule names them as inputs; no report shows
+`kept_results.tsv`; `--rerun-changed` edits the record of oxo-flow 0.38.1 and has to be checked with every new version of it.
 
 ## RM24 — tandem repeats of `nanopore` take too long
 
