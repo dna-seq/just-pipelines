@@ -1,0 +1,13 @@
+name = "methylation"
+title = "Bisulfite, enzymatic (EM-seq), RRBS and TAPS short reads to methylation per CpG"
+inputs = ["paired", "single", "alignment"]
+indexes = ["bwa_mem3_meth"]
+
+[containers]
+methylation = { build = "methylation", version = "0.1.0" }
+tools = { build = "tools", version = "0.1.0" }
+
+[columns.library]
+description = "how the library was made: wgbs (bisulfite), emseq (enzymatic), rrbs (bisulfite after MspI), taps"
+choices = ["wgbs", "emseq", "rrbs", "taps"]
+default = "wgbs"

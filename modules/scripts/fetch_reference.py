@@ -7,9 +7,13 @@ blacklist.bed (both empty if the profile names none), and sources.json: what was
 import argparse
 import gzip
 import hashlib
+import http.client
 import json
+import shutil
 import tempfile
+import time
 import tomllib
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import TextIO
@@ -17,16 +21,40 @@ from typing import TextIO
 from fasta import read_fasta, write_record
 
 
-def download(url: str, target: Path) -> tuple[str, str]:
-    """Save a URL or a local path and return its MD5 and SHA-256."""
+def download(url: str, target: Path, attempts: int = 5) -> tuple[str, str]:
+    """Save a URL or a local path and return its MD5 and SHA-256. A broken transfer is continued."""
+    if "://" not in url and not Path(url).is_file():
+        raise SystemExit(f"{url} does not exist")
     source = url if "://" in url else Path(url).resolve().as_uri()
-    md5, sha256 = hashlib.md5(), hashlib.sha256()
-    with urllib.request.urlopen(source, timeout=120) as response, target.open("wb") as out:
-        while chunk := response.read(1 << 20):
-            md5.update(chunk)
-            sha256.update(chunk)
-            out.write(chunk)
-    return md5.hexdigest(), sha256.hexdigest()
+    target.write_bytes(b"")
+    for attempt in range(1, attempts + 1):
+        have = target.stat().st_size
+        request = urllib.request.Request(source, headers={"Range": f"bytes={have}-"} if have else {})
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                if have and response.status != 206:  # the server sends the whole file again
+                    have = 0
+                size = response.headers.get("Content-Length")
+                with target.open("ab" if have else "wb") as out:
+                    shutil.copyfileobj(response, out, 1 << 20)
+            # Python reports a connection that closes too early as the normal end of the file.
+            if size is None or target.stat().st_size == have + int(size):
+                break
+            problem = f"{target.stat().st_size:,} of {have + int(size):,} bytes"
+        except urllib.error.HTTPError as error:
+            if error.code < 500 and error.code != 429:
+                raise SystemExit(f"{url}: {error}") from error
+            problem = str(error)
+        except (OSError, http.client.HTTPException) as error:
+            problem = str(error)
+        print(f"Transfer broke off ({problem}), attempt {attempt} of {attempts}", flush=True)
+        if attempt == attempts:
+            raise SystemExit(f"{url}: could not be downloaded")
+        time.sleep(5 * attempt)
+    with target.open("rb") as stream:
+        md5 = hashlib.file_digest(stream, "md5").hexdigest()
+        stream.seek(0)
+        return md5, hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def fetch(source: dict, folder: Path, record: list[dict]) -> TextIO:
@@ -48,10 +76,12 @@ def join_sequences(
     """Write all sequences to `out`; return length and number of known bases of each."""
     contigs: dict[str, tuple[int, int]] = {}
     for source in sources:
-        names = source.get("rename", {})
+        names, only = source.get("rename", {}), source.get("only", [])
         before = len(contigs)
         with fetch(source, folder, record) as text:
             for original, sequence in read_fasta(text):
+                if only and original not in only:
+                    continue
                 name = names.get(original, original)
                 if name in contigs:
                     raise SystemExit(f"Two sequences are called {name}")
@@ -60,8 +90,9 @@ def join_sequences(
                 unknown = sequence.count("N") + sequence.count("n")
                 contigs[name] = (len(sequence), len(sequence) - unknown)
                 write_record(out, name, sequence)
-        if len(contigs) == before:
-            raise SystemExit(f"{source['url']} holds no sequences")
+        missing = {names.get(name, name) for name in only} - set(contigs)
+        if missing or len(contigs) == before:
+            raise SystemExit(f"{source['url']} does not hold {', '.join(sorted(missing)) or 'any sequence'}")
     return contigs
 
 
@@ -71,13 +102,15 @@ def join_regions(
     """Join GTF or BED files. Lines on sequences that are not in the reference are left out."""
     with target.open("w") as out:
         for source in sources:
-            names = source.get("rename", {})
+            names, only = source.get("rename", {}), source.get("only", [])
             kept, left_out = 0, set()
             with fetch(source, folder, record) as text:
                 for line in text:
                     if line.startswith("#") or not line.strip():
                         continue
                     original, tab, rest = line.partition("\t")
+                    if only and original not in only:
+                        continue
                     name = names.get(original, original)
                     if name not in known:
                         left_out.add(original)

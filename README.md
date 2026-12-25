@@ -40,7 +40,7 @@ here on purpose.
 |---|---|---|---|
 | [`dna`](pipelines/dna) | Whole genomes, short reads: FASTQ, BAM, CRAM | Variants (nuclear and mitochondrial), structural variants, copy numbers | works on simulated data |
 | `rna` | RNA-seq | Gene and transcript counts | in work |
-| `methylation` | Bisulfite and enzymatic methylation sequencing | Methylation per CpG | in work |
+| [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | written, not run yet |
 | `chromatin` | ATAC-seq, ChIP-seq | Peaks, coverage tracks, counts | in work |
 | `nanopore` | Oxford Nanopore whole genomes | Variants, phasing, methylation | in work |
 
@@ -133,6 +133,7 @@ This is the specification. If the code disagrees with it, one of them has to cha
 | Workflow runner | [oxo-flow](https://github.com/Traitome/oxo-flow). No WDL |
 | Installation | Containers only. No conda, Bioconda, mamba or pixi, and no images built from them |
 | Python | Only with [uv](https://docs.astral.sh/uv/): `uv sync` and `uv run` for our command line, locked `uv` installs inside the images, `uvx` for a tool needed once |
+| Tables and genome intervals | [polars-bio](https://github.com/biodatageeks/polars-bio) (with polars) everywhere. The one exception is large joins: polars-bio writes Parquet and [DuckDB](https://duckdb.org/) joins it, which is more efficient there. No pandas or numpy in our code |
 | Containers | Apptainer or Podman rather than Docker. A few images: one with our small tools that work in one stream, one more per pipeline where needed, and official images of big tools |
 | Where it runs | Command line on the Haumea cluster (Slurm, Apptainer). Command line or graphical interface on a Linux computer |
 | Speed | Tools pass reads on in streams. Steps that do not depend on each other run at the same time |

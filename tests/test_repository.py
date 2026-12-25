@@ -73,6 +73,17 @@ def test_no_conda_anywhere() -> None:
         assert not re.search(r"conda|mamba|pixi|biocontainers", code), file
 
 
+def test_no_pandas_or_numpy_in_our_code() -> None:
+    """Tables and genome intervals are the work of polars and polars-bio."""
+    ours = [
+        p
+        for folder in ("src", "modules", "pipelines", "scripts", "tests")
+        for p in (REPO / folder).rglob("*.py")
+    ]
+    for file in ours:
+        assert not re.search(r"^\s*(import|from) (pandas|numpy)\b", file.read_text(), re.MULTILINE), file
+
+
 def test_reference_can_be_prepared_for_all_pipelines_at_once(tmp_path) -> None:
     genome, _ = load_genome("dog")
     init_reference(genome, [load_pipeline(name) for name in known_pipelines()], tmp_path)
