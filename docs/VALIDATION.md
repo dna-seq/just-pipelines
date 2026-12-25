@@ -214,7 +214,7 @@ scripts/compare_peaks.py results/consensus/atac.narrow.bed ENCFF654BVB.bed.gz
 
 ## `chromatin`: results on DNase-seq of K562
 
-Pipeline at commit `0e31e87`, 2026-12-25, human reference from Ensembl 116. Two public libraries of ENCODE with reads of 36 bases: single reads
+Pipeline at commit `095b7f2`, 2026-12-25, human reference from Ensembl 116. Two public libraries of ENCODE with reads of 36 bases: single reads
 (ENCSR000EOT, replicate 2: SRR14304989 to SRR14304991, 46.1 million) and pairs (ENCSR828ZUY: SRR37410509 to SRR37410511, 65.9 million pairs). The run took 12 minutes on 16 cores.
 
 **1. Peaks.** ENCODE called them with Hotspot2 (single reads) and Hotspot3 (pairs).
