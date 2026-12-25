@@ -40,6 +40,10 @@ First seated 2026-12-25. State as of 22:50 CET that day.
 - Simulated test of `contacts` at main, as the lead asked: 7030507, checkout `run-contacts-main`, last in the line.
 - EM-seq of the newborn: done, logged, the lead has the path. The comparison is `.cache/validation/GSM8031499/compare_bigwig.py`, for bigWig files without depth; `uv run --python 3.13 --no-build`.
 
+- Asked Anton on 25 December, about 23:00 (topics runs and human decisions): may we test NVIDIA Parabricks on one A100 with the challenge genome? No GPU job before a yes; then the
+  lead plans it. The slow stage of DeepVariant on 1 Mb, one core: pictures 30 %, aligning again 28 %, candidates 22 %, reading 11 %, small model 8 %
+  (`.cache/validation/deepvariant-speed/measure.sh`). `deepvariant-rs` is only a skeleton.
+
 ## How runs are set up
 
 - `.cache/runs/checkout.sh NAME COMMIT` makes the clean checkout `.worktrees/run-NAME`, one per run, since the launcher writes its image cache there.
