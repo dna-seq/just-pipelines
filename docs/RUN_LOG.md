@@ -2,6 +2,14 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R13: DeepVariant goes on over the time limit
+
+Job 7026295 was stopped by its limit of 3 hours at 10:28, with seven of nine parts done, 22 to 30 min each. Job 7026296 began at 10:29 on the same node, skipped the seven and went on
+with the eighth. So a real genome continues after a limit, not only the simulated one. The two comparisons with the truth set, whole and for chromosome 20, wait for its success;
+7026297 and 7025446 now start only if the job before them fails.
+
+The other six runs of ATAC-seq came with job 7027317 in 17 min 56 s, checksums right.
+
 ## 2026-12-25 — R11, the dogs are complete; the data of the `nanopore` run are ready
 
 - Dogs: job 7025391, 2 h 35 min 20 s, five genomes, 177 GB, checksums right. The cats follow as job 7025392.
