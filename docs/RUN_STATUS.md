@@ -1,18 +1,15 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 18:23 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 20:15 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| Trio | 7028235, 7028237 | `dna` on HG003, continued with 14 cores since 15:37, and on HG004 with 32, since 13:30 |
-| RM25, comparison with other pipelines | 7030293; 7030301 to 7030305 | the short reads of HG002 from the precisionFDA Truth Challenge V2 are complete; `dna` on them after HG004; the calls of five teams through our script |
-| HG003 and HG004 against the truth set | 7030299, 7030300 | each when its run is done |
+| RM25, comparison with other pipelines | 7030293; 7030301 to 7030305 | the short reads of HG002 from the precisionFDA Truth Challenge V2 are complete; `dna` on them since 18:29; the calls of five teams through our script |
 | Simulated test of `contacts` | 7030507 | at `d42a37a`, after the runs above |
-| UK genomes | 7028242 | `dna` on the first of eleven, since 16:34; two more jobs continue it |
-| `nanopore`, depth limit | 7029355 | chromosome 20 of HG002 again at `202479d`, after the comparisons of the parents |
-| ATAC-seq, all runs | 7028952 | `chromatin` at `00cacee`, with the coverage tracks |
+| UK genomes | 7028243, 7028244 | `dna` on the first of eleven; five parts of DeepVariant are done, 7028243 waits for cores to go on |
+| `nanopore`, depth limit | 7029355 | chromosome 20 of HG002 again at `202479d`, since 20:10 |
 
 ## Done
 
@@ -30,6 +27,9 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R16 | all five simulated tests with a decoy, on the branch `loop` | passed at `0cd5008`; both counter-checks failed, as they must |
 | R12 | references for `dna`: human, from Ensembl 116, dog and cat | ready, built at `71f21d7` |
 | R19 | `chromatin` on ATAC-seq of GM12878 | finished at `9e6da17`: agrees with the peaks of ENCODE |
+| R11 | `dna` on HG003 and HG004 | passed at `7f8cd93`: F1 0.9970 and 0.9971 for single bases, 0.9968 and 0.9974 for insertions and deletions |
+| after R19 | `chromatin` on ATAC-seq with all eight runs | finished at `00cacee`: finds 98 % of ENCODE's strict peaks |
+| after R15 | `methylation` on EM-seq of a newborn | finished at `7f8cd93`: agrees with the authors' levels |
 | R13 | `dna` on HG002 | passed at `9e6da17`: F1 0.9972 for single bases, 0.9976 for insertions and deletions |
 | after R19 | simulated tests of `rna` and `chromatin` with the coverage tracks | passed at `00cacee` |
 | after R19 | `rna` on SEQC with the coverage tracks | finished at `00cacee`: the tracks agree with the reads |

@@ -2,6 +2,50 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — `dna` on HG003 and HG004: as good as HG002
+
+Commit `7f8cd93`. HG004: job 7028237, 4 h 58 min on 32 cores, 114 GB of memory at most. HG003: job 7028234 with 32 cores was stopped by its limit of 3 hours, and job 7028235 went on with
+14 cores for 4 h 1 min; the four finished parts of DeepVariant were kept. All steps ran for both.
+
+Against the truth set 4.2.1 of Genome in a Bottle, chromosomes 1 to 22, `scripts/validate_variants.py` at `92ee9a6`, jobs 7030299 and 7030300, 16 min each:
+
+| Person | Variants | In the truth | Missed | False | F1 |
+|---|---|---|---|---|---|
+| HG003, father | Single bases | 3,327,496 | 15,715 | 4,280 | 0.9970 |
+| HG003, father | Insertions and deletions | 504,501 | 2,142 | 1,089 | 0.9968 |
+| HG004, mother | Single bases | 3,346,610 | 15,686 | 3,366 | 0.9971 |
+| HG004, mother | Insertions and deletions | 510,519 | 1,846 | 824 | 0.9974 |
+
+HG002 had 0.9972 and 0.9976. Copies found: HG003 0.98 of X and 0.97 of Y; HG004 1.89 of X and 0.00 of Y, so the sex is right for both.
+DeepVariant was trained on several of these genomes, so new people may do worse. Not checked: X and Y against a truth set, structural variants, and whether the child's variants fit the parents.
+
+## 2026-12-25 — `chromatin` on ATAC-seq of GM12878 with all eight runs: 98 % of ENCODE's strict peaks
+
+Commit `00cacee`, job 7028952, 44 min 32 s on 32 cores, 62 GB of memory at most. All steps ran, the coverage tracks too. R19 had used one of the four runs of each replicate.
+
+| Measure | Replicate 1 | Replicate 2 |
+|---|---|---|
+| Fragments kept | 100.0 M | 85.0 M |
+| Mitochondrial | 11.6 % | 10.5 % |
+| Duplicates | 12.9 % | 11.2 % |
+| Enrichment at gene starts | 11.7 | 11.4 |
+| Peaks | 183,367 | 173,369 |
+| Fragments in peaks | 50.7 % | 50.0 % |
+
+151,244 peaks are common to both; over them the counts of the replicates correlate with r = 0.992 (log2).
+
+Compared with ENCSR637XSC as in R19, in brackets the level of chance:
+
+| Our peaks | Peaks of ENCODE | Ours that ENCODE has | ENCODE's that we have |
+|---|---|---|---|
+| Common to both replicates | ENCFF654BVB, conservative IDR | 68.3 % (7.2 %) | 98.1 % (10.1 %) |
+| Common to both replicates | ENCFF748UZH, the default set | 96.0 % (10.0 %) | 83.5 % (8.9 %) |
+| Replicate 1 | ENCFF764XLY, replicate 1 | 86.1 % (8.1 %) | 97.6 % (9.2 %) |
+| Replicate 2 | ENCFF078VWH, replicate 2 | 89.5 % (8.1 %) | 96.6 % (9.0 %) |
+
+So the peaks that R19 lacked were a matter of the number of reads. We now call more peaks than ENCODE's strict set, 151,052 against 101,911 after joining those that touch; most of the
+others are in ENCODE's default set. ENCODE used a third replicate in the first two rows, and ours are part of its reads. The coverage tracks were written but not compared with anything.
+
 ## 2026-12-25 — simulated tests at main, with single reads and with `ends`: passed
 
 On `test`, the stages `first` and `inputs` of each. The stage `compare` of `dna` was left out: it prints numbers and checks nothing.

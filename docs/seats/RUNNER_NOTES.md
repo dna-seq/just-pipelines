@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 18:23 CET that day.
+First seated 2026-12-25. State as of 20:15 CET that day.
 
 ## Running or pending
 
@@ -17,8 +17,7 @@ First seated 2026-12-25. State as of 18:23 CET that day.
   (`.cache/runs/2026-12-25-seqc-tracks`). Anton allowed me 48 cores on `compute` instead of 16
   (13:28, topic human decisions); always with `--nice=100`. Tell the lead both `results/coverage` folders, for the builder of KronGenome.
 - All five simulated tests passed at `92ee9a6`.
-- ATAC-seq with all eight runs: 7028952, waits for cores. Folder `.cache/runs/2026-12-25-atac-deep`, checkout `run-cov-main`, sheet `data/atac/gm12878-deep.tsv`.
-  Then compare with ENCFF654BVB and ENCFF748UZH in `.cache/validation/encode-ENCSR637XSC`, to see whether the depth explains the peaks we lacked.
+- ATAC-seq with all eight runs, HG003 and HG004: done and logged. Folders `.cache/runs/2026-12-25-atac-deep`, `-hg003`, `-hg004`.
 - `nanopore` on chromosome 20 of HG002 is finished and logged; reads by `.cache/runs/slice-ont.sbatch`. Folder `.cache/runs/2026-12-25-ont20`, checkout
   `run-ont20`, sheet `data/ont-hg002-chr20/samples.tsv`. Against the truth, 3 % of the SNVs are missed, nearly all as `NoCall`, because
   the depth is over about 65x (`.cache/validation/ont-nocall-test`). At half depth 29 are missed
@@ -30,8 +29,8 @@ First seated 2026-12-25. State as of 18:23 CET that day.
 - A whole genome with `dna` takes more than 3 hours: queue three jobs in `test` with `.cache/runs/run.sbatch` (40 cores, 150 GB), the later ones `afternotok` of the one before.
   Never two at once on one folder; leave `deepvariant/*.parts` alone between them. A short time limit lets the scheduler start a job in a gap.
   For a new run: `init`, then `tmp = "/scratch"` in `main.oxoflow`; or `init-run.sbatch`, which does it all.
-- HG003 7028234, stopped by its limit at 15:36, then 7028235 on `compute` with 16 cores; uk35C650 7028242 to 7028244: three jobs each, HG004 7028237 alone on `compute`, limit 8 hours; `afternotok`; cancel the rest when one succeeds, or when one fails for another
-  reason than the limit. Folders `.cache/runs/2026-12-25-{hg003,hg004,uk35C650}`, checkouts `run-hg003`, `run-hg004`, `run-uk1`. The other ten UK people are in `data/pgp-uk/samples.tsv`.
+- First UK genome, uk35C650: 7028243, then 7028244 (`afternotok`); cancel the second when the first succeeds, or when it fails for another reason than the limit.
+  Folder `.cache/runs/2026-12-25-uk35C650`, checkout `run-uk1`. The other ten UK people are in `data/pgp-uk/samples.tsv`.
 - RM25, comparison with other pipelines, Anton's idea of 15:14: the precisionFDA Truth Challenge V2 (NIST, `data.nist.gov`, mds2-2336) has the same reads for all teams, their 64 call
   sets and scores. The scores and `submission_methods.txt` are in `.cache/validation/truth-challenge-v2`. The reads of HG002 (61 GB, MD5 right) are in
   `data/challenge`, by `.cache/runs/fetch-nist.sbatch`. Then `dna` on them (7030293, after HG004), and `validate-any.sbatch` (it takes the
