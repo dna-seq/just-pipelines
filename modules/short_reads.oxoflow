@@ -1,4 +1,4 @@
-# Paired short reads, or an existing alignment, to one sorted CRAM per sample with duplicates marked.
+# Short reads, paired or single-end, or an existing alignment, to one sorted CRAM per sample with duplicates marked.
 # Gives aligned/{sample}.cram and .crai. Needs the index bwa_mem3.
 
 [workflow]

@@ -47,6 +47,7 @@ class Column(BaseModel):
     required: bool = False
     choices: list[str] = Field(default_factory=list)
     default: str = "-"
+    names_sample: bool = False  # the value must be another sample of the same sheet, for example a control
 
 
 class Pipeline(BaseModel):
