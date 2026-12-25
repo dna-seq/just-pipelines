@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 11:46 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 12:00 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -10,7 +10,7 @@ Kept by the runner. As of 2026-12-25 11:46 CET, the clock of the scheduler.
 | EM-seq | 7028240, then 7028245 | `methylation` on SRR27696464, the newborn |
 | UK genomes | 7028242 | `dna` on the first of eleven, after the parents |
 | ATAC-seq, all runs | 7027318 | waits for cores; the reads are complete |
-| `nanopore`, HG002, chromosome 20 | 7027343, 7028553 | tandem repeats still run; a test why true variants stay uncalled |
+| `nanopore`, HG002, chromosome 20 | 7027343, `jp-ont20-half` | tandem repeats still run; the whole chromosome is called again at half depth |
 | R11 | 7025392 | download of the cats; the dogs are complete |
 
 ## Done
@@ -57,4 +57,4 @@ R17, a genome of Genom Austria. The dogs and cats.
 
 ## Waits on
 
-Nothing.
+- The lead: a limit of the depth for DeepVariant in `nanopore`.

@@ -2,6 +2,28 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — Why `nanopore` misses true variants: the depth
+
+Jobs 7028553 and 7028661 called 2 Mb of chromosome 20 of HG002 (12 to 14 Mb) with DeepVariant 1.10.0, model ONT_R104, at several depths. Counted are the 2,414 true single-base variants with one alternative
+base inside the trusted regions.
+
+| Reads | Depth | Called | Without a call | Called as reference |
+|---|---|---|---|---|
+| Random half | 47 | 2,413 | 1 | 0 |
+| One flow cell | 48 | 2,413 | 1 | 0 |
+| Random 60 % | 57 | 2,413 | 1 | 0 |
+| Random 70 % | 66 | 2,410 | 4 | 0 |
+| Random 80 % | 75 | 2,394 | 20 | 0 |
+| Random 90 % | 85 | 2,353 | 51 | 10 |
+| All | 94 | 2,274 | 126 | 14 |
+| All, without the small model | 94 | 2,191 | 210 | 13 |
+
+The loss begins at about 65x and grows with the depth. The small model of DeepVariant is not the cause: without it more is lost. The run on all reads gave the same numbers here as the pipeline did. Tested
+on one sample and one region. No test of insertions and deletions, of HiFi reads, or of short reads at a high depth. The first job ended with an error in its last step, the counting, which was then done by
+hand.
+
+The short reads of HG002 (45x) do not show this: 110 of the 71,333 true single-base variants of chromosome 20 have no call, and there only 28 % of the reads (median) carry the variant.
+
 ## 2026-12-25 — `nanopore` on chromosome 20 of HG002: small variants miss 3 % of the single bases, cause open
 
 Commit `6f984ab`, job 7027343, 28 cores; all steps but the tandem repeats are done. Two flow cells together, 96.7x. Compared with the truth set by job 7028525, 3 min 23 s:
