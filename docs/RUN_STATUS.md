@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 12:43 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 13:14 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -9,10 +9,10 @@ Kept by the runner. As of 2026-12-25 12:43 CET, the clock of the scheduler.
 | Trio | 7028234, 7028237 | `dna` on HG003, since 12:35; HG004 waits for a node |
 | EM-seq | 7028245 | `methylation` on SRR27696464, the newborn; the reads are complete |
 | UK genomes | 7028242 | `dna` on the first of eleven, after the parents |
-| Simulated tests at `00cacee` | 7028949, 7028950 | `rna` and `chromatin`, `first` and `inputs`, with the coverage tracks; after the UK genome |
-| SEQC, coverage tracks | 7028951 | `rna` again at `00cacee`, in a new folder |
+| Simulated tests at `00cacee` | 7028949, 7028950 | `rna` and `chromatin`, `first` and `inputs`, with the coverage tracks; `rna` since 13:13, then `chromatin` |
+| SEQC, coverage tracks | 7028951 | `rna` again at `00cacee`, in a new folder; after the simulated tests |
 | ATAC-seq, all runs | 7028952 | `chromatin` at `00cacee`, with the coverage tracks |
-| R11 | 7025392 | download of the cats; the dogs are complete |
+| R11 | 7029210 | download of the cats, continued; one of three is complete, and the dogs are |
 
 ## Done
 

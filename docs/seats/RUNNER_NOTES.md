@@ -1,11 +1,11 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 12:43 CET that day.
+First seated 2026-12-25. State as of 13:14 CET that day.
 
 ## Running or pending
 
 - R8 is cancelled: `requeue` started none of our jobs in over two hours. `test` has mostly an idle node, `itmz` is often at its 320 cores.
-- Downloads, one after the other in `test` (3 hours each), with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: cats 7025392. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
+- Downloads, one after the other in `test` (3 hours each), with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: cats 7029210. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
   `du`, not by its length. The sheets with the sex, from RM14: `data/trio/parents.tsv` and `data/dogs/dogs.tsv`; the cats still need one (FcatDNA1 XY, Toothless XX, the Russian Blue unknown).
 - R12 is finished: human, dog and cat are ready for `dna`, the human one for `methylation` too.
 - R15 is finished, results in `.cache/runs/2026-12-25-emseq/results`.
@@ -14,7 +14,8 @@ First seated 2026-12-25. State as of 12:43 CET that day.
   anew. The check of the mixtures is `check_mixtures.py` in the run folder. Its index is in `.cache/runs/references-rna`.
 - R19: `chromatin` is finished, folder `.cache/runs/2026-12-25-atac`, checkout `run-atac`, sheet `data/atac/gm12878.tsv`. Peaks are compared with `scripts/compare_peaks.py` now.
 - Coverage tracks, the lead's order of 12:28, checkout `run-cov-main` (`00cacee`): simulated tests 7028949 and 7028950 (`.cache/test/main-00cacee-*`), SEQC 7028951
-  (`.cache/runs/2026-12-25-seqc-tracks`). Tell the lead both `results/coverage` folders, for the builder of KronGenome.
+  (`.cache/runs/2026-12-25-seqc-tracks`). All three run one after the other on `compute`, at most 16 cores
+  there. Tell the lead both `results/coverage` folders, for the builder of KronGenome.
 - ATAC-seq with all eight runs: 7028952, waits for cores. Folder `.cache/runs/2026-12-25-atac-deep`, checkout `run-cov-main`, sheet `data/atac/gm12878-deep.tsv`.
   Then compare with ENCFF654BVB and ENCFF748UZH in `.cache/validation/encode-ENCSR637XSC`, to see whether the depth explains the peaks we lacked.
 - `nanopore` on chromosome 20 of HG002 is finished and logged; reads by `.cache/runs/slice-ont.sbatch`. Folder `.cache/runs/2026-12-25-ont20`, checkout
