@@ -2,6 +2,11 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R14 passed: `nanopore`, all three stages
+
+Commit `ce73db0`, job 7024814, 10 min 28 s, 11.8 GB of memory at most, 16 cores. `first` and `inputs` ended with no problem, the positions, lengths and genotypes of the
+tandem repeats included; `signal` passed.
+
 ## 2026-12-25 — R12, the human reference submitted again, from Ensembl 116
 
 Commit `e0bdf19`, job 7024879, a new checkout, 16 cores and 120 GB, now in `test` with its limit of 3 hours, as a node there was idle. The old build had everything but

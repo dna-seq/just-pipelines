@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 03:53 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 03:55 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -11,7 +11,6 @@ Kept by the runner. As of 2026-12-25 03:53 CET, the clock of the scheduler.
 | R11 | 7024662, 7024663 | download the dogs and the cats (396 GB) |
 | R12 | 7024879 | reference and indexes for `dna`: human, from Ensembl 116, in `test` |
 | R12 | 7024665, 7024666 | references and indexes for `dna`: dog, cat |
-| R14 | 7024814 | `nanopore` again, all three stages, at `ce73db0` |
 
 ## Done
 
@@ -23,10 +22,11 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R2 | `rna` | passed |
 | R3 | image `methylation` | passed |
 | R4 | image `chromatin` | passed |
-| R5 | `nanopore` | failed in the step `phase`; in R9 only in the positions of repeats |
+| R5 | `nanopore` | failed in the step `phase`; passed in R14 at `ce73db0` |
 | R6 | `methylation` | failed in the check of `first`; passed in R9 at `735a4f5` |
 | R7 | `chromatin` | failed in the step `fragments`; passed in R9 at `75a0892` |
 | R10 | `dna` again | passed at `735a4f5` |
+| R14 | `nanopore` again, all three stages | passed at `ce73db0` |
 
 ## Images in `containers/`
 
