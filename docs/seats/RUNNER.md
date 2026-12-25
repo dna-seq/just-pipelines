@@ -36,8 +36,17 @@ The code and `docs/RUNS.md` are the lead's. A fault in the code goes to the lead
 
 ## Share
 
-CPU only, never a GPU node. At most 16 cores at once over all its running jobs, which is one test or one image at a time. Memory
-and time come from a measured run or the script's own values, never a guess. A larger share is the maintainers' to give.
+CPU only, never a GPU node (`docs/DECISIONS.md` D4):
+
+- **`--account=cluster`: as many cores as the work needs.** This is the default for every run. Partition `test`: 3 hours, 2 nodes.
+  Partition `requeue`: the whole cluster, up to 14 days, but a job can be stopped and put back in the queue at any time. So
+  what runs there must survive a restart; the log says when a job was requeued.
+- **`--account=itmz`: at most 16 cores at once**, over all running jobs of this seat, on the partition `compute`. For work that must not be
+  interrupted. The group shares this account.
+- `--profile haumea` as it is sends up to 30 step jobs at once to `itmz`, which can pass 16 cores. Do not use it for a run until the
+  lead has added a profile for `cluster` and `requeue` (RM2).
+
+Memory and time come from a measured run or the script's own values, never a guess.
 
 ## Grant
 

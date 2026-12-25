@@ -21,3 +21,8 @@ stay with the maintainers. Why: one author so far, and reviews would hold up eve
 
 The seat table, the primings and the kit's version are committed, so every clone loads the kit. Why: one author in the last 30
 days. Rejected: an overlay that only one machine sees.
+
+## D4 — the runner's share of the cluster (2026-12-25)
+
+"It can use as many cores as it wants on cluster, while itmz can be 16." The runner has no core limit on the account `cluster` and at
+most 16 cores at once on `itmz`. Said by the person who ran the adoption. Rejected: 16 cores over everything, the first draft.

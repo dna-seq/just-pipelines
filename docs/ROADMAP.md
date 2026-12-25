@@ -11,3 +11,10 @@ State: unattended. Owner: lead.
 
 Each open point becomes an item with a state and an owner; the image builds and simulated tests become entries in `docs/RUNS.md`.
 Then `docs/next-steps.md` goes, and the README links here.
+
+## RM2 — a cluster profile that keeps to the runner's share
+
+State: unattended. Owner: lead.
+
+`profiles/haumea.toml` submits up to 30 step jobs at once to `itmz`; the runner may use 16 cores there (D4). Add a profile for the account
+`cluster` and the partition `requeue`, and check that a step that was requeued starts again cleanly.
