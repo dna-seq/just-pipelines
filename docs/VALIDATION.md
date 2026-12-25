@@ -7,7 +7,7 @@ A number goes in here only with the sample, the commit of the pipeline and the w
 
 | Pipeline | Simulated data | Real data |
 |---|---|---|
-| `dna` | passed | not measured yet; HG002 comes first |
+| `dna` | passed | HG002: F1 of 0.997 for single bases and 0.998 for insertions and deletions, see below |
 | `rna` | passed | finds known mixtures again; agrees with PCR on differences between samples, see below |
 | `methylation` | passed | agrees with Bismark on one human EM-seq sample, see below |
 | `chromatin` | passed | ATAC-seq agrees with the peaks of ENCODE, see below; ChIP-seq not measured yet |
@@ -32,7 +32,20 @@ scripts/validate_variants.py ... OUT20 --only 20   # one chromosome
 - **Precision:** the share of the reported variants that are true.
 - **F1:** both in one number.
 
-**Results of our pipeline:** none yet.
+**Results of our pipeline, HG002.** Reads SRR11321732 (2 x 250 bases, mean depth 44.7), human reference from Ensembl 116, 2026-12-25. Alignment at commit `65e3de4`,
+small variants at `9e6da17`. About 5 hours on 40 cores.
+
+| Where | Variants | In the truth | Missed | False | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| Chromosomes 1 to 22 | Single bases | 3,365,127 | 16,323 | 2,320 | 0.9951 | 0.9993 | 0.9972 |
+| Chromosomes 1 to 22 | Insertions and deletions | 525,469 | 1,961 | 617 | 0.9963 | 0.9989 | 0.9976 |
+| Chromosome 20 alone | Single bases | 71,333 | 293 | 15 | 0.9959 | 0.9998 | 0.9978 |
+| Chromosome 20 alone | Insertions and deletions | 11,256 | 33 | 13 | 0.9971 | 0.9989 | 0.9980 |
+
+- **Chromosome 20** was kept out of the training of DeepVariant, and it is as good as the rest. So the result does not rest on the model knowing this person.
+- **Most errors are missed variants:** seven of eight errors at single bases. We did not look at where they lie.
+- **Not measured:** X, Y and mitochondria (the truth set has none), the regions outside the trusted ones, structural variants, other depths and read lengths,
+  and other people. One sample is one sample.
 
 **For comparison:** calls that Google published for HG002, made with DeepVariant 1.0 from about 30x of NovaSeq reads. We only compared them, to test the
 script (2026-12-25, chromosomes 1 to 22, 16 minutes on 16 cores).
@@ -42,7 +55,7 @@ script (2026-12-25, chromosomes 1 to 22, 16 minutes on 16 cores).
 | Single bases | 3,365,127 | 20,926 | 4,998 | 0.9938 | 0.9985 | 0.9961 |
 | Insertions and deletions | 525,469 | 4,085 | 1,688 | 0.9922 | 0.9969 | 0.9946 |
 
-Our reads of HG002 are deeper and longer (about 58x, 2 x 250 bases), so a better result of our pipeline would not only be due to the pipeline.
+Our reads of HG002 are deeper and longer (45x, 2 x 250 bases), and DeepVariant is newer (1.10), so our better result is not only due to the pipeline.
 
 ## `dna`: dogs and cats
 

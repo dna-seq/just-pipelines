@@ -36,3 +36,4 @@ Newest first.
 - `just-pipelines ui` unpacks the web page itself and no longer needs `dpkg-deb`, so it also works outside Debian and Ubuntu.
 - A run folder names its images by links of its own (`images/NAME-VERSION.sif`). So `init` from another copy of this repository no longer makes oxo-flow repeat every finished step. Run folders made before this change repeat their steps once if `init` is run on them again.
 - `just-pipelines ui` lifts the limit of the web page on its own server: the page adds up the threads of all steps and refused the `dna` pipeline. A refusal of the server is now shown with its text.
+- `dna` ran on HG002 and was compared with Genome in a Bottle 4.2.1: F1 0.9972 for single bases, 0.9976 for insertions and deletions.

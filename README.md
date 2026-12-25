@@ -38,7 +38,7 @@ here on purpose.
 
 | Name | Input | Result | State |
 |---|---|---|---|
-| [`dna`](pipelines/dna) | Whole genomes, short reads: FASTQ, BAM, CRAM | Variants (nuclear and mitochondrial), structural variants, copy numbers | works on simulated data |
+| [`dna`](pipelines/dna) | Whole genomes, short reads: FASTQ, BAM, CRAM | Variants (nuclear and mitochondrial), structural variants, copy numbers | works on simulated data; accuracy measured on HG002 |
 | [`rna`](pipelines/rna) | RNA-seq: FASTQ, BAM, CRAM | Gene and transcript counts, junctions | works on simulated data; one real data set checked |
 | [`methylation`](pipelines/methylation) | Bisulfite, enzymatic, RRBS and TAPS short reads | Methylation per CpG | works on simulated data; one real sample checked |
 | [`chromatin`](pipelines/chromatin) | ATAC-seq, ChIP-seq, CUT&RUN, CUT&Tag | Peaks, coverage tracks, counts | works on simulated data; one real data set checked |
@@ -169,8 +169,9 @@ src/               the command line: checks samples and writes run folders
 
 ## What is tested
 
-**On real data,** three pipelines have been [measured](docs/VALIDATION.md) on human samples so far:
+**On real data,** four pipelines have been [measured](docs/VALIDATION.md) on human samples so far:
 
+- `dna` on HG002 against Genome in a Bottle: F1 of 0.997 for single-base variants and 0.998 for insertions and deletions, in the trusted regions of chromosomes 1 to 22;
 - `methylation` agrees with Bismark on one EM-seq sample, with a correlation of 0.994 over 16.8 million CpGs;
 - `rna` found the known mixtures of two samples again, and 97 % of the genes that PCR sees changed twofold between them change in the same direction;
 - `chromatin` found 84 % of the peaks in ENCODE's strict set for ATAC-seq of one cell line, and ENCODE has 92 % of ours.
@@ -191,7 +192,7 @@ The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondria
 
 [docs/VALIDATION.md](docs/VALIDATION.md) collects the measurements on real data. [What to do next](docs/ROADMAP.md) is a list of its own. Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
 
-- variants from real human, dog or cat data, and the accuracy on a sample with known variants such as HG002;
+- variants of dogs and cats, structural variants, and variants on X, Y and in mitochondria of real samples;
 - `nanopore`, ChIP-seq, CUT&RUN and CUT&Tag on real data;
 - the border between X and Y (PAR) of the dog, which is provisional. The one of the cat is missing: X of male cats is called with two copies;
 - small variants in dogs and cats: DeepVariant is trained on humans;
