@@ -2,6 +2,16 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R19 submitted: `chromatin` on ATAC-seq of GM12878
+
+The reads came with job 7025826 in 5 min 41 s, 6 GB, checksums right. The run is job 7026393 at `9e6da17`, 36 cores, 130 GB, 3 hours in `test`, after the `rna` run. Both replicates are
+one group. The dry run shows all 11 steps.
+
+## 2026-12-25 — R18: the index for `rna` is ready
+
+Job 7026108, 43 min 27 s on 16 cores, 21.8 GB of memory at most as Slurm sampled it. The index step took 36 min; the index has 26 GB on disk. The run on SEQC, job 7026293 at
+`5218a9a`, began at 07:37 with 20 cores and 100 GB.
+
 ## 2026-12-25 — R13 goes on: DeepVariant in parts
 
 Job 7026106 was stopped after 27 min 16 s in the first stage of DeepVariant; nothing of that step was kept. Job 7026295 (`test`, 40 cores, 150 GB, 3 hours) continues

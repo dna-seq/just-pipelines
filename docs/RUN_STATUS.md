@@ -1,14 +1,15 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 07:31 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 07:47 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | R13 | 7026295, then 7026296, 7026297, 7025446 | `dna` on HG002: DeepVariant in parts, at `9e6da17`, in `test` since 07:28; each job goes on where the one before stopped |
-| R18 | 7026108, then 7026293 | index for `rna`, human, in its own folder; then `rna` on SEQC A, B, C and D, which starts by itself once the index and the reads are there |
-| R19, R11 | 7025826, 7025391, 7025392 | downloads, one after the other: ATAC-seq, dogs, cats |
+| R18 | 7026293 | `rna` on SEQC A, B, C and D, since 07:37 |
+| R19 | 7026393 | `chromatin` on ATAC-seq of GM12878, after 7026293 |
+| R11 | 7025391, then 7025392 | downloads: dogs, then cats |
 
 ## Done
 
@@ -47,7 +48,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-The comparison of HG002 with the truth set, after R13. R19, ATAC-seq on real data, after R18. After the comparison of HG002: R17, a genome of Genom Austria.
+The comparison of HG002 with the truth set, after R13. After the comparison of HG002: R17, a genome of Genom Austria.
 
 ## Waits on
 

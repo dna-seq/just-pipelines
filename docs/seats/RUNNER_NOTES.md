@@ -1,18 +1,18 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 07:31 CET that day.
+First seated 2026-12-25. State as of 07:47 CET that day.
 
 ## Running or pending
 
 - R8 is cancelled: `requeue` started none of our jobs in over two hours. `test` has mostly an idle node, `itmz` is often at its 320 cores.
-- Downloads, one after the other in `test` (3 hours each), with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: ATAC-seq 7025826, dogs 7025391, cats 7025392. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
+- Downloads, one after the other in `test` (3 hours each), with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: dogs 7025391, cats 7025392. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
   `du`, not by its length. Then fill in the sex in the sample sheets, from RM14.
 - R12 is finished: human, dog and cat are ready for `dna`, the human one for `methylation` too.
 - R15 is finished, results in `.cache/runs/2026-12-25-emseq/results`.
 - `just-pipelines reference` builds only what is missing since `aeee97f`. With an older checkout it can build `references/human` again, under a run that uses it.
-- R18, R19: the index for `rna` is 7026108, into `.cache/runs/references-rna`; the run is 7026293 (afterok on the index and the
-  reads; 20 cores), folder `.cache/runs/2026-12-25-seqc`, checkout `run-rna-seqc`, own sheet `data/seqc/seqc-abcd.tsv`, since `samples.tsv` there is written anew by each download.
-  If the index or the reads fail, it never starts: cancel it and submit it again with `.cache/runs/init-run.sbatch`.
+- R18: `rna` on SEQC is 7026293, folder `.cache/runs/2026-12-25-seqc`, checkout `run-rna-seqc`, own sheet `data/seqc/seqc-abcd.tsv`, since each download writes `samples.tsv`
+  anew. Its index is in `.cache/runs/references-rna`.
+- R19: `chromatin` is 7026393 (afterany 7026293), folder `.cache/runs/2026-12-25-atac`, checkout `run-atac`, sheet `data/atac/gm12878.tsv`. Report the line `decoy` of the counts.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores, as two jobs at the same time with `.cache/runs/validate.sbatch CHECKOUT CALLS_VCF OUT [CHROMOSOME]` (not yet run); the true variants are the files of version 4.2.1 that just-dna-curation listed.
 - R13, HG002: 7026295, then 7026296 and 7026297 (`test`, 40 cores, 3 hours), then 7025446 on `compute` (`itmz`, 16 cores), each `afterany` of the one before, all on
