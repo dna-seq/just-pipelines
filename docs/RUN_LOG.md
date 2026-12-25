@@ -2,9 +2,49 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-25 — R7, running
+## 2026-12-25 — R8, running
 
-Commit `9c01ee3`, job 7024546: `pipelines/chromatin/test/run.sh WORK first`, then `inputs`, with the image from R4.
+Commit `9c01ee3`, launcher job 7024581: R1 with `--profile haumea-requeue`. The launcher has 2 cores on `itmz`, partition `compute`, so that
+nothing stops it; the steps are jobs in `requeue`.
+
+## 2026-12-25 — R7 failed: `chromatin`, step `fragments`
+
+Commit `9c01ee3`, job 7024546, 22 s, stage `first`. samtools 1.25 refuses the hexadecimal number in `required_fields=0x1ff`
+(`pipelines/chromatin/scripts/fragments.sh`): "Unrecognised suffix 'x1ff'". Measured: with 511, the same number, columns 1 to 9 of a test file
+are the same as without the option. `inputs` did not run.
+
+## 2026-12-25 — R6 failed: `methylation`, the check of `first`
+
+Commit `9c01ee3`, job 7024559, 44 s, 1.3 GB of memory at most. All steps ran. The levels at CpGs are right in all samples; five checks failed:
+
+| Sample | Check | Found | Expected |
+|---|---|---|---|
+| `wgbs` | conversion, lambda | 98.60 | 99.35 to 99.65 |
+| `wgbs` | conversion, mitochondria | 98.43 | 99.35 to 99.65 |
+| `single` | conversion, lambda | 98.52 | 99.35 to 99.65 |
+| `single` | conversion, mitochondria | 98.33 | 99.35 to 99.65 |
+| `single` | duplicates | 11.83 | 4 to 8 |
+
+Likely causes, not proven: 1 % of the simulated molecules escape the conversion, and 99.5 % of the other 99 % is 98.5 %, so the rates seem to
+count these molecules. Single reads that start at the same base by chance count as duplicates. `inputs` did not run.
+
+## 2026-12-25 — R5 failed: `nanopore`, step `phase`
+
+Commit `9c01ee3`, job 7024532, 5 min 44 s, 11.3 GB of memory at most, stage `first`. Exit code 141, a broken pipe, and nothing in the log of the step.
+In `pipelines/nanopore/scripts/long_phase.sh`, `gzip | sed '/^#CHROM/q'` ends `sed` before `gzip` has written everything. Repeated by hand:
+`gzip` ended with 141 in 10 of 10 tries, and with 0 in 10 of 10 without the `q`. `inputs` and `signal` did not run.
+
+## 2026-12-25 — R3 passed: image `methylation`
+
+Commit `9c01ee3`, job 7024530, 4 min 48 s, 10.4 GB of memory at most, 16 cores. The image has 135 MB. The last step of the build started all its programs.
+
+## 2026-12-25 — R1 passed: `dna` on simulated data
+
+Commit `9c01ee3`, job 7024528, 8 min 42 s, 11.5 GB of memory at most, 16 cores. All 176 small variants found and no problem, in `first` and in the four
+samples of `inputs`. The MultiQC report of `first` lists the trimming of both lanes.
+
+Two faults that the check does not see, in samples whose alignment is reused: the names inside come from the old read groups. So the MultiQC report
+of `inputs` shows one row `twolanes` in place of `ready` and `unmarked`, and the sample in `ready.sv.vcf.gz` is called `twolanes`.
 
 ## 2026-12-25 — R4 passed: image `chromatin`
 

@@ -2,7 +2,8 @@
 
 First seated 2026-12-25.
 
-- Running: R1 7024528, R3 7024530, R5 7024532, R7 7024546, all followed by the watcher `jobs`. Logs in `logs/`.
+- Running: R8, launcher job 7024581 on `itmz`; its steps are jobs in `requeue` that the watcher does not see. Logs in `logs/`.
+- R5, R6 and R7 wait for fixes by the lead. Run them again from a new checkout and a new work folder.
 - Set-up: `.cache/runs/test.sbatch CHECKOUT PIPELINE WORK STAGE...`; checkouts `.worktrees/run-NAME`, one per run, since the launcher
   writes its image cache below its own checkout. Work folders `.cache/runs/DATE-NAME`. A new one:
   `.cache/runs/checkout.sh NAME COMMIT`.
