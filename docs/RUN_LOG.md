@@ -2,6 +2,18 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R15, submitted: `methylation` on a human EM-seq sample
+
+Commit `65e3de4`, SRR27696463 (GSM8031500), 66.6 Gb, `library` = `emseq`, human reference from Ensembl 116, `tmp = "/scratch"`. Job 7025822 in `test`, 36 cores, 150 GB, limit
+3 hours, beside HG002 on the other node. If the limit stops it, the same command continues it. The 29.0 GB of reads came in 37 minutes, 13 MB/s, with the right checksums (job 7025389).
+
+## 2026-12-25 — R18 and R19, references and downloads submitted
+
+All in `test`:
+
+- `just-pipelines reference human rna chromatin`: 7025824, commit `65e3de4`, 16 cores, 64 GB, after R15. `chromatin` uses the bwa-mem3 index that is there already.
+- Reads, with the `fetch` of `decf891`, after HG003 and HG004 and before the dogs and cats: SEQC 7025825 (17 runs), then ATAC-seq of GM12878 7025826 (2 runs).
+
 ## 2026-12-25 — R13, submitted: `dna` on HG002
 
 Commit `decf891`, SRR11321732, 179.9 Gb, sex XY, human reference from Ensembl 116, `tmp = "/scratch"`. Two jobs on the same run folder, one after the other:

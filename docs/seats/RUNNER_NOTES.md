@@ -1,15 +1,16 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 05:32 CET that day.
+First seated 2026-12-25. State as of 06:07 CET that day.
 
 ## Running or pending
 
 - R8 is cancelled: `requeue` started none of our jobs in over two hours. `test` has mostly an idle node, `itmz` is often at its 320 cores.
-- R11 and R15, downloads one after the other in `test` (3 hours each) with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: EM-seq
-  7025389, HG003 and HG004 7025390, dogs 7025391, cats 7025392. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
+- Downloads, one after the other in `test` (3 hours each), with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: HG003 and HG004 7025390, SEQC 7025825,
+  ATAC-seq 7025826, dogs 7025391, cats 7025392. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
   `du`, not by its length. Then fill in the sex in the sample sheets, from RM14.
 - R12 is finished: human, dog and cat are ready for `dna`, the human one for `methylation` too.
-- R15: the index is ready, the fix of the decoy is on `main`; it only needs the reads. Checkout at `decf891` or later.
+- R15: 7025822 in `test`; if the limit stops it, submit it again on `.cache/runs/2026-12-25-emseq`, checkout `run-r15`.
+- R18, R19: the index for `rna` is 7025824, after R15. Then the sheets as `docs/RUNS.md` says: SEQC needs A, B, C and D as `sample`.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores; the true variants are the files of version 4.2.1 that just-dna-curation listed.
 - R13, HG002: 7025445 in `test` (3 hours, 40 cores), then 7025446 on `compute` (`itmz`, 16 cores, 3 days), both on `.cache/runs/2026-12-25-hg002`, checkout `run-r13`, sheet

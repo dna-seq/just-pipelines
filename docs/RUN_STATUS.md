@@ -1,14 +1,15 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 05:32 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 06:07 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | R13 | 7025445, then 7025446 | `dna` on HG002: first in `test` with 40 cores, then the steps left on `compute` |
-| R15 | 7025389 | download the human EM-seq reads, running |
-| R11 | 7025390, 7025391, 7025392 | download HG003 and HG004, then the dogs, then the cats |
+| R15 | 7025822 | `methylation` on human EM-seq, in `test` |
+| R18, R19 | 7025824 | index for `rna`, human, after R15 |
+| R11, R18, R19 | 7025390, 7025825, 7025826, 7025391, 7025392 | downloads, one after the other: HG003 and HG004, SEQC, ATAC-seq, dogs, cats |
 
 ## Done
 
@@ -46,7 +47,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-The comparison of HG002 with the truth set, after R13. The run of R15, `methylation` with `library` = `emseq`. After the comparison of HG002: R17, a genome of Genom Austria.
+The comparison of HG002 with the truth set, after R13. R18 and R19, `rna` and ATAC-seq on real data, after R13 and R15. After the comparison of HG002: R17, a genome of Genom Austria.
 
 ## Waits on
 
