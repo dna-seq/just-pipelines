@@ -2,6 +2,15 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R16, submitted: no results on the decoy
+
+Commit `0cd5008` of the branch `loop`, partition `test`, 16 cores each, a new checkout and a new work folder for every job. The simulated genome now has a decoy with
+reads, and no result may name it.
+
+- `first` and `inputs`: `dna` 7024998, `nanopore` 7024999, `rna` 7025000, `methylation` 7025001, `chromatin` 7025002.
+- Counter-check, `first` only, with one script of `main` at `6123cda` put into the checkout: `methylation` 7025003 (`methylation_calls.sh`), `chromatin` 7025004
+  (`fragments.sh`). These two must fail with "has results on the decoy".
+
 ## 2026-12-25 — `dna` passed again on simulated data, before R13
 
 Commit `71f21d7`, job 7024908, 9 min 38 s, 11.8 GB of memory at most, 16 cores. All 176 small variants and no problem, in `first` and in the four samples of `inputs`,

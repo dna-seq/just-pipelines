@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 04:06 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 04:08 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -11,6 +11,7 @@ Kept by the runner. As of 2026-12-25 04:06 CET, the clock of the scheduler.
 | R11 | 7024662, 7024663 | download the dogs and the cats (396 GB) |
 | R12 | 7024907 | reference and indexes for `dna`: human, from Ensembl 116, at `71f21d7`, in `test` |
 | R15 | 7024956, 7024957 | human EM-seq reads, after the trio; methylation index, after the human reference |
+| R16 | 7024998 to 7025004 | all five simulated tests on the branch `loop`, and two counter-checks that must fail |
 | R12 | 7024665, 7024666 | references and indexes for `dna`: dog, cat |
 
 ## Done
