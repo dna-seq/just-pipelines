@@ -230,7 +230,7 @@ def init_run(
     if genome.haploid_contigs and genome.par_bed:
         par_bed = "par.bed"
         shutil.copy2(genome_file.parent / genome.par_bed, run_dir / par_bed)
-    mask = [f"{genome.mito_contig}\t{p - 1}\t{p}\n" for p in genome.mito_mask]
+    mask = [f"{genome.mito_contig}\t{p - 1}\t{p}\n" for p in genome.mito_mask_positions]
     (run_dir / "mito_mask.bed").write_text("".join(mask))
 
     table = ["\t".join(["sample", "route", "sex", *pipeline.columns, "reason"]) + "\n"]
