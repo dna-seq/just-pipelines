@@ -1,0 +1,108 @@
+# The image `nanopore`: tools for long reads that the image `tools` does not have, plus samtools and mako,
+# because the alignment is one stream and a stream runs in one container.
+# How to build it: containers/README.md.
+#
+# No conda. Versions are pinned here; downloads are checked by SHA-256, base images by digest.
+# Only linux/amd64: most tools are the published x86-64 binaries of their makers.
+#
+# modkit may be used and passed on for research only (Oxford Nanopore Public License 1.0). That holds for this image.
+
+ARG JOBS=4
+
+# rust:1.100-trixie, the same as for the image `tools`
+FROM docker.io/library/rust@sha256:d8efef4176c256ac3b3a94cb964ce570e37906df5a818b4e8a0993a886b5932f AS toolchain
+RUN set -eu; \
+    [ "$(uname -m)" = x86_64 ] || { echo "x86-64 only: build with --platform linux/amd64" >&2; exit 1; }; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends \
+        zlib1g-dev libdeflate-dev libbz2-dev liblzma-dev libcurl4-openssl-dev bzip2 xz-utils >/dev/null; \
+    rm -rf /var/lib/apt/lists/*; \
+    printf '%s\n' '#!/bin/sh' '# fetch URL SHA256 FILE' 'set -eu' \
+        'curl -fsSL --retry 3 -o "$3" "$1"' 'echo "$2  $3" | sha256sum -c -' > /usr/local/bin/fetch; \
+    chmod 755 /usr/local/bin/fetch; \
+    mkdir -p /opt/tools/bin /build
+WORKDIR /build
+
+FROM toolchain AS samtools
+ARG JOBS
+RUN set -eu; \
+    fetch https://github.com/samtools/samtools/releases/download/1.25/samtools-1.25.tar.bz2 \
+        8bbd2b3cb447953149a74ab0b00e3ec4e88a789a27b8373a31fa6b5b2dee02b1 samtools.tar.bz2; \
+    tar --no-same-owner -xjf samtools.tar.bz2; \
+    cd samtools-1.25; \
+    ./configure --prefix=/opt/tools --without-curses >/dev/null; \
+    make -j "$JOBS" >/dev/null; \
+    make -C htslib-1.25 -j "$JOBS" bgzip tabix >/dev/null; \
+    install -s -m 755 samtools htslib-1.25/bgzip htslib-1.25/tabix /opt/tools/bin/; \
+    rm -rf /build/*
+
+# Aligner, filter, statistics, phasing, modified bases, repeats, coverage: release binaries of their makers.
+FROM toolchain AS prebuilt
+RUN set -eu; \
+    github=https://github.com; \
+    fetch $github/jwanglab/rammap/releases/download/v1.3.0/rammap_x86_64-unknown-linux-gnu_v1.3.0 \
+        0151667909d4b6e5c779ba95f7dbd6555409d7d57cd92482b7551964f8f67b97 rammap; \
+    fetch $github/wdecoster/chopper/releases/download/v0.15.0/chopper-linux-musl \
+        17610e91275b92687ccc875ebf4e06059286b9efa24f810f3bea3f7c5cd491ef chopper; \
+    fetch $github/wdecoster/cramino/releases/download/v2.1.0/cramino-linux-musl \
+        594b38eb677b23f308171dffad652fcd9fc783f5177ef332a4be500038289457 cramino; \
+    fetch $github/wdecoster/STRdust/releases/download/v1.7.1/STRdust-linux-musl \
+        ea0e097ca53c693b6cff72ae880dffd44d85b7f1c429b2626a31511c42655643 STRdust; \
+    fetch $github/brentp/mosdepth/releases/download/v0.3.15/mosdepth \
+        8abd890f5ceeddebc10315cfdef5b909713be4fb67610b7d089f4dc25cf0cde2 mosdepth; \
+    fetch $github/fg-labs/mako/releases/download/v0.1.9/mako-0.1.9-x86_64-unknown-linux-gnu.tar.gz \
+        601975aacfe44d058067511a035c16804f6ed6c491c123bf4c07ae5e31208f59 mako.tar.gz; \
+    fetch $github/twolinin/longphase/releases/download/v2.1.2/longphase_linux-x64.tar.xz \
+        02fd88966d7d8e1a21a05e75bf135cdb1670c463c1700b16d06f9d2f69db89f1 longphase.tar.xz; \
+    fetch $github/nanoporetech/modkit/releases/download/v0.6.4/modkit_v0.6.4_u16_x86_64.tar.gz \
+        fb332c691431bd336eb0a81cbca17d2a35caf442ac48277ed3e296c2fe061d80 modkit.tar.gz; \
+    mkdir unpacked; \
+    for archive in *.tar.*; do tar --no-same-owner -xf "$archive" -C unpacked; done; \
+    install -m 755 rammap chopper cramino STRdust mosdepth /opt/tools/bin/; \
+    find unpacked -type f \( -name mako -o -name modkit \) -exec install -m 755 {} /opt/tools/bin/ \; ; \
+    install -m 755 "$(find unpacked -type f -name 'longphase*' | head -n 1)" /opt/tools/bin/longphase; \
+    rm -rf /build/*
+
+# python:3.13-slim-trixie, the same as for the image `tools`
+FROM docker.io/library/python@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS runtime
+
+# pytrf and Sniffles, locked in requirements.txt. uv itself stays out of the final image.
+FROM runtime AS venv
+# ghcr.io/astral-sh/uv:0.14.0
+COPY --from=ghcr.io/astral-sh/uv@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /usr/local/bin/uv
+COPY requirements.txt /build/
+RUN export UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1 UV_LINK_MODE=copy; \
+    uv venv --python /usr/local/bin/python3 /opt/venv \
+    && uv pip install --python /opt/venv/bin/python --require-hashes --only-binary :all: --compile-bytecode \
+        -r /build/requirements.txt
+
+FROM runtime
+LABEL org.opencontainers.image.source="https://github.com/dna-seq/just-pipelines" \
+      org.opencontainers.image.title="just-pipelines-nanopore" \
+      org.opencontainers.image.description="Long-read tools of the just-pipelines nanopore pipeline; research use only because of modkit" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later AND LicenseRef-ONT-Public-1.0"
+RUN set -eu; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends \
+        libdeflate0 libgomp1 libbz2-1.0 liblzma5 libcurl4t64 zlib1g procps >/dev/null; \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=venv /opt/venv /opt/venv
+COPY --from=samtools /opt/tools /opt/tools
+COPY --from=prebuilt /opt/tools /opt/tools
+# REF_PATH: never let samtools fetch a reference sequence from the network.
+ENV PATH=/opt/tools/bin:/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LC_ALL=C.UTF-8 \
+    REF_PATH=:
+
+# Every tool must start, or the build fails. oxo-flow runs rule commands with bash.
+RUN set -eu; \
+    bash -c 'echo "bash $BASH_VERSION"'; ps --version; \
+    samtools --version >/tmp/v; head -n 1 /tmp/v; \
+    bgzip --version >/tmp/v; head -n 1 /tmp/v; \
+    tabix --version >/tmp/v; head -n 1 /tmp/v; \
+    rammap --version; chopper --version; cramino --version; mako --version; longphase --version; \
+    modkit --version; STRdust --version; mosdepth --version; pytrf --version; sniffles --version; \
+    rm -rf /tmp/* "$HOME/.config" "$HOME/.cache"
+CMD ["bash"]
