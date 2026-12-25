@@ -156,3 +156,10 @@ user: the images have to be built (RM13), and the human index needs a computer w
 Still written several times: sorting with mako and writing the CRAM file (five places), restoring reads from BAM and CRAM (three places; `rna` and
 `methylation` drop the minority silently in a file that mixes pairs and single reads). Reads restored from BAM or CRAM are not trimmed in `dna` and
 `chromatin`. polars has two versions in the images. Not worth sharing: one alignment script for all, the report scripts, the check scripts.
+
+## RM21 — `fetch` loads large files in segments
+
+**State:** waits until RM18's branch has passed R16 · **Owner:** lead
+
+ENA limits the speed of each connection. just-dna-lite's correspondence measured that 16 connections were about five times faster than six, and loads in
+segments of one file. `fetch` uses one connection per file. The checksum of the whole file stays the test.
