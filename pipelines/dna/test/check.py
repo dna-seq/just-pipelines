@@ -103,7 +103,7 @@ def check(sample: str, results: Path, truth: list[dict[str, str]]) -> list[str]:
     depth = float(values[header.index("median_coverage")])
     if not 25 < depth < 40:
         problems.append(f"median coverage is {depth}, expected about 33")
-    mito_depth = median(int(f["DP"]) for key, f in calls.items() if key[0] == MITO)
+    mito_depth = median([int(f["DP"]) for key, f in calls.items() if key[0] == MITO] or [0])
     if mito_depth < 1500:
         problems.append(f"mitochondrial calls rest on {mito_depth} reads, expected about 2500")
     left_out, shown = sites_without_call(results, sample)
