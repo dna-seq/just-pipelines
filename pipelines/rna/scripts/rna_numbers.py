@@ -32,6 +32,13 @@ COLUMNS = {
 }
 
 
+def header(text: str) -> dict:
+    """How MultiQC shows a column; without this it rounds to one decimal."""
+    if text.startswith("share"):
+        return {"description": text, "format": "{:.3f}", "min": 0, "max": 1}
+    return {"description": text, "format": "{:,.0f}"}
+
+
 def share(part: float, whole: float) -> float | None:
     return round(part / whole, 4) if whole else None
 
@@ -107,7 +114,7 @@ def main() -> None:
         "description": "The important numbers of each library. Shares are between 0 and 1.",
         "plot_type": "table",
         "pconfig": {"id": "rna_numbers_table", "title": "Libraries"},
-        "headers": {name: {"description": text} for name, text in COLUMNS.items()},
+        "headers": {name: header(text) for name, text in COLUMNS.items()},
     }
     # JSON is also YAML, which MultiQC reads from the comment lines.
     out_multiqc.write_text(

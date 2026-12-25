@@ -66,11 +66,22 @@ Looked at and not taken:
 - Single reads that start at the same base count as duplicates, so this share is high in deep libraries with single reads.
 - No second pass of alignment, no correction for GC content, no bigWig files.
 
+## Memory
+
+The index of the human genome takes about 30 GB, by the measurements of the authors of rustar-aligner, and is held in memory
+while aligning, so a computer with 64 GB aligns one sample at a time. With less than about 35 GB, `just-pipelines reference`
+builds a sparse index, which by our calculation takes about 19 GB. We have not measured either ourselves.
+
 ## What is tested
 
 `test/run.sh WORK_DIR` simulates 62 genes with isoforms, overlaps on both strands, near-identical copies, isoforms
 unknown to the annotation, ribosomal and mitochondrial RNA, DNA background and duplicates. It compares counts, TPM,
 junctions, strandedness and quality numbers with the truth, for a reverse, a forward and a single-read library, from FASTQ, BAM
-and CRAM.
+and CRAM. In December 2026 all checks passed: the largest error of a gene with 200 fragments or more was 5 %, and 1 to 2 % of
+the fragments went to a wrong transcript.
 
-Not tested: real libraries, dog and cat, degraded RNA.
+That run was on one computer with oxo-flow and the programs of our images, but with another program than Apptainer to start
+them.
+
+Not tested: Apptainer, Docker and Slurm; the human, dog and cat genomes and their indexes; real libraries; degraded RNA; the
+sparse index.
