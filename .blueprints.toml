@@ -1,0 +1,51 @@
+# just-pipelines' seats (the seats kit, agent-seat-blueprints; docs/DECISIONS.md D1). Committed: it declares the
+# seats and holds no key. The messenger accounts stay on each machine, in its pool.
+[repo]
+# Also the name of the repository's channel in the chat, and the id the desk registers it under.
+id = "just-pipelines"
+
+# The lead (docs/seats/LEAD.md): owns docs/ROADMAP.md and the code, and builds it with the maintainers.
+[seat.lead]
+# The runner reports a run's end or a fault it cannot fix; the desk's secretary relays the maintainers' answers.
+wake_from = "just-pipelines/runner */secretary"
+wake_people = "just-pipelines"
+
+[seat.lead.zulip]
+pool = "~/.config/agent-seat-blueprints/zulip/pool"
+
+# The plan's items that need the lead: no state or owner, a date come, a desk question answered.
+[seat.lead.watch.plan]
+cmd = "sh kit:bin/py.sh kit:classes/lead/plan-watch.py --plan docs/ROADMAP.md"
+
+# The desk's answers to this seat's questions.
+[seat.lead.watch.desk]
+cmd = "sh kit:bin/py.sh kit:classes/desk/watch-answers.py just-pipelines lead"
+
+# The repository's own GitHub issues: no correspondence seat here, so the lead holds them.
+[seat.lead.watch.issues]
+cmd = "sh kit:bin/py.sh kit:drivers/github/watch-issues.py --origin"
+
+# The runner (docs/seats/RUNNER.md): keeps the runs of docs/RUNS.md going on the cluster, logs each one.
+[seat.runner]
+wake_from = "just-pipelines/lead */secretary"
+# A quiet seat: it works whether the maintainers are there or not, its questions on the desk.
+presence = false
+
+[seat.runner.zulip]
+pool = "~/.config/agent-seat-blueprints/zulip/pool"
+
+[seat.runner.watch.desk]
+cmd = "sh kit:bin/py.sh kit:classes/desk/watch-answers.py just-pipelines runner"
+
+# A wake at each start and end of a job whose name begins with the prefix below.
+[seat.runner.watch.jobs]
+cmd = "bash kit:drivers/slurm/watch-jobs.sh"
+
+# The jobs that a seat submits by hand are named jp-... The step jobs of oxo-flow carry the names of their steps and
+# are not matched (docs/seats/RUNNER.md).
+[slurm]
+job_prefix = "jp-"
+plan = "docs/RUNS.md"
+
+[digest.jobs]
+cmd = "bash kit:drivers/slurm/digest-jobs.sh"

@@ -12,6 +12,12 @@ Read [README.md](README.md) first: "Our philosophy" and "What we want to build" 
 - Never commit genomes, indexes, reads, images or results. `.gitignore` and a test (nothing over 1 MB) guard this; do not use `git add -f`.
 - Say what was not tested. Update "What is tested" in the README when that changes.
 
+## Seats
+
+Two standing agent sessions work here, `lead` and `runner`, run by the seats kit. Their job descriptions are in
+[docs/seats/](docs/seats/README.md), the plan in [docs/ROADMAP.md](docs/ROADMAP.md), decisions in [docs/DECISIONS.md](docs/DECISIONS.md).
+A session without a seat does the task it was given and leaves the seats' files to them.
+
 ## On the Haumea cluster
 
 - Apptainer and Slurm are there; Podman and Docker are not. The login node is small and shared: anything heavier than editing goes

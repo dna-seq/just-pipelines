@@ -1,0 +1,23 @@
+# Decisions
+
+The calls settled with the maintainer, one section each, `## Dn — the call (date)`, newest last: what
+was decided, why, and the alternative it rejected. A call is never edited after the fact; a later one
+that changes it says which it amends.
+
+The decisions about the pipelines themselves are in the README, "What we want to build".
+
+## D1 — two seats, lead and runner (2026-12-25)
+
+The repository runs the seats kit with a lead, who owns the plan and the code, and a runner, who keeps the cluster jobs going.
+Chosen by the person who ran the adoption. Why: most of the open work is batch jobs, which would hold up the coding.
+Rejected: a lead alone, and a third seat for correspondence, as there are no outside users yet.
+
+## D2 — the lead pushes to `main` (2026-12-25)
+
+The lead pushes `main` as a fast-forward; the runner pushes only its log, status and notes. Tags, releases and published images
+stay with the maintainers. Why: one author so far, and reviews would hold up every fix. Rejected: pull requests for everything.
+
+## D3 — the kit is tracked (2026-12-25)
+
+The seat table, the primings and the kit's version are committed, so every clone loads the kit. Why: one author in the last 30
+days. Rejected: an overlay that only one machine sees.
