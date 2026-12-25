@@ -113,7 +113,11 @@ Done on 2026-12-25: the human sequence and genes come from Ensembl 116. The part
 
 **State:** building · **Owner:** lead
 
-D6. The samples and results are in [VALIDATION.md](VALIDATION.md). Still to choose: samples for `rna` and `chromatin`, and the truth set for structural variants.
+D6. The samples and results are in [VALIDATION.md](VALIDATION.md). Still to choose: a ChIP-seq sample, and the truth set for structural variants.
+
+- `methylation`: compare with entropy-age's counts for SRR27696463 first at the promoter CpGs of the 450k array, housekeeping genes before others. They leave out
+  bases 1 to 3 and base 150 of read 2.
+- The PCR measurements for `rna` still have to be found and checked.
 
 ## RM17 — describe a methylation result in a small file beside it
 

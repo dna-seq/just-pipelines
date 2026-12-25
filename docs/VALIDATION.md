@@ -8,9 +8,9 @@ A number goes in here only with the sample, the commit of the pipeline and the w
 | Pipeline | Simulated data | Real data |
 |---|---|---|
 | `dna` | passed | not measured yet; HG002 comes first |
-| `rna` | passed | not measured yet; sample not chosen |
+| `rna` | passed | not measured yet; samples chosen |
 | `methylation` | passed | not measured yet; samples chosen |
-| `chromatin` | passed | not measured yet; sample not chosen |
+| `chromatin` | passed | not measured yet; sample for ATAC-seq chosen, ChIP-seq still open |
 | `nanopore` | passed | not measured yet |
 
 ## `dna`: small variants
@@ -63,3 +63,17 @@ We compare the level at CpGs with at least 10 reads in both. The other counts ar
 - `rna`: a sample with known amounts of added RNA (ERCC) or with qPCR values is to be chosen.
 - `chromatin`: samples from ENCODE with reads and accepted peaks are to be chosen.
 - `nanopore`: HG002 against the same truth as above, and against the truth set for structural variants.
+
+## `rna`: samples chosen
+
+Four samples of the public project SEQC (GSE47774): two reference RNAs, **A** and **B**, and two mixtures of them. **C** is three parts A and one part B,
+**D** is one part A and three parts B. This gives a truth without another program:
+
+- Each gene in C and D must lie between A and B, at the place that the mixture predicts, after a correction for the different amounts of mRNA in A and B.
+- The differences between A and B are compared with the TaqMan PCR measurements of the older project MAQC.
+
+## `chromatin`: ATAC-seq sample chosen
+
+Two replicates of the cell line GM12878 from [ENCODE](https://www.encodeproject.org/experiments/ENCSR637XSC/). We compare our peaks with the peaks that ENCODE
+published for GRCh38. That shows agreement with another pipeline, not truth: ENCODE used all twelve runs, we use two. The cells carry the virus EBV,
+so the run also shows on real data that nothing of it gets into the results.
