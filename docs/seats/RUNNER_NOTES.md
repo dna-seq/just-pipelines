@@ -1,17 +1,16 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 04:51 CET that day.
+First seated 2026-12-25. State as of 05:19 CET that day.
 
 ## Running or pending
 
 - R8: launcher 7024581 on `itmz`. Its steps are jobs in `requeue` that the watcher does not see; the first, `align_all_twolanes` 7024582, asks for 40 cores.
-- R11: the trio is 7025060 in `test` (3 hours), continued by 7025061 if the limit stops it. `fetch` gives up on a file after 5 lost connections and says so only at
-  the end, so use `.cache/runs/fetch-retry.sbatch`, and compare the times of the `.part` files with the clock. The dogs
-  7024662 and the cats 7024663 are in `requeue`. Into `data/trio`, `data/dogs`, `data/cats`. They continue after a stop. Then fill in the sex in the sample sheets, from RM14.
+- R11 and R15, downloads one after the other in `test` (3 hours each) with `.cache/runs/fetch-retry.sbatch` and the checkout `run-fetch-2`: HG002 7025388, EM-seq
+  7025389, HG003 and HG004 7025390, dogs 7025391, cats 7025392. If the limit stops one, submit the same command again. A `.part` file can have holes: measure with
+  `du`, not by its length. Then fill in the sex in the sample sheets, from RM14.
 - R12 is finished: human, dog and cat are ready for `dna`, the human one for `methylation` too.
-- R15: reads 7024956 into `data/emseq`, after the trio. The index is ready.
-- R16 passed. The run of R15 waits until the branch `loop` is on `main`.
-- R13 needs a new checkout at `71f21d7` or later.
+- R15: the index is ready, the fix of the decoy is on `main`; it only needs the reads. Checkout at `decf891` or later.
+- R13: the checkout `run-r13` at `decf891` is ready.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores; the true variants are the files of version 4.2.1 that just-dna-curation listed.
 - R13, HG002, as the lead asked: one job on `compute`, `itmz`, 14 cores, 120 GB, 3 days, `--nice=100`; `just-pipelines run` without `--profile`, `tmp = "/scratch"`

@@ -2,6 +2,22 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — R11 and R15, all downloads go on with the new `fetch`
+
+Job 7025060 was cancelled after 53 minutes: the first file of HG002 had not grown since 04:47, as the old version had left it again. 25.9 of 39.6 GB were there and are kept.
+The downloads now use commit `decf891`, which fetches in segments over several connections. All are in `test` with a limit of 3 hours, one after the other, so that they
+do not share the line:
+
+| Order | Job | What |
+|---|---|---|
+| 1 | 7025388 | HG002, since 05:17 CET; measured over 45 s: 23 MB/s |
+| 2 | 7025389 | EM-seq reads for R15, 29.0 GB |
+| 3 | 7025390 | HG003 and HG004, then the sheet of the trio |
+| 4 | 7025391 | dogs, 197.5 GB; instead of 7024662, which never began in `requeue` |
+| 5 | 7025392 | cats, 198.0 GB; instead of 7024663, which never began in `requeue` |
+
+A job starts when the one before has ended in any way. One that the limit stops is submitted again and continues.
+
 ## 2026-12-25 — R12 finished with the cat; the methylation index of R15 is ready
 
 Both at commit `71f21d7`, 16 cores, in `test`:

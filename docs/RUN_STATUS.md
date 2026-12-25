@@ -1,15 +1,15 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 04:51 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 05:19 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | R8 | 7024581 | `dna` on simulated data, each step as a job in `requeue` |
-| R11 | 7025060, then 7025061 if needed | download the trio, HG002 first, in `test` |
-| R11 | 7024662, 7024663 | download the dogs and the cats (396 GB) |
-| R15 | 7024956 | download the human EM-seq reads, after the trio |
+| R11 | 7025388 | download HG002, in `test` |
+| R15 | 7025389 | download the human EM-seq reads, after HG002 |
+| R11 | 7025390, 7025391, 7025392 | download HG003 and HG004, then the dogs, then the cats |
 
 ## Done
 
@@ -46,10 +46,8 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-R13, `dna` on HG002, as one job on `compute`, as soon as its reads are there. Then the run of R15, `methylation` with `library` = `emseq`.
+R13, `dna` on HG002, as one job on `compute`, as soon as its reads are there. Then the run of R15, `methylation` with `library` = `emseq`. After the comparison of HG002: R17, a genome of Genom Austria.
 
 ## Waits on
 
-- The lead: the branch `loop` on `main`, for the run of R15.
-- The lead: the download that gives up on files. The dogs and cats would meet it too.
-- The queue of `requeue`: the steps of R8, the dogs and the cats of R11, and R12 have no start time yet.
+- The queue of `requeue`: the steps of R8 have no start time.
