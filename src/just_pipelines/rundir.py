@@ -38,7 +38,8 @@ def environment(container: Container, engine: str) -> str:
     """One container as an oxo-flow environment table. An image built here is used if there is one."""
     image = container.image or f"{REGISTRY}{container.build}:{container.version}"
     if engine == "docker":
-        return f'{{ docker = "{image}" }}'
+        gpus = ', gpus = "all"' if container.gpu else ""
+        return f'{{ docker = "{image}"{gpus} }}'
     local = REPO / "containers" / f"{container.build}.sif"
     if container.build and local.is_file():
         return f'{{ singularity = "{local}" }}'

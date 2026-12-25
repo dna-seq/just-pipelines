@@ -1,0 +1,41 @@
+# The image `dorado`: the basecaller of Oxford Nanopore. Only needed to start from raw signal.
+# How to build it: containers/README.md. It needs about 10 GB of disk; most of it are the libraries for the GPU.
+#
+# The official image, docker.io/nanoporetech/dorado, is built with an environment of conda, which this
+# repository does not use. The program itself does not need it, so here is only the release of its makers.
+#
+# Dorado may be used for research only, and only with nanopore data (Oxford Nanopore Public License 2.0).
+# Only linux/amd64. Models are not part of the image: Dorado downloads the one that fits the signal.
+
+# python:3.13-slim-trixie, the same as for the image `tools`
+FROM docker.io/library/python@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS runtime
+
+FROM runtime AS dorado
+RUN set -eu; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends curl ca-certificates >/dev/null; \
+    curl -fsSL --retry 3 -o /dorado.tar.gz \
+        https://cdn.oxfordnanoportal.com/software/analysis/dorado-2.2.0-linux-x64.tar.gz; \
+    : "TODO: the checksum is not known yet, so this recipe does not build. Fill it in from a download"; \
+    echo "SHA256_TO_FILL  /dorado.tar.gz" | sha256sum -c -; \
+    mkdir /opt/dorado; \
+    tar --no-same-owner --strip-components=1 -xzf /dorado.tar.gz -C /opt/dorado; \
+    rm /dorado.tar.gz
+
+FROM runtime
+LABEL org.opencontainers.image.source="https://github.com/dna-seq/just-pipelines" \
+      org.opencontainers.image.title="just-pipelines-dorado" \
+      org.opencontainers.image.description="Dorado 2.2.0 for the just-pipelines nanopore pipeline; research use only" \
+      org.opencontainers.image.licenses="LicenseRef-ONT-Public-2.0"
+RUN set -eu; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get -o APT::Sandbox::User=root update -qq; \
+    apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends ca-certificates procps >/dev/null; \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=dorado /opt/dorado /opt/dorado
+ENV PATH=/opt/dorado/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LC_ALL=C.UTF-8
+
+RUN set -eu; bash -c 'echo "bash $BASH_VERSION"'; ps --version; dorado --version
+CMD ["bash"]

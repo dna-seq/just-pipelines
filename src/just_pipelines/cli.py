@@ -62,6 +62,10 @@ def launch_environment(run_dir: Path, profile: str | None) -> dict[str, str]:
     environment["APPTAINER_BIND"] = ",".join(([already] if already else []) + binds)
     environment.setdefault("APPTAINER_CACHEDIR", str(cache / "apptainer"))
     passed_on = [v for v in ("http_proxy", "https_proxy", "no_proxy") if v in environment]
+    samples = run_dir / "samples.tsv"
+    if samples.is_file() and "\tsignal\t" in samples.read_text():
+        environment["APPTAINER_NV"] = "1"  # basecalling needs the GPU; oxo-flow has no option for it
+        passed_on.append("APPTAINER_NV")
     listed = environment.get("OXO_FLOW_ENV_PASSTHROUGH")
     environment["OXO_FLOW_ENV_PASSTHROUGH"] = ",".join(([listed] if listed else []) + passed_on)
     Path(environment["APPTAINER_CACHEDIR"]).mkdir(parents=True, exist_ok=True)

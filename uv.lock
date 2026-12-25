@@ -100,7 +100,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "polars", specifier = ">=2.1" },
+    { name = "polars", specifier = ">=2.1,<2.2" },
     { name = "polars-bio", specifier = ">=0.38" },
     { name = "pytest", specifier = ">=9" },
     { name = "ruff", specifier = ">=0.14" },

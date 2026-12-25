@@ -28,6 +28,7 @@ class Container(BaseModel):
     build: str | None = None
     image: str | None = None
     version: str
+    gpu: bool = False  # its steps get the GPUs of the computer
 
     @model_validator(mode="after")
     def _one_origin(self) -> "Container":
