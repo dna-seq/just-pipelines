@@ -63,6 +63,7 @@ Not tested: the workflow as a whole, DeepVariant on these reads, HiFi reads, reu
 report of this pipeline, real data, run time and memory on a whole genome, and basecalling. The recipe of the image `dorado`
 lacks the checksum of its download and does not build yet.
 
+oxo-flow accepts the workflow and plans the right steps for FASTQ and for raw signal; that is only the plan, nothing was computed.
 `test/run.sh WORK_DIR` is written to test the workflow as a whole, but was never started.
 
 ## Limits
