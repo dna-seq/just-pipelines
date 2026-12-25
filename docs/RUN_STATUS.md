@@ -1,18 +1,16 @@
 # Run status
 
-Kept by the runner. As of 2026-12-25 11:29 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-25 11:46 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| after R13 | 7027692, 7027693 | HG002 against the truth set, whole and chromosome 20, since 11:24 |
-| after R13 | 7028241 | X and Y of HG002 counted again |
 | Trio | 7028234, 7028237 | `dna` on HG003 and HG004; wait for nodes |
 | EM-seq | 7028240, then 7028245 | `methylation` on SRR27696464, the newborn |
 | UK genomes | 7028242 | `dna` on the first of eleven, after the parents |
 | ATAC-seq, all runs | 7027318 | waits for cores; the reads are complete |
-| `nanopore`, HG002, chromosome 20 | 7027343 | runs since 10:11 |
+| `nanopore`, HG002, chromosome 20 | 7027343, 7028553 | tandem repeats still run; a test why true variants stay uncalled |
 | R11 | 7025392 | download of the cats; the dogs are complete |
 
 ## Done
@@ -31,7 +29,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R16 | all five simulated tests with a decoy, on the branch `loop` | passed at `0cd5008`; both counter-checks failed, as they must |
 | R12 | references for `dna`: human, from Ensembl 116, dog and cat | ready, built at `71f21d7` |
 | R19 | `chromatin` on ATAC-seq of GM12878 | finished at `9e6da17`: agrees with the peaks of ENCODE |
-| R13 | `dna` on HG002 | finished at `9e6da17`; the comparison with the truth set is still to come |
+| R13 | `dna` on HG002 | passed at `9e6da17`: F1 0.9972 for single bases, 0.9976 for insertions and deletions |
 | R18 | `rna` on SEQC A, B, C and D | finished at `5218a9a`: the known mixtures are found again |
 | R15 | `methylation` on human EM-seq | passed at `65e3de4`: agrees with the counts of entropy-age |
 | R15 | methylation index, human | ready, built at `71f21d7` |
@@ -55,7 +53,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-The comparison of HG002 with the truth set, after R13. After the comparison of HG002: R17, a genome of Genom Austria.
+R17, a genome of Genom Austria. The dogs and cats.
 
 ## Waits on
 

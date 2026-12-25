@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 11:29 CET that day.
+First seated 2026-12-25. State as of 11:46 CET that day.
 
 ## Running or pending
 
@@ -16,18 +16,17 @@ First seated 2026-12-25. State as of 11:29 CET that day.
 - ATAC-seq with all eight runs: 7027318, waits for cores. Folder `.cache/runs/2026-12-25-atac-deep`, checkout `run-atac-deep`, sheet `data/atac/gm12878-deep.tsv`.
   Then compare with ENCFF654BVB and ENCFF748UZH in `.cache/validation/encode-ENCSR637XSC`, to see whether the depth explains the peaks we lacked.
 - `nanopore` on chromosome 20 of HG002: 7027343; reads by `.cache/runs/slice-ont.sbatch`. Folder `.cache/runs/2026-12-25-ont20`, checkout
-  `run-ont20`, sheet `data/ont-hg002-chr20/samples.tsv`. Then `validate.sbatch` with chromosome 20.
+  `run-ont20`, sheet `data/ont-hg002-chr20/samples.tsv`. Against the truth, 3 % of the SNVs are missed, nearly all as `NoCall`; the test is
+  7028553, `.cache/validation/ont-nocall-test/result.txt`. Tell the lead.
 - `dna` on simulated data passed at `71f21d7`, as the lead asked before R13. After R13: `scripts/validate_variants.py`, whole and with `--only 20`, about 16 minutes
   on 16 cores, as two jobs at the same time with `.cache/runs/validate.sbatch CHECKOUT CALLS_VCF OUT [CHROMOSOME]` (not yet run); the true variants are the files of version 4.2.1 that just-dna-curation listed.
-- R13, HG002 is finished: folder `.cache/runs/2026-12-25-hg002`, checkout `run-r13-parts`. The comparisons are 7027692 (whole) and 7027693 (chromosome 20), into
-  `.cache/validation/our-HG002-*`. Then report to the lead, who writes VALIDATION.md.
+- R13, HG002 is finished: folder `.cache/runs/2026-12-25-hg002`, checkout `run-r13-parts`. Compared with the truth and reported: passed.
 - A whole genome with `dna` takes more than 3 hours: queue three jobs in `test` with `.cache/runs/run.sbatch` (40 cores, 150 GB), the later ones `afternotok` of the one before.
   Never two at once on one folder; leave `deepvariant/*.parts` alone between them. A short time limit lets the scheduler start a job in a gap.
   For a new run: `init`, then `tmp = "/scratch"` in `main.oxoflow`; or `init-run.sbatch`, which does it all.
 - HG003 7028234 to 7028236, HG004 7028237 to 7028239, uk35C650 7028242 to 7028244: three jobs each, `afternotok`; cancel the rest when one succeeds, or when one fails for another
   reason than the limit. Folders `.cache/runs/2026-12-25-{hg003,hg004,uk35C650}`, checkouts `run-hg003`, `run-hg004`, `run-uk1`. The other ten UK people are in `data/pgp-uk/samples.tsv`.
 - EM-seq of the newborn: 7028245, folder `.cache/runs/2026-12-25-emseq-newborn`. Tell the lead the path of `results/GSM8031499.CpG.left_out.tsv.gz`; entropy-age waits for it.
-- X and Y of HG002 again: 7028241, into `.cache/validation/our-HG002-copies`; the lead expects about 0.96 copies of Y.
 
 ## How runs are set up
 

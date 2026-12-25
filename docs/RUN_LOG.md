@@ -2,6 +2,37 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-25 — `nanopore` on chromosome 20 of HG002: small variants miss 3 % of the single bases, cause open
+
+Commit `6f984ab`, job 7027343, 28 cores; all steps but the tandem repeats are done. Two flow cells together, 96.7x. Compared with the truth set by job 7028525, 3 min 23 s:
+
+| Variants, chromosome 20 | In the truth | Missed | False | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|
+| Single bases | 71,333 | 2,138 | 67 | 0.9700 | 0.9990 | 0.9843 |
+| Insertions and deletions | 11,256 | 1,176 | 506 | 0.8955 | 0.9535 | 0.9236 |
+
+Oxford Nanopore published for one of the two flow cells, over the whole genome and with the caller Clair3: recall 0.9982 for single bases, 0.9003 for insertions and deletions. So the
+single bases are too low here. 2,041 of the 2,138 missed ones are in the output of DeepVariant with the filter `NoCall` and the genotype `./.`, at a median depth of 100 and with 46 % of the
+reads carrying the variant. They lie all over the chromosome, and the kinds of base changes are as in the variants that were found. The false calls are few.
+
+Job 7028553 tests it on 2 Mb: both flow cells, one of them, both at half depth, and both without the small model of DeepVariant.
+
+## 2026-12-25 — R13: `dna` on HG002 against the truth set, passed
+
+Genome in a Bottle 4.2.1, inside its trusted regions. Job 7027692, 14 min 38 s, 37 GB of memory; job 7027693, 4 min 35 s. Calls of job 7026296, comparison at `9e6da17`.
+
+| Variants | In the truth | Missed | False | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|
+| Single bases, chromosomes 1 to 22 | 3,365,127 | 16,323 | 2,320 | 0.9951 | 0.9993 | 0.9972 |
+| Insertions and deletions, chromosomes 1 to 22 | 525,469 | 1,961 | 617 | 0.9963 | 0.9989 | 0.9976 |
+| Single bases, chromosome 20 | 71,333 | 293 | 15 | 0.9959 | 0.9998 | 0.9978 |
+| Insertions and deletions, chromosome 20 | 11,256 | 33 | 13 | 0.9971 | 0.9989 | 0.9980 |
+
+Chromosome 20 was kept out of the training of DeepVariant. It is no worse than the rest, so there is no sign that the result comes from the training. The calls that Google published have an F1 of
+0.9961 and 0.9946 over chromosomes 1 to 22, from about 30x; ours come from a mean depth of 44.7 and longer reads, so this does not show that our pipeline is better.
+
+X and Y counted again at `7f8cd93`, job 7028241, 2 min 16 s: 0.982 copies of X, 0.958 of Y (2.196 before), 1,013 mitochondria per cell. The run folder keeps its old numbers.
+
 ## 2026-12-25 — Submitted: the parents, X and Y again, EM-seq of the newborn, the first UK genome
 
 All at `7f8cd93`, in the order of the lead. A `dna` run has up to three jobs of 3 hours; a later one starts only if the one before it fails or reaches its limit.
