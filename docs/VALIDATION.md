@@ -446,8 +446,8 @@ ENCODE's own for the same experiment. All numbers, jobs and files are in `docs/R
 - **Deep ATAC-seq:** we call 1.6 to 1.8 times as many peaks as ENCODE. The additional ones are weaker; in the experiment with two replicates each is there in both.
 - **eCLIP:** our tracks have signal at small RNA genes, mostly U1, that ENCODE's lack. ENCODE probably removes these reads as repeats; that was not tested.
 - **eCLIP copies:** RBFOX2 (ENCSR987FTF) was run again when copies began to be compared by both ends of the fragment: 31 crosslinks more among 6 million, chromosome 1 unchanged.
-- **H3K36me3 in testis** (ENCSR561MYM), marked by ENCODE for a missing control and low depth, had no peak in 94 million fragments, but our step had taken a wrong length of the fragments (66 bases). It is called again.
-  ENCODE's own file has 828 peaks with 0.04 % of its reads.
+- **H3K36me3 in testis** (ENCSR561MYM) is a weak library, and our numbers show it: no peak in 94 million fragments, and an RSC of 0.13, where 0.8 is good. ENCODE's own file has 828 peaks with 0.04 % of its reads.
+  The first run had taken 66 bases as the length of the fragments, a fault of ours that is mended; with 200 bases there is no peak either (job 7043069).
 - **RNA-seq:** ENCODE calls ENCSR701YIC unstranded. Its reads are stranded: 5 to 6 % lie on the strand of the gene, where half would be expected.
 - **Not compared:** the coverage tracks of ATAC-seq, ChIP-seq and RNA-seq.
 - **Cannot be run yet:** old DNase-seq and ChIP-seq with reads under 30 bases, since bwa-mem3 reports nothing that short, and reads of 30 to 39 bases lose those with two errors. At ENCODE this concerns 180 experiments with reads under
