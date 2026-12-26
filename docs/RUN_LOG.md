@@ -4,7 +4,7 @@ One entry per run, newest first. Kept by the runner.
 
 ## 2026-12-26 — ENCODE experiments for KronGenome (R20): ChIP-seq of histone marks, as they finish
 
-`chromatin` at `bffb1ba`, 16 cores for each experiment, two replicates and one control each, motor neurons.
+`chromatin` at `bffb1ba`, 16 cores for each experiment, two replicates each. The first three are motor neurons with one control, ENCSR863PSM is the cell line BLaER1 with single reads and a control for each replicate. H3K4me1 is called as broad peaks.
 
 | Experiment | Job, time, memory | Sample | Fragments kept | Duplicates | Enrichment at gene starts | NSC, RSC | Peaks | Fragments in peaks |
 |---|---|---|---|---|---|---|---|---|
@@ -14,6 +14,12 @@ One entry per run, newest first. Kept by the runner.
 | ENCSR962OTG, H3K4me3 | 7037215, 46 min, 43 GB | replicate 1 | 61.4 M | 18.2 % | 15.9 | 1.52, 1.82 | 19,786 | 55.0 % |
 | | | replicate 2 | 52.3 M | 18.4 % | 15.3 | 1.51, 1.82 | 19,780 | 51.8 % |
 | | | control ENCSR175HRD | 54.6 M | 18.9 % | 2.6 | | | |
+| ENCSR682BFG, H3K4me1 | 7037216, 41 min, 42 GB | replicate 1 | 43.6 M | 30.7 % | 1.7 | 1.48, 2.39 | 121,526 | 35.4 % |
+| | | replicate 2 | 47.8 M | 22.3 % | 1.7 | 1.75, 2.77 | 121,163 | 35.2 % |
+| | | control ENCSR201VAH | 45.5 M | 34.8 % | 2.5 | | | |
+| ENCSR863PSM, H3K4me1 | 7037217, 41 min, 42 GB | replicate 1 | 44.9 M | 7.3 % | 1.3 | 1.43, 6.95 | 186,807 | 60.1 % |
+| | | replicate 2 | 42.6 M | 10.3 % | 1.3 | 1.41, 7.49 | 173,812 | 58.3 % |
+| | | controls ENCSR455AFK, 1 and 2 | 67.2 M, 69.0 M | 6.9 %, 4.4 % | 1.1, 1.1 | | | |
 
 Our common peaks of both replicates beside ENCODE's, chromosomes 1 to 22 and X, any overlap counts; in brackets the level of chance:
 
@@ -23,10 +29,14 @@ Our common peaks of both replicates beside ENCODE's, chromosomes 1 to 22 and X, 
 | ENCSR754DRC | ENCFF226JTA, replicated | 24,997, 41,676 | 99.3 % (6.0 %) | 64.9 % (3.9 %) |
 | ENCSR962OTG | ENCFF867WVM, the default set | 18,795, 21,537 | 99.1 % (5.8 %) | 90.1 % (5.2 %) |
 | ENCSR962OTG | ENCFF811BQV, replicated | 18,795, 21,534 | 99.2 % (5.8 %) | 90.1 % (5.2 %) |
+| ENCSR682BFG | ENCFF930MKV, replicated, the default set | 99,806, 147,982 | 94.9 % (20.4 %) | 92.7 % (17.9 %) |
+| ENCSR863PSM | ENCFF925SGK, a default set | 133,333, 146,191 | 95.4 % (29.0 %) | 90.5 % (27.6 %) |
+| ENCSR863PSM | ENCFF877ELZ, replicated | 133,333, 142,086 | 96.2 % (28.7 %) | 93.6 % (27.9 %) |
 
 - **What we lack are ENCODE's weak peaks.** Its default set in five equal groups, the strongest first, and the share of each that we have: H3K27ac 100.0, 99.6, 82.4, 31.5 and 6.4 %, H3K4me3 100.0, 100.0, 100.0, 99.9 and 50.7 %.
   The median p-value of the weakest group is 10^-4.3 for H3K27ac. We keep peaks at a false discovery rate of 1 %; ENCODE starts from a looser list and keeps what its replicates or halves of them agree on.
 - Both controls have peaks of their own, mostly at the same places: 57 % of the peaks of ENCSR124KQG lie in ENCODE's peaks of H3K27ac. ENCODE uses the same controls.
+- For H3K4me1 our peaks are broad and ENCODE's narrow, so several of theirs can lie in one of ours, and the level of chance is high. This mark lies beside the gene starts and not on them, so its low enrichment there is no fault.
 - The coverage tracks were written, not compared with those of ENCODE.
 
 ## 2026-12-26 — ENCODE experiments for KronGenome (R20): RNA-seq, as they finish. With single reads the counts are right and TPM is not
@@ -143,6 +153,7 @@ Most other reads have 4 or 5 such bases, as expected when the last bases of the 
 | ENCSR487QSB | GM18907, one replicate | 7036738, 33 min, 51 GB | 87.5 M | 2.6 % | 14.1 % | 9.6 | 126,512 | 23.8 % |
 | ENCSR628PLS | GM18861, one replicate | 7036739, 15 min, 41 GB | 38.2 M | 6.5 % | 7.0 % | 10.7 | 117,996 | 26.0 % |
 | ENCSR814RGG | ureter, one replicate | 7036741, 54 min, 76 GB | 149.2 M | 5.9 % | 8.3 % | 9.5 | 155,505 | 16.1 % |
+| ENCSR325NFE | bile duct tissue female child (16 years), one replicate | 7036740, 2 h 12 min, 95 GB | 365.1 M | 4.2 % | 18.9 % | 8.2 | 245,795 | 18.9 % |
 
 Compared with the peaks that ENCODE published for the same experiment, chromosomes 1 to 22 and X, any overlap counts; in brackets the level of chance:
 
@@ -154,8 +165,10 @@ Compared with the peaks that ENCODE published for the same experiment, chromosom
 | ENCSR628PLS | ENCFF610BYY, IDR, the strict set | 48.8 % (2.8 %) | 99.0 % (5.7 %) |
 | ENCSR814RGG | ENCFF977CYH, the default set | 78.0 % (5.8 %) | 89.6 % (6.9 %) |
 | ENCSR814RGG | ENCFF863FLJ, IDR, the strict set | 39.9 % (3.3 %) | 98.7 % (8.3 %) |
+| ENCSR325NFE | ENCFF201LZO, the default set | 59.4 % (7.0 %) | 96.4 % (11.5 %) |
+| ENCSR325NFE | ENCFF822PFF, IDR, the strict set | 30.7 % (4.2 %) | 98.8 % (13.4 %) |
 
-This shows that the two pipelines agree, not which one is right. The coverage tracks were written but not compared with those of ENCODE.
+ENCSR325NFE is by far the deepest, with 365 million fragments, and there we call 1.8 times as many peaks as ENCODE's default set holds. Whether the others are weak real ones was not looked at. This shows that the two pipelines agree, not which one is right. The coverage tracks were written but not compared with those of ENCODE.
 
 ## 2026-12-26 — the released DeepVariant does not reach Google's challenge entry either, even with Google's own alignment
 
