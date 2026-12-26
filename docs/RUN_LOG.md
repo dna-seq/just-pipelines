@@ -2,9 +2,9 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-26 — weak TF ChIP-seq of ENCODE (R23): the first experiment is worth using
+## 2026-12-26 — weak TF ChIP-seq of ENCODE (R23): the first two experiments
 
-`chromatin` at `d9446d6`, one run for each experiment, 16 cores. The other four follow here. ENCODE's complaint is in brackets.
+`chromatin` at `d9446d6`, one run for each experiment, 16 cores. The other three follow here. ENCODE's complaint is in brackets.
 
 ### ENCSR000ANS, CTCF in myotubes (missing control alignments, insufficient read depth)
 
@@ -23,6 +23,24 @@ Job 7043621, 19 min, 26 GB. Two replicates and two controls (ENCSR000ANT), singl
 - **The common peaks agree:** of our 35,585, ENCODE has 98.4 % in its default set (ENCFF719TNH, by chance 1.5 %), and we have 82.1 % of its 42,817 (by chance 1.2 %).
 - **Our numbers show the weakness:** few fragments in replicate 1, and many copies among its reads (PBC1 0.56).
 - **Worth using.** The missing control alignments are a gap in ENCODE's files, not in the reads: both controls are there, with 28.4 and 20.1 M fragments. The depth is low, but CTCF binds so clearly that the peaks are found.
+
+### ENCSR000APM, CTCF in fibroblasts of the skin (missing control alignments, insufficient read depth, severe bottlenecking)
+
+Job 7043622, 17 min, 32 GB. Two replicates, each with its own control (ENCSR000APT), single reads of 36 bases.
+
+| | Replicate 1 | Replicate 2 | Control 1 | Control 2 |
+|---|---|---|---|---|
+| Different fragments | 6.9 M (ENCODE 7.6 to 8.3 M) | 14.2 M (14.5 to 15.4 M) | **0.1 M** (2.8 to 3.5 M) | 37.5 M (38.6 to 41.3 M) |
+| Reads left after trimming | 37 % | | **1 %** | |
+| Aligned of these | 73.3 % | 93.6 % | 85.8 % | 94.0 % |
+| Mean quality of the bases | 11 | 33 | 2.5 | 33 to 36 |
+| Peaks | **0** | 39,664 | | |
+
+- **Replicate 2 is good:** we have 97.0 % of ENCODE's peaks of this replicate (ENCFF006CPM, by chance 1.3 %), and ENCODE has 96.3 % of ours in its default set of both (ENCFF476PYB, by chance 1.5 %).
+- **Replicate 1 has no peak, and so there are no common peaks, because its control is almost empty.** That file is from 2008 with very low base qualities, and our filter leaves out 98 % of its 14.1 M reads. ENCODE does not filter by quality and aligns 35 to 38 % of them.
+  For replicate 1 itself the filter hardly matters: ENCODE aligns only 36 % of its reads.
+- The log of the run warns of both files, but advises to look for a linker, which is not the reason here.
+- **Again with the good control for both replicates:** job 7044953, sheet `samples.ENCSR000APM-control2.tsv`. The result follows here. The control is of the same cells and the same laboratory.
 
 ## 2026-12-26 — weak DNase-seq of ENCODE (R23): the first five experiments, three worth using, two only for their strong peaks
 
@@ -125,21 +143,22 @@ Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here.
   Its deletions are like those of the others: 24,564, of which 12,102 have 150 to 249 bases. A high share of chimeric reads in `alignment-metrics.txt` is the sign to look for.
 - DeepVariant and the filter for structural variants were made for human genomes. Nothing here tells how many calls are wrong.
 
-## 2026-12-26 — the other 58 CAGE experiments (R24): four batches of five, no linker is left
+## 2026-12-26 — the other 58 CAGE experiments (R24): all finished, no linker is left, two are not worth using
 
-`ends` at `33da3a7`, linkers by `fetch`, 16 cores for each batch. Batch 2 follows here when it ends.
+`ends` at `33da3a7`, linkers by `fetch`, 16 cores for each batch.
 
 | Batch | Job | Experiments | Libraries | Time | Memory |
 |---|---|---|---|---|---|
 | 1 | 7043308 | 12 | 21 | 1 h 47 min | 20 GB |
+| 2 | 7043310 | 12 | 21 | 1 h 51 min | 19 GB |
 | 3 | 7043312 | 12 | 20 | 1 h 31 min | 19 GB |
 | 4 | 7043314 | 11 | 20 | 1 h 51 min | 20 GB |
 | 5 | 7043316 | 11 | 21 | 1 h 53 min | 19 GB |
 
-- **`linker_left` is 0 in all 82 libraries, and in each of them more reads have one place than at ENCODE.** The gain is largest where ENCODE has 12 to 32 %: ours are 66 to 86 % there, without the weak ENCSR000CIZ.
+- **`linker_left` is 0 in all 103 libraries, and in each of them more reads have one place than at ENCODE.** The gain is largest where ENCODE has 11 to 32 %: ours are 66 to 86 % there, without the weak ENCSR000CIZ.
 - The replicates agree at 0.72 to 0.95. The correlation is for windows of 100 bases on chromosome 1, counted over all libraries of the batch.
   The lowest is the melanocytes, ENCSR000CKY: 98 % of the reads of replicate 2 begin where another read begins, more than in any other library.
-- **Six libraries are weak, all of them the only library of their experiment.** For each there is a better experiment on the same cells and the same fraction, except for the nucleolus:
+- **Seven libraries are weak, all of them the only library of their experiment.** The seventh, ENCSR000CIY, is described below. For each of the other six there is a better experiment on the same cells and the same fraction, except for the nucleolus:
 
 | Weak experiment | Cells and fraction | Reads that begin with the G of the cap | In one place: ours | Rank correlation with the better experiment | Replicates of the better one | Better experiment |
 |---|---|---|---|---|---|---|
@@ -154,21 +173,29 @@ Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here.
   Each fits its own kind of cells best or nearly so, which speaks against exchanged samples. Most other libraries have 40 to 71 % with the G of the cap. The length of the reads is not the reason: most good libraries have 36 bases too.
 - **ENCSR000CIR is not worth using.** `fetch` found no linker, and that is right: the uploaded reads have 26 bases, though ENCODE's record says 36, so the linker was cut before the upload, and probably the G of the cap with it.
   The starts are not shifted by this: compared with ENCSR000CJZ they fit best without a shift. 44 % of its aligned reads are left out for an unclear start; why was not looked at.
+- **ENCSR000CIY, nuclei of HepG2, is not worth using: it does not show where RNA starts.** Only 3.1 % of its ends lie near known starts and 3.2 % of its reads begin with the G of the cap. In ENCSR000CJL, the better experiment on the same nuclei, it is 62 and 69 %, and 49 and 55 %.
+  The rank correlation with that experiment is -0.35 and -0.34, while its own replicates agree at 0.87. With the strands exchanged it does not fit either (-0.80, counted over other windows), so this is not the fault for which `fetch` leaves out four experiments.
+  90 % of its ends do lie on the strand of the gene, and 13 % of the first million reads have ten T in a row (ENCSR000CJL: under 1 %). So it looks like pieces from anywhere in the RNA; the cause in the laboratory is not known.
+  None of the numbers in the long table but `Near known starts` shows it. ENCODE names no error for depth or signal.
 - ENCSR000CKO, nuclei of umbilical vein, fits only the other experiment on such nuclei, ENCSR000CJG (0.54 and 0.57). Its share of the cap's G is normal, 44 %.
 
 | Experiment, cells, replicate | Reads | `linker_left` | In one place: ENCODE | In one place: ours | Starts counted | Near known starts | Rank correlation with the other replicate |
 |---|---|---|---|---|---|---|---|
 | ENCSR000CIL, K562, 1 | 24.5 M | 0 | 66.2 % | 74.0 % | 21.3 M | 80.8 % | 0.88 |
 | ENCSR000CIL, K562, 2 | 19.3 M | 0 | 63.3 % | 73.4 % | 16.2 M | 82.0 % |  |
+| ENCSR000CIM, K562, 1 | 22.5 M | 0 | 62.1 % | 73.7 % | 19.5 M | 66.1 % | 0.88 |
+| ENCSR000CIM, K562, 2 | 20.3 M | 0 | 66.4 % | 77.1 % | 17.3 M | 66.2 % |  |
 | ENCSR000CIR, GM12878, 1 | 22.2 M | 0 | 36.7 % | 45.0 % | 7.6 M | 68.8 % | one library |
 | ENCSR000CIT, GM12878, 1 | 31.9 M | 0 | 42.0 % | 54.9 % | 25.6 M | 39.3 % | one library |
 | ENCSR000CIV, endothelial cell of umbilical vein, 1 | 13.2 M | 0 | 42.9 % | 54.9 % | 10.9 M | 59.1 % | one library |
 | ENCSR000CIW, HepG2, 1 | 18.7 M | 0 | 52.5 % | 69.7 % | 14.7 M | 59.8 % | one library |
+| ENCSR000CIY, HepG2, 1 | 21.2 M | 0 | 46.9 % | 61.5 % | 14.9 M | 3.1 % | one library |
 | ENCSR000CIZ, keratinocyte, 1 | 21.7 M | 0 | 21.8 % | 34.8 % | 16.8 M | 46.3 % | one library |
 | ENCSR000CJA, keratinocyte, 1 | 28.3 M | 0 | 41.2 % | 53.2 % | 23.6 M | 29.1 % | one library |
 | ENCSR000CJB, H1, 1 | 24.5 M | 0 | 67.0 % | 75.0 % | 21.0 M | 76.0 % | 0.89 |
 | ENCSR000CJB, H1, 2 | 22.8 M | 0 | 67.0 % | 75.2 % | 19.7 M | 72.5 % |  |
 | ENCSR000CJC, H1, 2 | 24.2 M | 0 | 67.3 % | 75.8 % | 20.8 M | 79.5 % | one library |
+| ENCSR000CJD, H1, 2 | 23.9 M | 0 | 64.5 % | 74.3 % | 20.1 M | 64.5 % | one library |
 | ENCSR000CJE, endothelial cell of umbilical vein, 1 | 25.7 M | 0 | 70.0 % | 77.8 % | 22.3 M | 79.1 % | 0.88 |
 | ENCSR000CJE, endothelial cell of umbilical vein, 2 | 27.0 M | 0 | 64.3 % | 76.7 % | 22.6 M | 76.0 % |  |
 | ENCSR000CJF, endothelial cell of umbilical vein, 3 | 25.4 M | 0 | 64.6 % | 73.4 % | 22.5 M | 63.8 % | 0.93 |
@@ -177,6 +204,8 @@ Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here.
 | ENCSR000CJG, endothelial cell of umbilical vein, 4 | 25.3 M | 0 | 68.2 % | 77.2 % | 22.2 M | 41.4 % |  |
 | ENCSR000CJH, HeLa-S3, 1 | 19.8 M | 0 | 68.6 % | 77.1 % | 17.1 M | 80.6 % | 0.87 |
 | ENCSR000CJH, HeLa-S3, 2 | 22.7 M | 0 | 68.6 % | 78.1 % | 19.5 M | 83.2 % |  |
+| ENCSR000CJI, HeLa-S3, 1 | 15.8 M | 0 | 68.4 % | 78.0 % | 13.4 M | 66.0 % | 0.88 |
+| ENCSR000CJI, HeLa-S3, 2 | 27.7 M | 0 | 67.4 % | 79.4 % | 23.3 M | 69.8 % |  |
 | ENCSR000CJJ, HeLa-S3, 1 | 25.8 M | 0 | 65.5 % | 76.3 % | 21.9 M | 78.4 % | 0.88 |
 | ENCSR000CJJ, HeLa-S3, 2 | 22.4 M | 0 | 60.5 % | 75.3 % | 18.2 M | 76.6 % |  |
 | ENCSR000CJK, HepG2, 1 | 19.8 M | 0 | 70.8 % | 80.3 % | 17.3 M | 79.2 % | 0.87 |
@@ -185,6 +214,8 @@ Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here.
 | ENCSR000CJL, HepG2, 2 | 23.2 M | 0 | 72.4 % | 80.8 % | 20.5 M | 68.5 % |  |
 | ENCSR000CJM, HepG2, 1 | 26.2 M | 0 | 63.7 % | 74.4 % | 22.9 M | 60.8 % | 0.93 |
 | ENCSR000CJM, HepG2, 2 | 26.8 M | 0 | 68.2 % | 77.0 % | 23.9 M | 62.1 % |  |
+| ENCSR000CJN, K562, 1 | 20.5 M | 0 | 64.4 % | 73.2 % | 17.6 M | 74.2 % | 0.87 |
+| ENCSR000CJN, K562, 2 | 24.3 M | 0 | 64.7 % | 73.7 % | 20.6 M | 77.2 % |  |
 | ENCSR000CJO, MCF-7, 1 | 27.7 M | 0 | 62.9 % | 71.5 % | 24.0 M | 62.5 % | 0.76 |
 | ENCSR000CJO, MCF-7, 2 | 9.9 M | 0 | 69.0 % | 76.4 % | 8.7 M | 75.6 % |  |
 | ENCSR000CJP, keratinocyte, 1 | 24.4 M | 0 | 67.7 % | 77.1 % | 21.1 M | 81.7 % | 0.86 |
@@ -193,6 +224,7 @@ Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here.
 | ENCSR000CJQ, keratinocyte, 4 | 15.2 M | 0 | 37.4 % | 61.5 % | 10.4 M | 70.8 % |  |
 | ENCSR000CJR, keratinocyte, 3 | 26.4 M | 0 | 68.3 % | 78.0 % | 23.3 M | 48.1 % | 0.90 |
 | ENCSR000CJR, keratinocyte, 4 | 26.0 M | 0 | 68.0 % | 77.7 % | 22.6 M | 58.3 % |  |
+| ENCSR000CJS, HeLa-S3, 1 | 24.2 M | 0 | 46.8 % | 60.3 % | 16.3 M | 79.8 % | one library |
 | ENCSR000CJU, SK-N-SH, 1 | 15.1 M | 0 | 71.9 % | 79.3 % | 13.4 M | 71.3 % | 0.84 |
 | ENCSR000CJU, SK-N-SH, 2 | 13.3 M | 0 | 74.2 % | 80.4 % | 12.0 M | 73.9 % |  |
 | ENCSR000CJV, A549, 1 | 15.9 M | 0 | 72.5 % | 78.6 % | 14.4 M | 73.1 % | 0.82 |
@@ -201,6 +233,8 @@ Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here.
 | ENCSR000CJW, AG04450, 2 | 16.9 M | 0 | 73.3 % | 81.0 % | 15.2 M | 75.8 % |  |
 | ENCSR000CJX, BJ, 1 | 15.6 M | 0 | 73.4 % | 81.2 % | 13.8 M | 76.7 % | 0.84 |
 | ENCSR000CJX, BJ, 2 | 14.1 M | 0 | 59.9 % | 74.2 % | 11.5 M | 74.8 % |  |
+| ENCSR000CJY, GM12878, 1 | 21.2 M | 0 | 62.4 % | 76.6 % | 17.5 M | 63.7 % | 0.89 |
+| ENCSR000CJY, GM12878, 2 | 22.6 M | 0 | 64.4 % | 76.4 % | 19.0 M | 65.5 % |  |
 | ENCSR000CJZ, GM12878, 1 | 23.1 M | 0 | 67.1 % | 76.8 % | 19.6 M | 79.9 % | 0.86 |
 | ENCSR000CJZ, GM12878, 2 | 22.9 M | 0 | 69.3 % | 78.0 % | 20.1 M | 79.3 % |  |
 | ENCSR000CKA, GM12878, 1 | 21.4 M | 0 | 65.0 % | 75.4 % | 18.0 M | 71.6 % | 0.89 |
@@ -209,12 +243,16 @@ Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here.
 | ENCSR000CKB, A549, 4 | 75.9 M | 0 | 24.9 % | 82.1 % | 71.1 M | 85.3 % |  |
 | ENCSR000CKC, A549, 3 | 70.7 M | 0 | 17.1 % | 81.6 % | 65.8 M | 69.0 % | 0.88 |
 | ENCSR000CKC, A549, 4 | 71.9 M | 0 | 28.7 % | 82.7 % | 66.2 M | 61.7 % |  |
+| ENCSR000CKD, B cell, 1 | 45.9 M | 0 | 24.7 % | 71.0 % | 40.4 M | 75.4 % | 0.87 |
+| ENCSR000CKD, B cell, 2 | 47.1 M | 0 | 28.3 % | 73.7 % | 42.2 M | 75.2 % |  |
 | ENCSR000CKE, hematopoietic multipotent progenitor cell, 1 | 69.4 M | 0 | 24.3 % | 77.5 % | 64.2 M | 78.6 % | one library |
 | ENCSR000CKK, osteoblast, 1 | 57.9 M | 0 | 22.5 % | 75.9 % | 49.1 M | 87.5 % | 0.85 |
 | ENCSR000CKK, osteoblast, 2 | 54.8 M | 0 | 21.9 % | 75.0 % | 46.5 M | 88.7 % |  |
 | ENCSR000CKN, vein endothelial cell, 1 | 31.1 M | 0 | 19.9 % | 82.7 % | 29.2 M | 86.6 % | 0.85 |
 | ENCSR000CKN, vein endothelial cell, 2 | 20.4 M | 0 | 21.2 % | 83.0 % | 19.2 M | 89.6 % |  |
 | ENCSR000CKO, endothelial cell of umbilical vein, 1 | 28.7 M | 0 | 60.3 % | 77.5 % | 22.6 M | 62.0 % | one library |
+| ENCSR000CKP, fibroblast of villous mesenchyme, 1 | 47.2 M | 0 | 26.1 % | 78.1 % | 40.7 M | 89.1 % | 0.88 |
+| ENCSR000CKP, fibroblast of villous mesenchyme, 2 | 50.6 M | 0 | 25.4 % | 77.2 % | 43.1 M | 87.5 % |  |
 | ENCSR000CKQ, subcutaneous preadipocyte, 1 | 52.6 M | 0 | 17.3 % | 83.2 % | 49.9 M | 86.1 % | 0.81 |
 | ENCSR000CKQ, subcutaneous preadipocyte, 2 | 13.8 M | 0 | 17.7 % | 81.5 % | 13.1 M | 86.6 % |  |
 | ENCSR000CKR, IMR-90, 1 | 44.1 M | 0 | 27.9 % | 78.6 % | 39.0 M | 74.0 % | 0.94 |
@@ -223,6 +261,8 @@ Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here.
 | ENCSR000CKS, IMR-90, 2 | 53.7 M | 0 | 22.6 % | 83.6 % | 48.0 M | 66.5 % |  |
 | ENCSR000CKT, IMR-90, 1 | 45.1 M | 0 | 26.9 % | 78.8 % | 39.7 M | 74.1 % | 0.91 |
 | ENCSR000CKT, IMR-90, 2 | 45.1 M | 0 | 32.5 % | 66.2 % | 33.1 M | 69.8 % |  |
+| ENCSR000CKU, MCF-7, 3 | 34.5 M | 0 | 24.6 % | 77.3 % | 31.9 M | 78.4 % | 0.93 |
+| ENCSR000CKU, MCF-7, 4 | 51.7 M | 0 | 21.7 % | 77.3 % | 47.7 M | 81.2 % |  |
 | ENCSR000CKV, MCF-7, 3 | 43.0 M | 0 | 23.3 % | 82.1 % | 39.1 M | 53.8 % | 0.90 |
 | ENCSR000CKV, MCF-7, 4 | 21.5 M | 0 | 28.6 % | 78.1 % | 18.5 M | 53.5 % |  |
 | ENCSR000CKW, CD14-positive monocyte, 1 | 46.6 M | 0 | 21.4 % | 77.9 % | 41.0 M | 76.4 % | 0.91 |
@@ -231,6 +271,8 @@ Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here.
 | ENCSR000CKX, fibroblast of dermis, 2 | 48.7 M | 0 | 26.0 % | 75.7 % | 41.4 M | 89.2 % |  |
 | ENCSR000CKY, melanocyte of skin, 1 | 20.7 M | 0 | 21.2 % | 85.5 % | 19.5 M | 86.0 % | 0.72 |
 | ENCSR000CKY, melanocyte of skin, 2 | 73.2 M | 0 | 13.5 % | 79.0 % | 64.7 M | 78.6 % |  |
+| ENCSR000CKZ, melanocyte of skin, 1 | 73.1 M | 0 | 10.7 % | 80.2 % | 66.3 M | 72.5 % | 0.76 |
+| ENCSR000CKZ, melanocyte of skin, 2 | 35.0 M | 0 | 23.6 % | 84.2 % | 32.4 M | 84.7 % |  |
 | ENCSR000CLA, SK-N-SH, 3 | 48.4 M | 0 | 20.5 % | 79.2 % | 44.7 M | 78.6 % | 0.94 |
 | ENCSR000CLA, SK-N-SH, 4 | 61.4 M | 0 | 23.1 % | 79.8 % | 57.5 M | 78.6 % |  |
 | ENCSR000CLB, SK-N-SH, 3 | 74.6 M | 0 | 12.1 % | 85.7 % | 69.6 M | 65.4 % | 0.94 |
@@ -239,6 +281,8 @@ Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here.
 | ENCSR000CLC, SK-N-SH, 4 | 62.2 M | 0 | 21.2 % | 80.0 % | 58.5 M | 75.4 % |  |
 | ENCSR000CLD, skeletal muscle satellite cell, 1 | 59.3 M | 0 | 20.9 % | 81.6 % | 55.2 M | 88.4 % | 0.89 |
 | ENCSR000CLD, skeletal muscle satellite cell, 2 | 65.5 M | 0 | 19.7 % | 79.5 % | 60.0 M | 88.6 % |  |
+| ENCSR000CLG, mesenchymal stem cell of Wharton's jelly, 1 | 45.1 M | 0 | 16.8 % | 85.3 % | 42.6 M | 88.1 % | 0.87 |
+| ENCSR000CLG, mesenchymal stem cell of Wharton's jelly, 2 | 62.8 M | 0 | 11.7 % | 83.5 % | 59.0 M | 88.9 % |  |
 | ENCSR000CLH, HeLa-S3, 1 | 28.0 M | 0 | 53.1 % | 73.1 % | 19.5 M | 70.2 % | one library |
 
 ## 2026-12-26 — CAGE by `fetch` alone (R24): the first three experiments, no linker is left
