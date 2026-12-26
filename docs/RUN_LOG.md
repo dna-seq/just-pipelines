@@ -51,7 +51,7 @@ Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignmen
 - **SRSF1 loses short fragments, because only a part of its adapter is cut.** It is the only experiment here with single reads. In both replicates the reads end in two random bases, `GATATCGA` and then the usual `AGATCGGAAG`.
   `ends` cuts from `AGATCGGAAG` on, so ten bases stay and the read does not align. `GATATCGA` is in 21.7 % and 18.0 % of the raw reads of the samples, but in 0.2 % and 0.4 % of those of the two input files (the first three million reads of each).
   So the input keeps its short fragments and the samples do not, which also bends the ratio of the two. How it was found (job 7037567, replicate 1, the first 50 million bases of chromosome 1): 7.2 % of ENCODE's reads there lie at places we lack.
-  Of these, 89 % are in our file but did not align, and most of those have exactly these ten bases more than at ENCODE. The summary step of that job failed by a mistake in its script, and was done again from its saved tables.
+  Of these, 89 % are in our file but did not align, and 36 % of those have exactly ten bases more than at ENCODE. In at least 73 % the extra bases begin with two random ones and `GATATC`, often with a piece of the usual adapter after them. The summary step of that job failed by a mistake in its script, and was done again from its saved tables.
   The barcode of 10 bases at the start of the read is right: the places agree to the base. The repeat with the longer adapter in the sheet is 7037624, the comparison 7037625.
 
 ## 2026-12-26 — all four PRO-cap experiments of R20 have a random barcode of 6 bases in both reads
@@ -75,7 +75,7 @@ Most other reads have 4 or 5 such bases, as expected when the last bases of the 
 |---|---|---|---|---|---|---|---|---|
 | ENCSR487QSB | GM18907, one replicate | 7036738, 33 min, 51 GB | 87.5 M | 2.6 % | 14.1 % | 9.6 | 126,512 | 23.8 % |
 | ENCSR628PLS | GM18861, one replicate | 7036739, 15 min, 41 GB | 38.2 M | 6.5 % | 7.0 % | 10.7 | 117,996 | 26.0 % |
-| ENCSR814RGG | one replicate | 7036741, 54 min, 76 GB | 149.2 M | 5.9 % | 8.3 % | 9.5 | 155,505 | 16.1 % |
+| ENCSR814RGG | ureter, one replicate | 7036741, 54 min, 76 GB | 149.2 M | 5.9 % | 8.3 % | 9.5 | 155,505 | 16.1 % |
 
 Compared with the peaks that ENCODE published for the same experiment, chromosomes 1 to 22 and X, any overlap counts; in brackets the level of chance:
 
