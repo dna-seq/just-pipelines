@@ -1,13 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 17:44 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 17:58 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | weak DNase-seq and TF ChIP-seq, five experiments each | sheets 7043604 and 7043610, then the runs 7043616 to 7043620 and 7043621 to 7043625 | R23, `chromatin` at `d9446d6`, the first with the way for short reads; one run for each experiment |
-| the other 58 human CAGE experiments of the list, five batches | 7043308, 7043314 and 7043316 run, 7043310 waits; batch 3 is finished | R24, `ends` at `33da3a7`; `linker_left` must be 0 |
+| the other 58 human CAGE experiments of the list, five batches | 7043314 and 7043316 run, 7043310 waits; batches 1 and 3 are finished | R24, `ends` at `33da3a7`; `linker_left` must be 0 |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, all three run | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
 | five dogs | 7041777 to 7041781, all five run | `dna` at `25e41d2`, on the reference of the dog; no truth set |
@@ -31,7 +31,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | comparison | why `dna` is behind Google's challenge entry | not our steps and not the version: the released DeepVariant misses as much on Google's own alignment |
 | R21 | all seven pipelines and `reference` killed again and again, with the fixes | passed at `f59c57a`; `nanopore` repairs a damaged file at the first repeat since `25e41d2` |
 | R22 | `ends` on eCLIP of SRSF1 again, ENCSR321PWZ | finished at `9990624`: 98 % of ENCODE's places, before 90 to 92 % |
-| R24 | `ends` on batch 3 of the other 58 CAGE experiments, 20 libraries | finished at `33da3a7`: no linker left, more reads in one place than at ENCODE in all; ENCSR000CIR is not worth using, ENCSR000CIZ is weak |
+| R24 | `ends` on batches 1 and 3 of the other 58 CAGE experiments, 41 libraries | finished at `33da3a7`: no linker left, more reads in one place than at ENCODE in all; ENCSR000CIR is not worth using, ENCSR000CIZ is weak |
 | R24 | `ends` on the last three weak CAGE experiments, linkers by `fetch` | finished at `33da3a7`: no linker left, 65 to 79 % of the reads in one place; the replicates of ENCSR000CKM disagree |
 | R23 | `ends` on five weak CAGE experiments | finished at `9990624`: four are not weak, ENCODE had aligned under 1 % of most; one library of ENCSR000CKI is really poor |
 | R23 | `chromatin` on three weak ATAC-seq experiments | finished at `9990624`: low depth as ENCODE says, but 98 to 99 % of its strict peaks; worth using |

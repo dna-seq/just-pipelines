@@ -2,12 +2,33 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-26 — the other 58 CAGE experiments (R24): batch 3 of five, no linker is left
+## 2026-12-26 — the other 58 CAGE experiments (R24): batches 1 and 3 of five, no linker is left
 
-`ends` at `33da3a7`, linkers by `fetch`. Batch 3, job 7043312: 12 experiments, 20 libraries, 16 cores, 1 h 31 min, 19 GB. The other four batches follow here when they end.
+`ends` at `33da3a7`, linkers by `fetch`, 16 cores for each batch. Batch 1, job 7043308: 12 experiments, 21 libraries, 1 h 47 min, 20 GB. Batch 3, job 7043312: 12 experiments, 20 libraries, 1 h 31 min, 19 GB. The other three batches follow here when they end.
 
 | Experiment, cells, replicate | Reads | `linker_left` | In one place: ENCODE | In one place: ours | Starts counted | Near known starts | Rank correlation with the other replicate |
 |---|---|---|---|---|---|---|---|
+| ENCSR000CIL, K562, 1 | 24.5 M | 0 | 66.2 % | 74.0 % | 21.3 M | 80.8 % | 0.88 |
+| ENCSR000CIL, K562, 2 | 19.3 M | 0 | 63.3 % | 73.4 % | 16.2 M | 82.0 % |  |
+| ENCSR000CIW, HepG2, 1 | 18.7 M | 0 | 52.5 % | 69.7 % | 14.7 M | 59.8 % | one library |
+| ENCSR000CJC, H1, 2 | 24.2 M | 0 | 67.3 % | 75.8 % | 20.8 M | 79.5 % | one library |
+| ENCSR000CJH, HeLa-S3, 1 | 19.8 M | 0 | 68.6 % | 77.1 % | 17.1 M | 80.6 % | 0.87 |
+| ENCSR000CJH, HeLa-S3, 2 | 22.7 M | 0 | 68.6 % | 78.1 % | 19.5 M | 83.2 % |  |
+| ENCSR000CJM, HepG2, 1 | 26.2 M | 0 | 63.7 % | 74.4 % | 22.9 M | 60.8 % | 0.93 |
+| ENCSR000CJM, HepG2, 2 | 26.8 M | 0 | 68.2 % | 77.0 % | 23.9 M | 62.1 % |  |
+| ENCSR000CJR, keratinocyte, 3 | 26.4 M | 0 | 68.3 % | 78.0 % | 23.3 M | 48.1 % | 0.90 |
+| ENCSR000CJR, keratinocyte, 4 | 26.0 M | 0 | 68.0 % | 77.7 % | 22.6 M | 58.3 % |  |
+| ENCSR000CJX, BJ, 1 | 15.6 M | 0 | 73.4 % | 81.2 % | 13.8 M | 76.7 % | 0.84 |
+| ENCSR000CJX, BJ, 2 | 14.1 M | 0 | 59.9 % | 74.2 % | 11.5 M | 74.8 % |  |
+| ENCSR000CKC, A549, 3 | 70.7 M | 0 | 17.1 % | 81.6 % | 65.8 M | 69.0 % | 0.88 |
+| ENCSR000CKC, A549, 4 | 71.9 M | 0 | 28.7 % | 82.7 % | 66.2 M | 61.7 % |  |
+| ENCSR000CKO, endothelial cell of umbilical vein, 1 | 28.7 M | 0 | 60.3 % | 77.5 % | 22.6 M | 62.0 % | one library |
+| ENCSR000CKT, IMR-90, 1 | 45.1 M | 0 | 26.9 % | 78.8 % | 39.7 M | 74.1 % | 0.91 |
+| ENCSR000CKT, IMR-90, 2 | 45.1 M | 0 | 32.5 % | 66.2 % | 33.1 M | 69.8 % |  |
+| ENCSR000CKY, melanocyte of skin, 1 | 20.7 M | 0 | 21.2 % | 85.5 % | 19.5 M | 86.0 % | 0.72 |
+| ENCSR000CKY, melanocyte of skin, 2 | 73.2 M | 0 | 13.5 % | 79.0 % | 64.7 M | 78.6 % |  |
+| ENCSR000CLD, skeletal muscle satellite cell, 1 | 59.3 M | 0 | 20.9 % | 81.6 % | 55.2 M | 88.4 % | 0.89 |
+| ENCSR000CLD, skeletal muscle satellite cell, 2 | 65.5 M | 0 | 19.7 % | 79.5 % | 60.0 M | 88.6 % |  |
 | ENCSR000CIR, GM12878, 1 | 22.2 M | 0 | 36.7 % | 45.0 % | 7.6 M | 68.8 % | one library |
 | ENCSR000CIZ, keratinocyte, 1 | 21.7 M | 0 | 21.8 % | 34.8 % | 16.8 M | 46.3 % | one library |
 | ENCSR000CJE, endothelial cell of umbilical vein, 1 | 25.7 M | 0 | 70.0 % | 77.8 % | 22.3 M | 79.1 % | 0.88 |
@@ -29,8 +50,11 @@ One entry per run, newest first. Kept by the runner.
 | ENCSR000CLA, SK-N-SH, 4 | 61.4 M | 0 | 23.1 % | 79.8 % | 57.5 M | 78.6 % |  |
 | ENCSR000CLH, HeLa-S3, 1 | 28.0 M | 0 | 53.1 % | 73.1 % | 19.5 M | 70.2 % | one library |
 
-- **`linker_left` is 0 in all 20 libraries, and in each of them more reads have one place than at ENCODE.** The gain is largest where ENCODE has 17 to 29 %: ours are 77 to 83 % there, except in the weak ENCSR000CIZ.
-- The correlation is for windows of 100 bases on chromosome 1, counted over all libraries of the batch. The replicates agree at 0.76 to 0.94.
+- **`linker_left` is 0 in all 41 libraries, and in each of them more reads have one place than at ENCODE.** The gain is largest where ENCODE has 13 to 33 %: ours are 66 to 86 % there, except in the weak ENCSR000CIZ.
+- The correlation is for windows of 100 bases on chromosome 1, counted over all libraries of the batch. The replicates agree at 0.72 to 0.94.
+  The lowest is the melanocytes, ENCSR000CKY: 98 % of the reads of replicate 2 begin where another read begins, more than in any other library.
+- **ENCSR000CIW, HepG2 cytosol, one library, is probably weaker than most:** only 18 % of its reads begin with the G of the cap, and its best correlation in the batch is 0.41, with HepG2 cells as a whole (ENCSR000CJM). There is no second library of the same fraction in these two batches, so the fraction may explain a part of it.
+- ENCSR000CKO, umbilical vein, also fits no other library well (0.35 at best in its batch, 0.44 with the same cells in ENCSR000CJE). It is the RNA of the nuclei, so a difference is expected; its share of the cap's G is normal (44 %).
 - **ENCSR000CIR is a poor library, not worth using.** `fetch` found no linker, and that is right: the uploaded reads have 26 bases, though ENCODE's record says 36, so the linker was cut before the upload.
   44 % of its aligned reads are left out for an unclear start; why was not looked at. Almost no read begins with the extra G of the cap (0.2 %, the good libraries have 40 to 67 %), so that G was probably cut with the linker.
   The starts are not shifted by this: compared with ENCSR000CJZ, the same cells and the same fraction, they fit best without a shift. But the correlation with ENCSR000CJZ is only 0.16, and the replicates of ENCSR000CJZ have 0.86.
