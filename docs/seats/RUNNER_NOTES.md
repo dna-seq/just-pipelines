@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 14:06 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 14:10 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -9,21 +9,20 @@ First seated 2026-12-25. State as of 26 December, 14:06 CET. Finished runs are i
   Check each with `.cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node), a row in the log entry "the last seven UK genomes"; uk174659, uk481F67 and uk33D02F are in it. Anton has the time of uk740176 (topic genomics), the promise is kept.
 - **Twelve more genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h. PGA6 7041451 runs with the checkout `run-kill-2` (sheet without sex; its BAM looks like XX).
   With the checkout `run-genomes` (`25e41d2`, faster DeepVariant): HG005 7041774, HG006 7041775, HG007 7041776 (reads in `data/trio2`, all six checksums right);
-  dogs COL006_WGS, COL008_WGS, COL102_WGS, Dalmatian01, E419 7041777 to 7041781; cats 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
+  dogs COL006_WGS and COL008_WGS (both run), COL102_WGS, Dalmatian01, E419 7041777 to 7041781; cats 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
 - **PRO-cap (R22)**: all four done and logged, the lead has the folders.
 - **R23, weak ENCODE experiments**, first five of each kind, `data/encode-weak/KIND`, `first.tsv` there has ENCODE's complaints. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
   Run with the checkout `run-eclip2`: CAGE 7042032 (`samples.ends.linkers.tsv`: `trim1` 9 and `adapter1`), ATAC 7042033, histone 7042010 (only ENCSR561MYM; six others are closed), folders `.cache/runs/2026-12-26-weak-KIND`.
   Report for each whether our quality numbers show the weakness.
-- **TPM of single reads**: compared and logged, finished (7041841).
 - **SRSF1 again** (R22; RBFOX2 is done and logged): 7042003, checkout `run-eclip2` (`9990624`), folder `.cache/runs/2026-12-26-eclip-ENCSR321PWZ-cut`, sheet `data/encode/eclip.ENCSR321PWZ.inputs.tsv`, replicate 1 with input 1 and 2 with input 2, `adapter1` empty.
   At the end: `sbatch .cache/runs/compare-encode-eclip.sbatch ENCSR321PWZ RUN_DIR ENCSR961NOR_rep1 -`; before: 90 to 92 % of ENCODE's places. Report it to the lead together with RBFOX2.
-- Kit v0.8.15 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
+- Kit v0.8.17 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 
 ## Waits for the lead, then to do
 
 - **DNase-seq and TF ChIP-seq, all five of each**: downloaded, not run (7042097 cancelled before its start). The lead builds a lower score limit for short reads, columns for adapters and the old quality scale in `chromatin`; until it is on `main`, start no weak experiment with reads under 40 bases. Four DNase experiments carry the linker `TCGTATGCCGTCTTCTGCTTG`. The test is in the log entry of R22. Look at the first reads of every old experiment before a run: linker, length, scale of the qualities.
-- **Aligners**: the lead's subagent compares bwa-mem4 and minibwa with bwa-mem3 and answers Anton (topic genomics). My own test was cancelled.
+- **Aligners**: decided by Anton on 26 December, we stay with bwa-mem3; the lead only posts a short table of speed. Nothing for me.
 - The two SRSF1 folders of 26 December without `-cut` are not for KronGenome.
 
 The lead has the tracks of all finished ENCODE runs.
