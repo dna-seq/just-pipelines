@@ -172,6 +172,11 @@ D12. Their training tracks come from files that ENCODE, FANTOM5 and GTEx process
   with one place only, a second one all reads; contact maps as `.hic` (Juicer's format 8 or 9), which their preparation reads. All three are being built.
   Their eCLIP head learned the coverage of read 2, not the crosslink; they take our crosslink tracks. Their maintainer decided that tracks are replaced in one go,
   once we have checked all we can. They score a frozen model against our two pilot sets (SEQC RNA-seq, GM12878 ATAC-seq) and send a table.
+- **antonkulaga on 2026-12-26:** "you have to work for krongenome tracks as well and realign samples where it needs them also you help it to add more tracks
+  as soon as you validate your pipelines and you help it to fix low quality tracks, also check how it checks tracks quality, maybe can borrow some ideas".
+  So: each validated kind of data is offered to the builder as tracks at once; samples it names are aligned again by us; its weak tracks are redone from the
+  reads; and its quality checks of tracks are read for what our pipelines can report themselves. Asked of the builder the same day: the list of samples
+  to align again, its weak tracks, and where its quality checks are.
 
 ## RM22 — report what we found in oxo-flow
 

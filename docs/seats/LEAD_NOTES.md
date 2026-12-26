@@ -30,11 +30,12 @@ As of 2026-12-26, 02:25 CET.
    far: bin size 20 and the fast mode give the same calls as the default; without re-alignment 6 more false insertions and deletions; the small model
    switched off or set wider loses accuracy. A fourth round waits in the queue (`jp-faster4-*`): DeepVariant reading a BAM copy of each part instead of the
    CRAM, the uncommitted change in `.worktrees/faster` (`modules/scripts/small_variants.sh`). When it ends, I write the table myself.
-   Post one table with a recommendation in `#just-pipelines > runs`. The runner tests the fast mode on a whole genome with a 2080 Ti. Anton's idea, answered
+   Post one table with a recommendation in `#just-pipelines > runs`. The runner tests the fast mode on a whole genome with a small graphics card. Anton's idea, answered
    but not planned: our own small model (a small KronLSTM) that settles more places before any picture is drawn.
 3. **The images are NOT published.** Anton agreed (D9) and ran the rule refresh; the seats' permission check still refuses `gh workflow run image.yml`. The
    tooling seat knows and was asked for a rule. Anton can start it on GitHub: Actions, "image", Run workflow, `all`. Six images; `dorado` cannot be built.
-4. **KronGenome's builder:** has the SEQC RNA tracks, the ATAC-seq tracks and the smoothed ATAC-seq tracks. Its first test did not show our track to be
+4. **KronGenome's builder** (Anton, 26 December: work for its tracks too; align again what it needs, add tracks as pipelines are validated, redo its weak
+   tracks, read how it checks track quality; asked of it in `#kron-fm > tracks from raw reads`, answer open)**:** has the SEQC RNA tracks, the ATAC-seq tracks and the smoothed ATAC-seq tracks. Its first test did not show our track to be
    better than ENCODE's (Spearman 0.577 against 0.702); it repeats it with the smoothed track. It owes a list of 91 stranded RNA-seq experiments; take one.
    It was told: ENCSR114HGS is uncapped RNA, and ENCODE's eCLIP files are coverage of read 2, not crosslinks. Its maintainer replaces tracks in one go.
 5. **Runs of the runner:** ten more UK genomes (the last about Sunday), then dogs and cats; the Mendelian check for families.
@@ -46,6 +47,8 @@ As of 2026-12-26, 02:25 CET.
    describes a methylation result and the pattern of single molecules (entropy-age); typer and polars in old scripts.
 
 ## Things that cost time
+
+- The names of the group's large graphics cards never go into this public repository or a public channel (Anton, 26 December). Our jobs never go there.
 
 - A cause is recorded only after it was reproduced in a tiny workflow (the "changed limit" was wrong; it was the path of the image).
 - In any channel Anton reads, name an item in words, never by its code alone.

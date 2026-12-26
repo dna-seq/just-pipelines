@@ -93,9 +93,9 @@ antonkulaga: "I think we can even measure accuracy on some validation datasets l
 pipelines run on the same public reads that the best pipelines were scored on, first the reads of the precisionFDA Truth Challenge V2, and the scores stand side
 by side. Rejected: our numbers alone, or a comparison on different reads.
 
-## D17 — no Parabricks and no A100 card for variant calling (2026-12-25)
+## D17 — no Parabricks and no large graphics card for variant calling (2026-12-25)
 
-Asked whether to test NVIDIA Parabricks, which runs alignment and DeepVariant on a graphics card, antonkulaga answered: "A100 is too much for that", and
+Asked whether to test NVIDIA Parabricks, which runs alignment and DeepVariant on a graphics card, antonkulaga answered that a large card is too much for that, and
 "let's not rush yet, I do not want to use 1.9". Parabricks is based on DeepVariant 1.9, is not open source, and needs a card with 16 GB or more. We stay
 with DeepVariant 1.10 on processors and look for speed there: its faster mode, its settings, and its small model. Rejected: an option of `dna` for Parabricks.
 
