@@ -16,6 +16,12 @@ As of 2026-12-26, 01:40 CET.
 
 ## Open, in this order
 
+0. **Anton's order of 2026-12-26, 02:30 CET, in `#just-pipelines > genomics`:** "figure out optimization and then schedule many parallel jobs on moving
+   public human and species genomes to proper references", and "Do not ask my word, on cluster you don't need it, just do". So: finish the speed work
+   (point 2) and take what is faster with the same accuracy; then, with the runner, queue the public genomes in parallel: the ten UK genomes, the Austrian
+   ones, dogs, cats, on our references. The runner posted what it has ready in the same topic (its message 655153542): read it first. No go is needed for
+   cluster jobs. Also unread in detail: the builder's second test (its message 655148896): smoothing closes only a small part of the gap to ENCODE's track.
+
 1. **Why `dna` is behind Google's entry of 2020 on the same reads** (fifth of six; F1 0.9964 and 0.9957). Ruled out so far by the runner: the decoys, the small
    model, and probably the alignment. Running: Google's own alignment through our DeepVariant 1.10; without trimming; without marking duplicates; without
    re-alignment. Write the cause into `docs/VALIDATION.md` when it is found.
