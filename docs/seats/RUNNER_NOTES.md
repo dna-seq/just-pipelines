@@ -1,13 +1,13 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 20:42 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 20:52 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
 The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`: one node was 20 times too slow and broke HG006.
 
 - **Genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h, checkout `run-genomes` (`25e41d2`); a finished one: `bash .cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node).
-  - Trio HG005 to HG007, reads `data/trio2`: HG005 is finished; its comparison with the truth: 7045103 (whole) runs, 7045104 (chromosome 20) is done: F1 0.9979 single bases, 0.9965 insertions and deletions; results in `.cache/validation/trio2`. HG007 7041776 is finished too: 5 h 52 min, 16 cores, 96 GB, depth 27.4, 99.5 % aligned, XX, 16,365 structural variants; chromosome 20: 85,468 single bases, 19,541 insertions and deletions, 2.04, 1.36; its comparison: 7045238 (whole) runs, 7045239 (chromosome 20) is done: F1 0.9974 and 0.9940. HG006 7044982 runs; then the same for it:
+  - Trio HG005 to HG007, reads `data/trio2`: HG005 and HG007 are finished, compared and logged; HG006 7044982 runs. Then add it to their entry in the log, with `at_dropout` (`multiqc_general_stats.txt`), results in `.cache/validation/trio2`:
     `validate-any.sbatch CHECKOUT VCF OUT PERSON [20]`. After all three `mendel.sh`, whose paths and names are still those of HG002 to HG004. One entry in the log for the three, with the time and memory of each.
     DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
   - PGA6 7041451 (checkout `run-kill-2`, sheet without sex; its BAM looks like XX): check with chromosome 20. If it looks right, the other 22 of Genom Austria.

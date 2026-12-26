@@ -2,6 +2,40 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — `dna` on HG005 and HG007 against the truth set: HG005 is good, HG007 misses more because its library has few reads where the DNA is rich in A and T
+
+Commit `25e41d2`, 16 cores each, Google's public reads without PCR at a depth of about 30, 151 bases. Compared with the truth set 4.2.1 of Genome in a Bottle, whole genome without X and Y. HG006, the third of this family, still runs (7044982); how well the child fits its parents follows after it.
+DeepVariant was trained on several of these people, so these scores can be better than for a new person.
+
+| | HG005 | HG007 |
+|---|---|---|
+| Job, time, memory | 7041774, 5 h 54 min, 92 GB | 7041776, 5 h 52 min, 96 GB |
+| Mean depth | 27.4 | 27.4 |
+| Aligned | 99.87 % | 99.48 % |
+| Copies of X and Y | 0.98 and 0.92 | 1.90 and 0 |
+| Structural variants | 16,974 | 16,365 |
+| Comparison, jobs | 7045103, 7045104 | 7045238, 7045239 |
+| **Single bases, F1** | **0.9958** | **0.9939** |
+| missed, false | 22,155 and 5,078 of 3,275,631 | 32,078 and 7,573 of 3,284,462 |
+| **Insertions and deletions, F1** | **0.9954** | **0.9874** |
+| missed, false | 2,884 and 998 of 416,776 | 8,540 and 2,265 of 430,326 |
+| Chromosome 20 alone, F1 of both kinds | 0.9979 and 0.9965 | 0.9974 and 0.9940 |
+
+- **HG007 misses three times as many insertions and deletions as HG005, and the reason is the library, not the pipeline.** The mean depth is the same, but its reads are spread unevenly:
+
+| | HG005 | HG007 |
+|---|---|---|
+| Reads lost where A and T are frequent (`at_dropout`; HG003 and HG004 have 1.1) | 1.9 % | **8.6 %** |
+| Depth where 25 % of the bases are G or C, 1 is the mean | 0.95 | **0.53** |
+| Depth where 20 % are | 1.03 | **0.38** |
+| Median depth at insertions and deletions that we missed, sample of chromosome 4 | 19 (62 places) | **5** (283 places) |
+| Median depth at those that we found, the same sample | 30 (398 places) | 26 (395 places) |
+
+- The misses are on all chromosomes and of all lengths, so no part of the run failed. The most are on chromosome 4 (2.6 %) and 13 (2.6 %), the fewest on 20 (1.0 %) and 19 (1.1 %).
+- **Chromosome 20 alone is too kind here:** for insertions and deletions of HG007 it says 0.9940, the whole genome 0.9874.
+- **`at_dropout` in our quality report shows such a library before any comparison with a truth set.** Look at it for genomes that have none.
+- Both are below the first family (HG003 and HG004: 0.9970 and 0.9971 for single bases). Those have a depth of 34 and 38 and reads of 250 bases. Which of the two matters more was not measured.
+
 ## 2026-12-26 — `dna` on HG006 failed in the alignment: a node 20 times too slow, then the sorter's limit of 60 seconds
 
 Job 7041775, commit `25e41d2`, 16 cores, failed after 5 h 20 min in the step `align`, with 432 of about 1,070 batches of reads done. Started again on another node as 7044982, where a batch takes 2.3 s; the result follows with HG005 and HG007.
