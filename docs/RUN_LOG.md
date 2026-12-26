@@ -4,7 +4,7 @@ One entry per run, newest first. Kept by the runner.
 
 ## 2026-12-26 — `dna` on HG006 failed in the alignment: a node 20 times too slow, then the sorter's limit of 60 seconds
 
-Job 7041775, commit `25e41d2`, 16 cores, failed after 5 h 20 min in the step `align`, with 432 of about 1,070 batches of reads done. Started again on another node as 7044982; the result follows with HG005 and HG007.
+Job 7041775, commit `25e41d2`, 16 cores, failed after 5 h 20 min in the step `align`, with 432 of about 1,070 batches of reads done. Started again on another node as 7044982, where a batch takes 2.3 s; the result follows with HG005 and HG007.
 
 - **The direct cause is the sorter, `mako` of fgumi 0.9.0.** It stopped itself: "pipeline deadlock detected: no progress for 60s with work still in flight". The other programs of the pipe then ended with "Broken pipe", and `align.log` only says "EOF marker is absent", which sounds like a damaged input. The reads are complete, their checksums are right.
 - **There was no deadlock. The aligner was too slow to send anything for a minute:** its last batch took 74 s.
@@ -18,9 +18,9 @@ Job 7041775, commit `25e41d2`, 16 cores, failed after 5 h 20 min in the step `al
 - **The node was slow, not the program:** the first batch already needed 20 times the processor time, and both other runs had nodes of the same type, with the same instructions (AVX-512) in use. Why this node is slow is not known.
 - `mako` has an option for this, `--deadlock-timeout` (default 10 s; it fails after six times that, and 0 turns it off). Our pipelines do not set it. A larger value would have kept this run alive, though at this speed the alignment alone would have taken about 13 hours, longer than the job's limit of 10.
 
-## 2026-12-26 — weak TF ChIP-seq of ENCODE (R23): the first three experiments
+## 2026-12-26 — weak TF ChIP-seq of ENCODE (R23): the first five experiments, two worth using, two in part, one not
 
-`chromatin` at `d9446d6`, one run for each experiment, 16 cores. The other two follow here. ENCODE's complaint is in brackets.
+`chromatin` at `d9446d6`, one run for each experiment, 16 cores. ENCODE's complaint is in brackets.
 
 ### ENCSR000ANS, CTCF in myotubes (missing control alignments, insufficient read depth)
 
@@ -75,6 +75,29 @@ Job 7043623, 14 min, 25 GB. Two replicates and two controls (ENCSR000AMZ), singl
 - **Worth using only for its strong peaks, those in both replicates.** The reads and the depth are fine; the enrichment is weak, at ENCODE too.
 - The controls are shallow, 7.5 and 3.2 M fragments, less than the samples themselves. That makes weak peaks uncertain.
 - EZH2 lies on broad domains, and `fetch` sets `narrow` for every factor, as ENCODE does. A run with `broad` was not tried.
+
+### ENCSR000AUV, CTCF in B cells (missing control alignments)
+
+Job 7043624, 17 min, 27 GB. Two replicates and one control (ENCSR000AUW), single reads of 36 bases.
+
+| | Replicate 1 | Replicate 2 | Both |
+|---|---|---|---|
+| Different fragments | 19.0 M (ENCODE 19.3 to 20.4 M) | 13.5 M (13.8 to 14.6 M) | |
+| Aligned | 94.7 % | 88.1 % | |
+| Duplicates | 33.7 % | 26.7 % | |
+| Fragments in peaks | 26.9 % | 32.0 % | |
+| Peaks | 37,079 | 37,265 | 33,512 |
+| ENCODE's peaks that we have, by chance about 2 % | 96.5 % (ENCFF047YPH) | 98.8 % (ENCFF234CIP) | 85.3 % (ENCFF910TER, default) |
+| Our peaks that ENCODE has, by chance 2 to 3 % | 88.0 % | 79.2 % | 98.5 % |
+
+- **Worth using, and not weak.** ENCODE's only error is that it has no alignments of the control. The control's reads are there, 32.2 M fragments.
+
+### ENCSR000BGB, FOXP2 in SK-N-MC (control with extremely low depth, extremely low read length)
+
+Job 7043625, 6 min, 19 GB. Two replicates and one control (ENCSR000BOD), single reads of 25 bases.
+
+- **Not worth using with our pipeline: 3 and 46 peaks, none in common**, where ENCODE has 9,497. These are the numbers that the lead found and explained before ([VALIDATION.md](VALIDATION.md#chromatin-results-on-short-reads)), so the result is repeatable.
+- The fragments are there, 8.6 and 8.5 M (ENCODE 9.0 and 8.8 M). The control has only 4.5 M and is itself dense at the same places: alone it gives 3,204 peaks, more than either replicate. That is the warning sign in our numbers.
 
 ## 2026-12-26 — weak DNase-seq of ENCODE (R23): the first five experiments, three worth using, two only for their strong peaks
 
