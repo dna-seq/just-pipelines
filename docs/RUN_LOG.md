@@ -2,6 +2,21 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — the gap to Google's entry does not come from our steps, and re-alignment has to stay
+
+Chromosome 20 of the challenge genome HG002, reads of 150 bases, against the official truth. One thing was changed at a time. Calls: jobs 7035793, 7035800, 7035878; comparisons 7035794, 7035801, 7035879.
+
+| Chromosome 20 | Single bases: missed | false | Insertions and deletions: missed | false |
+|---|---|---|---|---|
+| `dna` as it is, DeepVariant 1.10.0 | 322 | 44 | 68 | 23 |
+| Small model off, all places to the large network | 322 | 44 | 68 | 23 |
+| Google's own alignment of these reads, our DeepVariant | 325 | 44 | 67 | 22 |
+| Without re-alignment of the reads | 338 | 61 | 101 | 37 |
+| Google's entry, DeepVariant 1.0 | 278 | 31 | 50 | 20 |
+
+- **Not the cause:** trimming (entry below), our aligner and marking of duplicates, the small model. The version of DeepVariant is the remaining suspect: 1.0.0 is being run on both alignments.
+- **Re-alignment** saves a third of the time on reads of 250 bases with almost no loss (docs/VALIDATION.md), but on reads of 150 bases half as many insertions and deletions again are missed. Its time was not measured here.
+
 ## 2026-12-26 — all seven pipelines continue after a sudden kill, but building a reference does not
 
 The simulated test `first` of each pipeline at `84f61d4`, on 8 cores. Every run was killed with all its processes up to seven times, after 2 to 14 seconds, and started again. Then a finished alignment was cut in
