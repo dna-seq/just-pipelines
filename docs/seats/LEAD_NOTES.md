@@ -23,7 +23,7 @@ As of 2026-12-26, 13:00 CET.
    experiments are handed over in `#kron-fm > tracks from raw reads`. Left: four PRO-cap (runner, `umi` = `both-6`), SRSF1 (repeat by the runner). Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
-3. **Second adapter of single-read eCLIP** landed (`a542b14`); the runner repeats SRSF1 and RBFOX2. Then the row of SRSF1 in `docs/VALIDATION.md`, and tell KronGenome's builder that
+3. **Second adapter of single-read eCLIP** landed (`9990624`); the runner repeats SRSF1 and RBFOX2. Then the row of SRSF1 in `docs/VALIDATION.md`, and tell KronGenome's builder that
    its tracks can be used. `.worktrees/seclip` stays until the tests `jp-landed-rna` and `jp-landed-ends` have ended (`.cache/validation/combined/`).
 4. **Subagent running:** bwa-mem4 and minibwa beside our bwa-mem3 (Anton asked in `#just-pipelines > genomics`); report `.cache/briefs/aligners-report.md`. When it ends: answer
    there with one table, write it into `docs/VALIDATION.md`, switch only if the variants are as good. TPM of single reads is mended on `main` (`0c172b6`); the runner compares again.
