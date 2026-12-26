@@ -1,3 +1,4 @@
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -159,10 +160,85 @@ def test_a_crosslink_is_the_base_before_the_read(tmp_path) -> None:
         ("CCAAC:SN1001:449:FC:1:1101:1373:1964", "CCAAC"),  # files of ENCODE
         ("M1:7:FC:1:1101:5:9_ACGTACGTAC", "ACGTACGTAC"),  # umi_tools
         ("CCAAC:SN1001:449:FC:1:1101:1373:1964:GGTTA", "GGTTA"),
+        ("M1:7:FC:1:1101:5:9:ACGTAC_TTGACN", "ACGTAC_TTGACN"),  # fasterp, from both reads of a pair
+        ("CCAAC:SN1001:449:FC:1:1101:1373:1964:GGTTA_CCATG", "GGTTA_CCATG"),
+        ("CCAAC:SN1001:449:FC:1:1101:1373:1964_GGTTA", "GGTTA"),
     ],
 )
 def test_random_barcodes_in_names(name: str, found: str) -> None:
     assert count_ends.barcode(name) == found
+
+
+def test_both_parts_of_a_barcode_tell_molecules_apart(tmp_path) -> None:
+    names = ("a:AAC_GGT", "b:AAC_GGT", "c:AAC_GGA", "d:AAG_GGT")
+    lines = [line(0, 11, "5M", "AAAAA", name=name) for name in names]
+    tracks, numbers = counted(tmp_path, lines, umi=True)
+    assert tracks == {("one", "unique.plus", 10): 3}
+    assert numbers["copies"] == 1
+
+
+def test_a_clipped_end_does_not_make_a_copy_a_molecule(tmp_path) -> None:
+    def pair(name: str, position: int, cigar: str, mate: int, length: int, mate_cigar: str) -> str:
+        cells = [
+            name,
+            0x1 | 0x20 | 0x80,
+            "one",
+            position,
+            255,
+            cigar,
+            "=",
+            mate,
+            length,
+            "AAAAAA",
+            "*",
+            "NH:i:1",
+        ]
+        return "\t".join(map(str, [*cells, f"MC:Z:{mate_cigar}"])) + "\n"
+
+    lines = [
+        pair("a:AC_GT", 5, "6M", 15, 16, "6M"),
+        pair("b:AC_GT", 5, "6M", 15, 14, "4M2S"),  # an error near the start of the mate
+        pair("c:AC_GT", 7, "2S4M", 15, 14, "6M"),  # an error near the start of this read
+        pair("d:AC_GT", 5, "6M", 15, 14, "4M"),  # another fragment, two bases shorter
+    ]
+    tracks, numbers = counted(tmp_path, lines, umi=True)
+    assert tracks == {("one", "unique.plus", 4): 2}
+    assert numbers["copies"] == 2
+
+
+def align(folder: Path, umi: str, reads2: str) -> str:
+    """What the step that aligns says before it would start a tool: its scripts lie in one folder in a run."""
+    root = Path(__file__).parents[3]
+    for script in (
+        "pipelines/ends/scripts/ends_align.sh",
+        "modules/scripts/rna_align.sh",
+        "modules/scripts/step.sh",
+    ):
+        (folder / Path(script).name).write_text((root / script).read_text())
+    (folder / "lanes.tsv").write_text(f"fastq\tL1\treads_1.fq\t{reads2}\n")
+    command = ["bash", folder / "ends_align.sh", "procap", "auto", "auto", umi, "-", "-", "one"]
+    command += [
+        folder / "lanes.tsv",
+        folder,
+        "1",
+        folder / "tmp",
+        folder / "x.cram",
+        folder / "x.tab",
+        folder / "x",
+    ]
+    answer = subprocess.run(command, check=False, capture_output=True, text=True)
+    assert answer.returncode != 0
+    return answer.stdout + answer.stderr
+
+
+@pytest.mark.parametrize("umi", ["both-6", "read2-10"])
+def test_a_barcode_in_read_2_needs_pairs(tmp_path, umi: str) -> None:
+    assert f"one has single reads, but umi {umi} needs pairs" in align(tmp_path, umi, "-")
+
+
+@pytest.mark.parametrize("umi", ["both", "both-0", "per_read-6", "read3-6"])
+def test_other_words_for_a_barcode_are_refused(tmp_path, umi: str) -> None:
+    assert f"umi must look like read1-6 or both-6, or be name, not {umi}" in align(tmp_path, umi, "-")
 
 
 def test_a_name_without_barcode_stops_the_step() -> None:

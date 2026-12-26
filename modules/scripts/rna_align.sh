@@ -13,6 +13,8 @@
 #   ALIGN_OPTIONS  for rustar-aligner
 # and
 #   PAIR_FILTER    a script beside this one through which trimmed pairs go, interleaved
+#   MATE_TAGS      if not empty, each read of a pair says how its mate is aligned (tag MC)
+#   NEEDS_PAIRS    what in the sample sheet makes sense for pairs only; single reads are then refused
 source "$(dirname "$0")/step.sh" "$4" "$5"
 sample=$1 lanes=$2 reference=$3 cram=$6 junctions=$7 qc=$8
 helpers=$(( THREADS < 8 ? THREADS : 8 ))
@@ -78,6 +80,10 @@ if [[ $layouts == *$'\n'* ]]; then
     exit 1
 fi
 layout=$layouts
+if [[ $layout == single && -n ${NEEDS_PAIRS:-} ]]; then
+    echo "$sample has single reads, but $NEEDS_PAIRS needs pairs." >&2
+    exit 1
+fi
 echo "$sample: $layout reads"
 
 # rustar-aligner wants one file per mate. Each lane gets named pipes, filled in the background.
@@ -98,6 +104,7 @@ done < "$lanes"
 reads=("$(IFS=,; echo "${first[*]}")")
 if [[ $layout == paired ]]; then reads+=("$(IFS=,; echo "${second[*]}")"); fi
 
+if [[ -n ${MATE_TAGS:-} ]]; then DUPBLASTER_OPTIONS+=(--add-mate-tags); fi
 mkdir "$WORK/star"
 # Reads with up to 20 places are kept, as ENCODE does: gene families and ribosomal RNA need it.
 rustar-aligner --runThreadN "$THREADS" --genomeDir "$reference/index/rustar" --readFilesIn "${reads[@]}" \

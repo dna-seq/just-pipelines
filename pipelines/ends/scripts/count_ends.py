@@ -14,8 +14,9 @@ More than MAX_CLIP such bases mean that nobody knows where the RNA began: the re
 --crosslink  Reverse transcription stopped at the base that is bound to the protein, so the read begins one base
          after it. Count that base: the one just before the start, in the direction of the RNA.
 --umi    The read name holds a random barcode: its last part after ":" (fasterp), its first part before ":" (the
-         eCLIP files of ENCODE), or its last part after "_" (umi_tools). Reads with the same one, the same start
-         and the same end of the fragment are copies and count once.
+         eCLIP files of ENCODE), or its last part after "_" (umi_tools). If both reads of a pair had one, fasterp
+         writes them as ":ACGTAC_TTGACA", and both together are the barcode. Reads with the same one, the same
+         start and the same end of the fragment are copies and count once.
 """
 
 import argparse
@@ -26,10 +27,13 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 CIGAR = re.compile(r"(\d+)([MIDNSHP=X])")
-# In this order, because fasterp adds its part to names that may have one at the front already.
-BARCODES = [re.compile(pattern) for pattern in (r":([ACGTN]+)$", r"_([ACGTN]+)$", r"^([ACGTN]+):")]
+# In this order, because fasterp adds its part to names that may have one at the front already, and because the two
+# parts from both reads of a pair would otherwise be taken for a name of umi_tools, which has only the second one.
+BARCODES = [
+    re.compile(pattern) for pattern in (r":([ACGTN]+(?:_[ACGTN]+)?)$", r"_([ACGTN]+)$", r"^([ACGTN]+):")
+]
 TRACKS = [f"{place}.{strand}" for place in ("unique", "multi") for strand in ("plus", "minus")]
-SECONDARY, REVERSE, PAIRED = 0x100, 0x10, 0x1
+SECONDARY, MATE_REVERSE, REVERSE, PAIRED = 0x100, 0x20, 0x10, 0x1
 
 
 class Genome:
@@ -58,6 +62,15 @@ def first_base(position: int, cigar: str, reverse: bool) -> tuple[int, int]:
     return position - 1 + covered - 1 + clipped, clipped
 
 
+def other_end(flag: int, position: str, length: str, tags: list[str]) -> int | str:
+    """What tells the other end of the fragment: the first base of the mate, clipped or not. The length alone would
+    change if the aligner leaves out bases because of an error near an end, and the copy would count again."""
+    if not flag & PAIRED:
+        return ""
+    cigar = next((tag[5:] for tag in tags if tag.startswith("MC:Z:")), "*")
+    return length if cigar == "*" else first_base(int(position), cigar, bool(flag & MATE_REVERSE))[0]
+
+
 def barcode(name: str) -> str:
     """The random barcode in the name of a read."""
     for pattern in BARCODES:
@@ -80,7 +93,7 @@ def count(
     tracks: dict[str, Counter[int]] = {}
     seen: set[tuple] = set()
     for line in lines:
-        name, flag_text, here, position, _, cigar, _, _, length, bases, _, *tags = line.rstrip("\n").split(
+        name, flag_text, here, position, _, cigar, _, mate, length, bases, _, *tags = line.rstrip("\n").split(
             "\t"
         )
         if here != contig:
@@ -104,7 +117,7 @@ def count(
                 at += -1 if reverse else 1
                 numbers["cap_g"] += once
         if umi:
-            key = (at, reverse, length if flag & PAIRED else "", barcode(name))
+            key = (at, reverse, other_end(flag, mate, length, tags), barcode(name))
             if key in seen:
                 numbers["copies"] += once
                 continue

@@ -21,7 +21,7 @@ paired and single reads. Besides the [usual columns](../../README.md#sample-shee
 | `control` | eCLIP: the sample that is its size-matched input. Needed, see [below](#eclip) |
 | `target` | eCLIP: the protein, for example `RBFOX2`. Only for the tables |
 | `trim1`, `trim2` | Bases at the start of read 1 and read 2 that belong to the library, not to the RNA. `auto` (default): 6 and 15 for RAMPAGE, otherwise 0. **Look at your reads**: a barcode that stays puts every start at the wrong base or leaves the read out |
-| `umi` | A random barcode before the RNA, as read and length: `read1-6`. It is cut off before `trim1` and `trim2` count. `name`: it is in the names of the reads already. Needed for eCLIP |
+| `umi` | A random barcode before the RNA, as read and length: `read1-6`. `both-6`: 6 bases at the start of each read of a pair, together one barcode of 12; only for pairs. It is cut off before `trim1` and `trim2` count. `name`: it is in the names of the reads already. Needed for eCLIP |
 | `start_read` | `read1` or `read2`, the read that begins at the 5' end of the RNA. `auto` (default): see below |
 | `adapter1`, `adapter2` | What read 1 and read 2 run into in short fragments, a barcode of the other read included. Without them it is found from the reads; for eCLIP they are those of the protocol |
 
@@ -30,6 +30,7 @@ sample	assay	trim1	umi	reads1	reads2
 liver	cage			liver_R1.fastq.gz	
 brain	rampage			brain_R1.fastq.gz	brain_R2.fastq.gz
 k562	procap	7		k562_R1.fastq.gz	k562_R2.fastq.gz
+caco2	procap		both-6	caco2_R1.fastq.gz	caco2_R2.fastq.gz
 ```
 
 Our own CRAM files hold the reads after trimming. To use one as input, set `trim1` and `trim2` to 0 and leave out `umi`.
@@ -131,8 +132,16 @@ that starts less than 5 bases before the end of an exon loses these bases, and i
 That cost 5 % of the simulated PRO-cap reads.
 
 **Duplicates are counted, except in eCLIP.** Many RNAs start at the same base, so equal reads are signal. Only a UMI tells copies from molecules: reads with the same UMI, start and
-fragment length count once. In pairs, a sequencing error can move the other end of a copy, and then it counts again (about 1 in 1000 simulated reads or fewer). An error in a UMI makes a new molecule; this is not corrected. ENCODE differs for RAMPAGE: its signal leaves out pairs that also have the same first 15 bases in read 2.
+fragment length count once. In pairs, both ends of the fragment are compared as they were before the aligner left out bases, so that an error near an end does not make a copy count again. An error can still move an end across an intron, and then the copy counts again (about 1 in 1000 simulated reads or fewer). An error in a UMI makes a new molecule; this is not corrected. ENCODE differs for RAMPAGE: its signal leaves out pairs that also have the same first 15 bases in read 2.
 `quality.tsv` shows the share of duplicates.
+
+**Pairs with a random barcode in the reads are cut a second time**, as [in eCLIP](#eclip): in a fragment shorter than the reads, each read runs into the barcode of the other one, which is no adapter. In the first million pairs of
+ENCSR100LIJ (605,000 after trimming), 60 % had one place in the genome without this step. With it 86 % of the 536,000 pairs left had one, 27 % more pairs in the count. Pairs with fewer than 18 bases left in a read are left out.
+
+**A random barcode in both reads.** PRO-cap files of ENCODE can carry 6 random bases at the start of both reads: `umi` = `both-6`. ENCODE's metadata does not say so. We measured it on ENCSR100LIJ: the
+aligner left out exactly 6 bases at the start of 66 % of read 1 and 60 % of read 2. Look at your files too, other experiments can differ. Give both halves: 6 bases make only 4,096 barcodes, 12 make
+16.8 million. With one half, different molecules that start at the same strong base and have the same length are taken for copies. In the first 20 million pairs of ENCSR100LIJ (replicate 1), the 20 strongest starts have 82,426 pairs:
+68,574 molecules with 12 bases, 42,626 with the 6 of read 1, so 38 % would have been lost. Part of the difference are errors in the barcode: 7 % of the 68,574 differ from a more frequent one by one base of read 2. Over all starts the loss is 4 %. Single reads with `both-6` are refused when the run begins to align.
 
 **Related assays**, not tested: GRO-cap and csRNA-seq with single reads should work as `procap`, STRIPE-seq as `cage` with its barcode in `umi` and the
 bases of its linker in `trim1`. PRO-seq and GRO-seq do not read the start of the RNA and do not belong here.
@@ -181,12 +190,14 @@ Settings, changed with `--set`: `max_clip` (3), `allow_no_input` (false) and `ra
 
 `test/run.sh WORK_DIR` simulates 76 genes on both strands with 867 known starts: sharp and broad promoters, an intron 40 bases after a start, starts one base before an exon, two genes with a
 second copy, ribosomal RNA, starts at random places, sequencing errors and a decoy. The reads are CAGE on two lanes and RAMPAGE, both with an extra G on 60 % of the reads, paired PRO-cap with a
-barcode and adapters, and single PRO-cap reads with a UMI and one to four copies, 60,000 RNAs each. It passed on a cluster in December 2026, from FASTQ, BAM and CRAM:
+barcode and adapters, paired PRO-cap with six random bases in both reads, and single PRO-cap reads with a UMI and one to four copies, 60,000 RNAs each. It passed on a cluster in December 2026, from FASTQ, BAM and CRAM:
 
 - **Exact base and strand:** compared with the RNAs put in, 0.1 to 0.3 % are missing or at another base in the tracks with one place, and at most 1.4 % in those with several.
 - **Counts:** the error of a base with 200 RNAs or more is at most 1 %.
 - **Counter-checks**, which have to fail: with plus and minus exchanged, the difference is 190 % or more (a start at a wrong base counts twice); with the extra G left in, it is 87 to 97 %.
-- **UMIs:** the copies found agree with the truth within 0.1 % of the reads. The simulated UMIs have no errors.
+- **UMIs:** the copies found agree with the truth within 0.1 % of the reads, 0.3 % with a barcode in both reads. The simulated UMIs have no errors.
+- **A barcode in both reads:** half of the RNAs come with two more molecules of the same start and length, one with the same six bases in read 1, one with the same in read 2. The library bases after the barcode are cut with `trim1` and `trim2`.
+  0.2 % of the RNAs are missing or at another base in the tracks with one place, at most 1.6 % in those with several. With the barcode of one read alone, 26 % would be off. Without the second cut of pairs 8 % of the molecules would be lost.
 
 **eCLIP** in the same test: 54 crosslinked bases in exons and introns on both strands, two of the genes with a second copy. 60 % of the cDNAs come from these sites, and 30 % of those do not stop there. Pairs, with a barcode of the sample
 or, for the input, without one but some adapters twice; single reads; a size-matched input for each, with background only; one to four copies of each molecule.
@@ -204,5 +215,5 @@ chromosome 1 and about 0 after a move by one base in one of them, 0.16 at most i
 **Real eCLIP:** RBFOX2 in HepG2 cells and its input, from ENCODE. The crosslinks lie exactly on the two Gs of its motif GCAUG, on the first one 30 times more often than those of the input. 96 to 99 % of ENCODE's crosslinks are at the same
 base here. The `unique` tracks also have high stacks of reads at genes of small RNAs, which ENCODE removes: [results](../../docs/VALIDATION.md#ends-results-on-eclip-of-rbfox2).
 
-Not tested: iCLIP, irCLIP and real seCLIP; eCLIP samples with a 10-base random barcode on real data; CAGE and RAMPAGE on real data, so neither the share of extra Gs nor the cut of 6 and 15 bases; paired PRO-cap that starts with read 1; a UMI together with `trim1`; single PRO-cap reads on real data;
+Not tested: iCLIP, irCLIP and real seCLIP; eCLIP samples with a 10-base random barcode on real data; CAGE and RAMPAGE on real data, so neither the share of extra Gs nor the cut of 6 and 15 bases; paired PRO-cap that starts with read 1; `both-6` on real data beyond the first 20 million pairs of one library, and its tracks against ENCODE's; `both-6` with other assays; single PRO-cap reads on real data;
 the tracks with several places on real data; related assays; other species than human; Docker and Podman.

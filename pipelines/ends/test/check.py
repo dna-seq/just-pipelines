@@ -174,6 +174,16 @@ def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
     elif truth_name in ("cage", "rampage"):
         problems.append(f"{sample}: no tracks with the extra G left in")
 
+    halves = sorted(folder.glob(f"{sample}.unique.*.half?.tsv"))
+    for file in halves:
+        strand, half = file.name.split(".")[-3:-1]
+        lost = off(read_track(file), truth["unique", strand])
+        expect(
+            f"unique.{strand}: with the barcode of read {half[-1]} only {lost:.2f} would be off", lost > 0.1
+        )
+    if truth_name == "procap_both" and len(halves) != 4:
+        problems.append(f"{sample}: no tracks with half of the barcode")
+
     rows = [row for row in table(coverage / "tracks.tsv") if row["sample"] == sample]
     expect(
         "four tracks in the table",

@@ -2,8 +2,9 @@
 # Run the pipeline on simulated CAGE, RAMPAGE, PRO-cap and eCLIP reads and compare every base with the RNAs put in.
 #   pipelines/ends/test/run.sh WORK_DIR [first|inputs] [options for just-pipelines run]
 #
-# first   FASTQ files: CAGE on two lanes, RAMPAGE, paired PRO-cap, single PRO-cap with random barcodes,
-#         paired and single eCLIP with their inputs; and `init` has to refuse eCLIP without an input
+# first   FASTQ files: CAGE on two lanes, RAMPAGE, paired PRO-cap, the same with random barcodes in both reads, single
+#         PRO-cap with random barcodes, paired and single eCLIP with their inputs; and `init` has to refuse eCLIP
+#         without an input
 # inputs  the same reads as BAM and CRAM files. Needs a finished `first`.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -19,7 +20,7 @@ ref=$work/references/synthetic/ref.fa
 image() { apptainer exec --bind "$work" --bind "$PWD" "containers/$1.sif" "${@:2}"; }
 
 check() { # RUN_DIR SAMPLE...; first the tracks as text, and wrong ones: with the extra G of the cap or the copies of the PCR left in
-    local run=$1 folder=$1/coverage_test file sample assay options wrong how
+    local run=$1 folder=$1/coverage_test file sample assay options wrong how half strand
     mkdir -p "$folder/wrong"
     for file in "$run"/results/coverage/*.bw; do
         image chromatin bigtools bigwigtobedgraph "$file" "$folder/$(basename "$file").bedGraph"
@@ -28,6 +29,16 @@ check() { # RUN_DIR SAMPLE...; first the tracks as text, and wrong ones: with th
     while IFS=$'\t' read -r sample assay; do
         file=$run/aligned/$sample.cram
         printf '%s\t%s\n' "$sample" "$(image rna samtools view -c -T "$ref" "$file" EBV)" >> "$folder/decoy.tsv"
+        if [[ $sample == *both* ]]; then # what the barcode of one read alone would give
+            for half in 1 2; do
+                image rna bash -c "samtools view -F 0xA04 -f 0x80 -T $ref $file \
+                    | sed -E 's/^([^\t]*:)([ACGTN]+)_([ACGTN]+)\t/\1\\$(( half + 1 ))\t/' \
+                    | python3 $PWD/pipelines/ends/scripts/count_ends.py $sample $ref $folder/wrong --umi"
+                for strand in plus minus; do
+                    mv "$folder/wrong/$sample.unique.$strand.bw.tsv" "$folder/$sample.unique.$strand.half$half.tsv"
+                done
+            done
+        fi
         [[ $assay != procap ]] || continue
         options="-F 0xA04" wrong=no_cap_g how=
         if [[ $assay == rampage ]]; then options+=" -f 0x40"; fi
@@ -59,13 +70,16 @@ if [[ $stage == first ]]; then
         --references "$work/references" --set allow_no_input=true
     "${jp[@]}" init ends "$work/first" --samples "$data/samples.tsv" --genome "$genome" --references "$work/references"
     "${jp[@]}" run "$work/first" "$@"
-    check "$work/first" cage rampage procap procap_umi eclip eclip_input seclip seclip_input
+    check "$work/first" cage rampage procap procap_both procap_umi eclip eclip_input seclip seclip_input
     exit
 fi
 
 # Our own CRAM files: the bases of the library are gone from their reads already. And reads that were never aligned.
 cp "$work/first/aligned/cage.cram" "$work/first/aligned/rampage.cram" "$data/"
 image tools samtools import -1 "$data/procap_L1_R1.fastq.gz" -2 "$data/procap_L1_R2.fastq.gz" -o "$data/procap.bam"
+image tools samtools import -1 "$data/procap_both_L1_R1.fastq.gz" -2 "$data/procap_both_L1_R2.fastq.gz" \
+    -o "$data/procap_both.bam"
+cp "$work/first/aligned/procap_both.cram" "$data/"
 image tools samtools import -0 "$data/procap_umi_L1_R1.fastq.gz" -o "$data/procap_umi.bam"
 image tools samtools import -1 "$data/eclip_L1_R1.fastq.gz" -2 "$data/eclip_L1_R2.fastq.gz" -o "$data/eclip.bam"
 cp "$work/first/aligned/eclip_input.cram" "$data/"
@@ -76,11 +90,14 @@ image tools samtools view -b -T "$ref" -o "$data/cage.bam" "$data/cage.cram"
     printf 'cage_bam\tcage\t\t\t\tcage.bam\n'
     printf 'rampage_cram\trampage\t0\t0\t\trampage.cram\n'
     printf 'procap_bam\tprocap\t7\t\t\tprocap.bam\n'
+    printf 'both_bam\tprocap\t7\t3\tboth-6\tprocap_both.bam\n'
+    printf 'both_cram\tprocap\t\t\tname\tprocap_both.cram\n' # both parts of the barcode are in the names already
     printf 'umi_bam\tprocap\t\t\tread1-10\tprocap_umi.bam\n'
     printf 'eclip_bam\teclip\t7\t\tread2-10\teclip.bam\tinput_cram\n'
     printf 'input_cram\teclip_input\t\t\tname\teclip_input.cram\n' # the random barcode is in the names already
 } > "$data/inputs.tsv"
 "${jp[@]}" init ends "$work/inputs" --samples "$data/inputs.tsv" --genome "$genome" --references "$work/references"
 "${jp[@]}" run "$work/inputs" "$@"
-check "$work/inputs" cage_cram:cage cage_bam:cage rampage_cram:rampage procap_bam:procap umi_bam:procap_umi \
+check "$work/inputs" cage_cram:cage cage_bam:cage rampage_cram:rampage procap_bam:procap \
+    both_bam:procap_both both_cram:procap_both umi_bam:procap_umi \
     eclip_bam:eclip input_cram:eclip_input

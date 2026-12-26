@@ -4,6 +4,12 @@ Newest first.
 
 ## Unreleased
 
+- `ends` takes a random barcode that is split over both reads of a pair: `umi` = `both-6` cuts 6 bases off each read and uses all 12 as the barcode. The PRO-cap reads of ENCODE's ENCSR100LIJ need it; ENCODE's metadata does not mention
+  the barcode. Single reads with this value are refused. Passed on simulated data. In the first 20 million pairs of that library, 6 bases alone would have lost 38 % of the molecules at the 20 strongest starts.
+
+- `ends`: pairs with a random barcode in the reads are cut where the other read begins, as eCLIP already was; in ENCSR100LIJ 27 % more pairs are counted. Copies are now recognized by both ends of the fragment before the aligner left
+  out bases, so an error near an end no longer makes a copy count again. This applies to every paired library with a barcode; the real eCLIP results were not repeated with it, the simulated ones pass.
+
 - `just-pipelines fetch` takes experiments of ENCODE (`ENCSR...`). It downloads their FASTQ files from ENCODE, with the controls of ChIP-seq and eCLIP, and writes one sample sheet per pipeline with the columns that ENCODE's metadata decides.
   What it does not decide stays empty and is said. A question to an archive that got no answer is asked three times. The last line of the list also shows the size and the number of all files.
 

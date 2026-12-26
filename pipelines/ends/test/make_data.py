@@ -21,6 +21,8 @@ SIZES = {"1": 200_000, "2": 150_000, "X": 80_000, "Y": 30_000, "MT": 16_600}
 COPIES = {4: 5_000, 5: 15_000}  # genes, one per strand, and where on contig Y their second copies lie
 # As in the CoPRO libraries of ENCODE: a barcode of the sample before read 1, and what a short fragment runs into.
 BARCODE = "ATTGGCC"
+# PRO-cap with random bases at the start of both reads; what follows them in read 2, and in read 1 the barcode above.
+UMI_BOTH, LINKER = 6, "GCA"
 UMI = 10  # bases of the random barcode; read without errors, because the pipeline does not correct them
 ADAPTERS = ("CTGTCTCTTATACACATCTCCGAGCCCACGAGACATCTCGTATGCC", "GATCGTCGGACTGTAGAACTCTGAACGTGTAGATCTCGGTGGTCG")
 # eCLIP as in Van Nostrand 2016: read 1 begins with a barcode of the sample, read 2 with a random barcode and then the
@@ -236,6 +238,25 @@ def procap_umi(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[li
     return [(read, "")] * rng.choice((1, 1, 2, 4)), False
 
 
+def procap_both(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
+    """As PRO-cap of ENCODE: six random bases at the start of both reads. A short fragment runs into those of the other
+    read, then into the adapter. Half of the RNAs come with two more molecules of the same start and length, one with
+    the same six bases in read 1, one with the same in read 2: only both together tell the three apart. In fragments
+    below 30 bases fasterp does not see the overlap of the reads, so the random bases of the other read are left."""
+    text = bases(genome, rna, rng.randint(24, 110), False)
+    one, two, other_one, other_two = (anything(rng, UMI_BOTH) for _ in range(4))
+    barcodes = [(one, two)]
+    if rng.random() < 0.5:
+        barcodes += [(one, other_two), (other_one, two)]
+    reads = []
+    for first, second in barcodes:
+        front1, front2 = first + BARCODE, second + LINKER
+        read1 = front1 + reverse(text) + reverse(front2) + ADAPTERS[0]
+        read2 = front2 + text + reverse(front1) + ADAPTERS[1]
+        reads += [(read1[:75], read2[:75])] * rng.choice((1, 1, 2, 4))
+    return reads, False
+
+
 def eclip(
     rng: random.Random, genome: dict[str, str], rna: Rna, inline: str = INLINE
 ) -> tuple[list[tuple[str, str]], bool]:
@@ -265,6 +286,7 @@ LIBRARIES: dict[str, Library] = {
     "rampage": rampage,
     "procap": procap,
     "procap_umi": procap_umi,
+    "procap_both": procap_both,
     "eclip": eclip,
     "eclip_input": eclip_input,
     "seclip": seclip,
@@ -334,16 +356,22 @@ def main() -> None:
         made_of_reads = 0
         exact = UMI if sample == "procap_umi" or library is seclip else 0  # of read 1
         exact2 = UMI if library in (eclip, eclip_input) else 0
+        if library is procap_both:
+            exact = exact2 = UMI_BOTH
+        made = ribosomal = 0
         for rna in rnas:
             copies, added = library(rng, genome, rna)
             at = seen_at(genome, rna, added)
             if clip:  # the crosslink is the base before the cDNA
                 at -= 1 if rna.strand == "+" else -1
+            molecules = len(set(copies))  # more than one only in procap_both
+            made += molecules
+            ribosomal += molecules * (rna.gene is genes[-1])
             distances = rna.gene.copies if rna.gene else []
             place, strand = "multi" if distances else "unique", "plus" if rna.strand == "+" else "minus"
-            truth[place, strand, rna.contig, at] += 1
+            truth[place, strand, rna.contig, at] += molecules
             for distance in distances:
-                truth[place, strand, "Y", at + distance] += 1
+                truth[place, strand, "Y", at + distance] += molecules
             for read1, read2 in copies:
                 made_of_reads += 1
                 pairs.append(
@@ -369,9 +397,9 @@ def main() -> None:
                 "\t".join(map(str, (*key, number))) + "\n" for key, number in sorted(truth.items())
             )
         summary = {
-            "rnas": len(rnas),
+            "rnas": made,
             "reads": made_of_reads,
-            "rrna": sum(rna.gene is genes[-1] for rna in rnas) / len(rnas),
+            "rrna": ribosomal / made,
             "background": BACKGROUND,
         }
         if clip:
@@ -384,16 +412,17 @@ def main() -> None:
                     )
         (args.outdir / f"{sample}.summary.tsv").write_text("".join(f"{k}\t{v}\n" for k, v in summary.items()))
     rows = [
-        "sample\tassay\tcontrol\ttrim1\tumi\treads1\treads2",
-        "cage\tcage\t\t\t\tcage_L1_R1.fastq.gz\t",
-        "cage\tcage\t\t\t\tcage_L2_R1.fastq.gz\t",
-        "rampage\trampage\t\t\t\trampage_L1_R1.fastq.gz\trampage_L1_R2.fastq.gz",
-        "procap\tprocap\t\t7\t\tprocap_L1_R1.fastq.gz\tprocap_L1_R2.fastq.gz",
-        "procap_umi\tprocap\t\t\tread1-10\tprocap_umi_L1_R1.fastq.gz\t",
-        "eclip\teclip\teclip_input\t7\tread2-10\teclip_L1_R1.fastq.gz\teclip_L1_R2.fastq.gz",
-        "eclip_input\teclip_input\t\t\tread2-10\teclip_input_L1_R1.fastq.gz\teclip_input_L1_R2.fastq.gz",
-        "seclip\teclip\tseclip_input\t\tread1-10\tseclip_L1_R1.fastq.gz\t",
-        "seclip_input\teclip_input\t\t\tread1-10\tseclip_input_L1_R1.fastq.gz\t",
+        "sample\tassay\tcontrol\ttrim1\ttrim2\tumi\treads1\treads2",
+        "cage\tcage\t\t\t\t\tcage_L1_R1.fastq.gz\t",
+        "cage\tcage\t\t\t\t\tcage_L2_R1.fastq.gz\t",
+        "rampage\trampage\t\t\t\t\trampage_L1_R1.fastq.gz\trampage_L1_R2.fastq.gz",
+        "procap\tprocap\t\t7\t\t\tprocap_L1_R1.fastq.gz\tprocap_L1_R2.fastq.gz",
+        "procap_both\tprocap\t\t7\t3\tboth-6\tprocap_both_L1_R1.fastq.gz\tprocap_both_L1_R2.fastq.gz",
+        "procap_umi\tprocap\t\t\t\tread1-10\tprocap_umi_L1_R1.fastq.gz\t",
+        "eclip\teclip\teclip_input\t7\t\tread2-10\teclip_L1_R1.fastq.gz\teclip_L1_R2.fastq.gz",
+        "eclip_input\teclip_input\t\t\t\tread2-10\teclip_input_L1_R1.fastq.gz\teclip_input_L1_R2.fastq.gz",
+        "seclip\teclip\tseclip_input\t\t\tread1-10\tseclip_L1_R1.fastq.gz\t",
+        "seclip_input\teclip_input\t\t\t\tread1-10\tseclip_input_L1_R1.fastq.gz\t",
     ]
     (args.outdir / "samples.tsv").write_text("\n".join(rows) + "\n")
     print(f"{len(genes)} genes, {sum(len(gene.starts) for gene in genes)} places where they start")

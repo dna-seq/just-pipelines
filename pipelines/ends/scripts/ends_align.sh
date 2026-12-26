@@ -13,11 +13,19 @@ for number in "$trim1" "$trim2"; do
     [[ $number =~ ^[0-9]+$ ]] || { echo "trim1 and trim2 must be a number of bases, not $number" >&2; exit 1; }
 done
 cut=() trim=()
+if [[ $umi != - ]]; then export MATE_TAGS=yes; fi # count_ends.py compares the ends of fragments
 # Always both: fasterp cuts read 2 like read 1 if nothing is said about it.
 if (( trim1 + trim2 )); then cut+=(--trim_front1 "$trim1" --trim_front2 "$trim2"); fi
 if [[ $umi != - && $umi != name ]]; then # it goes to the name of the read
-    [[ $umi =~ ^(read[12])-([0-9]+)$ ]] || { echo "umi must look like read1-6, or be name, not $umi" >&2; exit 1; }
-    cut+=(--umi --umi_loc "${BASH_REMATCH[1]}" --umi_len "${BASH_REMATCH[2]}")
+    [[ $umi =~ ^(read1|read2|both)-([1-9][0-9]*)$ ]] \
+        || { echo "umi must look like read1-6 or both-6, or be name, not $umi" >&2; exit 1; }
+    place=${BASH_REMATCH[1]} size=${BASH_REMATCH[2]}
+    # For both reads the name gets the two parts with "_" between them. Of single reads fasterp would take one part only
+    # and say nothing.
+    if [[ $place != read1 ]]; then export NEEDS_PAIRS="umi $umi"; fi
+    # In a short fragment each read runs into the random bases of the other one, which are not an adapter.
+    export PAIR_FILTER=pair_ends.py
+    cut+=(--umi --umi_loc "${place/both/per_read}" --umi_len "$size")
 fi
 if [[ $assay == eclip* ]]; then
     # The adapters of the protocol. As in ENCODE's pipeline at least 18 bases must be left. Read 1 of a short fragment
