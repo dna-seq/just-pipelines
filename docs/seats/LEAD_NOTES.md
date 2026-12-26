@@ -23,9 +23,8 @@ As of 2026-12-26, 13:00 CET.
    experiments are in the hand-over in `#kron-fm > tracks from raw reads`. All 21 are handed over. Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
-3. **Fragment length of single ChIP reads**, mended in `.worktrees/strands` (committed, not landed): it could come from the shoulder of the false peak at the read length (66 instead of 200 bases).
-   Lands when `jp-strands-sim` passes (`.cache/validation/nsc/`). `jp-strands-h3k36` calls the peaks of H3K36me3 (ENCSR561MYM) again with 200 bases: write the result into `docs/VALIDATION.md` and tell
-   KronGenome's builder, who was told to wait. The old CAGE tracks of ENCODE hold almost no reads (six of nine libraries); the builder was asked which stores use them.
+3. **Fragment length of single ChIP reads** landed (`96c3f68`); H3K36me3 in testis is weak all the same. **Old CAGE tracks of ENCODE hold almost no reads** (six of nine libraries looked at); KronGenome's
+   builder was asked which of its stores use them.
 4. **Subagents running, 26 December 14:00:** (a) `.worktrees/short-reads`: reads under 40 bases in `chromatin`, adapter columns, old quality scale (report `short-reads-report.md`); 180
    experiments of ENCODE under 30 bases, 4,761 with 30 to 39. (b) `.worktrees/cage-fetch`: linkers of old CAGE files in `fetch` and a warning in `ends` (`cage-fetch-report.md`). (c) the
    short speed test of bwa-mem4 and minibwa (`aligners-report.md`), for the record only: bwa-mem3 stays (D20). When (c) ends: one table in `#just-pipelines > genomics`. All in `.cache/briefs/`.
