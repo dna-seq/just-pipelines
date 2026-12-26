@@ -191,6 +191,9 @@ def fetch(
     remarks: dict[str, None] = {}  # each once, in this order
     with explained():
         found: dict[tuple[str, str], ena.Run] = {}
+        experiments = [name for name in accessions if encode.ACCESSION.fullmatch(name)]
+        if len(experiments) > 1:
+            encode.prepare(experiments, lambda text: typer.echo(text, err=True))
         for name in accessions:
             if encode.ACCESSION.fullmatch(name):
                 try:

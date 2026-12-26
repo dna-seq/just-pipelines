@@ -19,9 +19,12 @@ the reads, and in paired eCLIP the random barcode is in the name.
 
 import hashlib
 import re
+import threading
+import time
 import urllib.error
 from collections import defaultdict
 from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from functools import cache
 from json import loads
@@ -89,7 +92,27 @@ class Experiment:
         return {file.path.name.partition(".")[0]: run for run in self.runs for file in run.files}
 
 
+class Turns:
+    """Lets questions begin only so often, whoever asks."""
+
+    def __init__(self, a_second: float) -> None:
+        self.between, self.next, self.lock = 1 / a_second, 0.0, threading.Lock()
+
+    def wait(self) -> None:
+        with self.lock:
+            mine = max(time.monotonic(), self.next)
+            self.next = mine + self.between
+        time.sleep(max(0.0, mine - time.monotonic()))
+
+
+# ENCODE allows 10 questions a second "from any single user, group, company or lab", and shuts out whoever asks more
+# (https://www.encodeproject.org/help/rest-api/). Colleagues may be asking too, so we take less than half.
+TURNS = Turns(4)
+AT_ONCE = 6  # an answer takes about 1.5 seconds
+
+
 def _ask(kind: str, accession: str) -> Record:
+    TURNS.wait()
     try:
         return loads(get(f"{PORTAL}/{kind}/{accession}/", {"format": "json"}))
     except EnaError as error:
@@ -368,8 +391,49 @@ def parse_experiment(experiment: Record, as_control: bool = False) -> Experiment
 
 
 @cache
+def _answer(accession: str, as_control: bool) -> Experiment | NoReadsError:
+    """Also what cannot be used is remembered: many experiments can name the same control."""
+    try:
+        return parse_experiment(_ask("experiments", accession), as_control)
+    except NoReadsError as error:
+        return error
+    except (KeyError, TypeError, IndexError) as error:  # one odd record must not stop a long list
+        return NoReadsError(f"{accession}: ENCODE's entry is not as expected ({error!r})")
+
+
 def _experiment(accession: str, as_control: bool) -> Experiment:
-    return parse_experiment(_ask("experiments", accession), as_control)
+    answer = _answer(accession, as_control)
+    if isinstance(answer, NoReadsError):
+        raise answer
+    return answer
+
+
+def prepare(accessions: Iterable[str], tell: Tell) -> None:
+    """Ask for many experiments and their controls at the same time; `find_runs` then finds the answers here."""
+
+    def ask_all(kind: Callable[..., Any], questions: Iterable[tuple], what: str) -> list[Any]:
+        todo, found = list(dict.fromkeys(questions)), []
+        for number, answer in enumerate(pool.map(lambda question: kind(*question), todo), start=1):
+            found.append(answer)
+            if number % 50 == 0 or number == len(todo):
+                tell(f"ENCODE: {number} of {len(todo)} {what}")
+        return found
+
+    pool = ThreadPoolExecutor(AT_ONCE)
+    try:
+        treated = [
+            answer
+            for answer in ask_all(_answer, ((name, False) for name in accessions), "experiments")
+            if isinstance(answer, Experiment)
+            and any(run.columns.get("assay") in CONTROL_OF for run in answer.runs)
+        ]
+        names = ((name, True) for one in treated for name in one.controls if name != one.accession)
+        controls = [c for c in ask_all(_answer, names, "controls") if isinstance(c, Experiment)]
+        known = {file for one in (*treated, *controls) for file in one.files}
+        named = {file for one in treated for files in one.controlled_by.values() for file in files}
+        ask_all(_experiment_of, ((file,) for file in sorted(named - known)), "other files of controls")
+    finally:
+        pool.shutdown(cancel_futures=True)
 
 
 def _controls_of(treated: Experiment, remarks: Remarks) -> list[Experiment]:

@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- `fetch` asks ENCODE for several experiments at the same time, at most 4 questions a second, and shows how far it is. 200 experiments took 80 seconds instead of 6 minutes. An entry of ENCODE that is not as expected is skipped with a
+  `NOTE` instead of stopping all others.
+
 - **`chromatin` refuses ChIP-seq without a control.** `init` names the sample. If there really is no input or IgG: `--set allow_no_control=true`; `init` then lists the samples without one. The same list is shown for eCLIP with
   `allow_no_input`. ATAC-seq, CUT&RUN and CUT&Tag run without a control as before.
 

@@ -122,6 +122,7 @@ uv run just-pipelines fetch ENCSR863PSM ENCSR154HRN --dir data/encode --dry-run
   sample gets the one that ENCODE called the peaks of this replicate with.
 - **Read the lines that begin with `NOTE`.** They say what was pooled and what ENCODE leaves open; such a cell stays empty. Without a control `init` refuses ChIP-seq and eCLIP and names the sample. If there really is none:
   `--set allow_no_control=true` for `chromatin`, `--set allow_no_input=true` for `ends`.
+- Hundreds of experiments in one call are fine; 200 took 80 seconds with `--dry-run`. `fetch` asks ENCODE at most 4 times a second, because ENCODE [shuts out](https://www.encodeproject.org/help/rest-api/) whoever asks more than 10 times.
 - Experiments without files for the public are skipped, with a `NOTE`. Assays that no pipeline here is made for get a sheet with the usual columns only.
 
 Settings of your computer, such as `https_proxy` or `APPTAINER_CACHEDIR`, can be put into a file `.env` in this folder.

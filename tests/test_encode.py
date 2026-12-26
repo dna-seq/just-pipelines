@@ -2,7 +2,9 @@
 
 import copy
 import json
+import time
 import urllib.error
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -33,7 +35,8 @@ def portal(monkeypatch: pytest.MonkeyPatch) -> dict[str, encode.Record]:
         return json.dumps(known[accession])
 
     monkeypatch.setattr(encode, "get", get)
-    encode._experiment.cache_clear()
+    monkeypatch.setattr(encode.TURNS, "between", 0)
+    encode._answer.cache_clear()
     encode._experiment_of.cache_clear()
     return known
 
@@ -191,7 +194,7 @@ def test_controls_that_are_not_pooled(portal: dict, tmp_path: Path) -> None:
     ):
         for file in files:
             file.update(change)
-        encode._experiment.cache_clear()
+        encode._answer.cache_clear()
         runs, said = encode.find_runs("ENCSR057DTZ")
         assert not any(run.control for run in runs) and reason in "".join(said)
 
@@ -294,7 +297,7 @@ def test_files_that_nobody_should_use(portal: dict) -> None:
         assert lost in text
     for file in files.values():
         file["status"] = "archived"
-    encode._experiment.cache_clear()
+    encode._answer.cache_clear()
     with pytest.raises(ena.EnaError, match="no released FASTQ files"):
         encode.find_runs("ENCSR637XSC")
 
@@ -306,7 +309,7 @@ def test_control_of_another_experiment_or_none(portal: dict) -> None:
     runs, said = encode.find_runs("ENCSR863PSM")
     assert [run.control for run in runs] == ["ENCSR455AFK_rep1", "ENCSR455AFK_rep2", "", ""] and not said
     # Nothing but the experiment is named, and it has two samples: ENCODE's pipeline takes both.
-    encode._experiment.cache_clear()
+    encode._answer.cache_clear()
     portal["ENCSR863PSM"]["possible_controls"] = [{"@id": "/experiments/ENCSR455AFK/"}]
     for file in portal["ENCSR863PSM"]["files"]:
         file.pop("controlled_by", None)
@@ -314,14 +317,14 @@ def test_control_of_another_experiment_or_none(portal: dict) -> None:
     assert [run.control for run in runs] == ["ENCSR455AFK_rep1_rep2"] * 2 + ["", ""]
     assert len(said) == 1 and "names 2 controls, ENCSR455AFK_rep1, ENCSR455AFK_rep2" in said[0]
     # Now it has one sample.
-    encode._experiment.cache_clear()
+    encode._answer.cache_clear()
     portal["ENCSR455AFK"]["files"] = [
         next(file for file in portal["ENCSR455AFK"]["files"] if file["file_format"] == "fastq")
     ]
     runs, said = encode.find_runs("ENCSR863PSM")
     assert len({run.control for run in runs[:2]} - {""}) == 1 and not said
     # The control is gone.
-    encode._experiment.cache_clear()
+    encode._answer.cache_clear()
     del portal["ENCSR455AFK"]
     runs, said = encode.find_runs("ENCSR863PSM")
     assert len(runs) == 2 and any("no reads of a control" in line for line in said)
@@ -413,3 +416,38 @@ def test_an_experiment_without_reads_does_not_stop_the_others(tmp_path: Path) ->
     assert "in 24 files" in shown.output
     for only in ([gone], [gone, "ENCSR999ZZY"]):
         assert CliRunner().invoke(app, ["fetch", *only, "--dry-run", "--dir", str(tmp_path)]).exit_code != 0
+
+
+def test_many_experiments_are_asked_for_together(portal: dict, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each once, with the controls; and what is wrong with one of them does not stop the others."""
+    known, asked, told = encode.get, [], []
+
+    def get(address: str, query: dict[str, str | int]) -> str:
+        asked.append(address.strip("/").rpartition("/")[2])
+        return known(address, query)
+
+    monkeypatch.setattr(encode, "get", get)
+    del portal["ENCSR637XSC"]["files"][0]["file_format"]
+    names = ["ENCSR057DTZ", "ENCSR637XSC", "ENCSR999ZZZ", "ENCSR863PSM", "ENCSR863PSM"]
+    encode.prepare(names, told.append)
+    controls = ["ENCSR161EAA", "ENCSR446IEV", "ENCSR455AFK"]
+    assert sorted(asked) == sorted([*set(names), *controls])
+    assert told == ["ENCODE: 4 of 4 experiments", "ENCODE: 3 of 3 controls"]
+    asked.clear()
+    assert encode.find_runs("ENCSR863PSM") and encode.find_runs("ENCSR057DTZ") and not asked
+    with pytest.raises(encode.NoReadsError, match="not as expected"):
+        encode.find_runs("ENCSR637XSC")
+
+    def silent(address: str, query: dict[str, str | int]) -> str:
+        raise ena.EnaError("does not answer") from TimeoutError()
+
+    monkeypatch.setattr(encode, "get", silent)
+    with pytest.raises(ena.EnaError, match="does not answer"):
+        encode.prepare(["ENCSR154HRN", "ENCSR321PWZ"], told.append)
+
+
+def test_questions_wait_for_their_turn() -> None:
+    turns, begin = encode.Turns(50), time.monotonic()
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(lambda _: turns.wait(), range(11)))
+    assert time.monotonic() - begin >= 0.2
