@@ -91,7 +91,7 @@ Tell = Callable[[str], None]
 
 
 class NoReadsError(EnaError):
-    """ENCODE answered, but has no such experiment or no reads of it for the public."""
+    """ENCODE answered, but has no such experiment, no reads of it for the public, or none that we can use."""
 
 
 @dataclass(frozen=True)
@@ -299,12 +299,7 @@ def _columns(
             tell("by its metadata not a library of RNA with a cap, so its ends need not be starts")
     if kind == "cage":
         single = all(file["run_type"] == "single-ended" for file in files)
-        if experiment["accession"] in CAGE_BACKWARDS:
-            tell(
-                "its reads run against the RNA and do not begin at its start, unlike in the other CAGE of ENCODE, so `ends` would "
-                "count wrong bases on the wrong strand. Leave it out"
-            )
-        elif experiment["accession"] == CAGE_CUT:
+        if experiment["accession"] == CAGE_CUT:
             tell("its linkers are gone from the reads already, so `trim1` and `adapter1` are empty")
         elif single and (experiment.get("lab") or {}).get("title") in CAGE_LABS:
             columns |= CAGE_COLUMNS
@@ -605,6 +600,11 @@ class Controls:
 
 def find_runs(accession: str) -> tuple[list[Run], list[str]]:
     """The runs of an experiment and, for ChIP-seq and eCLIP, of its controls; and what the user should know."""
+    if accession in CAGE_BACKWARDS:
+        raise NoReadsError(
+            f"{accession}: its reads run against the RNA and do not begin at its start, unlike in the other CAGE of ENCODE, so "
+            "`ends` would count wrong bases on the wrong strand"
+        )
     treated = _experiment(accession, False)
     if not any(run.columns.get("assay") in CONTROL_OF for run in treated.runs):
         said = list(treated.remarks)

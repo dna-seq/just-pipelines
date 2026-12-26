@@ -284,12 +284,13 @@ def test_cage_of_another_laboratory(portal: dict) -> None:
     assert any("begin with the same bases" in line for line in said)
 
 
-@pytest.mark.parametrize(("accession", "text"), [("ENCSR000CIO", "against the RNA"), ("ENCSR000CIR", "gone")])
-def test_old_cage_is_built_in_another_way(portal: dict, accession: str, text: str) -> None:
-    portal[accession] = portal["ENCSR000CJN"] | {"accession": accession}
-    runs, said = encode.find_runs(accession)
+def test_old_cage_is_built_in_another_way(portal: dict) -> None:
+    portal["ENCSR000CIR"] = portal["ENCSR000CJN"] | {"accession": "ENCSR000CIR"}
+    runs, said = encode.find_runs("ENCSR000CIR")
     assert not any(run.columns.get("trim1") or run.columns.get("adapter1") for run in runs)
-    assert any(text in line for line in said)
+    assert any("gone" in line for line in said)
+    with pytest.raises(encode.NoReadsError, match="against the RNA"):
+        encode.find_runs("ENCSR000CIO")
 
 
 def test_rna(tmp_path: Path) -> None:

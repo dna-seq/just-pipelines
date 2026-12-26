@@ -474,7 +474,7 @@ simulation has no transcript under 520 bases, so nothing with a known truth show
 | ATAC-seq | ENCSR019XCN, ENCSR165FYY, ENCSR946MAI | few fragments, as ENCODE says, but good signal: 98 to 99 % of ENCODE's strict peaks found |
 
 Replicates of one cell type agree best with each other in CAGE (rank correlation 0.77 to 0.79 in windows of 100 bases on chromosome 1, other cell types 0.44 to 0.75). Our CAGE starts could not be compared with
-ENCODE's tracks, which rest on too few reads. That ENCODE did not cut the linkers is the likely reason, not a proven one.
+ENCODE's tracks, which rest on too few reads. That ENCODE left linkers on the reads is the likely reason, not a proven one.
 
 ## `chromatin`: results on STARR-seq of fly cells
 

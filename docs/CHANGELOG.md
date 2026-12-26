@@ -5,7 +5,7 @@ Newest first.
 ## Unreleased
 
 - `fetch`: CAGE of ENCODE gets `trim1` = 9 and the `adapter1` of its linkers, as measured in the reads of all 210 files. Before, both stayed empty without a word, and every start would have been nine bases off or the read lost. Four old
-  experiments, whose reads run against the RNA, cannot be used by `ends`; a `NOTE` says so.
+  experiments, whose reads run against the RNA, cannot be used by `ends`; `fetch` leaves them out and says so.
 
 - `ends`: RAMPAGE reads lose 9 bases at the start of read 1, not 6: behind the barcode stands `GGG` of a primer. With 6, starts were at wrong bases or not counted. **Run RAMPAGE samples again.**
 

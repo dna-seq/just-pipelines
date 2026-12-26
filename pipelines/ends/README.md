@@ -77,7 +77,7 @@ So `just-pipelines fetch` writes `trim1` = `9` and this `adapter1` for both labo
 The five other files are the only ones of five old experiments:
 
 - **ENCSR000CIN, ENCSR000CIO, ENCSR000CIP and ENCSR000CIQ cannot be used here.** Their reads run against the RNA: a barcode of three bases, the far end of the 27 bases, and the start of the RNA only at the end, before `CTGCTG`. Of 200,000 reads each, 5 to 8 % of those near an
-  annotated start were on its strand, against 93 to 95 % in the four other files that we tried. `fetch` says so and leaves the columns empty.
+  annotated start were on its strand, against 93 to 95 % in the four other files that we tried. `fetch` leaves them out and says so.
 - **ENCSR000CIR** has 26 bases of RNA and no linkers any more, so nothing has to be cut. It has hardly any extra G (0.3 %, against 17 to 70 % in three others). Probably the first base was cut too; then starts without an extra G are one base too far inside.
 
 **RAMPAGE.** Read 1 begins with a barcode of 6 bases and then `GGG`, the end of the primer at which reverse transcription switches from the RNA to the primer ([ENCODE's drawing of the library](https://www.encodeproject.org/documents/28a9fcd3-1a6a-4c88-9e30-bd4e43afce42/)).
