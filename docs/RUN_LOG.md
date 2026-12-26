@@ -293,6 +293,22 @@ That fits one set for each sequencing, with some copies counted in both; it was 
 
 **The weak CAGE experiments need `trim1` and `adapter1` in the sheet.** Nine files of 51 bases, one million reads each: three bases of a barcode and `CAGCAG` stand before the RNA in 100 % of the reads (88 % in one file, ENCFF000UHT), and `TCGTATGCCGTCTTC` behind it in 80 to 97 %. The RNA between them is mostly 26 or 27 bases long.
 `fetch` leaves both columns empty, and then every start would be nine bases off or the read lost. The run has `trim1` = 9 and `adapter1` = `TCGTATGCCGTCTTCTGCTTG`.
+The base qualities of all nine CAGE files are on the old scale (64 instead of 33). No step was seen to fail on it, but the qualities in our files will be 31 too high.
+
+**The weak DNase-seq experiments and FOXP2 (ENCSR000BGB) cannot be run with `chromatin` yet: their reads are too short.** Looked at before the runs, so no result was lost:
+
+- Four of the five DNase-seq experiments have 20 or 21 bases of DNA and then the linker `TCGTATGCC...`, in 97 to 99 % of the reads. The files of the fifth, ENCSR000EJI, have 20 bases. FOXP2 has 25 in both replicates and the input.
+- **`bwa-mem3` reports nothing with a score under 30, so no read shorter than 30 bases can align.** Tested with 4,000 reads of each length, exact copies of chromosome 21, on an index of that chromosome:
+
+| Length of the read | Aligned, as we run it | Aligned with `-T 20` | Of these with a mapping quality of 30 or more |
+|---|---|---|---|
+| 20 | 0 | 4,000 | 0 |
+| 25 | 0 | 4,000 | 3,210 |
+| 30 | 4,000 | 4,000 | 3,179 |
+| 36 | 4,000 | 4,000 | 3,277 |
+
+- `fasterp` does not find this linker by itself: 0 of 400,000 reads were cut in ENCFF000SRP and in the CAGE file ENCFF000TZA. The sheet of `chromatin` has no column for an adapter.
+- In ENCFF000SHL all of the first 400,000 reads were thrown away: the sequencer wrote N behind the 35th base, in the linker, and that is too many N for `fasterp`. After cutting the linker first they would stay.
 
 ## 2026-12-26 — `dna` on the last seven UK genomes, as they finish: plausible, no truth set
 
