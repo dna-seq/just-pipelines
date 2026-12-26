@@ -61,12 +61,11 @@ The option has not been run to the end; its last run was stopped halfway.
 
 ## RM13 — publish the images
 
-**State:** waits until 2026-12-27 · **Owner:** lead
+**State:** waits until 2026-12-29 · **Owner:** lead
 
-Everyone has to build them now, and `.github/workflows/image.yml` has never run. Publishing is the maintainers' decision. They were asked on 2026-12-25;
-without an answer it waits for the result of HG002.
-
-Checked 2026-12-25: the maintainer agreed (D9), but the permission check of the seats refuses to start the workflow. The tooling seat of the organisation writes a rule for it; the maintainer can also start the workflow on GitHub. Six images now: `contacts` came with the Hi-C pipeline. Looked at again on 27 December by the lead.
+**`tools` is published** (`ghcr.io/dna-seq/just-pipelines-tools:0.1.0`, run of 2026-12-25; anyone can download it, its recipe has not changed since). Left: `chromatin`, `contacts`, `deepvariant`,
+`methylation`, `nanopore` and `rna`. The maintainer agreed (D9), but the seats may not start the workflow. A maintainer starts it on GitHub (Actions, "image", Run workflow, `all`); versions that are
+published already are skipped. `all` leaves out `dorado`: it may be used for research only, and basecalling is not tested.
 
 ## RM14 — public genomes called again on modern references, to test just-dna-lite
 

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       image:
-        description: Folder under containers/, or all
+        description: Folder under containers/, or all (without dorado)
         default: all
   push:
     tags: ["v*"]
@@ -46,7 +46,9 @@ jobs:
                   if "build" in container:
                       versions.setdefault(container["build"], set()).add(container["version"])
           names = sorted(recipe.parent.name for recipe in Path("containers").glob("*/Containerfile"))
-          names = [name for name in names if os.environ["WANTED"] in ("all", name)]
+          # dorado may be used for research only, and its basecalling is not tested: published only if named.
+          wanted = os.environ["WANTED"]
+          names = [name for name in names if wanted == name or (wanted == "all" and name != "dorado")]
           images = []
           for name in names:
               found = sorted(versions.get(name, []))

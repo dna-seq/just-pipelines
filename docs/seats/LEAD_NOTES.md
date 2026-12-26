@@ -40,8 +40,8 @@ As of 2026-12-26, 20:35 CET.
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
    24 inputs with 1.6 billion reads shared by 304 samples, not known to fit; `init` could refuse `both-N` on single reads.
 6. **Worktrees:** `.worktrees/loop` is an old branch of mine, not looked at since 25 December. The big test folders below `.cache/validation/` (`short-reads` 28 GB, `cage-fetch` 11 GB) can go when nobody needs their runs.
-7. **The images are NOT published**, now seven with `deepvariant`; without `containers/deepvariant.sif` `dna` and `nanopore` cannot run. Anton agreed (D9); the permission check refuses
-   `gh workflow run image.yml`. Anton can start it on GitHub: Actions, "image", Run workflow, `all`.
+7. **Only the image `tools` is published** (25 December); six are left, see RM13. Without `containers/deepvariant.sif` `dna` and `nanopore` cannot run. Anton agreed (D9); the seats may not start `image.yml`.
+   Asked on 27 December to start it on GitHub: Actions, "image", Run workflow, `all`.
 8. **just-dna-lite** has the trio and reports what its app does with it. Ukrainian trial files come about 27 December: `scripts/restore_pairs.py` on one person, and EG600036 as
    pairs and as single reads.
 9. **oxo-flow issues 1717 to 1721** (D10): read the answers. New, to be reported: a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is

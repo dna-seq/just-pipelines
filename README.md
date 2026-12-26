@@ -61,7 +61,7 @@ git clone https://github.com/dna-seq/just-pipelines && cd just-pipelines
 uv sync && scripts/get-oxo-flow.sh
 ```
 
-Build the container with our tools; [three ways to do it](containers/README.md) (they are not published yet).
+Build the container with our tools; [three ways to do it](containers/README.md) (`tools` can also be downloaded, the others are not published yet).
 
 Download a genome and build the indexes that a pipeline needs, once. One command does it: sequence, genes and excluded regions are fetched and checked, nothing has
 to be downloaded by hand. `just-pipelines list` shows the genomes:

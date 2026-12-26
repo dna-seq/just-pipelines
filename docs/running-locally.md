@@ -74,8 +74,8 @@ Check it:
 apptainer exec docker://alpine:3 echo works
 ```
 
-Then follow the README. The image with our tools, `ghcr.io/dna-seq/just-pipelines-tools`, is **not published yet**, so
-[build it](../containers/README.md) or copy `containers/tools.sif` from a computer that has it. DeepVariant (2.1 GB) is downloaded at the first run, and GATK (2.5 GB) only if you choose
+Then follow the README. The image with our tools is published as `ghcr.io/dna-seq/just-pipelines-tools:0.1.0`. The other images are **not published yet**, so
+[build them](../containers/README.md) or copy `containers/tools.sif` from a computer that has it. GATK (2.5 GB) only if you choose
 Mutect2 for the mitochondria.
 
 ## Run
