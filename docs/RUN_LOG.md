@@ -36,6 +36,7 @@ Beside ENCODE's gene table (ENCFF392DSX, RSEM), 19,855 protein coding genes that
 | HNRNPC, ENCSR249ROI | 7037138, 53 min, 48 GB | 10.1 M, 32.9 M | 17.4 M | 97.6 %, 97.9 % | 3.3 %, 2.6 % |
 | NCBP2, ENCSR484LTQ | 7037139, 59 min, 50 GB | 5.2 M, 10.0 M | 23.3 M | 96.9 %, 97.5 % | 1.5 %, 1.9 % |
 | SRSF1, ENCSR321PWZ, **to be repeated** | 7037141, 64 min, 49 GB | 17.0 M, 14.5 M | 33.2 M | 97.8 %, 97.9 % | 7.3 %, 7.7 % |
+| SRSF1, longer adapter in the sheet, **to be repeated** | 7037624, 35 min on 40 cores, 36 GB | 17.7 M, 14.9 M | 33.2 M | 97.0 %, 97.6 % | 7.3 %, 7.7 % |
 
 Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignments (jobs 7037289, 7037315, 7037313, 7037314 and 7037316, at most two and a half minutes each):
 
@@ -61,6 +62,10 @@ Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignmen
 | SRSF1 | 1, minus | 90.4 % | 82.7 % |
 | SRSF1 | 2, plus | 91.7 % | 85.5 % |
 | SRSF1 | 2, minus | 91.8 % | 85.7 % |
+| SRSF1, longer adapter | 1, plus | 93.2 % | 86.4 % |
+| SRSF1, longer adapter | 1, minus | 93.3 % | 86.5 % |
+| SRSF1, longer adapter | 2, plus | 94.5 % | 88.8 % |
+| SRSF1, longer adapter | 2, minus | 94.6 % | 89.0 % |
 
 - **The motif sits where it should.** HNRNPA1 binds UAGGG. At the bases with three or more crosslinks of replicate 1, the second of its three Gs is hit 18 times more often than in the input (3.29 % against 0.18 %).
 - The input of HNRNPA1 has 72 % duplicates and 64 % of its reads in several places, so its background is thinner than the number of its reads suggests.
@@ -75,7 +80,19 @@ Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignmen
   `ends` cuts from `AGATCGGAAG` on, so ten bases stay and the read does not align. `GATATCGA` is in 21.7 % and 18.0 % of the raw reads of the samples, but in 0.2 % and 0.4 % of those of the two input files (the first three million reads of each).
   So the input keeps its short fragments and the samples do not, which also bends the ratio of the two. How it was found (job 7037567, replicate 1, the first 50 million bases of chromosome 1): 7.2 % of ENCODE's reads there lie at places we lack.
   Of these, 89 % are in our file but did not align, and 36 % of those have exactly ten bases more than at ENCODE. In at least 73 % the extra bases begin with two random ones and `GATATC`, often with a piece of the usual adapter after them. The summary step of that job failed by a mistake in its script, and was done again from its saved tables.
-  The barcode of 10 bases at the start of the read is right: the places agree to the base. The repeat with the longer adapter in the sheet is 7037624, the comparison 7037625.
+  The barcode of 10 bases at the start of the read is right: the places agree to the base. The repeat with the longer adapter in the sheet is 7037624, the comparison 7037854.
+- **The longer adapter alone is not enough.** The repeat has 93 to 95 % of ENCODE's places instead of 90 to 92 %. Some reads hold a second adapter behind the first. The whole adapter of 42 bases does not fit at the first copy then, so the cut comes too late or not at all;
+  ENCODE cuts twice for this reason. `fasterp` itself does what it should: on made-up reads it finds the adapter with one or two wrong bases. How many reads still hold a piece of adapter after the cut, first 400,000 reads of replicate 1:
+
+  | Cut | Still with a piece of adapter |
+  |---|---|
+  | `AGATCGGAAG...`, 34 bases, as `ends` does | 22.1 % |
+  | `GATATCGAAGATCGGAAG...`, 42 bases, as in the repeat | 6.6 % |
+  | `GATATCGAAGATCGGAAG`, 18 bases | 4.1 % |
+  | this, then `AGATCGGAAG` | 1.4 % |
+  | `AGATCGGAAG`, then `GATATCGA` | 0.1 % |
+
+  In the input, the 34 bases leave a piece on 1.1 %, the first 10 of them alone on 0.2 %. The price of the last way: 8 bases with one error allowed also occur by chance, so some reads are cut that hold no adapter; how many was not measured. The two random bases before `GATATCGA` stay on in all of these.
 
 ## 2026-12-26 — all four PRO-cap experiments of R20 have a random barcode of 6 bases in both reads
 
