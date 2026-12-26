@@ -28,8 +28,8 @@ As of 2026-12-26, 16:45 CET.
 4. **Short reads landed** (`d9446d6`): under 40 bases a lower limit for bwa-mem3, adapter columns, old quality scale. The runner has ten weak experiments for it and reports the first linker DNase-seq before the
    rest. Decided: only reads under 30 bases are worth repeating; the threshold of peaks stays, so shallow samples such as FOXP2 get almost none; old run folders of `dna` and `chromatin` align again
    after `init`. CAGE and RAMPAGE linkers are landed (`33da3a7`), runs R24.
-4b. **Speed test of bwa-mem4 and minibwa**, for the record only (D20): jobs `jp-aligner-speed6248` and `jp-aligner-speed8360` wait for cores. Report in `.cache/briefs/aligners-report.md`, or write it from
-   `.cache/validation/aligners/` if the subagent is gone. Then one table in `#just-pipelines > genomics` (Anton was promised it), and delete the big index folders `idx4` and `idxm` there.
+4b. **Speed test of bwa-mem4 and minibwa**, for the record only (D20): jobs `jp-aligner-speed6248` and `jp-aligner-speed8360` wait for cores. The subagent is stopped (it kept the session from a
+   reset), so read the logs in `.cache/validation/aligners/logs` and `scripts/speed.sbatch` there and write the table yourself. Then one table in `#just-pipelines > genomics` (Anton was promised it), and delete the big index folders `idx4` and `idxm` there.
 4a. **Small things left by the CAGE work:** a few simulated `multi` tracks of `ends` lie just over their 2 % limit when the random numbers change (more RNAs, or a wider limit with a reason); one of 34 read 1 files of paired eCLIP
    still holds a sample barcode (ENCFF603RJN), the others were not surveyed.
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
