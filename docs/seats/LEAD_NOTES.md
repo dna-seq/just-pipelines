@@ -25,9 +25,11 @@ As of 2026-12-26, 13:00 CET.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
 3. **Fragment length of single ChIP reads** landed (`96c3f68`); H3K36me3 in testis is weak all the same. **Old CAGE tracks of ENCODE hold almost no reads** (six of nine libraries looked at); KronGenome's
    builder was asked which of its stores use them.
-4. **Subagents running, 26 December 14:00:** (a) `.worktrees/short-reads`: reads under 40 bases in `chromatin`, adapter columns, old quality scale (report `short-reads-report.md`); 180
-   experiments of ENCODE under 30 bases, 4,761 with 30 to 39. (b) `.worktrees/cage-fetch`: linkers of old CAGE files in `fetch` and a warning in `ends` (`cage-fetch-report.md`). (c) the
-   short speed test of bwa-mem4 and minibwa (`aligners-report.md`), for the record only: bwa-mem3 stays (D20). When (c) ends: one table in `#just-pipelines > genomics`. All in `.cache/briefs/`.
+4. **Subagents running:** (a) `.worktrees/short-reads`: reads under 40 bases in `chromatin`, adapter columns, old quality scale (`short-reads-report.md`); 180 experiments of ENCODE under
+   30 bases, 4,761 with 30 to 39; the runner holds ten weak experiments for it. (b) the short speed test of bwa-mem4 and minibwa (`aligners-report.md`), for the record only: bwa-mem3 stays (D20);
+   then one table in `#just-pipelines > genomics`. Reports in `.cache/briefs/`. **Landed:** linkers of CAGE and RAMPAGE (`33da3a7`), runs R24.
+4a. **Small things left by the CAGE work:** a few simulated `multi` tracks of `ends` lie just over their 2 % limit when the random numbers change (more RNAs, or a wider limit with a reason); one of 34 read 1 files of paired eCLIP
+   still holds a sample barcode (ENCFF603RJN), the others were not surveyed.
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
    24 inputs with 1.6 billion reads shared by 304 samples, not known to fit; `init` could refuse `both-N` on single reads.
 6. **After the merge of 26 December not repeated:** RBFOX2 eCLIP with the new comparison of copies (counts may change slightly).
