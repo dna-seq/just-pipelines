@@ -146,8 +146,10 @@ Accuracy by `scripts/validate_variants.py` against the truth set of Genome in a 
 | small model decides everything | 457 | −25 % | 107 more single bases and 64 more insertions or deletions missed |
 
 "The same" means that VCF and g.VCF have the same lines below the header, by checksum. What we take from it: the BAM copy is on `main`, and
-`test/run.sh` of `dna` and `nanopore` passed with it on simulated data (all stages, 2026-12-26). jemalloc has to go into the image first. Re-alignment stays on until the runner's check on chromosome 20
-of reads of 150 bases says what it costs there; a whole genome follows if that is close. The small model's limits stay as Google set them. Not measured: a whole genome, long reads,
+`test/run.sh` of `dna` and `nanopore` passed with it on simulated data (all stages, 2026-12-26). jemalloc has to go into the image first. Re-alignment stays on: with reads of 150 bases it matters much more than
+with the 250 bases of this table. On chromosome 20 of the challenge reads of HG003 (150 bases), DeepVariant 1.10.0 missed 68 insertions or deletions
+and called 23 false ones with re-alignment, and 101 and 37 without; single bases 322 missed and 44 false with it, 338 and 61 without (the runner's
+test of 2026-12-26, details in `docs/RUN_LOG.md`). The small model's limits stay as Google set them. Not measured: a whole genome, long reads,
 the BAM copy with reads of 150 bases, and
 a graphics card for the second stage (the runner measured 209 s for chromosome 20 with one small card, see `docs/RUN_LOG.md`). The scripts and logs are
 in `.cache/validation/faster-dv/` of the clone that ran them, not in git.

@@ -31,6 +31,10 @@ As of 2026-12-26, 02:25 CET.
    off only after the runner's whole-genome check. Anton's idea, answered but not planned: our own small model that settles more places.
 2a. **Subagent running (26 December):** `.worktrees/robust` (`nanopore` repairs a damaged alignment at the first repeat; jemalloc for DeepVariant; report
    `.cache/briefs/robust-report.md`): rebase, tests, land, give the runner the run, remove the worktree.
+2c. **Re-alignment stays on** (runner, 150-base reads: 101 against 68 missed insertions or deletions without it). **The gap to Google's entry** is not our
+   alignment or trimming; the runner now runs DeepVariant 1.0 on both alignments. **Subagents:** `.worktrees/controls` (several controls, downloads, 200
+   accessions; report `.cache/briefs/controls-report.md`) and `.worktrees/umi-both` (PRO-cap of ENCODE has 6 random bases at the start of both reads; `umi`
+   for both reads; report `.cache/briefs/umi-both-report.md`). After it lands: `fetch` sets it for ENCODE's PRO-cap if the runner finds it in all four.
 2b. **`fetch` takes ENCODE experiments** (landed 26 December, report `.cache/briefs/encode-fetch-report.md`). Left open by it, mine to do, in this order:
    several controls for one sample (54 of 504 eCLIP samples, 604 of 10,060 TF ChIP-seq samples) are fetched but the control cell stays empty, and `init`
    then lets ChIP-seq run without a control: pool them as lanes of one control sample, as ENCODE does, and make `init` say it loudly; a paired control beside
