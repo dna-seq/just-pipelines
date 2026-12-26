@@ -35,7 +35,9 @@ As of 2026-12-26, 02:25 CET.
 3. **The images are NOT published.** Anton agreed (D9) and ran the rule refresh; the seats' permission check still refuses `gh workflow run image.yml`. The
    tooling seat knows and was asked for a rule. Anton can start it on GitHub: Actions, "image", Run workflow, `all`. Six images; `dorado` cannot be built.
 4. **KronGenome's builder** (Anton, 26 December: work for its tracks too; align again what it needs, add tracks as pipelines are validated, redo its weak
-   tracks, read how it checks track quality; asked of it in `#kron-fm > tracks from raw reads`, answer open)**:** has the SEQC RNA tracks, the ATAC-seq tracks and the smoothed ATAC-seq tracks. Its first test did not show our track to be
+   tracks, read how it checks track quality; asked of it in `#kron-fm > tracks from raw reads`, its list of 5,388 experiments by priority came, not in git: `human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`; the 21 benchmark ones are the
+   runner's R20; a subagent builds `fetch` for ENCODE accessions in `.worktrees/encode-fetch`, report to `.cache/briefs/encode-fetch-report.md`; its quality
+   checks still unnamed)**:** has the SEQC RNA tracks, the ATAC-seq tracks and the smoothed ATAC-seq tracks. Its first test did not show our track to be
    better than ENCODE's (Spearman 0.577 against 0.702); it repeats it with the smoothed track. It owes a list of 91 stranded RNA-seq experiments; take one.
    It was told: ENCSR114HGS is uncapped RNA, and ENCODE's eCLIP files are coverage of read 2, not crosslinks. Its maintainer replaces tracks in one go.
 5. **Runs of the runner:** ten more UK genomes (the last about Sunday), then dogs and cats; the Mendelian check for families.
