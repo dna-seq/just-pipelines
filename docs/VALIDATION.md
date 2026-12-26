@@ -124,7 +124,7 @@ they were published.
 
 ## `dna`: how fast DeepVariant can be made
 
-Chromosome 20 of HG003 (the aligned reads of the challenge run, 34x), DeepVariant 1.10.0 with 16 cores of one node without a graphics card, on
+Chromosome 20 of HG003 (the aligned reads of our own run of HG003, 250 bases, 34x), DeepVariant 1.10.0 with 16 cores of one node without a graphics card, on
 2026-12-25 and 26. Each row is one run; the default was run six times (605 to 611 s on one node, 666 and 677 s on a slower one, where the row says so).
 Accuracy by `scripts/validate_variants.py` against the truth set of Genome in a Bottle, as everywhere here. The default misses 186 single bases and
 38 insertions or deletions, and calls 37 and 16 false ones.
@@ -136,7 +136,7 @@ Accuracy by `scripts/validate_variants.py` against the truth set of Genome in a 
 | another memory allocator, jemalloc (slower node: 606 against 670) | 606 | −10 % | the same |
 | BAM copy and jemalloc (slower node: 555 against 670) | 555 | −17 % | the same |
 | Google's `fast_pipeline`, the three stages at once | 607 | 0 % | the same; 23 GB of memory instead of 12 |
-| `fast_pipeline` with BAM copy and jemalloc | 511 | −16 % | not compared yet |
+| `fast_pipeline` with BAM copy and jemalloc | 511 | −16 % | the same; 26 GB of memory |
 | g.VCF with wider bins of quality (20) | 607 | 0 % | the same |
 | no g.VCF | 526 | −13 % | the same, but the g.VCF is what joint calling needs |
 | smaller pieces of the genome per task (5,000 bases) | 532 | −13 % | 1 more single base missed, 1 more false insertion or deletion |
@@ -145,10 +145,18 @@ Accuracy by `scripts/validate_variants.py` against the truth set of Genome in a 
 | small model decides more (5 and 13) | 503 | −17 % | 62 more single bases missed |
 | small model decides everything | 457 | −25 % | 107 more single bases and 64 more insertions or deletions missed |
 
-What we take from it: the BAM copy is on `main`. jemalloc has to go into the image first. Re-alignment stays on until the runner's check on chromosome 20
+"The same" means that VCF and g.VCF have the same lines below the header, by checksum. What we take from it: the BAM copy is on `main`, and
+`test/run.sh` of `dna` and `nanopore` passed with it on simulated data (all stages, 2026-12-26). jemalloc has to go into the image first. Re-alignment stays on until the runner's check on chromosome 20
 of reads of 150 bases says what it costs there; a whole genome follows if that is close. The small model's limits stay as Google set them. Not measured: a whole genome, long reads,
+the BAM copy with reads of 150 bases, and
 a graphics card for the second stage (the runner measured 209 s for chromosome 20 with one small card, see `docs/RUN_LOG.md`). The scripts and logs are
 in `.cache/validation/faster-dv/` of the clone that ran them, not in git.
+
+Where the first stage spends its time in the default run: re-aligning reads about 43 %, finding candidates 28 %, reading the CRAM 17 %, drawing the
+pictures 6 %. What exists elsewhere, read but not run by us on 2026-12-26: Google's branch for 1.11 has jemalloc in its image;
+[a Rust rewrite](https://github.com/madhavajay/deepvariant-rs) says itself that it misses insertions and deletions;
+[a C++ port for Macs](https://github.com/google/deepvariant/pull/1085) claims equal accuracy; Parabricks is closed and follows 1.9.0. We found no open
+caller of 2026 that beats the released DeepVariant on short reads. `fast_pipeline` stops when `--shm_prefix` has 16 characters or more.
 
 ## `dna`: dogs and cats
 
