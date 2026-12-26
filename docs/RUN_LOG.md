@@ -154,6 +154,8 @@ Most other reads have 4 or 5 such bases, as expected when the last bases of the 
 | ENCSR628PLS | GM18861, one replicate | 7036739, 15 min, 41 GB | 38.2 M | 6.5 % | 7.0 % | 10.7 | 117,996 | 26.0 % |
 | ENCSR814RGG | ureter, one replicate | 7036741, 54 min, 76 GB | 149.2 M | 5.9 % | 8.3 % | 9.5 | 155,505 | 16.1 % |
 | ENCSR325NFE | bile duct tissue female child (16 years), one replicate | 7036740, 2 h 12 min, 95 GB | 365.1 M | 4.2 % | 18.9 % | 8.2 | 245,795 | 18.9 % |
+| ENCSR410DWV | motor neurons, replicate 1 | 7037068, 1 h 23 min, 95 GB | 149.9 M | 1.4 % | 26.9 % | 15.5 | 325,953 | 69.7 % |
+| | replicate 2 | the same | 140.1 M | 1.3 % | 25.9 % | 15.5 | 317,936 | 69.3 % |
 
 Compared with the peaks that ENCODE published for the same experiment, chromosomes 1 to 22 and X, any overlap counts; in brackets the level of chance:
 
@@ -167,8 +169,12 @@ Compared with the peaks that ENCODE published for the same experiment, chromosom
 | ENCSR814RGG | ENCFF863FLJ, IDR, the strict set | 39.9 % (3.3 %) | 98.7 % (8.3 %) |
 | ENCSR325NFE | ENCFF201LZO, the default set | 59.4 % (7.0 %) | 96.4 % (11.5 %) |
 | ENCSR325NFE | ENCFF822PFF, IDR, the strict set | 30.7 % (4.2 %) | 98.8 % (13.4 %) |
+| ENCSR410DWV, common peaks | ENCFF610SOB, replicated, the default set | 66.6 % (10.4 %) | 99.0 % (15.8 %) |
+| ENCSR410DWV, common peaks | ENCFF794FOV, IDR, the strict set | 44.6 % (7.8 %) | 99.2 % (17.6 %) |
 
-ENCSR325NFE is by far the deepest, with 365 million fragments, and there we call 1.8 times as many peaks as ENCODE's default set holds. Whether the others are weak real ones was not looked at. This shows that the two pipelines agree, not which one is right. The coverage tracks were written but not compared with those of ENCODE.
+**In the deep experiments we call more peaks than ENCODE**, 1.8 times as many for ENCSR325NFE (365 million fragments) and 1.6 times for ENCSR410DWV. The additional ones are the weaker ones. Our peaks in five equal groups, the strongest first, and the share of each that lies in ENCODE's default set:
+ENCSR325NFE 99.4, 96.1, 68.0, 25.3 and 8.0 %, ENCSR410DWV 99.3, 98.1, 92.8, 36.6 and 6.2 %. In ENCSR410DWV these are no noise: each of our 288,160 common peaks is there in both replicates, and the weakest group still has a median of 3.3 times the background.
+ENCSR325NFE has one replicate only, so there nothing can be said about its weak peaks. This shows that the two pipelines agree, not which one is right. The coverage tracks were written but not compared with those of ENCODE.
 
 ## 2026-12-26 — the released DeepVariant does not reach Google's challenge entry either, even with Google's own alignment
 

@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 06:34 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 06:59 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,7 +8,6 @@ Kept by the runner. As of 2026-12-26 06:34 CET, the clock of the scheduler.
 |---|---|---|
 | UK genomes, two that run already | 7034266, 7034267 | `dna` at `7f8cd93` |
 | UK genomes, the other seven | 7037027 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
-| ENCODE ATAC-seq for KronGenome: ENCSR410DWV | 7037068 | R20, `chromatin` at `bffb1ba`, one job each |
 | ENCODE RNA-seq for KronGenome: ENCSR527JGN, ENCSR701YIC | 7037218, 7037219 | R20, `rna` at `bffb1ba`; for ENCSR701YIC the strandedness is measured from the reads |
 
 ## Done
@@ -18,7 +17,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | Run | What | Result |
 |---|---|---|
 | R20 | reads of all 21 ENCODE experiments and their controls | complete, checksums right |
-| R20 | `chromatin` on ATAC-seq ENCSR487QSB, ENCSR628PLS, ENCSR814RGG and ENCSR325NFE | finished at `bffb1ba`: 95 %, 93 %, 90 % and 96 % of ENCODE's default peaks |
+| R20 | `chromatin` on all five ATAC-seq experiments, ENCSR487QSB, ENCSR628PLS, ENCSR814RGG, ENCSR325NFE and ENCSR410DWV | finished at `bffb1ba`: 95 %, 93 %, 90 %, 96 % and 99 % of ENCODE's default peaks |
 | R20 | `ends` on eCLIP of HNRNPA1, U2AF1, HNRNPC and NCBP2, ENCSR154HRN, ENCSR862QCH, ENCSR249ROI and ENCSR484LTQ | finished at `bffb1ba`: 96 to 98 % of the places of ENCODE's crosslinks |
 | R20 | `chromatin` on all four ChIP-seq experiments: H3K27ac, H3K4me3 and twice H3K4me1 | finished at `bffb1ba`: 95 to 99 % of our peaks are ENCODE's; we lack its weak ones |
 | R20 | `ends` on eCLIP of SRSF1, ENCSR321PWZ, single reads | finished twice at `bffb1ba`, but short fragments are lost: 90 to 92 % of ENCODE's places, 93 to 95 % with a longer adapter; again after the mending |
