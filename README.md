@@ -240,7 +240,8 @@ project. The samples, commands and limits behind each number are in [docs/VALIDA
 | Structural variants, mitochondria, X and Y | `dna` | nothing yet | [ran on HG002; one X and one Y found](docs/VALIDATION.md#numbers-of-x-and-y-hg002) | ✅ | 🟡 |
 | Phasing, repeats, methylation of long reads | `nanopore` | nothing yet | ran on chromosome 20 of HG002 | ✅ | 🟡 |
 | Small variants from **single reads** | `dna` | the simulated truth | 99.1 % of single bases found, against 100 % with pairs | ✅ | ⬜ |
-| 5' ends of RNA, CAGE and RAMPAGE | `ends` | | | ✅ | ⬜ |
+| 5' ends of RNA, CAGE | `ends` | nothing outside yet | [ran on nine libraries; replicates agree](docs/VALIDATION.md#21-experiments-of-encode-from-the-raw-reads) | ✅ | 🟡 |
+| 5' ends of RNA, RAMPAGE | `ends` | | | ✅ | ⬜ |
 | CUT&RUN, CUT&Tag, ChIP-seq of transcription factors | `chromatin` | | | ✅ | ⬜ |
 
 ✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet

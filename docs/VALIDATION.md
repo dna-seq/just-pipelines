@@ -28,7 +28,8 @@ human sample, compared with a result from outside this project where one exists.
 | Structural variants, mitochondria, X and Y | `dna` | nothing yet | [ran on HG002; one X and one Y found](#numbers-of-x-and-y-hg002) | ✅ | 🟡 |
 | Phasing, repeats, methylation of long reads | `nanopore` | nothing yet | ran on chromosome 20 of HG002 | ✅ | 🟡 |
 | Small variants from **single reads** | `dna` | the simulated truth | 99.1 % of single bases found, against 100 % with pairs | ✅ | ⬜ |
-| 5' ends of RNA, CAGE and RAMPAGE | `ends` | | | ✅ | ⬜ |
+| 5' ends of RNA, CAGE | `ends` | nothing outside yet | [ran on nine libraries; replicates agree](#21-experiments-of-encode-from-the-raw-reads) | ✅ | 🟡 |
+| 5' ends of RNA, RAMPAGE | `ends` | | | ✅ | ⬜ |
 | CUT&RUN, CUT&Tag, ChIP-seq of transcription factors | `chromatin` | | | ✅ | ⬜ |
 
 ✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet
@@ -445,7 +446,8 @@ ENCODE's own for the same experiment. All numbers, jobs and files are in `docs/R
 - **Deep ATAC-seq:** we call 1.6 to 1.8 times as many peaks as ENCODE. The additional ones are weaker; in the experiment with two replicates each is there in both.
 - **eCLIP:** our tracks have signal at small RNA genes, mostly U1, that ENCODE's lack. ENCODE probably removes these reads as repeats; that was not tested.
 - **eCLIP copies:** RBFOX2 (ENCSR987FTF) was run again when copies began to be compared by both ends of the fragment: 31 crosslinks more among 6 million, chromosome 1 unchanged.
-- **A weak library shows itself:** H3K36me3 in testis (ENCSR561MYM), marked by ENCODE for a missing control and low depth, has no peak in 94 million fragments. ENCODE's own file has 828 peaks with 0.04 % of its reads.
+- **H3K36me3 in testis** (ENCSR561MYM), marked by ENCODE for a missing control and low depth, had no peak in 94 million fragments, but our step had taken a wrong length of the fragments (66 bases). It is called again.
+  ENCODE's own file has 828 peaks with 0.04 % of its reads.
 - **RNA-seq:** ENCODE calls ENCSR701YIC unstranded. Its reads are stranded: 5 to 6 % lie on the strand of the gene, where half would be expected.
 - **Not compared:** the coverage tracks of ATAC-seq, ChIP-seq and RNA-seq.
 - **Cannot be run yet:** old DNase-seq and ChIP-seq with reads under 30 bases, since bwa-mem3 reports nothing that short, and reads of 30 to 39 bases lose those with two errors. At ENCODE this concerns 180 experiments with reads under
@@ -464,6 +466,16 @@ before. ENCSR619DQO, protein-coding genes with a TPM of 1 or more in either, bes
 The whole length agrees best with ENCODE, but ENCODE divides by the whole length itself, so this says little about the truth, and on simulated reads it is worse. salmon's own option for the whole length was tried
 too and left out: it also changed how reads are shared among the transcripts of a gene, and 12 % of the simulated counts went to a wrong transcript instead of under 3 %. Limits: one real library, and the
 simulation has no transcript under 520 bases, so nothing with a known truth shows how good the TPM of short transcripts is. Script: `.cache/validation/combined/tpm_ways.py`, not in git.
+
+**Experiments that ENCODE marks as weak** (2026-12-26, commit `9990624`, numbers in `docs/RUN_LOG.md`). The question is whether our quality numbers show the weakness too.
+
+| Kind | Experiments | What we see |
+|---|---|---|
+| CAGE | ENCSR000CKF, CKG, CKI, CKJ, CKL | **Four of five are not weak.** ENCODE placed less than 1 % of the reads of six of the nine libraries, we place 71 to 82 %: the reads begin with nine bases of linker, which has to be cut. One library is really poor, CKI replicate 2 |
+| ATAC-seq | ENCSR019XCN, ENCSR165FYY, ENCSR946MAI | few fragments, as ENCODE says, but good signal: 98 to 99 % of ENCODE's strict peaks found |
+
+Replicates of one cell type agree best with each other in CAGE (rank correlation 0.77 to 0.79 in windows of 100 bases on chromosome 1, other cell types 0.44 to 0.75). Our CAGE starts could not be compared with
+ENCODE's tracks, which rest on too few reads. That ENCODE did not cut the linkers is the likely reason, not a proven one.
 
 ## `chromatin`: results on STARR-seq of fly cells
 
