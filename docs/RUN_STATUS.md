@@ -1,12 +1,16 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 09:25 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 12:30 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | UK genomes, the last seven | 7037027 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
+| second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | downloads 7041445, 7041447, 7041449, then `dna` 7041446, 7041448, 7041450 | `dna` at `f59c57a`, 16 cores each; has a truth set |
+| R17, PGA6 of Genom Austria | 7041451, waits for cores | the same, from the BAM file, aligned again; no truth set |
+| five dogs | 7041452 to 7041456, wait for cores | the same, on the reference of the dog; no truth set |
+| three cats | 7041457 to 7041459, wait for cores | the same, on the reference of the cat; no truth set |
 
 ## Done
 
@@ -74,7 +78,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-R17, a genome of Genom Austria. The dogs and cats.
+The comparison of the second trio with its truth sets. Then the other 22 of Genom Austria, if PGA6 looks right, and more of the Personal Genome Project UK.
 
 ## Waits on
 

@@ -1,13 +1,16 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 09:25 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 12:30 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
 - **UK genomes** (`dna`, 16 cores, limit 10 h, one job for each folder, never a second one on it):
   uk0C72FF 7037027, uk174659 7037028, uk481F67 7037029, uk33D02F 7037030, uk1097F9 7037031, uk85AA3B 7037032, uk4CA868 7037033, all running, checkout `run-kill-2` (`f59c57a`), folders `.cache/runs/2026-12-26-uk...`.
   Check each as in the log entry of uk740176 and uk2E2AAE, one table for all: sex, copies (`qc/*.copies.json`), depth, `bcftools stats` on chromosome 20. Anton has the time of uk740176 (topic genomics), the promise is kept.
-  Kit v0.8.15 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
+- **Twelve more genomes**, submitted 12:25, the same checkout, folders `.cache/runs/2026-12-26-NAME`, limit 10 h: HG005 7041446, HG006 7041448, HG007 7041450 (each after its download 7041445, 7041447, 7041449 by `fetch-google.sbatch` into `data/trio2`);
+  PGA6 7041451 (sheet without sex; its BAM looks like XX); dogs COL006_WGS, COL008_WGS, COL102_WGS, Dalmatian01, E419 7041452 to 7041456; cats 5165_Toothless, FcatDNA1, SAMD00621764 7041457 to 7041459.
+  The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
+- Kit v0.8.15 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 
 ## Waits for the lead, then to do
 
@@ -29,12 +32,13 @@ The lead has the tracks of all finished ENCODE runs.
 
 ## Later
 
-- A genome of Genom Austria (R17), then dogs, cats, the trio HG005 to HG007. Sheets with the sex: `data/trio/parents.tsv`, `data/dogs/dogs.tsv`, `data/cats/cats.tsv` (the Russian Blue is unknown). The references for human, dog and cat are ready.
+- The other 22 of Genom Austria (their download waits in the queue as another seat's job), more of the Personal Genome Project UK.
 - After a run on a genome with a truth set: `.cache/runs/validate.sbatch CHECKOUT CALLS_VCF OUT [CHROMOSOME]`, whole and chromosome 20. Trio: `.cache/validation/trio/mendel.sh CHROMOSOME...`.
 - A download: `.cache/runs/fetch-retry.sbatch`, again when the limit stops it. A `.part` file can have holes: measure with `du`.
 
 ## Decided by Anton
 
+- 26 December: do not fight for the very small gap to Google's published numbers, which may be Google's own mistake; process many genomes for validation now. The lead was asked to write it into the decisions.
 - Never a job on the group's own GPU nodes, processors included, and do not name them in this public repository. On the small cards never disturb the jobs of the KronGenome agents (`kron-*`).
 - Many genomes: processor nodes, one genome per job, 16 cores, the default mode, no card. No limit on cores but the group's 320, always with `--nice` (100 for normal work, 300 for the genomes).
 - Speed of DeepVariant: no Parabricks, no long runs, short tests on one chromosome. Only open source counts as a goal: Google's DeepVariant entry, not DRAGEN, Sentieon or Roche. That gap is closed and logged: do not look further in our steps. Re-alignment stays on.
