@@ -2,6 +2,31 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — the released DeepVariant does not reach Google's challenge entry either, even with Google's own alignment
+
+DeepVariant 1.0.0, the version that the entry names, from Google's image, on Google's own alignment of the challenge genome HG002; chromosome 20, against the official truth. Jobs 7036950 (image), 7036951 (12 min 20 s on
+16 cores) and 7036953 (comparison).
+
+| Chromosome 20 | Single bases: missed | false | Insertions and deletions: missed | false |
+|---|---|---|---|---|
+| `dna` as it is, DeepVariant 1.10.0 on our alignment | 322 | 44 | 68 | 23 |
+| Google's alignment, DeepVariant 1.10.0 | 325 | 44 | 67 | 22 |
+| Google's alignment, DeepVariant 1.0.0 | 334 | 48 | 61 | 21 |
+| Google's entry | 278 | 31 | 50 | 20 |
+
+The entry was then set beside the run of 1.0.0, place by place, at the 103,818 variants that passed in both:
+
+| The same in both | Share of the places |
+|---|---|
+| Depth, and reads for each allele | 100.0 % |
+| Genotype | 99.4 % |
+| Quality of the genotype | 6.0 % |
+
+- **Measured:** the entry was made from the same reads in the same alignment, and still the network gave other answers. So the version of DeepVariant is not the cause of the gap, and neither is any step of ours.
+- **Likely, not proven:** the entry used another network than the one that was released with 1.0.0. The description of the entry says only "bwa mem" and "DeepVariant 1.0".
+- **What follows:** `dna` is as good as the DeepVariant that Google gives out. The entry cannot be reached by changing our steps.
+- DeepVariant 1.0.0 cannot read our CRAM files, which have version 3.1 (job 7036952 failed). The same run on our own alignment, from a BAM file, was cancelled before it began, since it could not change the answer.
+
 ## 2026-12-26 — after the fixes, every pipeline and the building of a reference continue after a sudden kill
 
 The test of the entry below again, at `f59c57a`, on 8 cores: now both stages, `first` and `inputs` (reads and alignments as input), each killed up to seven times. Then a finished alignment was cut in half and the
