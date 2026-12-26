@@ -25,13 +25,10 @@ As of 2026-12-26, 02:25 CET.
 1. **Why `dna` is behind Google's entry of 2020 on the same reads** (fifth of six; F1 0.9964 and 0.9957). Ruled out so far by the runner: the decoys, the small
    model, and probably the alignment. Running: Google's own alignment through our DeepVariant 1.10; without trimming; without marking duplicates; without
    re-alignment. Write the cause into `docs/VALIDATION.md` when it is found.
-2. **Speed of DeepVariant** (Anton asked for a table): the subagent ended with the old session and wrote no report. Its measurements are in
-   `.cache/validation/faster-dv/` (`bench-test.log`, `bench2-compute.log`, `bench3-compute.log`; times with `summary.sh`), on chromosome 20 of HG003. Seen so
-   far: bin size 20 and the fast mode give the same calls as the default; without re-alignment 6 more false insertions and deletions; the small model
-   switched off or set wider loses accuracy. A fourth round waits in the queue (`jp-faster4-*`): DeepVariant reading a BAM copy of each part instead of the
-   CRAM, the uncommitted change in `.worktrees/faster` (`modules/scripts/small_variants.sh`). When it ends, I write the table myself.
-   Post one table with a recommendation in `#just-pipelines > runs`. The runner tests the fast mode on a whole genome with a small graphics card. Anton's idea, answered
-   but not planned: our own small model (a small KronLSTM) that settles more places before any picture is drawn.
+2. **Speed of DeepVariant:** the table is in `docs/VALIDATION.md` ("how fast DeepVariant can be made") and was posted in `#just-pipelines > runs`. The BAM
+   copy is on `main` (`ffa6494`), not yet run by `test/run.sh`. Next: jemalloc into the DeepVariant image (10 % more, same calls; the library the test used
+   is in `.cache/validation/faster-dv/patch/`); the accuracy of `fast_pipeline` with BAM and jemalloc from `bench4-test.log` when the job ends; re-alignment
+   off only after the runner's whole-genome check. Anton's idea, answered but not planned: our own small model that settles more places.
 3. **The images are NOT published.** Anton agreed (D9) and ran the rule refresh; the seats' permission check still refuses `gh workflow run image.yml`. The
    tooling seat knows and was asked for a rule. Anton can start it on GitHub: Actions, "image", Run workflow, `all`. Six images; `dorado` cannot be built.
 4. **KronGenome's builder** (Anton, 26 December: work for its tracks too; align again what it needs, add tracks as pipelines are validated, redo its weak

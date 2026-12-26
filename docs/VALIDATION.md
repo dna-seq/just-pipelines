@@ -122,6 +122,34 @@ they were published.
   them our DeepVariant looked at the place and withheld a call. The cause is being looked for in our steps before DeepVariant first, then in its version.
 - **Limits:** one person; the teams' entries are from 2020, and their newer versions may be better.
 
+## `dna`: how fast DeepVariant can be made
+
+Chromosome 20 of HG003 (the aligned reads of the challenge run, 34x), DeepVariant 1.10.0 with 16 cores of one node without a graphics card, on
+2026-12-25 and 26. Each row is one run; the default was run six times (605 to 611 s on one node, 666 and 677 s on a slower one, where the row says so).
+Accuracy by `scripts/validate_variants.py` against the truth set of Genome in a Bottle, as everywhere here. The default misses 186 single bases and
+38 insertions or deletions, and calls 37 and 16 false ones.
+
+| Setting | Seconds | Against the default | Calls |
+|---|---|---|---|
+| default, from CRAM | 608 | | |
+| reads from a BAM copy of the part (taken, commit `ffa6494`) | 551 | −9 % | the same |
+| another memory allocator, jemalloc (slower node: 606 against 670) | 606 | −10 % | the same |
+| BAM copy and jemalloc (slower node: 555 against 670) | 555 | −17 % | the same |
+| Google's `fast_pipeline`, the three stages at once | 607 | 0 % | the same; 23 GB of memory instead of 12 |
+| `fast_pipeline` with BAM copy and jemalloc | 511 | −16 % | not compared yet |
+| g.VCF with wider bins of quality (20) | 607 | 0 % | the same |
+| no g.VCF | 526 | −13 % | the same, but the g.VCF is what joint calling needs |
+| smaller pieces of the genome per task (5,000 bases) | 532 | −13 % | 1 more single base missed, 1 more false insertion or deletion |
+| no re-alignment of the reads | 412 | −32 % | 6 more false insertions or deletions, 2 fewer single bases missed |
+| small model decides more (quality 15 and 23) | 581 | −4 % | 4 more single bases missed |
+| small model decides more (5 and 13) | 503 | −17 % | 62 more single bases missed |
+| small model decides everything | 457 | −25 % | 107 more single bases and 64 more insertions or deletions missed |
+
+What we take from it: the BAM copy is on `main`. jemalloc has to go into the image first. Re-alignment stays on until the runner's check on a whole
+genome with reads of 150 bases says what it costs there. The small model's limits stay as Google set them. Not measured: a whole genome, long reads,
+a graphics card for the second stage (the runner measured 209 s for chromosome 20 with one small card, see `docs/RUN_LOG.md`). The scripts and logs are
+in `.cache/validation/faster-dv/` of the clone that ran them, not in git.
+
 ## `dna`: dogs and cats
 
 There is no truth set. The cat FcatDNA1 (ERR14064517) has published calls on the same reference. How far both agree is not accuracy, but
