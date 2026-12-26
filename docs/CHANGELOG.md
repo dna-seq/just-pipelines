@@ -4,7 +4,7 @@ Newest first.
 
 ## Unreleased
 
-- `methylation` writes `results/SAMPLE.CpG.json` beside each table of calls: the reference with the MD5 of every sequence, strands, masked read ends, and the rules for duplicates and variants. Old run folders get it with `init` and `run`, without aligning again.
+- `methylation` writes `results/SAMPLE.CpG.json` beside each table of calls: the reference with the MD5 of every sequence, strands, masked read ends, and the rules for duplicates and variants. Results made before do not have it.
 
 - **Slow computers:** the sorter `mako` now waits 30 minutes without progress, not one, before it stops a run. When one program of a stream fails, the log gives the exit codes of all of them. The warning about lost reads names low base qualities when they are the reason.
 
