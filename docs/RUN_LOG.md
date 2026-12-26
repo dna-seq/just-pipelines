@@ -2,6 +2,29 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — ENCODE experiments for KronGenome (R20): RNA-seq, as they finish. With single reads the counts are right and TPM is not
+
+`rna` at `bffb1ba`, 16 cores for each experiment.
+
+| Experiment | Sample | Job, time, memory | Fragments | Unique | Assigned | Duplicates | Ribosomal | Exonic, intronic | Strandedness | Genes found |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ENCSR619DQO, total RNA, single reads | ureter, one replicate | 7037142, 18 min, 23 GB | 47.4 M | 87.4 % | 49.7 % | 52.2 % | 0.1 % | 48.6 %, 49.3 % | reverse, 2.1 % forward | 21,691 |
+
+Half of the bases lie in introns, as is usual for total RNA. With single reads, copies are judged by their start alone, so the share of duplicates is too high.
+
+Beside ENCODE's gene table (ENCFF392DSX, RSEM), 19,855 protein coding genes that both annotations have, TPM scaled again over these genes. SEQC sample A, an unrelated RNA, shows how much agreement means nothing:
+
+| Against ENCSR619DQO of ENCODE | Rank correlation of the counts | Expressed genes within a factor of 2 in TPM | Within a factor of 1.25 |
+|---|---|---|---|
+| ours | 0.992 | 91.6 % | 25.3 % |
+| SEQC A | 0.823 | 43.6 % | 15.4 % |
+
+- **TPM is wrong for genes with short transcripts.** EEF2 has 36,806 reads with us and 34,868 at ENCODE, but 10,605 TPM against 2,164. With single reads salmon cannot measure the length of the fragments and assumes 250 bases (`frag_length_source`: `prior`).
+  A transcript shorter than that gets an effective length of some 10 bases, and a few hundred reads on it become thousands of TPM. 71 % of all TPM of this sample lies on transcripts with an effective length under 60 bases, and the typical gene is 28 % too low in return.
+- TPM calculated again from salmon's reads per transcript, as a test of this: with the whole length instead of the effective one, 97.4 % of the genes are within a factor of 2, 79.1 % within 1.25, and EEF2 has 2,571. Without transcripts under 300 bases: 96.1 %, 64.2 % and 2,076.
+- Paired reads are not touched by this: there the length is measured. In SEQC A, 3 % of TPM lies on transcripts with an effective length under 100 bases, here 82 %.
+- The gene counts and the coverage tracks do not use this length. The tracks were not compared with ENCODE's.
+
 ## 2026-12-26 — ENCODE experiments for KronGenome (R20): eCLIP, as they finish
 
 `ends` at `bffb1ba`, 8 cores for each experiment, two replicates and the size-matched input, K562 cells.
