@@ -490,12 +490,13 @@ simulation has no transcript under 520 bases, so nothing with a known truth show
 Replicates of one cell type agree best with each other in CAGE (rank correlation 0.77 to 0.79 in windows of 100 bases on chromosome 1, other cell types 0.44 to 0.75). Our CAGE starts could not be compared with
 ENCODE's tracks, which rest on too few reads. That ENCODE left linkers on the reads is the likely reason, not a proven one.
 
-**All other human CAGE experiments of ENCODE** (2026-12-26, `ends` at commit `33da3a7`, sheets by `just-pipelines fetch`; every library is in `docs/RUN_LOG.md`). 49 experiments with 85 libraries are done, the last twelve still run.
+**The other human CAGE experiments of ENCODE** (2026-12-26, `ends` at commit `33da3a7`, sheets by `just-pipelines fetch`; every library is in `docs/RUN_LOG.md`): 61 experiments with 109 libraries.
 
-- In every library more reads have one place than at ENCODE, and no library has a linker left. The gain is largest in 36 libraries of 21 experiments, where ENCODE places less than a third of the reads. There we place 66 to 86 %,
+- In every library more reads have one place than at ENCODE, and no library has a linker left. The gain is largest in 49 libraries of 26 experiments, where ENCODE places less than a third of the reads. There we place 65 to 86 %,
   except in one weak library.
-- In the 46 experiments of the four large batches, replicates agree with a rank correlation of 0.72 to 0.95, in windows of 100 bases on chromosome 1. In the three before them it is 0.39 to 0.75; the lowest, ENCSR000CKM, has two libraries that really differ.
-- **Six experiments are weak with our pipeline too:** ENCSR000CIR, CIT, CIV, CIW, CIZ and CJA. Each has one library, and few of its reads begin with the G of the cap. For all but CIT, which is from the nucleolus, ENCODE has a better experiment on the same cells.
+- Replicates agree with a rank correlation of 0.72 to 0.95 in windows of 100 bases on chromosome 1, except in two experiments: 0.59 in ENCSR000CLF, and 0.39 in ENCSR000CKM, whose two libraries really differ.
+- **Two experiments are not worth using.** The reads of ENCSR000CIR were cut before they were uploaded. ENCSR000CIY does not show where RNA starts: 3 % of its ends lie near known starts, against 62 and 69 % in another experiment on the same nuclei.
+- **Five more are weak with our pipeline too:** ENCSR000CIT, CIV, CIW, CIZ and CJA. Each has one library, and few of its reads begin with the G of the cap. For all but CIT, which is from the nucleolus, ENCODE has a better experiment on the same cells.
 - Not compared: the starts of these libraries base by base with ENCODE's tracks.
 
 ## `chromatin`: results on short reads
