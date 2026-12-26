@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- `ends`: single eCLIP reads whose adapter carries a barcode of the sample keep their short fragments. The barcode is found from the reads and cut with the two random bases before it, also where a second adapter was joined. Of a million reads of SRSF1
+  (ENCSR321PWZ) 86.7 and 88.1 % align in full length instead of 79.6 and 82.5 %. Its input, reads without such a barcode and pairs do not change. `quality.tsv` has a new column `sample_barcode`. The whole experiment was not repeated yet.
+  **Run single-end eCLIP samples again**; an `adapter1` in the sheet still goes first.
+
 - `rna`: TPM of single reads is calculated with an effective length of at least half the transcript. Before, salmon's assumption of 250 bases for each fragment gave genes with short transcripts a TPM several times too high.
   On a real library 68 % of the genes are now within a factor of 1.25 of ENCODE's TPM, before 25 %. Only the two tables of TPM change; salmon's files, counts, tracks and paired reads are as they were. **Make the tables of
   old runs with single reads again** by `init` and `run`.

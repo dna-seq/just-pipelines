@@ -83,6 +83,7 @@ cp "$work/first/aligned/procap_both.cram" "$data/"
 image tools samtools import -0 "$data/procap_umi_L1_R1.fastq.gz" -o "$data/procap_umi.bam"
 image tools samtools import -1 "$data/eclip_L1_R1.fastq.gz" -2 "$data/eclip_L1_R2.fastq.gz" -o "$data/eclip.bam"
 cp "$work/first/aligned/eclip_input.cram" "$data/"
+image tools samtools import -0 "$data/seclip_L1_R1.fastq.gz" -o "$data/seclip.bam"
 image tools samtools view -b -T "$ref" -o "$data/cage.bam" "$data/cage.cram"
 {
     printf 'sample\tassay\ttrim1\ttrim2\tumi\talignment\tcontrol\n'
@@ -94,10 +95,11 @@ image tools samtools view -b -T "$ref" -o "$data/cage.bam" "$data/cage.cram"
     printf 'both_cram\tprocap\t\t\tname\tprocap_both.cram\n' # both parts of the barcode are in the names already
     printf 'umi_bam\tprocap\t\t\tread1-10\tprocap_umi.bam\n'
     printf 'eclip_bam\teclip\t7\t\tread2-10\teclip.bam\tinput_cram\n'
+    printf 'seclip_bam\teclip\t\t\tread1-10\tseclip.bam\tinput_cram\n'
     printf 'input_cram\teclip_input\t\t\tname\teclip_input.cram\n' # the random barcode is in the names already
 } > "$data/inputs.tsv"
 "${jp[@]}" init ends "$work/inputs" --samples "$data/inputs.tsv" --genome "$genome" --references "$work/references"
 "${jp[@]}" run "$work/inputs" "$@"
 check "$work/inputs" cage_cram:cage cage_bam:cage rampage_cram:rampage procap_bam:procap \
     both_bam:procap_both both_cram:procap_both umi_bam:procap_umi \
-    eclip_bam:eclip input_cram:eclip_input
+    eclip_bam:eclip seclip_bam:seclip input_cram:eclip_input

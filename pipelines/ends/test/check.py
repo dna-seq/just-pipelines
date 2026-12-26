@@ -213,6 +213,18 @@ def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
     else:
         between("share on the strand of the gene", float(row["gene_strand"]), 0.99, 1)
     between("ribosomal share", float(row["ribosomal"]) - summary["rrna"], -0.005, 0.005)
+    # A single read of 65 bases after the random barcode reaches five or more bases of the barcode in fragments up to 58
+    # of 25 to 180 bases; the inputs have no such barcode, and in pairs it is not looked for.
+    if truth_name == "seclip":
+        between(
+            "share with the barcode of the sample",
+            float(row["sample_barcode"].replace("NA", "0")),
+            0.20,
+            0.24,
+        )
+    else:
+        wanted = "0.0" if truth_name == "seclip_input" else "NA"
+        expect(f"share with a barcode of the sample is {wanted}", row["sample_barcode"] == wanted)
     copies = 1 - summary["rnas"] / summary["reads"]
     between("copies found by their UMI", float(row["umi_copies"]) - copies, -0.005, 0.005)
     return problems

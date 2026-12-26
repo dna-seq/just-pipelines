@@ -1,4 +1,6 @@
+import random
 import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -8,6 +10,7 @@ import input_ratio
 import pair_ends
 import polars as pl
 import pytest
+import sample_barcode
 
 #         0123456789012345678901234567890
 CONTIG = "TTTGACCATCAAAAAAAAAAGTTCATGCTTT"
@@ -323,3 +326,90 @@ def test_pairs_stay_pairs() -> None:
     assert found[1:4] == [other_strand(CDNA), b"+", bytes(range(40, 85))]
     assert found[5] == CDNA
     assert numbers == {"pairs": 3, "cut": 1, "too short": 1}
+
+
+BARCODE, ADAPTER = b"GATATCGA", b"AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC"
+
+
+@pytest.mark.parametrize(
+    ("tail", "kept"),
+    [
+        (b"", 45),
+        (b"TC" + BARCODE + ADAPTER, 45),
+        (b"TC" + BARCODE + ADAPTER[:3], 45),
+        (b"TC" + BARCODE[:5], 45),  # the read ends inside the barcode
+        (b"TC" + BARCODE[:4], 51),  # too few bases to be sure
+        (
+            b"TC" + BARCODE + ADAPTER[:7] + b"GG" + BARCODE + ADAPTER,
+            45,
+        ),  # a second adapter behind a broken one
+        (b"TC" + BARCODE + b"GG" + BARCODE + ADAPTER[:4], 45),
+        (b"TC" + BARCODE + ADAPTER[:15] + b"GG" + BARCODE[:3], 45),
+        (b"TCGATCTCGAAGATCGGTAGAGCA", 45),  # two wrong bases
+        (b"TCGATATCGAAGTCGGAAGAGCA", 45),  # a base is missing in the adapter
+        (b"TCGA" + ADAPTER, 45),  # the adapter has lost its first bases
+        (b"TC" + BARCODE + b"CTCTTAGC", 63),  # the barcode alone can be a piece of the RNA
+    ],
+)
+def test_the_barcode_of_the_sample_is_cut(tail: bytes, kept: int) -> None:
+    assert sample_barcode.Cutter(BARCODE).end(CDNA + tail) == kept
+
+
+def single_reads(tails: list[bytes], number: int = 600) -> list[tuple[bytes, ...]]:
+    """Reads of random RNAs with these tails in turns."""
+    rng = random.Random(4)  # with it no RNA ends like the barcode by chance
+    reads = []
+    for at in range(number):
+        rna = bytes(rng.choices(b"ACGT", k=30))
+        bases = (rna + tails[at % len(tails)].replace(b"NN", bytes(rng.choices(b"ACGT", k=2))))[:65]
+        reads.append((b"@r%d\n" % at, bases + b"\n", b"+\n", b"I" * len(bases) + b"\n"))
+    return reads
+
+
+def test_a_barcode_is_found_only_if_many_adapters_have_it() -> None:
+    with_it = b"NN" + BARCODE + ADAPTER
+    assert sample_barcode.find_barcode(single_reads([with_it, ADAPTER, ADAPTER]))[0] == BARCODE
+    assert sample_barcode.find_barcode(single_reads([with_it, *[ADAPTER] * 9]))[0] == b""
+    assert sample_barcode.find_barcode(single_reads([ADAPTER]))[0] == b""
+    assert sample_barcode.find_barcode(single_reads([with_it], 100))[0] == b""  # too few to tell
+    # A frequent RNA has the same bases before the adapter too, but also the same two before those.
+    assert sample_barcode.find_barcode(single_reads([b"TC" + BARCODE + ADAPTER]))[0] == b""
+    assert sample_barcode.find_barcode([]) == (b"", 0, 0.0)
+
+
+def filtered(folder: Path, reads: list[tuple[bytes, ...]]) -> tuple[bytes, str, str]:
+    script, numbers = Path(sample_barcode.__file__), folder / "numbers.tsv"
+    text = b"".join(b"".join(read) for read in reads)
+    done = subprocess.run([sys.executable, script, numbers], input=text, capture_output=True, check=True)
+    return done.stdout, done.stderr.decode(), numbers.read_text()
+
+
+def test_reads_without_a_barcode_stay_as_they_are(tmp_path) -> None:
+    reads = single_reads([ADAPTER, b""])
+    found, said, numbers = filtered(tmp_path, reads)
+    assert found == b"".join(b"".join(read) for read in reads)
+    assert "no barcode of the sample found" in said
+    assert numbers == "barcode\t-\nreads\t600\ncut\t0\ntoo short\t0\n"
+
+
+def test_the_barcode_and_the_reads_cut_are_reported(tmp_path) -> None:
+    reads = single_reads([b"NN" + BARCODE + ADAPTER, b""])
+    reads.append((b"@short\n", b"ACGTTGCA" + b"TC" + BARCODE + ADAPTER + b"\n", b"+\n", b"I" * 52 + b"\n"))
+    found, said, numbers = filtered(tmp_path, reads)
+    assert f"barcode of the sample {BARCODE.decode()}" in said
+    assert numbers == f"barcode\t{BARCODE.decode()}\nreads\t601\ncut\t301\ntoo short\t1\n"
+    lines = found.splitlines()
+    assert len(lines) == 2400
+    assert {len(line) for line in lines[1::4]} == {30}
+    assert {len(line) for line in lines[3::4]} == {30}
+
+
+def test_the_share_of_a_sample_is_that_of_all_its_lanes(tmp_path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "lanes").mkdir()
+    (tmp_path / "qc").mkdir()
+    (tmp_path / "lanes/a.tsv").write_text("fastq\ta.1\tx.fq\t-\nfastq\ta.2\ty.fq\t-\n")
+    assert ends_numbers.barcode_cut("a") is None
+    (tmp_path / "qc/a.1.filter.tsv").write_text("barcode\tGATATCGA\nreads\t100\ncut\t30\ntoo short\t0\n")
+    (tmp_path / "qc/a.2.filter.tsv").write_text("barcode\t-\nreads\t200\ncut\t0\ntoo short\t0\n")
+    assert ends_numbers.barcode_cut("a") == 0.1

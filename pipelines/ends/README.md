@@ -23,7 +23,7 @@ paired and single reads. Besides the [usual columns](../../README.md#sample-shee
 | `trim1`, `trim2` | Bases at the start of read 1 and read 2 that belong to the library, not to the RNA. `auto` (default): 6 and 15 for RAMPAGE, otherwise 0. **Look at your reads**: a barcode that stays puts every start at the wrong base or leaves the read out |
 | `umi` | A random barcode before the RNA, as read and length: `read1-6`. `both-6`: 6 bases at the start of each read of a pair, together one barcode of 12; only for pairs. It is cut off before `trim1` and `trim2` count. `name`: it is in the names of the reads already. Needed for eCLIP |
 | `start_read` | `read1` or `read2`, the read that begins at the 5' end of the RNA. `auto` (default): see below |
-| `adapter1`, `adapter2` | What read 1 and read 2 run into in short fragments, a barcode of the other read included. Without them it is found from the reads; for eCLIP they are those of the protocol |
+| `adapter1`, `adapter2` | What read 1 and read 2 run into in short fragments, a barcode of the other read included. Without them it is found from the reads; for eCLIP they are those of the protocol, and in single reads a barcode of the sample before the adapter is [found from the reads](#eclip). An `adapter1` that you give is used alone |
 
 ```text
 sample	assay	trim1	umi	reads1	reads2
@@ -89,6 +89,18 @@ the public archives replace the names. **In its files with single reads**, such 
 them apart by ENCODE's metadata; it leaves `umi` empty for these 30. Where ENCODE names two inputs for a sample, `fetch` takes the one that ENCODE called the peaks of this replicate with. The names that `umi_tools` and
 this pipeline write work with `name` as well.
 
+**Single reads can end in a barcode of the sample.** In the single-end protocol the adapter that is joined to the RNA can carry one: a short fragment reads RNA, two random bases, eight bases of the barcode, adapter. The laboratory of the protocol lists
+[eight such adapters](https://github.com/YeoLab/eclip/blob/c0fffc4979a92371dc0667a03e3d957bf7f77600/bin/generate_adaptertrim_fasta.ipynb), all of this form, and [says](https://github.com/YeoLab/eclip#readme) that other libraries have none. If these ten bases stay, the read
+does not align in full length, and the sample loses its short fragments but its input does not. `ends` finds the barcode by itself (`sample_barcode.py`), for each file of single reads:
+
+- Among the first 200,000 reads it takes those with `AGATCGGAAG` and counts the eight bases before it. If at least 20 % have the same eight, and the two bases before these differ, that is the barcode. We looked at the first 200,000 reads of all 108 files of
+  ENCODE with single eCLIP reads: the share is 38 to 94 % in the 42 files with a barcode, and 11 % at most in the 66 others, among them all 54 inputs. There the most frequent eight bases have the same two bases before them, as pieces of one frequent RNA do. Each barcode found is one of the
+  published ones. In 11 files it is not the one named in the [laboratory's own list of these samples](https://github.com/YeoLab/encode_analysis/tree/main/configs), so look at the reads rather than at such a list.
+- The read is cut two bases before the first barcode with its adapter, also with up to two wrong bases, and at an adapter that has lost a part of its barcode. Often a second adapter was joined to the rest of a first one; then the rest is cut too. At the end of a read
+  five bases of the barcode are enough. Four are there by chance in 1 of 256 reads, and with them only 0.06 % more reads aligned. Reads with fewer than 18 bases left are left out.
+- **By chance** about 0.1 % of the reads without an adapter lose 7 or more bases at their far end (0.01 to 0.35 % with nine other barcodes on real reads). The crosslink stays where it is, because it is at the other end of the read.
+- Without a barcode nothing changes. The log of the step names the barcode, and `sample_barcode` in `quality.tsv` is the share of reads that were cut.
+
 **Copies are not signal here**, unlike in CAGE. Reads with the same random barcode, crosslink and fragment length count once, as in [ENCODE's pipeline](https://www.encodeproject.org/documents/739ca190-8d43-4a68-90ce-1a0ddfffc6fd/@@download/attachment/eCLIP_analysisSOP_v2.2.pdf).
 Without a random barcode `init` refuses the sample.
 
@@ -96,7 +108,7 @@ Without a random barcode `init` refuses the sample.
 
 | ENCODE | Here | Why |
 |---|---|---|
-| Looks for adapters twice, because some were joined twice | Once with fasterp. Then, in pairs, each read is cut where the other one begins (`pair_ends.py`), and a second adapter is cut from the start of read 1 | This also finds the random barcode at the end of read 1, see below. Single reads with a leftover do not align, so they are lost, not misplaced |
+| Looks for adapters twice, because some were joined twice | Once with fasterp. Then, in pairs, each read is cut where the other one begins (`pair_ends.py`), and a second adapter is cut from the start of read 1 | This also finds the random barcode at the end of read 1, see below. In single reads with a barcode of the sample, `sample_barcode.py` cuts all copies. In single reads without one, about 1 % keep a piece of a second adapter. Reads with a leftover are mostly lost, not misplaced |
 | Aligns to the repeats of RepBase first and keeps only the rest | Aligns to the whole genome at once. Reads with several places, as from repeats and ribosomal RNA, go to the `multi` tracks | RepBase is not free. A read from a repeat with only one best place stays in the `unique` track here, and is missing at ENCODE |
 | Removes ribosomal RNA in the same step | Leaves it in; `ribosomal` in `quality.tsv` says how much it is, from the annotation | You can mask these genes; you cannot get back what was removed |
 | Calls peaks with CLIPper | No peaks | CLIPper belongs to the time of Python 2, and the tracks do not need it |
@@ -205,6 +217,7 @@ or, for the input, without one but some adapters twice; single reads; a size-mat
 - **Exact base and strand:** 0.3 to 1.0 % of the cDNAs are missing or at another base in the tracks with one place, 0.2 to 1.5 % in those with several.
 - **Counter-checks**, which have to fail: moved by one base the difference is 100 to 160 %, with plus and minus exchanged 180 % or more, with the copies of the PCR left in 100 %, and with the input in the place of the sample 160 % or more.
 - **Sites:** 37 to 43 % of the counts of a sample with one place lie on these bases, and next to none of an input. `init` refuses the sheet without the input.
+- **A barcode of the sample in single reads** and a second adapter behind a broken first one in 10 % of them: the barcode is found, also from a BAM file, and none in the input. Without `sample_barcode.py` 8 % of the cDNAs would be missing, and the test fails.
 - **Without `pair_ends.py`** 4 to 6 % of the input would be missing or wrong.
 
 Starts whose extra G cannot be seen, because the genome has a G there as well, are expected one base early, as described above.
@@ -212,8 +225,20 @@ Starts whose extra G cannot be seen, because the genome has a G there as well, a
 **Real data:** two PRO-cap libraries of K562 cells from ENCODE put the starts on the same bases as ENCODE's own tracks, with a correlation of 0.95 to 0.98 on
 chromosome 1 and about 0 after a move by one base in one of them, 0.16 at most in the other: [results](../../docs/VALIDATION.md#ends-results-on-pro-cap-of-k562).
 
+**Real single reads:** a million reads of each replicate of SRSF1 (ENCSR321PWZ) and of the two files of its input. The barcode `GATATCGA` was found in both replicates, none in the input.
+
+| | Replicate 1 | Replicate 2 |
+|---|---|---|
+| Still with a piece of adapter or barcode, before | 21.8 % | 18.2 % |
+| the same, now | 0.2 % | 0.2 % |
+| Reads that align in full length, before | 79.6 % | 82.5 % |
+| the same, now | 86.7 % | 88.1 % |
+| the same, with barcode and adapter in `adapter1` | 82.8 % | 85.2 % |
+
+1.8 and 1.4 % of the reads have fewer than 18 bases of RNA and are left out now. The reads of the input that go to the aligner, and those of a million pairs of HNRNPA1 (ENCSR154HRN), are the same to the byte as before. The whole experiment was not repeated yet, so its tracks were not compared with those of ENCODE again.
+
 **Real eCLIP:** RBFOX2 in HepG2 cells and its input, from ENCODE. The crosslinks lie exactly on the two Gs of its motif GCAUG, on the first one 30 times more often than those of the input. 96 to 99 % of ENCODE's crosslinks are at the same
 base here. The `unique` tracks also have high stacks of reads at genes of small RNAs, which ENCODE removes: [results](../../docs/VALIDATION.md#ends-results-on-eclip-of-rbfox2).
 
-Not tested: iCLIP, irCLIP and real seCLIP; eCLIP samples with a 10-base random barcode on real data; CAGE and RAMPAGE on real data, so neither the share of extra Gs nor the cut of 6 and 15 bases; paired PRO-cap that starts with read 1; `both-6` on real data beyond the first 20 million pairs of one library, and its tracks against ENCODE's; `both-6` with other assays; single PRO-cap reads on real data;
+Not tested: iCLIP and irCLIP; the tracks of a whole single-end eCLIP experiment with the barcode cut; other barcodes than `GATATCGA` on real reads, beyond that they are found; single reads of eCLIP as a real BAM or CRAM file; eCLIP samples with a 10-base random barcode on real data; CAGE and RAMPAGE on real data, so neither the share of extra Gs nor the cut of 6 and 15 bases; paired PRO-cap that starts with read 1; `both-6` on real data beyond the first 20 million pairs of one library, and its tracks against ENCODE's; `both-6` with other assays; single PRO-cap reads on real data;
 the tracks with several places on real data; related assays; other species than human; Docker and Podman.

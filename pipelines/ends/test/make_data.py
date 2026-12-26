@@ -29,6 +29,9 @@ ADAPTERS = ("CTGTCTCTTATACACATCTCCGAGCCCACGAGACATCTCGTATGCC", "GATCGTCGGACTGTAGA
 # cDNA. The end of the cDNA is the base after the crosslink. The adapters are those of the protocol.
 INLINE = "AAGCAAT"
 ECLIP_ADAPTERS = ("AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC", "AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT")
+# Single reads end in two random bases, a barcode of the sample (the third of the eight of the protocol) and the adapter.
+# In some a second one was joined after the first had lost its end.
+SINGLE_BARCODE, TWICE = "CGCAGACG", 0.1
 BOUND, READ_THROUGH = (
     0.6,
     0.3,
@@ -274,10 +277,20 @@ def eclip_input(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[l
     return eclip(rng, genome, rna, "")
 
 
-def seclip(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
+def seclip_input(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
     """Single reads that begin with the random barcode and then the cDNA."""
     text = bases(genome, rna, rng.randint(25, 180), True)
     return [((anything(rng, UMI) + text + ECLIP_ADAPTERS[0])[:75], "")] * rng.choice((1, 1, 2, 4)), False
+
+
+def seclip(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
+    """The same, and between the cDNA and the adapter the barcode of the sample behind two random bases."""
+    text = bases(genome, rna, rng.randint(25, 180), True)
+    adapter = anything(rng, 2) + SINGLE_BARCODE + ECLIP_ADAPTERS[0]
+    if rng.random() < TWICE:
+        broken = 2 + len(SINGLE_BARCODE) + rng.randint(0, 20)
+        adapter = adapter[:broken] + anything(rng, 2) + SINGLE_BARCODE + ECLIP_ADAPTERS[0]
+    return [((anything(rng, UMI) + text + adapter)[:75], "")] * rng.choice((1, 1, 2, 4)), False
 
 
 Library = Callable[[random.Random, dict[str, str], Rna], tuple[list[tuple[str, str]], bool]]
@@ -290,7 +303,7 @@ LIBRARIES: dict[str, Library] = {
     "eclip": eclip,
     "eclip_input": eclip_input,
     "seclip": seclip,
-    "seclip_input": seclip,
+    "seclip_input": seclip_input,
 }
 
 
@@ -354,7 +367,7 @@ def main() -> None:
         else:
             rnas = pick(rng, genes, args.rnas)
         made_of_reads = 0
-        exact = UMI if sample == "procap_umi" or library is seclip else 0  # of read 1
+        exact = UMI if sample == "procap_umi" or library in (seclip, seclip_input) else 0  # of read 1
         exact2 = UMI if library in (eclip, eclip_input) else 0
         if library is procap_both:
             exact = exact2 = UMI_BOTH

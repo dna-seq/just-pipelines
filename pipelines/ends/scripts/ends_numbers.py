@@ -2,7 +2,8 @@
 
 ends_numbers.py GENES_GTF OUT_TSV OUT_MULTIQC SAMPLE...
 
-Reads qc/SAMPLE.Log.final.out, qc/SAMPLE.ends.tsv, qc/SAMPLE.duplicate-metrics.tsv and coverage/SAMPLE.tsv.gz.
+Reads qc/SAMPLE.Log.final.out, qc/SAMPLE.ends.tsv, qc/SAMPLE.duplicate-metrics.tsv and coverage/SAMPLE.tsv.gz, and for
+single eCLIP reads the numbers of sample_barcode.py, qc/LANE.filter.tsv of each lane in lanes/SAMPLE.tsv.
 """
 
 import csv
@@ -17,6 +18,7 @@ NEAR = 50  # bases
 
 COLUMNS = {
     "reads": "read pairs or single reads after trimming",
+    "sample_barcode": "share of single eCLIP reads, before trimming, that ran into a barcode of the sample, which was cut off. 0: no barcode found",
     "unique": "share of them with one place in the genome",
     "several_places": "share of them with 2 to 20 places",
     "counted": "5' ends or crosslinks in the tracks, each read once: the library size",
@@ -118,6 +120,14 @@ def places(ends: pl.DataFrame, starts: pl.DataFrame) -> dict[str, float | None]:
     }
 
 
+def barcode_cut(sample: str) -> float | None:
+    """Share of the reads of all lanes from which the barcode of the sample was cut, or nothing if it was not looked for."""
+    lanes = [line.split("\t")[1] for line in Path(f"lanes/{sample}.tsv").read_text().splitlines()]
+    files = [file for lane in lanes if (file := Path(f"qc/{lane}.filter.tsv")).is_file()]
+    tables = [dict(line.split("\t") for line in file.read_text().splitlines()) for file in files]
+    return share(sum(int(table["cut"]) for table in tables), sum(int(table["reads"]) for table in tables))
+
+
 def numbers(sample: str, starts: pl.DataFrame, genes: pl.DataFrame) -> dict[str, float | None]:
     star = star_log(Path(f"qc/{sample}.Log.final.out").read_text())
     lines = Path(f"qc/{sample}.ends.tsv").read_text().splitlines()
@@ -130,6 +140,7 @@ def numbers(sample: str, starts: pl.DataFrame, genes: pl.DataFrame) -> dict[str,
     )  # fmt: skip
     return {
         "reads": int(star["Number of input reads"]),
+        "sample_barcode": barcode_cut(sample),
         "unique": star["Uniquely mapped reads %"],
         "several_places": star["% of reads mapped to multiple loci"],
         "counted": counts["counted"],

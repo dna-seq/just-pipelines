@@ -13,6 +13,7 @@ for number in "$trim1" "$trim2"; do
     [[ $number =~ ^[0-9]+$ ]] || { echo "trim1 and trim2 must be a number of bases, not $number" >&2; exit 1; }
 done
 cut=() trim=()
+while IFS=$'\t' read -r _ lane _; do rm -f "$(dirname "$8")/$lane.filter.tsv"; done < "$2" # of an earlier run
 if [[ $umi != - ]]; then export MATE_TAGS=yes; fi # count_ends.py compares the ends of fragments
 # Always both: fasterp cuts read 2 like read 1 if nothing is said about it.
 if (( trim1 + trim2 )); then cut+=(--trim_front1 "$trim1" --trim_front2 "$trim2"); fi
@@ -31,7 +32,10 @@ if [[ $assay == eclip* ]]; then
     # The adapters of the protocol. As in ENCODE's pipeline at least 18 bases must be left. Read 1 of a short fragment
     # runs into the random barcode before its adapter, which only the comparison of both reads shows.
     export PAIR_FILTER=pair_ends.py
-    if [[ $adapter1 == - ]]; then adapter1=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC; fi
+    if [[ $adapter1 == - ]]; then
+        adapter1=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC
+        export SINGLE_FILTER=sample_barcode.py # between a single read and its adapter there can be a barcode of the sample
+    fi
     if [[ $adapter2 == - ]]; then adapter2=AGATCGGAAGAGCGTCGTGTAG; fi
     trim+=(--length_required 18 --overlap_len_require 18)
 fi

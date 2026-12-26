@@ -13,6 +13,7 @@
 #   ALIGN_OPTIONS  for rustar-aligner
 # and
 #   PAIR_FILTER    a script beside this one through which trimmed pairs go, interleaved
+#   SINGLE_FILTER  the same for single reads, before adapters are looked for; its argument is a file for its numbers
 #   MATE_TAGS      if not empty, each read of a pair says how its mate is aligned (tag MC)
 #   NEEDS_PAIRS    what in the sample sheet makes sense for pairs only; single reads are then refused
 source "$(dirname "$0")/step.sh" "$4" "$5"
@@ -57,6 +58,14 @@ pair_filter() {
     if [[ -n ${PAIR_FILTER:-} ]]; then python3 "$(dirname "$0")/$PAIR_FILTER"; else cat; fi
 }
 
+single_filter() { # lane
+    if [[ $layout == single && -n ${SINGLE_FILTER:-} ]]; then
+        python3 "$(dirname "$0")/$SINGLE_FILTER" "$folder/$1.filter.tsv"
+    else
+        cat
+    fi
+}
+
 lane_reads() { # kind lane file other
     local pairs=()
     if (( ${#cut_options[@]} )); then
@@ -64,13 +73,15 @@ lane_reads() { # kind lane file other
         if [[ $1 != fastq ]]; then restored "$2" "$3" "$4" | cut_start "$2" --stdin "${pairs[@]}"
         elif [[ $layout == paired ]]; then cut_start "$2" -i "$3" -I "$4"
         else cut_start "$2" -i "$3"
-        fi | trim_adapters "$folder" "$2" "$helpers" --stdin "${pairs[@]}" "${trim_options[@]}"
+        fi | single_filter "$2" | trim_adapters "$folder" "$2" "$helpers" --stdin "${pairs[@]}" "${trim_options[@]}"
+    elif [[ $1 == fastq && $layout == single && -n ${SINGLE_FILTER:-} ]]; then
+        zcat -f "$3" | single_filter "$2" | trim_adapters "$folder" "$2" "$helpers" --stdin "${trim_options[@]}"
     elif [[ $1 == fastq ]]; then
         if [[ $layout == paired ]]; then pairs=(-I "$4"); fi
         trim_adapters "$folder" "$2" "$helpers" -i "$3" "${pairs[@]}" "${trim_options[@]}"
     else
         if [[ $layout == paired ]]; then pairs=(--interleaved_in); fi
-        restored "$2" "$3" "$4" | trim_adapters "$folder" "$2" "$helpers" --stdin "${pairs[@]}" "${trim_options[@]}"
+        restored "$2" "$3" "$4" | single_filter "$2" | trim_adapters "$folder" "$2" "$helpers" --stdin "${pairs[@]}" "${trim_options[@]}"
     fi
 }
 
