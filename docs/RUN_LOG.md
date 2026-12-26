@@ -11,8 +11,9 @@ One entry per run, newest first. Kept by the runner.
 | HNRNPA1, ENCSR154HRN | 7037137, 24 min, 46 GB | 9.5 M, 4.2 M | 10.6 M | 97.2 %, 97.0 % | 1.2 %, 1.3 % |
 | U2AF1, ENCSR862QCH | 7037140, 23 min, 21 GB | 6.4 M, 5.7 M | 11.2 M | 97.2 %, 97.7 % | 1.7 %, 2.0 % |
 | HNRNPC, ENCSR249ROI | 7037138, 53 min, 48 GB | 10.1 M, 32.9 M | 17.4 M | 97.6 %, 97.9 % | 3.3 %, 2.6 % |
+| NCBP2, ENCSR484LTQ | 7037139, 59 min, 50 GB | 5.2 M, 10.0 M | 23.3 M | 96.9 %, 97.5 % | 1.5 %, 1.9 % |
 
-Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignments (jobs 7037289, 7037315 and 7037313, one to two minutes each):
+Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignments (jobs 7037289, 7037315, 7037313 and 7037314, at most two and a half minutes each):
 
 | Protein | Replicate, strand | ENCODE's places that we have too | Same count, of all places of both |
 |---|---|---|---|
@@ -28,6 +29,10 @@ Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignmen
 | HNRNPC | 1, minus | 95.8 % | 80.4 % |
 | HNRNPC | 2, plus | 96.4 % | 80.5 % |
 | HNRNPC | 2, minus | 96.3 % | 80.5 % |
+| NCBP2 | 1, plus | 97.7 % | 83.0 % |
+| NCBP2 | 1, minus | 97.6 % | 83.1 % |
+| NCBP2 | 2, plus | 98.0 % | 85.6 % |
+| NCBP2 | 2, minus | 97.8 % | 85.8 % |
 
 - **The motif sits where it should.** HNRNPA1 binds UAGGG. At the bases with three or more crosslinks of replicate 1, the second of its three Gs is hit 18 times more often than in the input (3.29 % against 0.18 %).
 - The input of HNRNPA1 has 72 % duplicates and 64 % of its reads in several places, so its background is thinner than the number of its reads suggests.
@@ -37,6 +42,7 @@ Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignmen
 - U2AF1 binds the end of introns: at bases with three or more crosslinks of replicate 1, TTCAG lies within 10 bases of 4.9 %, in the input of 1.6 %.
 - HNRNPC binds runs of U. At bases with three or more crosslinks of replicate 1, TTTTT lies within 10 bases of 63.9 %, in the input of 4.8 %.
 - For HNRNPC we count 13 % more crosslinks than ENCODE on this chromosome, at 11 to 12 % more places. The counts correlate with r = 0.66 to 0.89, lowest in replicate 1, minus strand. Whether the small RNA genes are the reason here too was not looked at.
+- NCBP2 binds the cap and has no motif, so there is no motif check. Its crosslinks are not more frequent within 50 bases of an annotated start than those of the input (9.1 % and 9.9 % against 10.7 %). Its replicate 1 is thin: 89 % of the reads are duplicates and 5.2 million crosslinks are left. We count 12 to 16 % more than ENCODE on chromosome 1; the counts correlate with r = 0.74 to 0.87.
 
 ## 2026-12-26 — all four PRO-cap experiments of R20 have a random barcode of 6 bases in both reads
 
