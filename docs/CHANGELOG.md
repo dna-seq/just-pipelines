@@ -4,6 +4,13 @@ Newest first.
 
 ## Unreleased
 
+- `rna`: TPM of single reads is calculated with an effective length of at least half the transcript. Before, salmon's assumption of 250 bases for each fragment gave genes with short transcripts a TPM several times too high.
+  On a real library 68 % of the genes are now within a factor of 1.25 of ENCODE's TPM, before 25 %. Only the two tables of TPM change; salmon's files, counts, tracks and paired reads are as they were. **Make the tables of
+  old runs with single reads again** by `init` and `run`.
+
+- `fetch`: PRO-cap of the laboratory that made most of ENCODE's gets `umi` = `both-6` and its adapters, as measured in four experiments. An RNA library that ENCODE calls unstranded gets an empty `strandedness`, so the reads
+  decide: one of them was stranded.
+
 - `dna` and `nanopore`: DeepVariant uses the memory allocator jemalloc in its first stage. On chromosome 20 of HG003 (8 cores, two runs each in turns on one node) the step took 1,052 and 1,093 s instead of 1,141 and 1,201 s,
   8 % less, and the VCF and g.VCF have the same lines. `--set deepvariant_jemalloc=no` switches it off. The image is now our own, `containers/deepvariant`: Google's image with one package added, as Google plans it for version 1.11.
   **It has to be built or published before the next run.** A run folder that is renewed with `init` runs DeepVariant again, because its image is another one. A whole genome and real long reads were not timed.

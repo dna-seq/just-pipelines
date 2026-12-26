@@ -106,3 +106,9 @@ and "Do not ask my word, on cluster you don't need it, just do". The seats submi
 free of the group's 320 cores. This replaces the runner's own limit of 48 cores on `compute`. Jobs without a graphics card keep their low priority, so the
 group's graphics-card jobs start first. The order of work stays: the short tests that decide the speed settings run before the many genomes. Rejected: a
 fixed share of cores, and a question before each batch.
+
+## D19 — the small gap to Google's challenge entry is left alone, many genomes come first (2026-12-26)
+
+antonkulaga in the chat: "It can also happen that google made a mistake in its reporting. I think we should not fight for a very small number as we have to process a
+lot of genomes for validation now". The search for the cause ends with what was measured: no step of ours explains it. The processors go to many genomes: the second trio
+of Genome in a Bottle, Genom Austria, dogs, cats and more people of the Personal Genome Project UK. Rejected: more single tests on the challenge genome.

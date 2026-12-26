@@ -39,6 +39,14 @@ HOST = "https://encode-public.s3.amazonaws.com/"
 ACCESSION = re.compile(r"ENCSR\d{3}[A-Z]{3}")
 
 RNA = ("rna", {})
+# This laboratory made 218 of the 224 PRO-cap experiments that ENCODE had in December 2026. Its reads begin with six random
+# bases, both of a pair. The metadata does not say so; it was measured in the reads of four of the experiments.
+PROCAP_LAB = "Haiyuan Yu, Cornell"
+PROCAP_COLUMNS = {
+    "umi": "both-6",
+    "adapter1": "TGGAATTCTCGGGTGCCAAGG",
+    "adapter2": "GATCGTCGGACTGTAGAACTCTGAACG",
+}
 # assay_term_name of ENCODE: our pipeline, and the columns that follow from the assay alone
 ASSAYS: dict[str, tuple[str, dict[str, str]]] = {
     "ATAC-seq": ("chromatin", {"assay": "atac"}),
@@ -266,14 +274,29 @@ def _columns(
         if not columns["peaks"]:
             tell("ENCODE does not say if the peaks are narrow or broad; `peaks` is empty, which means narrow")
     if kind == "procap":
-        tell("ENCODE's metadata does not say if a barcode (`trim1`, `umi`) is left at the start of the reads")
-        if any("capped RNA enrichment" not in (x.get("construction_method") or []) for x in libraries):
+        capped = all("capped RNA enrichment" in (x.get("construction_method") or []) for x in libraries)
+        paired = all(file["run_type"] == "paired-ended" for file in files)
+        if capped and paired and (experiment.get("lab") or {}).get("title") == PROCAP_LAB:
+            columns |= PROCAP_COLUMNS
+            tell(
+                "`umi` is both-6, as measured in the reads of four experiments of this laboratory, not by ENCODE's metadata"
+            )
+        else:
+            tell(
+                "ENCODE's metadata does not say if a barcode (`trim1`, `umi`) is left at the start of the reads"
+            )
+        if not capped:
             tell("by its metadata not a library of RNA with a cap, so its ends need not be starts")
     if pipeline == "rna":
         strands = {library.get("strand_specificity") for library in libraries}
         strand = strands.pop() if len(strands) == 1 else None
-        columns["strandedness"] = strand if strand in {"forward", "reverse", "unstranded"} else ""
-        if not columns["strandedness"]:
+        # Not taken for unstranded on ENCODE's word: the reads of ENCSR701YIC, unstranded by its metadata, are stranded.
+        columns["strandedness"] = strand if strand in {"forward", "reverse"} else ""
+        if strand == "unstranded":
+            tell(
+                "unstranded by ENCODE's metadata, which can be wrong; `strandedness` is empty, so the reads decide"
+            )
+        elif not columns["strandedness"]:
             tell("ENCODE does not say how the strand is kept; `strandedness` is empty, so the reads decide")
     if pipeline == "contacts":
         enzyme = _enzyme(libraries)

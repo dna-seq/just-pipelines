@@ -18,6 +18,7 @@ human sample, compared with a result from outside this project where one exists.
 | **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](#rna-results-on-seqc) | ✅ | ✅ |
 | **Methylation per CpG** | `methylation` | Bismark, run by two other groups, two samples | [**correlation 0.994** and **0.984** over 16.8 and 26.7 million CpGs](#methylation-one-human-em-seq-sample) | ✅ | ✅ |
 | **Open chromatin**, ATAC-seq | `chromatin` | ENCODE, GM12878 | [**98 %** of ENCODE's strict peaks found; 96 % of ours are in ENCODE's default set](#chromatin-results-on-atac-seq-of-gm12878) | ✅ | ✅ |
+| **Histone marks**, ChIP-seq | `chromatin` | ENCODE, four experiments, two cell types | [**95 to 99 %** of our peaks are in ENCODE's default set; 64 to 93 % of ENCODE's found, its weak ones are missing](#21-experiments-of-encode-from-the-raw-reads) | ✅ | ✅ |
 | **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
 | **Contact maps**, Hi-C | `contacts` | 4DN, GM12878 | [**correlation 0.98** at 1 Mb with 4DN's map of the same reads](#contacts-results-on-hi-c-of-gm12878) | ✅ | ✅ |
 | **5' ends of RNA**, PRO-cap | `ends` | ENCODE, K562 | [**correlation 0.95 to 0.98** per base with ENCODE's tracks of the same reads](#ends-results-on-pro-cap-of-k562) | ✅ | ✅ |
@@ -28,7 +29,7 @@ human sample, compared with a result from outside this project where one exists.
 | Phasing, repeats, methylation of long reads | `nanopore` | nothing yet | ran on chromosome 20 of HG002 | ✅ | 🟡 |
 | Small variants from **single reads** | `dna` | the simulated truth | 99.1 % of single bases found, against 100 % with pairs | ✅ | ⬜ |
 | 5' ends of RNA, CAGE and RAMPAGE | `ends` | | | ✅ | ⬜ |
-| ChIP-seq, CUT&RUN, CUT&Tag | `chromatin` | | | ✅ | ⬜ |
+| CUT&RUN, CUT&Tag, ChIP-seq of transcription factors | `chromatin` | | | ✅ | ⬜ |
 
 ✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet
 
@@ -147,7 +148,7 @@ Accuracy by `scripts/validate_variants.py` against the truth set of Genome in a 
 
 "The same" means that VCF and g.VCF have the same lines below the header, by checksum. What we take from it: the BAM copy is on `main`, and
 `test/run.sh` of `dna` and `nanopore` passed with it on simulated data (all stages, 2026-12-26). Re-alignment stays on: with reads of 150 bases it matters much more than
-with the 250 bases of this table. On chromosome 20 of the challenge reads of HG003 (150 bases), DeepVariant 1.10.0 missed 68 insertions or deletions
+with the 250 bases of this table. On chromosome 20 of the challenge reads of HG002 (150 bases), DeepVariant 1.10.0 missed 68 insertions or deletions
 and called 23 false ones with re-alignment, and 101 and 37 without; single bases 322 missed and 44 false with it, 338 and 61 without (the runner's
 test of 2026-12-26, details in `docs/RUN_LOG.md`). The small model's limits stay as Google set them. Not measured: a whole genome, long reads,
 the BAM copy with reads of 150 bases, and
@@ -169,6 +170,10 @@ pictures 6 %. What exists elsewhere, read but not run by us on 2026-12-26: Googl
 [a Rust rewrite](https://github.com/madhavajay/deepvariant-rs) says itself that it misses insertions and deletions;
 [a C++ port for Macs](https://github.com/google/deepvariant/pull/1085) claims equal accuracy; Parabricks is closed and follows 1.9.0. We found no open
 caller of 2026 that beats the released DeepVariant on short reads. `fast_pipeline` stops when `--shm_prefix` has 16 characters or more.
+
+The gap to Google's entry was then followed step by step on chromosome 20 (2026-12-26, details in `docs/RUN_LOG.md`). Trimming, the small model, our alignment
+and the version of DeepVariant are not the cause: the released DeepVariant 1.0.0, on Google's own alignment, misses 334 single bases, we miss 322, the entry 278. The
+entry used the same reads in the same alignment, so probably another network than the released one; that is not proven. We stopped here: the numbers are small.
 
 ## `dna`: dogs and cats
 
@@ -416,6 +421,43 @@ the 17,849,478 cuts in ENCODE's alignment:
 - **Duplicates of single reads** are only a guess: two cells cut at the same base look like copies. We did not measure how many of them are.
 - **Not independent:** the reads are ENCODE's own.
 - **Not measured:** other widths of the window, other read lengths, biological replicates, footprints, the exact base of the cuts of pairs, and which of the peaks that only one side has are real.
+
+## 21 experiments of ENCODE from the raw reads
+
+Processed on 2026-12-26 at commit `bffb1ba` for the project KronGenome, with reads from ENCODE and the sample sheets of `just-pipelines fetch`. Each result is compared with
+ENCODE's own for the same experiment. All numbers, jobs and files are in `docs/RUN_LOG.md`. The table shows agreement between two pipelines, not which one is right.
+
+| Kind | Experiments | What of ENCODE's result we find | What of ours ENCODE has |
+|---|---|---|---|
+| ATAC-seq | ENCSR487QSB, ENCSR628PLS, ENCSR814RGG, ENCSR325NFE, ENCSR410DWV | 90 to 99 % of the default peaks, 99 % of the strict ones | 59 to 88 % |
+| ChIP-seq, H3K4me3 | ENCSR962OTG | 90 % of the default peaks | 99 % |
+| ChIP-seq, H3K27ac | ENCSR754DRC | **64 %** of the default peaks | 99 % |
+| ChIP-seq, H3K4me1 | ENCSR682BFG, ENCSR863PSM | 93 %, 91 % of the default peaks | 95 %, 95 % |
+| eCLIP, paired reads | ENCSR154HRN, ENCSR862QCH, ENCSR249ROI, ENCSR484LTQ | 96 to 98 % of the crosslinked bases on chromosome 1 | |
+| eCLIP, single reads | ENCSR321PWZ | **90 to 92 %**: a second adapter was not cut, being mended | |
+| RNA-seq, pairs | ENCSR527JGN, ENCSR701YIC | rank correlation of gene counts 0.995 and 0.976 | |
+| RNA-seq, single reads | ENCSR619DQO | rank correlation of gene counts 0.992 | |
+| PRO-cap | ENCSR046BCI, ENCSR100LIJ, ENCSR799DGV, ENCSR935RNW | not run yet | |
+
+- **Peaks:** what we lack are ENCODE's weak ones. We keep a false discovery rate of 1 %, ENCODE keeps weaker peaks that its replicates agree on. Of the strongest fifth for H3K27ac we have all, of the weakest 6 %.
+- **Deep ATAC-seq:** we call 1.6 to 1.8 times as many peaks as ENCODE. The additional ones are weaker; in the experiment with two replicates each is there in both.
+- **eCLIP:** our tracks have signal at small RNA genes, mostly U1, that ENCODE's lack. ENCODE probably removes these reads as repeats; that was not tested.
+- **RNA-seq:** ENCODE calls ENCSR701YIC unstranded. Its reads are stranded: 5 to 6 % lie on the strand of the gene, where half would be expected.
+- **Not compared:** the coverage tracks of ATAC-seq, ChIP-seq and RNA-seq.
+
+**TPM of single reads was wrong and is mended.** Single reads do not show how long the fragments are. salmon assumes 250 bases, so transcripts shorter than that got an effective length of
+a few bases and a TPM far too high. The tables now calculate TPM of single reads from salmon's reads with an effective length of at least half the transcript. Counts and tracks were right
+before. ENCSR619DQO, protein-coding genes with a TPM of 1 or more in either, beside ENCODE's table ENCFF392DSX; and the simulated library of single reads, where the truth is known:
+
+| Length that TPM divides by | Genes within a factor of 2 of ENCODE | Within 1.25 | Rank correlation | EEF2 (ENCODE: 2,164) | Simulated: TPM given to a wrong gene |
+|---|---|---|---|---|---|
+| effective length, as before | 91.6 % | 25.3 % | 0.964 | 10,605 | 0.9 % |
+| **effective, at least half the transcript (taken)** | 96.7 % | 68.5 % | 0.979 | 2,893 | 0.9 % |
+| whole length | 97.4 % | 79.1 % | 0.983 | 2,571 | 3.9 % |
+
+The whole length agrees best with ENCODE, but ENCODE divides by the whole length itself, so this says little about the truth, and on simulated reads it is worse. salmon's own option for the whole length was tried
+too and left out: it also changed how reads are shared among the transcripts of a gene, and 12 % of the simulated counts went to a wrong transcript instead of under 3 %. Limits: one real library, and the
+simulation has no transcript under 520 bases, so nothing with a known truth shows how good the TPM of short transcripts is. Script: `.cache/validation/combined/tpm_ways.py`, not in git.
 
 ## `chromatin`: results on STARR-seq of fly cells
 

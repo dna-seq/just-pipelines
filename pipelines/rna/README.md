@@ -85,6 +85,9 @@ Looked at and not taken:
 
 - salmon sets some rare isoforms to zero. Its option `--useEM` does that less, but in our simulations with many silent
   isoforms it found almost three times as many isoforms that were not there. Trust genes more than rare transcripts.
+- **TPM of single reads.** Single reads do not show how long the fragments are, and salmon assumes 250 bases. Transcripts shorter than that would get a TPM many times too high. So the tables calculate TPM of single reads with an
+  effective length of at least half the transcript; the column `TPM` in `salmon/SAMPLE/quant.sf` is still salmon's own. Take TPM of genes with short transcripts with care, and do not compare it closely between single and paired
+  libraries. Counts are not touched.
 - The ribosomal share counts reads in genes that the annotation calls rRNA. Copies missing in the reference are missed.
 - Single reads that start at the same base count as duplicates, so this share is high in deep libraries with single reads.
 - No second pass of alignment, no correction for GC content.

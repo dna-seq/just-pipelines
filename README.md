@@ -115,7 +115,7 @@ uv run just-pipelines fetch ENCSR863PSM ENCSR154HRN --dir data/encode --dry-run
 
 - The files come from ENCODE itself, not from EBI: in paired eCLIP the random barcode is in the names of the reads, and the public archives replace these names.
 - There is one sheet for each pipeline, such as `samples.chromatin.tsv` or `samples.ends.tsv`. Each biological replicate is a sample, `ENCSR863PSM_rep1`; technical replicates are lanes of it.
-- The columns of the pipeline are filled in as far as ENCODE's metadata decides them: assay, target, group, narrow or broad peaks, strandedness, enzyme, place of the random barcode. Cells,
+- The columns of the pipeline are filled in as far as ENCODE's metadata decides them: assay, target, group, narrow or broad peaks, strandedness, enzyme, place of the random barcode. A library that ENCODE calls unstranded is left to the reads, because one was not. Cells,
   treatment, target and laboratory go into [notes](#notes-about-a-sample).
 - For ChIP-seq and eCLIP the control experiments are fetched too, and `control` names the one that ENCODE gives for each replicate. For other assays, such as RNA-seq after a knockdown, `fetch` only names them.
 - If ENCODE names **several controls** for a sample of ChIP-seq, they become lanes of one control sample, because [ENCODE's pipeline pools them too](pipelines/chromatin/README.md#several-controls). Inputs of eCLIP are never pooled: the
@@ -230,6 +230,7 @@ project. The samples, commands and limits behind each number are in [docs/VALIDA
 | **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](docs/VALIDATION.md#rna-results-on-seqc) | ✅ | ✅ |
 | **Methylation per CpG** | `methylation` | Bismark, run by two other groups, two samples | [**correlation 0.994** and **0.984** over 16.8 and 26.7 million CpGs](docs/VALIDATION.md#methylation-one-human-em-seq-sample) | ✅ | ✅ |
 | **Open chromatin**, ATAC-seq | `chromatin` | ENCODE, GM12878 | [**98 %** of ENCODE's strict peaks found; 96 % of ours are in ENCODE's default set](docs/VALIDATION.md#chromatin-results-on-atac-seq-of-gm12878) | ✅ | ✅ |
+| **Histone marks**, ChIP-seq | `chromatin` | ENCODE, four experiments, two cell types | [**95 to 99 %** of our peaks are in ENCODE's default set; 64 to 93 % of ENCODE's found, its weak ones are missing](docs/VALIDATION.md#21-experiments-of-encode-from-the-raw-reads) | ✅ | ✅ |
 | **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](docs/VALIDATION.md#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
 | **Contact maps**, Hi-C | `contacts` | 4DN, GM12878 | [**correlation 0.98** at 1 Mb with 4DN's map of the same reads](docs/VALIDATION.md#contacts-results-on-hi-c-of-gm12878) | ✅ | ✅ |
 | **5' ends of RNA**, PRO-cap | `ends` | ENCODE, K562 | [**correlation 0.95 to 0.98** per base with ENCODE's tracks of the same reads](docs/VALIDATION.md#ends-results-on-pro-cap-of-k562) | ✅ | ✅ |
@@ -240,7 +241,7 @@ project. The samples, commands and limits behind each number are in [docs/VALIDA
 | Phasing, repeats, methylation of long reads | `nanopore` | nothing yet | ran on chromosome 20 of HG002 | ✅ | 🟡 |
 | Small variants from **single reads** | `dna` | the simulated truth | 99.1 % of single bases found, against 100 % with pairs | ✅ | ⬜ |
 | 5' ends of RNA, CAGE and RAMPAGE | `ends` | | | ✅ | ⬜ |
-| ChIP-seq, CUT&RUN, CUT&Tag | `chromatin` | | | ✅ | ⬜ |
+| CUT&RUN, CUT&Tag, ChIP-seq of transcription factors | `chromatin` | | | ✅ | ⬜ |
 
 ✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet
 

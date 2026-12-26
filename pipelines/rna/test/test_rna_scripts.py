@@ -38,6 +38,7 @@ def write_quant(folder: Path, sample: str, rows: dict[str, tuple[float, float]])
     (folder / sample / "quant.sf").write_text(
         "Name\tLength\tEffectiveLength\tTPM\tNumReads\n" + "".join(lines)
     )
+    (folder / sample / "lib_format_counts.json").write_text('{"expected_format": "ISR"}')
 
 
 def test_matrix_keeps_samples_and_genes_apart(tmp_path, monkeypatch) -> None:
@@ -55,6 +56,23 @@ def test_matrix_keeps_samples_and_genes_apart(tmp_path, monkeypatch) -> None:
     tpm = pl.read_csv(tmp_path / "gene_tpm.tsv", separator="\t")
     assert tpm.rows() == [("g1", 7.0, 1.0), ("g2", 1.5, 0.0), ("g3", 0.0, 0.0)]
     assert rna_numbers.detected(tmp_path / "gene_counts.tsv") == {"b": 0, "a": 1}
+
+
+def test_tpm_of_single_reads_and_short_transcripts(tmp_path) -> None:
+    transcripts = pl.DataFrame({"transcript_id": ["long", "short"], "gene_id": ["g1", "g2"]})
+    header = "Name\tLength\tEffectiveLength\tTPM\tNumReads\n"
+    for sample, kind in (("pairs", "IU"), ("single", "SR"), ("empty", "U")):
+        reads = 0 if sample == "empty" else 90
+        (tmp_path / sample).mkdir()
+        (tmp_path / sample / "lib_format_counts.json").write_text(f'{{"expected_format": "{kind}"}}')
+        (tmp_path / sample / "quant.sf").write_text(
+            f"{header}long\t1150\t900.0\t10000.0\t{reads}\nshort\t200\t10.0\t990000.0\t{reads}\n"
+        )
+    tpm = rna_matrix.collect(transcripts, tmp_path, ["pairs", "single", "empty"], "TPM")
+    assert tpm["pairs"].to_list() == [10000, 990000]
+    # 90 reads on 900 bases and 90 on half of 200, not on 10
+    assert tpm["single"].round().to_list() == [100000, 900000]
+    assert tpm["empty"].to_list() == [0, 0]
 
 
 def test_numbers_from_reports() -> None:

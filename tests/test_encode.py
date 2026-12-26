@@ -250,13 +250,21 @@ def test_a_barcode_that_the_metadata_does_not_place(portal: dict, accession: str
 def test_procap(tmp_path: Path) -> None:
     runs, said = encode.find_runs("ENCSR046BCI")
     assert (len(runs), sum(file.size for run in runs for file in run.files)) == (4, 39_139_971_768)
-    assert len(said) == 1 and "trim1" in said[0]
+    assert len(said) == 1 and "`umi` is both-6" in said[0]
     samples = sheet_of(runs, tmp_path, "ends")
     assert {name: len(rows) for name, rows in samples.items()} == {
         "ENCSR046BCI_rep1": 2,
         "ENCSR046BCI_rep2": 2,
     }
-    assert samples["ENCSR046BCI_rep1"][0].extra["assay"] == "procap"
+    extra = samples["ENCSR046BCI_rep1"][0].extra
+    assert (extra["assay"], extra["umi"], extra["adapter1"][:6]) == ("procap", "both-6", "TGGAAT")
+
+
+def test_procap_of_another_laboratory(portal: dict) -> None:
+    portal["ENCSR046BCI"]["lab"]["title"] = "John Lis, Cornell"
+    runs, said = encode.find_runs("ENCSR046BCI")
+    assert not any(run.columns.get("umi") for run in runs)
+    assert any("trim1" in line for line in said)
 
 
 def test_rna(tmp_path: Path) -> None:
@@ -281,6 +289,14 @@ def test_strand_that_differs_or_is_vague(portal: dict) -> None:
         "ENCSR527JGN_rep2": "reverse",
     }
     assert said == [line for line in said if line.startswith("ENCSR527JGN_rep1: ") and "strandedness" in line]
+
+
+def test_unstranded_is_left_to_the_reads(portal: dict) -> None:
+    for replicate in portal["ENCSR527JGN"]["replicates"]:
+        replicate["library"]["strand_specificity"] = "unstranded"
+    runs, said = encode.find_runs("ENCSR527JGN")
+    assert {run.columns["strandedness"] for run in runs} == {""}
+    assert all("can be wrong" in line for line in said) and said
 
 
 def test_files_that_nobody_should_use(portal: dict) -> None:

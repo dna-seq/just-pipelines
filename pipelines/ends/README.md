@@ -139,7 +139,7 @@ fragment length count once. In pairs, both ends of the fragment are compared as 
 ENCSR100LIJ (605,000 after trimming), 60 % had one place in the genome without this step. With it 86 % of the 536,000 pairs left had one, 27 % more pairs in the count. Pairs with fewer than 18 bases left in a read are left out.
 
 **A random barcode in both reads.** PRO-cap files of ENCODE can carry 6 random bases at the start of both reads: `umi` = `both-6`. ENCODE's metadata does not say so. We measured it on ENCSR100LIJ: the
-aligner left out exactly 6 bases at the start of 66 % of read 1 and 60 % of read 2. Look at your files too, other experiments can differ. Give both halves: 6 bases make only 4,096 barcodes, 12 make
+aligner left out exactly 6 bases at the start of 66 % of read 1 and 60 % of read 2. Three more experiments of the same laboratory have them too, so `fetch` sets this and the adapters for that laboratory, which made 218 of ENCODE's 224 PRO-cap experiments. Look at your files too, others can differ. Give both halves: 6 bases make only 4,096 barcodes, 12 make
 16.8 million. With one half, different molecules that start at the same strong base and have the same length are taken for copies. In the first 20 million pairs of ENCSR100LIJ (replicate 1), the 20 strongest starts have 82,426 pairs:
 68,574 molecules with 12 bases, 42,626 with the 6 of read 1, so 38 % would have been lost. Part of the difference are errors in the barcode: 7 % of the 68,574 differ from a more frequent one by one base of read 2. Over all starts the loss is 4 %. Single reads with `both-6` are refused when the run begins to align.
 
