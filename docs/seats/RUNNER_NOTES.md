@@ -16,7 +16,7 @@ First seated 2026-12-25. State as of 26 December, 13:35 CET. Finished runs are i
 - **R23, weak ENCODE experiments**: downloads 7041664 to 7041668 into `data/encode-weak/KIND`, first five of each kind, `data/encode-weak/first.tsv` with ENCODE's complaints. `fetch` writes the sheets. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
   Four of the first five histone ones have no public reads (ENCSR372OTD, ENCSR492PXH, ENCSR559CSJ, ENCSR588WOD). Then `chromatin` for ATAC, DNase and ChIP, `ends` for CAGE; report for each whether our quality numbers show the weakness.
 - **TPM of single reads, mended**: ENCSR619DQO again, 7041841, checkout `run-tpm` (`8fc10ab`), folder `.cache/runs/2026-12-26-rna-tpm-ENCSR619DQO`. Then `compare-encode-rna.py` with `data/encode/rna/ENCFF392DSX.tsv`: before, 91.6 % of the genes within a factor of 2 and 25.3 % within 1.25;
-  EEF2 had 10,605 TPM against ENCODE's 2,164. With the whole length 97.4 % and 79.1 % are expected. Log, status, one `info:` to the lead.
+  EEF2 had 10,605 TPM against ENCODE's 2,164. The lead expects about 68 % within 1.25 now. Log, status, one `info:` to the lead.
 - **Kill test of `nanopore`** with the new repair: 7041651, `25e41d2`; the first repeat must pass now.
 - Kit v0.8.15 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 
