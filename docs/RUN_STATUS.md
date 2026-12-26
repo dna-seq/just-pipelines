@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 04:24 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 04:27 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -12,7 +12,7 @@ Kept by the runner. As of 2026-12-26 04:24 CET, the clock of the scheduler.
 | ENCODE eCLIP for KronGenome: HNRNPC, NCBP2, SRSF1 (ENCSR249ROI, ENCSR484LTQ, ENCSR321PWZ) | 7037138, 7037139, 7037141 | R20, `ends` at `bffb1ba`, one job each with the input as control |
 | ENCODE RNA-seq for KronGenome: ENCSR619DQO, ENCSR527JGN, ENCSR701YIC | 7037142, 7037218, 7037219 | R20, `rna` at `bffb1ba`; for ENCSR701YIC the strandedness is measured from the reads |
 | ENCODE ChIP-seq of histone marks for KronGenome: ENCSR754DRC, ENCSR962OTG, ENCSR682BFG, ENCSR863PSM | 7037214 to 7037217 | R20, `chromatin` at `bffb1ba`, each with its control; the last two begin when their reads are here |
-| Crosslinks beside those of ENCODE: HNRNPC, NCBP2, U2AF1, SRSF1 | 7037313 to 7037316 | each begins after its run |
+| Crosslinks beside those of ENCODE: HNRNPC, NCBP2, SRSF1 | 7037313, 7037314, 7037316 | each begins after its run |
 
 ## Done
 
@@ -22,7 +22,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 |---|---|---|
 | R20 | reads of all 21 ENCODE experiments and their controls | complete, checksums right |
 | R20 | `chromatin` on ATAC-seq ENCSR487QSB and ENCSR628PLS | finished at `bffb1ba`: 95 % and 93 % of ENCODE's default peaks |
-| R20 | `ends` on eCLIP of HNRNPA1, ENCSR154HRN | finished at `bffb1ba`: 97 % of ENCODE's crosslinks at the same base |
+| R20 | `ends` on eCLIP of HNRNPA1 and U2AF1, ENCSR154HRN and ENCSR862QCH | finished at `bffb1ba`: 97 % of ENCODE's crosslinks at the same base |
 | R20 | barcodes of the four PRO-cap experiments | 6 bases in both reads, all four |
 | comparison | why `dna` is behind Google's challenge entry | not our steps and not the version: the released DeepVariant misses as much on Google's own alignment |
 | R21 | all seven pipelines and `reference` killed again and again, with the fixes | passed at `f59c57a`, but `nanopore` repairs a damaged file only at the second repeat |
