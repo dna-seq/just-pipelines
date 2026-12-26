@@ -19,6 +19,7 @@ First seated 2026-12-25. State as of 26 December, 16:30 CET. Finished runs are i
 - Kit v0.8.17 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 
 - **Weak DNase-seq and TF ChIP-seq (R23)**: run with the checkout `run-short-reads` (`d9446d6`), one run for each experiment, sheets by `fetch-split.sbatch` (`samples.EXPERIMENT.tsv`), folders `.cache/runs/2026-12-26-weak-DNase-EXPERIMENT` and `-TF-`. Jobs 7043616 to 7043620 (DNase) and 7043621 to 7043625 (TF).
+  `fetch` keeps the rows of a sheet that is there, also when they lack a linker, though it prints that it set one: move an old sheet away before, and check `adapter1` in the new one. Written again so on 26 December, 18:15; the lead knows.
   Look at the column `aligned` in `quality.tsv` (under 0.5 the align log warns). FOXP2 (ENCSR000BGB) will have almost no peaks, its input is too shallow. Report the first DNase experiment with a linker to the lead before the rest of KronGenome's 45. `chromatin` takes the folder `references`, `ends` and `rna` take `references-rna`.
 
 ## Decided, nothing to do

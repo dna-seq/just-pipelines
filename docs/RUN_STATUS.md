@@ -1,13 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 18:05 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 18:09 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| weak DNase-seq and TF ChIP-seq, five experiments each | sheets 7043604 and 7043610, then the runs 7043616 to 7043620 and 7043621 to 7043625 | R23, `chromatin` at `d9446d6`, the first with the way for short reads; one run for each experiment |
-| the other 58 human CAGE experiments of the list, five batches | batch 2, 7043310, waits; the other four are finished | R24, `ends` at `33da3a7`; `linker_left` must be 0 |
+| weak DNase-seq and TF ChIP-seq, five experiments each | 7043616 to 7043620 and 7043621 to 7043625, all wait; the sheets are ready and checked | R23, `chromatin` at `d9446d6`, the first with the way for short reads; one run for each experiment |
+| the other 58 human CAGE experiments of the list, five batches | batch 2, 7043310, runs; the other four are finished | R24, `ends` at `33da3a7`; `linker_left` must be 0 |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, all three run | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
 | five dogs | 7041777 to 7041781, all five run | `dna` at `25e41d2`, on the reference of the dog; no truth set |
