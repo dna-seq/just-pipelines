@@ -517,6 +517,27 @@ Three experiments of ENCODE from the raw reads, 2026-12-26, human reference from
 - **36 bases were not the problem.** CTCF has fewer peaks than before, 44,645 instead of 48,563 in replicate 1, because the threshold of MACS3 moved. Of the strongest 36,000 ENCODE has 94.0 % (before 94.2 %), of the strongest 20,000 99.5 % both times.
   About a third of the reads of replicate 1 are adapters joined to each other; they are left out before the alignment, as before.
 
+### Ten experiments that ENCODE itself marks as weak
+
+`chromatin` at commit `d9446d6`, 2026-12-26, sheets by `just-pipelines fetch`, one run for each experiment. Every number is in [RUN_LOG.md](RUN_LOG.md). "Strict" is ENCODE's smaller set of peaks for DNase-seq; for ChIP-seq we compare the peaks in both replicates with ENCODE's default set.
+
+| Experiment | ENCODE's peaks that we have | Our peaks that ENCODE has | Worth using |
+|---|---|---|---|
+| CTCF in myotubes, ENCSR000ANS | 82.1 % | 98.4 % | yes |
+| CTCF in skin fibroblasts, ENCSR000APM | 72.8 % | 99.0 % | yes, with the good control for both replicates |
+| CTCF in B cells, ENCSR000AUV | 85.3 % | 98.5 % | yes |
+| EZH2 in lung fibroblasts, ENCSR000ARO | 43.7 % | 93.6 % | only peaks in both replicates |
+| FOXP2 in SK-N-MC, ENCSR000BGB | none in both replicates | | no, see above |
+| DNase-seq, Ishikawa, ENCSR000EIP | 96.9 % of the strict ones | 73.4 % | yes |
+| DNase-seq, GM18507, ENCSR000EJI | 97.0 % of the strict ones | not in the log | yes |
+| DNase-seq, HPDE6-E6E7, ENCSR000EJX | 97.3 % of the strict ones | 77.8 % | yes |
+| DNase-seq, GM10248, ENCSR000EJB | 88.3 % of the strict ones | see below | only strong peaks |
+| DNase-seq, HEK293T, ENCSR000EJR | 93.1 % of the strict ones | see below | only strong peaks |
+
+- **Weak libraries give weak peaks that nobody else finds.** In GM10248 and HEK293T, ENCODE has 100 % and over 92 % of our strongest two fifths, about half of the middle fifth, and 4 to 6 % of the weakest, where 2 to 7 % is chance.
+- **An empty control takes away all peaks.** In ENCSR000APM, 98 % of the reads of one control from 2008 have base qualities too low for our filter. With it, replicate 1 had no peak; with the other control of the same cells it has 47,744, among them 98.8 % of ENCODE's.
+- **One unreadable base can cost a short read its place.** In HEK293T, base 8 is `N` in seven tiles of the flow cell, and almost none of these reads of 20 or 21 bases aligns, as the aligner needs 19 bases in a row. That is 10 % of the sample. ENCODE's aligner places them. This is not solved.
+
 Not tested: pairs under 36 bases, reads of 26 to 35 bases on real data, other species, and the tracks beside those of ENCODE.
 
 ## `chromatin`: results on STARR-seq of fly cells

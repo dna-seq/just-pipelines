@@ -92,7 +92,7 @@ See `[config]` in [workflow.oxoflow](workflow.oxoflow), or `just-pipelines list`
 **Not tested** for the limit: real HiFi reads, which get the same limit although the loss was only seen with nanopore reads; other chemistries and basecalling models;
 other samples, chromosomes and random shares; the whole workflow on real reads with the limit. In `dna`, short reads at a high depth were not tested, and there is no limit.
 
-**Not tested** at all: a whole genome, with its run time and memory, and basecalling. The recipe of the image `dorado` lacks the checksum of its download and does not build yet.
+**Not tested** at all: a whole genome, with its run time and memory, and basecalling. The image `dorado` builds and the program starts, but it has not read a signal yet.
 
 ## Limits
 

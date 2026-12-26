@@ -48,9 +48,9 @@ measured, see VALIDATION.md. Left: `dna` on a male cat with the new border, and 
 
 ## RM10 — the image `dorado`
 
-**State:** unattended · **Owner:** lead
+**State:** done on 2026-12-26 · **Owner:** lead
 
-It cannot be built: the SHA-256 of the download is missing in its Containerfile.
+The recipe has the SHA-256 of its download, the image builds, and Dorado 2.2.0 starts in it. Basecalling itself is not tested: it needs POD5 files and a GPU.
 
 ## RM11 — `--engine docker`
 

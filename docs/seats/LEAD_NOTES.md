@@ -19,9 +19,6 @@ As of 2026-12-26, 20:35 CET.
 1. **Many genomes** (D18, D19; Anton: no go needed, no fight for the small gap to Google's entry). The seven UK genomes are done. Running or queued with the runner: the trio HG005 to HG007 (HG006 again, its node was
    too slow), PGA6 of Genom Austria, five dogs, three cats. If PGA6 is right: the other 22 Austrians, then more UK genomes. The trio has a truth set: write its accuracy into `docs/VALIDATION.md`.
 1b. **X and Y of dog and cat** (RM8): the dog's border holds, the cat's was measured in one male and is new (`3e9ec81`). Runner's R25 tests it. Y of male dogs is not usable with this reference.
-1c. **On the branch `steps-pending`, not on `main`:** the sorter waits longer, a failed stream names its exit codes, a better warning about lost reads, and the checksum for the image `dorado`. Seven simulated tests and the
-   image build run from the worktree `.worktrees/test-steps`; job numbers in `.cache/validation/steps/jobs`, logs beside it, the build in `.worktrees/test-steps/logs`. All passed: rebase, push, copy `dorado.sif` to `containers/`,
-   close RM10 and correct the README of `nanopore`, remove the worktree.
 2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). Its 21 benchmark
    experiments are all handed over, in `#kron-fm > tracks from raw reads`. Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
