@@ -2,9 +2,9 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-26 — weak DNase-seq of ENCODE (R23): the first two experiments, both worth using
+## 2026-12-26 — weak DNase-seq of ENCODE (R23): the first three experiments, two worth using, one only for its strong peaks
 
-`chromatin` at `d9446d6`, the first runs with the way for short reads. The other three of the first five DNase experiments follow here. ENCODE's complaint about each is in brackets.
+`chromatin` at `d9446d6`, the first runs with the way for short reads. The other two of the first five DNase experiments follow here. ENCODE's complaint about each is in brackets.
 
 ### ENCSR000EIP, Ishikawa (extremely low SPOT score)
 
@@ -36,6 +36,25 @@ Job 7043618, 9 min, 16 cores, 32 GB. One replicate, three files with reads of 20
 - 33.4 M different fragments, 92.4 % aligned, 12.5 % duplicates, 62,515 peaks with 11.9 % of the fragments; enrichment at gene starts 10.7.
 - We have **97.0 % of ENCODE's strict peaks** (ENCFF587IIJ), by chance 2.1 %.
 - **Worth using.** The low share of fragments in peaks shows the weakness, the enrichment at gene starts hardly does. Reads of 20 bases are enough for the peaks.
+
+### ENCSR000EJB, GM10248 (extremely low SPOT score)
+
+Job 7043617, 54 min, 16 cores, 93 GB. One replicate, two files with reads of 50 bases, cut to 20 or 21 by `adapter1`.
+
+- 218.7 M different fragments, 95.9 % aligned, 24.2 % duplicates, 176,473 peaks with 12.4 % of the fragments. The enrichment at gene starts is 5.0, the lowest of the first three.
+- We have 88.3 % of ENCODE's strict peaks (ENCFF238AOY, by chance 6.2 %) and 77.9 % of its larger set (ENCFF818LFR, by chance 5.9 %). That is less than for the other two (97 % of the strict ones).
+- **Worth using only for the strong peaks.** Share of our peaks that ENCODE has in the larger set, by their strength in five equal groups:
+
+| Our peaks | ENCSR000EJB | ENCSR000EIP | By chance |
+|---|---|---|---|
+| strongest fifth | 100.0 % | 100.0 % | 7 % |
+| second | 94.7 % | 99.8 % | 4 to 5 % |
+| third | 52.7 % | 93.3 % | 4 to 5 % |
+| fourth | 16.2 % | 57.8 % | 4 % |
+| weakest fifth | 6.4 % | 16.0 % | 3 % |
+
+  The strongest two fifths of ENCSR000EJB, about 70,600 peaks, have a value of 14.6 or more in column 9 of the narrowPeak file (-log10 q). For ENCSR000EIP the strongest three fifths, about 104,000, have 11.9 or more.
+  That ENCODE lacks the others does not prove that they are wrong, but in the weakest fifth the agreement is little better than chance.
 
 ## 2026-12-26 — `dna` on dogs (R11): two of five are finished and plausible, no truth set
 

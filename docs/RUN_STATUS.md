@@ -1,12 +1,12 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 19:04 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 19:13 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| weak DNase-seq and TF ChIP-seq, five experiments each | 7043617 and 7043619 run, 7043620 to 7043625 wait; 7043616 and 7043618 are finished | R23, `chromatin` at `d9446d6`, the first with the way for short reads; one run for each experiment |
+| weak DNase-seq and TF ChIP-seq, five experiments each | 7043619 and 7043620 run, 7043621 to 7043625 wait; 7043616 to 7043618 are finished | R23, `chromatin` at `d9446d6`, the first with the way for short reads; one run for each experiment |
 | the other 40 weak DNase-seq experiments, in four parts of ten | downloads 7044600 to 7044603 (572 GB), then the arrays 7044604 to 7044607 | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken |
 | the other 58 human CAGE experiments of the list, five batches | batch 2, 7043310, runs; the other four are finished | R24, `ends` at `33da3a7`; `linker_left` must be 0 |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, all three run | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
@@ -33,6 +33,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R21 | all seven pipelines and `reference` killed again and again, with the fixes | passed at `f59c57a`; `nanopore` repairs a damaged file at the first repeat since `25e41d2` |
 | R22 | `ends` on eCLIP of SRSF1 again, ENCSR321PWZ | finished at `9990624`: 98 % of ENCODE's places, before 90 to 92 % |
 | R23 | `chromatin` on weak DNase-seq of Ishikawa cells, ENCSR000EIP, reads with a linker | finished at `d9446d6`: 97 % of ENCODE's strict peaks and 88 % of the larger set; weak enrichment, but worth using |
+| R23 | the same on GM18507, ENCSR000EJI, and GM10248, ENCSR000EJB | finished at `d9446d6`: 97 % and 88 % of the strict peaks; of GM10248 use only the strong peaks |
 | R11 | `dna` on two dogs, COL006_WGS and COL008_WGS | finished at `25e41d2`; plausible, no truth set; many deletions of about 200 bases, a mobile element of the dog; COL008_WGS has 2.2 copies of Y |
 | R24 | `ends` on four of five batches of the other 58 CAGE experiments, 82 libraries | finished at `33da3a7`: no linker left, more reads in one place than at ENCODE in all; six single libraries are weak, and ENCSR000CIR is not worth using |
 | R24 | `ends` on the last three weak CAGE experiments, linkers by `fetch` | finished at `33da3a7`: no linker left, 65 to 79 % of the reads in one place; the replicates of ENCSR000CKM disagree |
