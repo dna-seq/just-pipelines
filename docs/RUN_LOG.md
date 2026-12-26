@@ -18,7 +18,7 @@ Job 7041775, commit `25e41d2`, 16 cores, failed after 5 h 20 min in the step `al
 - **The node was slow, not the program:** the first batch already needed 20 times the processor time, and both other runs had nodes of the same type, with the same instructions (AVX-512) in use. Why this node is slow is not known.
 - `mako` has an option for this, `--deadlock-timeout` (default 10 s; it fails after six times that, and 0 turns it off). Our pipelines do not set it. A larger value would have kept this run alive, though at this speed the alignment alone would have taken about 13 hours, longer than the job's limit of 10.
 
-## 2026-12-26 — weak TF ChIP-seq of ENCODE (R23): the first five experiments, two worth using, two in part, one not
+## 2026-12-26 — weak TF ChIP-seq of ENCODE (R23): the first five experiments, three worth using, one in part, one not
 
 `chromatin` at `d9446d6`, one run for each experiment, 16 cores. ENCODE's complaint is in brackets.
 
@@ -56,7 +56,19 @@ Job 7043622, 17 min, 32 GB. Two replicates, each with its own control (ENCSR000A
 - **Replicate 1 has no peak, and so there are no common peaks, because its control is almost empty.** That file is from 2008 with very low base qualities, and our filter leaves out 98 % of its 14.1 M reads. ENCODE does not filter by quality and aligns 35 to 38 % of them.
   For replicate 1 itself the filter hardly matters: ENCODE aligns only 36 % of its reads.
 - The log of the run warns of both files, but advises to look for a linker, which is not the reason here.
-- **Again with the good control for both replicates:** job 7044953, sheet `samples.ENCSR000APM-control2.tsv`. The result follows here. The control is of the same cells and the same laboratory.
+
+**Again with the good control for both replicates:** job 7044953, 18 min, 33 GB, sheet `samples.ENCSR000APM-control2.tsv`, the same commit. Control 2 is of the same cells and the same laboratory. Only the control of replicate 1 changed.
+
+| | Replicate 1 | Replicate 2 | Both |
+|---|---|---|---|
+| Peaks | 47,744 (before 0) | 39,664 (the same) | 36,236 (before 0) |
+| Fragments in peaks | 38.2 % | 20.2 % | |
+| Enrichment at gene starts | 4.9 | 4.4 | |
+| ENCODE's peaks that we have, by chance about 1 % | 98.8 % (ENCFF485AHS) | 97.0 % (ENCFF006CPM) | 72.8 % (ENCFF476PYB, default) |
+| Our peaks that ENCODE has, by chance 1 to 2 % | 77.3 % | 85.9 % | 99.0 % |
+
+- **Worth using, with the good control for both.** The reads of replicate 1 were never the problem: the empty control alone took away all its peaks. It has only 6.9 M fragments, but the strongest enrichment of the two.
+- We have fewer common peaks than ENCODE's default set, 36,236 beside 49,524. We ask for a peak in each replicate alone, and ENCODE chooses by another method (IDR). Whether this explains all of the difference was not measured.
 
 ### ENCSR000ARO, EZH2 in fibroblasts of the lung (missing control alignments)
 

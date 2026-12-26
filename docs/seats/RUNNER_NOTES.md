@@ -1,24 +1,23 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 20:19 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 20:34 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
 The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`: one node was 20 times too slow and broke HG006.
 
 - **Genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h, checkout `run-genomes` (`25e41d2`); a finished one: `bash .cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node).
-  - Trio HG005 to HG007, reads `data/trio2`: HG005 is finished; its comparison with the truth waits, 7045103 (whole) and 7045104 (chromosome 20), results in `.cache/validation/trio2`. HG006 7044982 and HG007 7041776 run; then the same for each:
+  - Trio HG005 to HG007, reads `data/trio2`: HG005 is finished; its comparison with the truth: 7045103 (whole) runs, 7045104 (chromosome 20) is done: F1 0.9979 single bases, 0.9965 insertions and deletions; results in `.cache/validation/trio2`. HG007 7041776 is finished too: 5 h 52 min, 16 cores, 96 GB, depth 27.4, 99.5 % aligned, XX, 16,365 structural variants; chromosome 20: 85,468 single bases, 19,541 insertions and deletions, 2.04, 1.36; its comparison is 7045238 and 7045239. HG006 7044982 runs; then the same for it:
     `validate-any.sbatch CHECKOUT VCF OUT PERSON [20]`. After all three `mendel.sh`, whose paths and names are still those of HG002 to HG004. One entry in the log for the three, with the time and memory of each.
     DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
   - PGA6 7041451 (checkout `run-kill-2`, sheet without sex; its BAM looks like XX): check with chromosome 20. If it looks right, the other 22 of Genom Austria.
   - Dogs Dalmatian01 7041780 and E419 7041781: into the table of the dogs in the log, `check-genome.sh` with chromosome 1, `sv-sizes.sh`; look at inversions under 250 bases, translocations and `frac_chimeras` (COL102_WGS has thousands of false ones).
   - Cats 5165_Toothless 7041782, FcatDNA1 7041783, SAMD00621764 7041784: `check-genome.sh` with chromosome A1, a new entry in the log.
 - **R25, the male cat again with the border between X and Y** (`3e9ec81` or later): when FcatDNA1 has finished, from its CRAM file, steps in `docs/RUNS.md`. SAMD00621764: look at its sex first. Low priority.
-- **R24, RAMPAGE** (155, priority 4 of the list, 58 CAGE are done): the first five, AEI, AER, AGJ, AGK, AGL, download 7044703 into `data/encode-rampage/batch1`, checkout `run-rampage` (`c362a20`). Then check `trim1` = 9 and the linker in the sheet,
-  and start `init-run.sbatch` with `ends` and `references-rna`, 16 cores and 64 GB as for CAGE. ENCSR000AER is in `docs/VALIDATION.md` already, a control. `linker_left` must be 0; report the share of reads in one place, ours beside ENCODE's.
+- **R24, RAMPAGE** (155, priority 4 of the list, 58 CAGE are done): the first five, AEI, AER, AGJ, AGK, AGL, are in `data/encode-rampage/batch1`, sheet and reads checked, run 7045240, folder `.cache/runs/2026-12-26-RAMPAGE-b1`, checkout `run-rampage` (`c362a20`), 3 h.
+  The sheet has no `trim1`: `auto` cuts 9 and 15 bases for `rampage`. ENCSR000AER is in `docs/VALIDATION.md` already, a control. `linker_left` must be 0; report the share of reads in one place, ours beside ENCODE's.
   The list is `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, column `assay`.
 - **R23, weak ENCODE experiments** (priority 2 of the list), checkout `run-short-reads` (`d9446d6`), `data/encode-weak/KIND`, ENCODE's complaints in `first.tsv` there. Histone, CAGE, ATAC-seq and the first five each of DNase-seq and TF ChIP-seq are done and logged.
-  - ENCSR000APM again, both replicates with the good control: 7044953, folder `.cache/runs/2026-12-26-weak-TF-ENCSR000APM-control2`; its result goes into APM's entry: does replicate 1 have peaks now (ENCODE's of it: ENCFF485AHS; common: ENCFF476PYB)?
   - The other 40 DNase-seq (the lead said yes; list `data/encode-weak/dnase-40.txt`): downloads 7044600 to 7044603, arrays 7044604 to 7044607 (`dnase-partN.txt`, folders `data/encode-weak/DNase-40-N`), checkout `run-weak-dnase` (`92477cf`), at most six at once.
     After each download look for WARNING in `logs/jp-fetch-DNase-p*.log`. Each run ends with `dnase-verdict.py` (`verdict.txt` in the run folder); it fails when no linker is named for a linker library, or when under 80 % align or under 80 % of ENCODE's strict peaks are found: then stop the rest and tell the lead.
     Little aligned: look first for `N` at one base in whole tiles, as in ENCSR000EJR; if a second experiment has it, tell the lead, who then looks for a way to save such reads. Only ENCSR000EKK has a linker; four experiments have paired and single samples apart. One table for the lead at the end.
