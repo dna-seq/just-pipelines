@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 18:13 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 18:49 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -10,8 +10,8 @@ Kept by the runner. As of 2026-12-26 18:13 CET, the clock of the scheduler.
 | the other 58 human CAGE experiments of the list, five batches | batch 2, 7043310, runs; the other four are finished | R24, `ends` at `33da3a7`; `linker_left` must be 0 |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, all three run | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
-| four dogs | 7041778 to 7041781, all run; COL006_WGS is finished | `dna` at `25e41d2`, on the reference of the dog; no truth set |
-| three cats | 7041782 runs, 7041783 and 7041784 wait for cores | the same, on the reference of the cat; no truth set |
+| three dogs | 7041779 to 7041781, all run; COL006_WGS and COL008_WGS are finished | `dna` at `25e41d2`, on the reference of the dog; no truth set |
+| three cats | 7041782 and 7041783 run, 7041784 waits for cores | the same, on the reference of the cat; no truth set |
 
 ## Done
 
@@ -31,7 +31,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | comparison | why `dna` is behind Google's challenge entry | not our steps and not the version: the released DeepVariant misses as much on Google's own alignment |
 | R21 | all seven pipelines and `reference` killed again and again, with the fixes | passed at `f59c57a`; `nanopore` repairs a damaged file at the first repeat since `25e41d2` |
 | R22 | `ends` on eCLIP of SRSF1 again, ENCSR321PWZ | finished at `9990624`: 98 % of ENCODE's places, before 90 to 92 % |
-| R11 | `dna` on the first dog, COL006_WGS | finished at `25e41d2`; plausible, no truth set; many deletions of about 200 bases, the size of a mobile element of the dog |
+| R11 | `dna` on two dogs, COL006_WGS and COL008_WGS | finished at `25e41d2`; plausible, no truth set; many deletions of about 200 bases, a mobile element of the dog; COL008_WGS has 2.2 copies of Y |
 | R24 | `ends` on four of five batches of the other 58 CAGE experiments, 82 libraries | finished at `33da3a7`: no linker left, more reads in one place than at ENCODE in all; six single libraries are weak, and ENCSR000CIR is not worth using |
 | R24 | `ends` on the last three weak CAGE experiments, linkers by `fetch` | finished at `33da3a7`: no linker left, 65 to 79 % of the reads in one place; the replicates of ENCSR000CKM disagree |
 | R23 | `ends` on five weak CAGE experiments | finished at `9990624`: four are not weak, ENCODE had aligned under 1 % of most; one library of ENCSR000CKI is really poor |

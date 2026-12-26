@@ -7,7 +7,7 @@ First seated 2026-12-25. State as of 26 December, 16:30 CET. Finished runs are i
 - **UK genomes**: all finished and logged. uk4CA868 has reads of 100 bases, the others 150. Check a finished genome with `bash .cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node).
 - **Twelve more genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h. PGA6 7041451 runs with the checkout `run-kill-2` (sheet without sex; its BAM looks like XX).
   With the checkout `run-genomes` (`25e41d2`, faster DeepVariant): HG005 7041774, HG006 7041775, HG007 7041776 (reads in `data/trio2`, all six checksums right);
-  dogs COL008_WGS, COL102_WGS, Dalmatian01, E419 7041778 to 7041781 (all run; COL006_WGS is logged, the others go into its table: `check-genome.sh` with chromosome 1, and the deletions of 150 to 249 bases); cats wait for cores: 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
+  dogs COL102_WGS, Dalmatian01, E419 7041779 to 7041781 (all run; the first two are logged, the others go into their table: `check-genome.sh` with chromosome 1, `sv-sizes.sh`); cats wait for cores: 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
 - **PRO-cap (R22)**: all four done and logged, the lead has the folders.
 - **R23, weak ENCODE experiments**, first five of each kind, `data/encode-weak/KIND`, `first.tsv` there has ENCODE's complaints. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.

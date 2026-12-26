@@ -2,18 +2,23 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-26 — `dna` on dogs (R11): the first of five is finished and plausible, no truth set
+## 2026-12-26 — `dna` on dogs (R11): two of five are finished and plausible, no truth set
 
-Commit `25e41d2`, the reference of the dog, 16 cores. The other four follow here. Variants are those of chromosome 1 that pass; structural variants are of the whole genome.
+Commit `25e41d2`, the reference of the dog, 16 cores. The other three follow here. Variants are those of chromosome 1 that pass; structural variants are of the whole genome.
 
 | Dog, reads | Job, time, memory | Mean depth | Aligned | Copies of X and Y | Single bases | Insertions and deletions | Transitions per transversion | Two different alleles per two equal ones | Structural variants |
 |---|---|---|---|---|---|---|---|---|---|
 | COL006_WGS, SRR5190663 | 7041777, 4 h 23 min, 105 GB | 22.3 | 99.8 % | 2.05, 0.01; XX | 185,914 | 65,379 | 2.06 | 0.68 | 38,164 |
+| COL008_WGS, SRR5190662 | 7041778, 4 h 45 min, 109 GB | 20.2 | 99.8 % | 1.08, **2.22**; XY | 175,027 | 63,039 | 2.04 | 0.39 | 36,122 |
 
-- Of the time, the alignment took 24 min and the small variants 3 h 33 min.
+- Of the time, the alignment took 24 and 29 min and the small variants 3 h 33 min and 3 h 49 min.
 - **There are more than twice as many structural variants as in a human genome, and most of the surplus has a known size.** 13,302 of the 27,008 deletions have 150 to 249 bases; uk1097F9 has 402 of that size among 8,857.
-  That is the length of SINEC, a short mobile element of the dog that is known to be present in some dogs and missing in others. That these deletions are SINEC was not checked in the sequence.
-- 69 % of the structural variants are on both copies, in uk1097F9 39 %. That goes with the low 0.68 of the small variants: this dog has fewer places with two different alleles than a person, as expected for a breed.
+  COL008_WGS has 12,863 among 25,756. That is the length of SINEC, a short mobile element of the dog that is known to be present in some dogs and missing in others.
+  The lead checked the sequence for the first dog: 94 % of these deletions share the same short sequence, 7 % at places moved by 20,000 bases ([VALIDATION.md](VALIDATION.md)).
+- 69 % of the structural variants are on both copies in both dogs, in uk1097F9 39 %. That goes with the low 0.68 and 0.39 of the small variants: these dogs have fewer places with two different alleles than a person, as expected for a breed.
+- **2.22 copies of Y in COL008_WGS come from the reference, not from an extra Y.** The depth on Y is even, 24 to 28 from 1.0 to 1.7 and from 2.5 to 3.5 million bases, also for reads with a mapping quality of 20 or more, where one copy would give 10.
+  In 1.6 million bases of Y, 5,992 places have two alleles with about half of the reads each; a million bases of X have 5. Two equal Y chromosomes would show almost none. So the reads of two copies that differ in about 0.4 % of their bases lie on one place of the reference.
+  X has 1.08 copies, and the female dogs have 0.01 to 0.12 of Y, so these reads are not from X. **Do not use variants on Y of a male dog with this reference, and expect about 2 for its `y_copies`.** The sex is found correctly. No second male dog is here to confirm it.
 - DeepVariant and the filter for structural variants were made for human genomes. Nothing here tells how many calls are wrong.
 
 ## 2026-12-26 — the other 58 CAGE experiments (R24): four batches of five, no linker is left
