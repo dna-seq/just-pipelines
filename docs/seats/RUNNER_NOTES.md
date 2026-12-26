@@ -74,3 +74,4 @@ The lead has the tracks of all finished ENCODE runs.
 - The tests before a push: `.cache/runs/tests-in-parts.sh`, four parts side by side, all files that pytest collects (those in `pipelines/*/test` too).
 - When a result changes a row of the table in the README, tell the lead, who keeps it.
 - The watcher `jobs` misses the start of a job that is over within about 2 minutes, never its end.
+- To file with the tooling seat, unattended: one unreadable line in the message ledger (27 December) makes `watchdog.py edit` refuse every edit ("post history unknown") and leaves the daily-line check unknown.
