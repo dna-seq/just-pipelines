@@ -24,7 +24,7 @@ As of 2026-12-26, 13:00 CET.
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
 3. **Second adapter of single-read eCLIP** landed (`9990624`); the runner repeats SRSF1 and RBFOX2. Then the row of SRSF1 in `docs/VALIDATION.md`, and tell KronGenome's builder that
-   its tracks can be used. `.worktrees/seclip` stays until the tests `jp-landed-rna` and `jp-landed-ends` have ended (`.cache/validation/combined/`).
+   its tracks can be used. The simulated tests of `rna` and `ends` passed with it.
 4. **Subagents running, 26 December 14:00:** (a) `.worktrees/short-reads`: reads under 40 bases in `chromatin`, adapter columns, old quality scale (report `short-reads-report.md`); 180
    experiments of ENCODE under 30 bases, 4,761 with 30 to 39. (b) `.worktrees/cage-fetch`: linkers of old CAGE files in `fetch` and a warning in `ends` (`cage-fetch-report.md`). (c) the
    short speed test of bwa-mem4 and minibwa (`aligners-report.md`), for the record only: bwa-mem3 stays (D20). When (c) ends: one table in `#just-pipelines > genomics`. All in `.cache/briefs/`.
