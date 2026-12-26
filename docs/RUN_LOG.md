@@ -10,8 +10,9 @@ One entry per run, newest first. Kept by the runner.
 |---|---|---|---|---|---|
 | HNRNPA1, ENCSR154HRN | 7037137, 24 min, 46 GB | 9.5 M, 4.2 M | 10.6 M | 97.2 %, 97.0 % | 1.2 %, 1.3 % |
 | U2AF1, ENCSR862QCH | 7037140, 23 min, 21 GB | 6.4 M, 5.7 M | 11.2 M | 97.2 %, 97.7 % | 1.7 %, 2.0 % |
+| HNRNPC, ENCSR249ROI | 7037138, 53 min, 48 GB | 10.1 M, 32.9 M | 17.4 M | 97.6 %, 97.9 % | 3.3 %, 2.6 % |
 
-Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignments (jobs 7037289 and 7037315, one minute each):
+Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignments (jobs 7037289, 7037315 and 7037313, one to two minutes each):
 
 | Protein | Replicate, strand | ENCODE's places that we have too | Same count, of all places of both |
 |---|---|---|---|
@@ -23,6 +24,10 @@ Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignmen
 | U2AF1 | 1, minus | 97.1 % | 88.2 % |
 | U2AF1 | 2, plus | 97.4 % | 88.2 % |
 | U2AF1 | 2, minus | 97.5 % | 88.8 % |
+| HNRNPC | 1, plus | 95.9 % | 80.6 % |
+| HNRNPC | 1, minus | 95.8 % | 80.4 % |
+| HNRNPC | 2, plus | 96.4 % | 80.5 % |
+| HNRNPC | 2, minus | 96.3 % | 80.5 % |
 
 - **The motif sits where it should.** HNRNPA1 binds UAGGG. At the bases with three or more crosslinks of replicate 1, the second of its three Gs is hit 18 times more often than in the input (3.29 % against 0.18 %).
 - The input of HNRNPA1 has 72 % duplicates and 64 % of its reads in several places, so its background is thinner than the number of its reads suggests.
@@ -30,6 +35,8 @@ Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignmen
   difference, and ENCODE has nothing there; most lie in genes of the U1 snRNA (RNVU1). In all small RNA genes of the chromosome we count 3,557 crosslinks, ENCODE 1,301. Without these genes and one place in an intron of
   ZBTB40, r is 0.89. ENCODE's protocol takes out reads that fit repeats before it aligns, which is the likely reason; that was not tested here. Whoever uses the tracks may want to leave these genes out.
 - U2AF1 binds the end of introns: at bases with three or more crosslinks of replicate 1, TTCAG lies within 10 bases of 4.9 %, in the input of 1.6 %.
+- HNRNPC binds runs of U. At bases with three or more crosslinks of replicate 1, TTTTT lies within 10 bases of 63.9 %, in the input of 4.8 %.
+- For HNRNPC we count 13 % more crosslinks than ENCODE on this chromosome, at 11 to 12 % more places. The counts correlate with r = 0.66 to 0.89, lowest in replicate 1, minus strand. Whether the small RNA genes are the reason here too was not looked at.
 
 ## 2026-12-26 — all four PRO-cap experiments of R20 have a random barcode of 6 bases in both reads
 
