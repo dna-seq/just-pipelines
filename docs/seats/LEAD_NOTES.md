@@ -20,11 +20,12 @@ As of 2026-12-26, 13:00 CET.
    HG005 to HG007, PGA6 of Genom Austria, five dogs, three cats. If PGA6 is right: the other 22 Austrians, then more UK genomes. The trio has a truth set: write its accuracy
    into `docs/VALIDATION.md`.
 2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). its 21 benchmark
-   experiments are in the hand-over in `#kron-fm > tracks from raw reads`. 20 are handed over; left: SRSF1 (repeat by the runner). Next in its list of
+   experiments are in the hand-over in `#kron-fm > tracks from raw reads`. All 21 are handed over. Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
-3. **Second adapter of single-read eCLIP** landed (`9990624`); the runner repeats SRSF1 and RBFOX2. Then the row of SRSF1 in `docs/VALIDATION.md`, and tell KronGenome's builder that
-   its tracks can be used. The simulated tests of `rna` and `ends` passed with it.
+3. **NSC of ChIP-seq in `chromatin` is wrong** (mine, 26 December): empty for all controls and weak libraries, and on another scale than ENCODE's (H3K4me3 1.52 against 2.69, H3K4me1 1.48 against
+   1.07), while the report quotes ENCODE's limit of 1.05. ENCODE takes the background at 1,500 bases (`run_spp.R`, line 715) and the whole chromosome; we look up to 600 and divide by the mappable genome. The
+   comparison of the corrections is `.cache/validation/nsc/` (`nsc.py`, job `jp-nsc`). Then change `signal_quality.py`; `.worktrees/short-reads` also works in `chromatin`, so land after it or rebase.
 4. **Subagents running, 26 December 14:00:** (a) `.worktrees/short-reads`: reads under 40 bases in `chromatin`, adapter columns, old quality scale (report `short-reads-report.md`); 180
    experiments of ENCODE under 30 bases, 4,761 with 30 to 39. (b) `.worktrees/cage-fetch`: linkers of old CAGE files in `fetch` and a warning in `ends` (`cage-fetch-report.md`). (c) the
    short speed test of bwa-mem4 and minibwa (`aligners-report.md`), for the record only: bwa-mem3 stays (D20). When (c) ends: one table in `#just-pipelines > genomics`. All in `.cache/briefs/`.
