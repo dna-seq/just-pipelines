@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 03:59 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 04:09 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,8 +8,7 @@ Kept by the runner. As of 2026-12-26 03:59 CET, the clock of the scheduler.
 |---|---|---|
 | UK genomes, two that run already | 7034266, 7034267 | `dna` at `7f8cd93` |
 | UK genomes, the other seven | 7037027 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
-| Reads of the 21 ENCODE experiments of R20 | 7036385 | the last two files, both for ChIP-seq; all others are here and checked |
-| ENCODE ATAC-seq for KronGenome: ENCSR487QSB, ENCSR628PLS, ENCSR325NFE, ENCSR814RGG, ENCSR410DWV | 7036738 to 7036741, 7037068 | R20, `chromatin` at `bffb1ba`, one job each |
+| ENCODE ATAC-seq for KronGenome: ENCSR628PLS, ENCSR325NFE, ENCSR814RGG, ENCSR410DWV | 7036739 to 7036741, 7037068 | R20, `chromatin` at `bffb1ba`, one job each |
 | ENCODE eCLIP for KronGenome: HNRNPA1, HNRNPC, NCBP2, U2AF1, SRSF1 (ENCSR154HRN, ENCSR249ROI, ENCSR484LTQ, ENCSR862QCH, ENCSR321PWZ) | 7037137 to 7037141 | R20, `ends` at `bffb1ba`, one job each with the input as control |
 | ENCODE RNA-seq for KronGenome: ENCSR619DQO, ENCSR527JGN, ENCSR701YIC | 7037142, 7037218, 7037219 | R20, `rna` at `bffb1ba`; for ENCSR701YIC the strandedness is measured from the reads |
 | ENCODE ChIP-seq of histone marks for KronGenome: ENCSR754DRC, ENCSR962OTG, ENCSR682BFG, ENCSR863PSM | 7037214 to 7037217 | R20, `chromatin` at `bffb1ba`, each with its control; the last two begin when their reads are here |
@@ -21,6 +20,8 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 
 | Run | What | Result |
 |---|---|---|
+| R20 | reads of all 21 ENCODE experiments and their controls | complete, checksums right |
+| R20 | `chromatin` on ATAC-seq ENCSR487QSB | finished at `bffb1ba`: has 95 % of ENCODE's default peaks |
 | comparison | why `dna` is behind Google's challenge entry | not our steps and not the version: the released DeepVariant misses as much on Google's own alignment |
 | R21 | all seven pipelines and `reference` killed again and again, with the fixes | passed at `f59c57a`, but `nanopore` repairs a damaged file only at the second repeat |
 | R11 | `dna` on the second UK genome, uk2DF242 | finished at `7f8cd93`; plausible, no truth set |

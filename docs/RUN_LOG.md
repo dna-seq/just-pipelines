@@ -2,6 +2,23 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — ENCODE experiments for KronGenome (R20): ATAC-seq, as they finish
+
+`chromatin` at `bffb1ba`, 16 cores for each experiment, reads from ENCODE with their checksums. The table grows with each run.
+
+| Experiment | Sample | Job, time, memory | Fragments kept | Mitochondrial | Duplicates | Enrichment at gene starts | Peaks | Fragments in peaks |
+|---|---|---|---|---|---|---|---|---|
+| ENCSR487QSB | GM18907, one replicate | 7036738, 33 min, 51 GB | 87.5 M | 2.6 % | 14.1 % | 9.6 | 126,512 | 23.8 % |
+
+Compared with the peaks that ENCODE published for the same experiment, chromosomes 1 to 22 and X, any overlap counts; in brackets the level of chance:
+
+| Experiment | Peaks of ENCODE | Ours that ENCODE has | ENCODE's that we have |
+|---|---|---|---|
+| ENCSR487QSB | ENCFF903NSQ, the default set | 86.8 % (5.4 %) | 95.1 % (6.1 %) |
+| ENCSR487QSB | ENCFF966KNT, IDR, the strict set | 53.5 % (3.7 %) | 98.9 % (7.0 %) |
+
+This shows that the two pipelines agree, not which one is right. The coverage tracks were written but not compared with those of ENCODE.
+
 ## 2026-12-26 — the released DeepVariant does not reach Google's challenge entry either, even with Google's own alignment
 
 DeepVariant 1.0.0, the version that the entry names, from Google's image, on Google's own alignment of the challenge genome HG002; chromosome 20, against the official truth. Jobs 7036950 (image), 7036951 (12 min 20 s on
