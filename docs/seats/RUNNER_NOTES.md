@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 19:15 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 19:20 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -16,6 +16,7 @@ First seated 2026-12-25. State as of 26 December, 19:15 CET. Finished runs are i
   Report for each whether our quality numbers show the weakness. Run each experiment of ATAC-seq in its own sheet, else the common peaks mix cell types.
 - **R24, CAGE and RAMPAGE**: checkout `run-cage-linkers` (`33da3a7`). The first three are done and logged. The other 58 CAGE run in five batches, list `data/encode-cage-r24.txt`, reads `data/encode-cage/batchN`, runs `.cache/runs/2026-12-26-CAGE-bN`: 7043310 (batch 2) is the only one left. The others are done and logged; ENCSR000CIY in it is a single old library, look whether it is weak like the six in the log; `bash .cache/runs/cage-batch.sh N SCRATCH` gives the rows for the log; the others go into the same entry of the log. ENCSR000CIR is cut to 26 bases and poor, not shifted. In our tracks the chromosome is called `1`, not `chr1`. When all have `linker_left` = 0: 155 RAMPAGE (priority 4 of the list).
   The list is `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, column `assay`. For each library: share in one place, ours beside ENCODE's (`.cache/runs/encode-cage-share.py EXPERIMENT...`, from the saved JSON, fetched first). Never search with `find` or `grep -r` over `.cache/runs` or the whole disk.
+- **RAMPAGE (R24)**, first five (AEI, AER, AGJ, AGK, AGL): download 7044703 into `data/encode-rampage/batch1`, checkout `run-rampage` (`c362a20`). Then check `trim1` = 9 and the linker in the sheet, and start `init-run.sbatch` with `ends` and `references-rna`, 16 cores and 64 GB as for CAGE. ENCSR000AER is in `docs/VALIDATION.md` already, a control.
 - **SRSF1 and RBFOX2 again (R22)**: done and logged. The folder for KronGenome is `.cache/runs/2026-12-26-eclip-ENCSR321PWZ-cut`.
 - Kit v0.8.17 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 

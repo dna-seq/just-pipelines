@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 19:13 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 19:20 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -9,10 +9,11 @@ Kept by the runner. As of 2026-12-26 19:13 CET, the clock of the scheduler.
 | weak DNase-seq and TF ChIP-seq, five experiments each | 7043619 and 7043620 run, 7043621 to 7043625 wait; 7043616 to 7043618 are finished | R23, `chromatin` at `d9446d6`, the first with the way for short reads; one run for each experiment |
 | the other 40 weak DNase-seq experiments, in four parts of ten | downloads 7044600 to 7044603 (572 GB), then the arrays 7044604 to 7044607 | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken |
 | the other 58 human CAGE experiments of the list, five batches | batch 2, 7043310, runs; the other four are finished | R24, `ends` at `33da3a7`; `linker_left` must be 0 |
+| reads of the first five of 155 RAMPAGE experiments | 7044703, waits | R24, `fetch` at `c362a20` |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, all three run | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
 | three dogs | 7041779 to 7041781, all run; COL006_WGS and COL008_WGS are finished | `dna` at `25e41d2`, on the reference of the dog; no truth set |
-| three cats | 7041782 and 7041783 run, 7041784 waits for cores | the same, on the reference of the cat; no truth set |
+| three cats | 7041782 to 7041784, all three run | the same, on the reference of the cat; no truth set |
 
 ## Done
 
@@ -92,7 +93,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-The 155 RAMPAGE experiments of R24, after the CAGE. R25, the male cat FcatDNA1 again with the border between X and Y, when its first run has finished. The comparison of the second trio with its truth sets. Then the other 22 of Genom Austria, if PGA6 looks right, and more of the Personal Genome Project UK.
+The first five RAMPAGE experiments, when their reads are here and the sheet is checked; then the other 150. R25, the male cat FcatDNA1 again with the border between X and Y, when its first run has finished. The comparison of the second trio with its truth sets. Then the other 22 of Genom Austria, if PGA6 looks right, and more of the Personal Genome Project UK.
 
 ## Waits on
 
