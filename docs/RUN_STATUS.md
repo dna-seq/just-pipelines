@@ -1,13 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 22:44 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 23:56 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | downloads 7044600 to 7044603 (572 GB), then the arrays 7044604 to 7044607 | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken |
-| the other 150 RAMPAGE experiments, 209 libraries, batches 2 to 16 | downloads 7045966 to 7045994, runs 7045967 to 7045995; batches 2 and 3 run, 4 and 5 download | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
+| the other 141 RAMPAGE experiments, 191 libraries, batches 3 to 16 | downloads 7045966 to 7045994, runs 7045967 to 7045995; batches 3, 4 and 5 run, 6 waits, 7 downloads next | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
 | HG006, third of the second trio of Genome in a Bottle, Google's public reads at a depth of 30 | 7044982, runs; it failed before on a slow node | `dna` at `25e41d2`, 16 cores; then its comparison with the truth set, and whether the child fits the parents |
 | three cats | 7041782 to 7041784, all three run | the same, on the reference of the cat; no truth set |
 
@@ -38,6 +38,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R23 | the same on EZH2 in fibroblasts of the lung, ENCSR000ARO | finished at `d9446d6`: weak enrichment, at ENCODE too; 94 % of our common peaks are ENCODE's, but we have only 44 % of its peaks; use only the common ones |
 | R23 | the same on CTCF in B cells, ENCSR000AUV | finished at `d9446d6`: 98 % of our common peaks are ENCODE's; worth using, not weak |
 | R23 | the same on FOXP2 in SK-N-MC, ENCSR000BGB | finished at `d9446d6`: 3 and 46 peaks, as in the lead's earlier run; its control is too shallow; not worth using |
+| R24 | `ends` on RAMPAGE batch 2, 9 experiments | finished at `0a7cd53`; replicate 1 of the frontal cortex and of the skin also hold stomach, as in the cerebellum: do not use them |
 | R24 | `ends` on the first five RAMPAGE experiments, ten libraries | finished at `c362a20`: no linker left, more reads in one place than at ENCODE; replicate 1 of the cerebellum, ENCSR000AGK, also holds stomach: do not use it |
 | R17 | `dna` on PGA6 of Genom Austria, from its BAM file | finished at `f59c57a`; plausible, no truth set; 7 h 49 min; 23.8 % copies, so the depth is only 17.5 |
 | second trio | `dna` on HG005 and HG007 | finished at `25e41d2`: F1 0.9958 and 0.9939 for single bases, 0.9954 and 0.9874 for insertions and deletions; HG007 is lower because its library has few reads where A and T are frequent |

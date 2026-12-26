@@ -2,6 +2,46 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — RAMPAGE batch 2 (R24), 18 libraries of tissues: stomach in two more libraries, always the same barcode on the same flowcell
+
+Job 7045967, `ends` at `0a7cd53`, 9 experiments, 1 h 34 min, 21 GB of memory. The first runs with the changed steps of the lead. `linker_left` is 0 in all, and each library has more reads in one place than at ENCODE.
+
+| Library | Tissue | Ends counted | In one place: ours | ENCODE's | Within 50 bases of an annotated start | Ribosomal | Copies | Replicates agree |
+|---|---|---|---|---|---|---|---|---|
+| ENCSR000AGM, replicate 1 | frontal cortex | 32.9 M | 94.7 % | 84.7 % | 74 % | 2.5 % | 78 % | 0.39 |
+| ENCSR000AGM, replicate 2 | frontal cortex | 5.0 M | 84.5 % | 76.2 % | 71 % | 9.3 % | 79 % | 0.39 |
+| ENCSR000AGN, replicate 1 | heart | 28.4 M | 94.4 % | 92.5 % | 66 % | 11.1 % | 72 % | 0.72 |
+| ENCSR000AGN, replicate 2 | heart | 31.4 M | 94.1 % | 92.7 % | 54 % | 18.4 % | 73 % | 0.72 |
+| ENCSR000AGO, replicate 1 | metanephros | 40.3 M | 93.5 % | 91.8 % | 56 % | 2.9 % | 64 % | 0.59 |
+| ENCSR000AGO, replicate 2 | metanephros | 17.5 M | 91.6 % | 90.0 % | 51 % | 17.2 % | 84 % | 0.59 |
+| ENCSR000AGP, replicate 1 | liver | 34.4 M | 91.8 % | 88.6 % | 69 % | 2.4 % | 74 % | 0.72 |
+| ENCSR000AGP, replicate 2 | liver | 28.5 M | 87.9 % | 86.0 % | 72 % | 5.9 % | 78 % | 0.72 |
+| ENCSR000AGQ, replicate 1 | lung | 21.5 M | 92.5 % | 89.2 % | 80 % | 2.3 % | 83 % | 0.43 |
+| ENCSR000AGQ, replicate 2 | lung | 18.9 M | 93.7 % | 91.4 % | 45 % | 11.5 % | 88 % | 0.43 |
+| ENCSR000AGR, replicate 1 | occipital lobe | 24.2 M | 94.0 % | 89.9 % | 72 % | 2.1 % | 70 % | 0.71 |
+| ENCSR000AGR, replicate 2 | occipital lobe | 28.8 M | 93.7 % | 90.6 % | 65 % | 7.0 % | 75 % | 0.71 |
+| ENCSR000AGS, replicate 1 | parietal lobe | 28.0 M | 95.1 % | 91.6 % | 45 % | 0.9 % | 69 % | 0.43 |
+| ENCSR000AGS, replicate 2 | parietal lobe | 25.1 M | 94.5 % | 82.7 % | 59 % | 7.3 % | 93 % | 0.43 |
+| ENCSR000AGT, replicate 1 | skeletal muscle tissue | 26.6 M | 93.1 % | 84.5 % | 78 % | 3.5 % | 84 % | 0.57 |
+| ENCSR000AGT, replicate 2 | skeletal muscle tissue | 23.6 M | 90.4 % | 83.3 % | 70 % | 13.2 % | 90 % | 0.57 |
+| ENCSR000AGU, replicate 1 | skin of body | 43.8 M | 93.5 % | 85.3 % | 68 % | 2.3 % | 87 % | 0.28 |
+| ENCSR000AGU, replicate 2 | skin of body | 13.2 M | 85.9 % | 80.3 % | 46 % | 12.5 % | 91 % | 0.28 |
+
+**Three libraries of this laboratory now hold stomach: cerebellum (ENCSR000AGK), frontal cortex (ENCSR000AGM) and skin (ENCSR000AGU), each time replicate 1.** Signal per million counted ends:
+
+| Gene of the stomach | Cerebellum 1 | Frontal cortex 1 | Skin 1 | Highest in the other 25 libraries of batches 1 and 2 |
+|---|---|---|---|---|
+| TFF2 | 2,391 | 2,101 | 3,959 | under 20 |
+| GKN1 | 1,721 | 1,470 | 2,959 | under 20 |
+| LIPF | 1,556 | 1,350 | 2,694 | under 20 |
+
+- **What the three share is the barcode `AGCCTA` and the flowcell D2H2TACXX,** in three different lanes, 3, 6 and 4. The nine other libraries of these lanes have other barcodes and no stomach. The four libraries with `AGCCTA` on other flowcells (K562, metanephros, lung, parietal lobe) have none either.
+- So the stomach probably came in before the sequencing, with what was used for this barcode in that round of work. How is not known.
+- **Expected before its result:** the temporal lobe, ENCSR000AGX, replicate 1, has the same barcode and the same flowcell (lane 5). It should hold stomach too. It is in batch 3, which still runs.
+- **KronGenome uses replicate 1 of the frontal cortex, the skin and the temporal lobe.** Replicate 2 of each has none of these genes (the temporal lobe is not known yet), but in the frontal cortex it has only 5.0 M ends.
+- **Muscle in two replicates 2:** the metanephros (ENCSR000AGO; ACTA1 1,855, in its replicate 1 under 20) and the skin (2,404). Muscle beside the organ, cut out with it, would explain this as well as a mix-up; nothing decides between them. KronGenome uses replicate 2 of the metanephros.
+- Six of the nine experiments have replicates that agree badly (under 0.6) or less well than with another tissue. Mixed tissue explains some; the others, such as the lung (0.43) and the parietal lobe (0.43), show no gene of a wrong organ. Donors of different ages and many copies are possible reasons, not tested.
+
 ## 2026-12-26 — the first five of 155 RAMPAGE experiments (R24): good, but one replicate of the cerebellum also holds stomach
 
 Job 7045240, `ends` at `c362a20`, 16 cores, ten libraries in 62 min, 37 GB of memory at most, 25 GB on disk. The reads (50 GB) came in 16 min, job 7044703, checksums right. Pairs of 101 bases; `auto` cuts 9 and 15 bases, and in 94 to 99 % of the first 100,000 reads of each file bases 7 to 9 are the expected `GGG`.
