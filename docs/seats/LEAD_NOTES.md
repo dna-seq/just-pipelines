@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-26, 18:20 CET.
+As of 2026-12-26, 20:35 CET.
 
 ## Where things stand
 
@@ -11,14 +11,17 @@ As of 2026-12-26, 18:20 CET.
 - **The loop** (D7) is a scheduled prompt of this session, every two hours. It lives through a clear but not through a new session: look with `CronList` first, else
   start it again with `CronCreate`; the prompt text is in the last handoff under `.git/seats/handoffs/lead/delivered/`.
 - **Subagents** run on Opus 5.6 (D13), each in a worktree of its own from a brief that begins with `.cache/briefs/RULES.md` (not in git; its kit path is old,
-  the kit is now under `seats/0.8.14`). I rebase the branch, run the tests, add the row to the joint table and push.
+  the clone pins v0.8.19). I rebase the branch, run the tests, add the row to the joint table and push.
 - **Duties given by the kit on 25 December:** ownership questions, and a daily check that every plan item has an owner and a date (done once, 25 December).
 
 ## Open, in this order
 
-1. **Many genomes** (D18, D19; Anton: no go needed, no fight for the small gap to Google's entry). The runner has seven UK genomes running and twelve more queued: the trio
-   HG005 to HG007, PGA6 of Genom Austria, five dogs, three cats. If PGA6 is right: the other 22 Austrians, then more UK genomes. The trio has a truth set: write its accuracy
-   into `docs/VALIDATION.md`.
+1. **Many genomes** (D18, D19; Anton: no go needed, no fight for the small gap to Google's entry). The seven UK genomes are done. Running or queued with the runner: the trio HG005 to HG007 (HG006 again, its node was
+   too slow), PGA6 of Genom Austria, five dogs, three cats. If PGA6 is right: the other 22 Austrians, then more UK genomes. The trio has a truth set: write its accuracy into `docs/VALIDATION.md`.
+1b. **X and Y of dog and cat** (RM8): the dog's border holds, the cat's was measured in one male and is new (`3e9ec81`). Runner's R25 tests it. Y of male dogs is not usable with this reference.
+1c. **On the branch `steps-pending`, not on `main`:** the sorter waits longer, a failed stream names its exit codes, a better warning about lost reads, and the checksum for the image `dorado`. Seven simulated tests and the
+   image build run from the worktree `.worktrees/test-steps`; job numbers in `.cache/validation/steps/jobs`, logs beside it, the build in `.worktrees/test-steps/logs`. All passed: rebase, push, copy `dorado.sif` to `containers/`,
+   close RM10 and correct the README of `nanopore`, remove the worktree.
 2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). Its 21 benchmark
    experiments are all handed over, in `#kron-fm > tracks from raw reads`. Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
@@ -30,8 +33,8 @@ As of 2026-12-26, 18:20 CET.
    after `init`. CAGE and RAMPAGE linkers are landed (`33da3a7`), runs R24.
 4b. **Speed test of bwa-mem4 and minibwa**, for the record only (D20): jobs `jp-aligner-speed6248` and `jp-aligner-speed8360` wait for cores. The subagent is stopped (it kept the session from a
    reset), so read the logs in `.cache/validation/aligners/logs` and `scripts/speed.sbatch` there and write the table yourself. Then one table in `#just-pipelines > genomics` (Anton was promised it), and delete the big index folders `idx4` and `idxm` there.
-4a. **Left by the CAGE work:** one of 34 read 1 files of paired eCLIP still holds a sample barcode (ENCFF603RJN), the others were not surveyed. The limit of the `multi` tracks in the simulated test is mended (`SEED=N` gives other
-   random numbers). 49 CAGE experiments are in `docs/VALIDATION.md` and KronGenome's builder was told on 26 December; add batch 2 (twelve experiments) when it ends, then 155 RAMPAGE.
+4a. **CAGE is done**: 61 experiments, in `docs/VALIDATION.md`, KronGenome's builder told. Now 155 RAMPAGE and 40 weak DNase-seq (runner). One of 34 read 1 files of paired eCLIP still holds a sample barcode (ENCFF603RJN), the
+   others were not surveyed. Reads of 20 bases with an unreadable base in the middle do not align (ENCSR000EJR, 10 % lost): find a way only if a second experiment has it.
 4c. **`fetch` warns** when an old sheet lacks a linker (`c80f101`).
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
    24 inputs with 1.6 billion reads shared by 304 samples, not known to fit; `init` could refuse `both-N` on single reads.
@@ -43,8 +46,8 @@ As of 2026-12-26, 18:20 CET.
 9. **oxo-flow issues 1717 to 1721** (D10): read the answers. New, to be reported: a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is
    kept (small workflows in `.cache/briefs/robust-report.md`).
 10. **Asked of Anton, open:** which chat should be public, and for whom.
-11. **Not started:** Clair3 v2 for the insertions and deletions of `nanopore` (0.93); CUT&RUN and CUT&Tag on real data; the small file that describes a methylation
-    result and the pattern of single molecules (entropy-age); typer and polars in old scripts.
+11. **Not started:** Clair3 v2 for the insertions and deletions of `nanopore` (0.93); CUT&RUN and CUT&Tag on real data; the pattern of single
+    molecules of methylation (entropy-age; the file that describes a result is done, they were asked if a field is missing); typer and polars in old scripts.
 
 ## Things that cost time
 
@@ -52,6 +55,8 @@ As of 2026-12-26, 18:20 CET.
 - A fix goes through the simulated test before it lands: it caught a wrong first fix of TPM.
 - The names of the group's large graphics cards never go into this public repository or a public channel (Anton, 26 December). Our jobs never go there.
 
+- Submit a test from a worktree of its own (`.worktrees/test-NAME`, detached), so that the files under it do not change while it waits. New worktrees need links to `containers/*.sif`, `uv sync` and `scripts/get-oxo-flow.sh`.
+- A new address of a file in a genome profile makes `init` refuse every reference that is built already.
 - A cause is recorded only after it was reproduced in a tiny workflow (the "changed limit" was wrong; it was the path of the image).
 - In any channel Anton reads, name an item in words, never by its code alone.
 - `gh issue create` passes the forge gate only with the file's whole path written out, and no absolute paths or `/api/...` in the text.
