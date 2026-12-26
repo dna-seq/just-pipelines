@@ -2,6 +2,45 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — the first five of 155 RAMPAGE experiments (R24): good, but one replicate of the cerebellum also holds stomach
+
+Job 7045240, `ends` at `c362a20`, 16 cores, ten libraries in 62 min, 37 GB of memory at most, 25 GB on disk. The reads (50 GB) came in 16 min, job 7044703, checksums right. Pairs of 101 bases; `auto` cuts 9 and 15 bases, and in 94 to 99 % of the first 100,000 reads of each file bases 7 to 9 are the expected `GGG`.
+
+| Library | Cells or tissue | Ends counted | In one place: ours | ENCODE's | Within 50 bases of an annotated start | On the right strand there | Ribosomal | Replicates agree |
+|---|---|---|---|---|---|---|---|---|
+| ENCSR000AEI, replicate 1 | GM12878 | 29.4 M | 87.4 % | 84.3 % | 93.0 % | 94.7 % | 0.0 % | 0.83 |
+| ENCSR000AEI, replicate 2 | GM12878 | 32.5 M | 82.5 % | 80.1 % | 92.0 % | 95.2 % | 0.1 % |  |
+| ENCSR000AER, replicate 1 | K562 | 24.6 M | 87.8 % | 84.7 % | 93.9 % | 93.5 % | 0.0 % | 0.83 |
+| ENCSR000AER, replicate 2 | K562 | 22.7 M | 85.9 % | 81.1 % | 92.0 % | 93.7 % | 0.1 % |  |
+| ENCSR000AGJ, replicate 1 | urinary bladder | 30.0 M | 94.2 % | 86.6 % | 59.4 % | 94.5 % | 3.3 % | 0.71 |
+| ENCSR000AGJ, replicate 2 | urinary bladder | 30.5 M | 92.2 % | 86.2 % | 50.1 % | 95.7 % | 9.3 % |  |
+| ENCSR000AGK, replicate 1 | cerebellum | 31.6 M | 94.1 % | 84.3 % | 68.9 % | 94.9 % | 3.1 % | **0.45** |
+| ENCSR000AGK, replicate 2 | cerebellum | 18.6 M | 93.5 % | 78.0 % | 57.0 % | 94.6 % | 6.1 % |  |
+| ENCSR000AGL, replicate 1 | diencephalon | 37.0 M | 94.5 % | 81.2 % | 67.4 % | 94.5 % | 5.3 % | 0.82 |
+| ENCSR000AGL, replicate 2 | diencephalon | 35.7 M | 93.6 % | 83.2 % | 65.8 % | 94.9 % | 11.4 % |  |
+
+"Replicates agree" is the rank correlation in windows of 100 bases on chromosome 1.
+
+- **`linker_left` is 0 in all ten, and each has more reads in one place than at ENCODE.** ENCODE counts before trimming and we after it, so this is not only a better alignment.
+- **The control fits:** ENCSR000AER, replicate 1, gives the same numbers as the lead's earlier run, to the read (25,206,220 pairs, 24,588,187 ends).
+- **Do not use replicate 1 of ENCSR000AGK as cerebellum: it also holds stomach.** Signal at genes, per million counted ends:
+
+| Gene | Known from | Cerebellum, replicate 1 | Cerebellum, replicate 2 | Diencephalon | Bladder |
+|---|---|---|---|---|---|
+| NEUROD1 | cerebellum | 725 | 665 | 5 and 4 | 0 |
+| ZIC1 | cerebellum | 346 | 338 | 141 and 73 | 0 and 2 |
+| TFF2 | stomach | **2,391** | 0 | 0 | 0 |
+| GKN1 | stomach | **1,721** | 0 | 0 | 0 and 1 |
+| LIPF | stomach | **1,556** | 0 | 0 and 1 | 0 |
+
+  - The other five tissue samples of the same run have almost nothing at these stomach genes, so our steps are not the cause; the two cell lines were not looked at. ENCODE's own files come from the same reads and must have it too; that was not looked at.
+  - The file has only one barcode, so the two tissues cannot be separated. How large the part of the stomach is was not measured; the stomach of the same laboratory, ENCSR000AGW, is in batch 3.
+  - Replicate 2 shows none of this and can be used.
+- **None of ENCODE's RAMPAGE tracks is nearly empty:** over all 225 libraries of the 155 experiments, its share in one place is 55 to 94 %, the median 90 %. The lowest is the liver ENCSR285LDX.
+- **Tissues have fewer starts at annotated genes than cell lines,** 50 to 69 % beside 92 to 94 %, and more ribosomal RNA. Whether these are real unknown starts or RNA that was broken was not looked into.
+
+**The other 150 experiments, 209 libraries, 1.35 TB of reads,** are submitted as batches 2 to 16, `ends` at `0a7cd53`: downloads 7045966 to 7045994, runs 7045967 to 7045995, two downloads at a time.
+
 ## 2026-12-26 — `dna` on PGA6 of Genom Austria (R17): finished and plausible, but its depth is only 17.5, no truth set
 
 Job 7041451, commit `f59c57a`, 16 cores, 7 h 49 min, 114 GB of memory, 46 GB on disk. The input is a BAM file on another reference (b37 with decoy), 602 million reads of 151 bases, aligned again on `human`. All steps ran without a stop.

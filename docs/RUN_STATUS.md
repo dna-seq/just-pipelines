@@ -1,13 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 20:59 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 21:43 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | downloads 7044600 to 7044603 (572 GB), then the arrays 7044604 to 7044607 | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken |
-| the first five of 155 RAMPAGE experiments, ten libraries | 7045240, runs | R24, `ends` at `c362a20`; the reads are complete, checksums right, and begin as RAMPAGE reads must |
+| the other 150 RAMPAGE experiments, 209 libraries, batches 2 to 16 | downloads 7045966 to 7045994, runs 7045967 to 7045995, all wait | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
 | HG006, third of the second trio of Genome in a Bottle, Google's public reads at a depth of 30 | 7044982, runs; it failed before on a slow node | `dna` at `25e41d2`, 16 cores; then its comparison with the truth set, and whether the child fits the parents |
 | the fifth dog, E419 | 7041781, runs; four are finished | `dna` at `25e41d2`, on the reference of the dog; no truth set |
 | three cats | 7041782 to 7041784, all three run | the same, on the reference of the cat; no truth set |
@@ -39,6 +39,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R23 | the same on EZH2 in fibroblasts of the lung, ENCSR000ARO | finished at `d9446d6`: weak enrichment, at ENCODE too; 94 % of our common peaks are ENCODE's, but we have only 44 % of its peaks; use only the common ones |
 | R23 | the same on CTCF in B cells, ENCSR000AUV | finished at `d9446d6`: 98 % of our common peaks are ENCODE's; worth using, not weak |
 | R23 | the same on FOXP2 in SK-N-MC, ENCSR000BGB | finished at `d9446d6`: 3 and 46 peaks, as in the lead's earlier run; its control is too shallow; not worth using |
+| R24 | `ends` on the first five RAMPAGE experiments, ten libraries | finished at `c362a20`: no linker left, more reads in one place than at ENCODE; replicate 1 of the cerebellum, ENCSR000AGK, also holds stomach: do not use it |
 | R17 | `dna` on PGA6 of Genom Austria, from its BAM file | finished at `f59c57a`; plausible, no truth set; 7 h 49 min; 23.8 % copies, so the depth is only 17.5 |
 | second trio | `dna` on HG005 and HG007 | finished at `25e41d2`: F1 0.9958 and 0.9939 for single bases, 0.9954 and 0.9874 for insertions and deletions; HG007 is lower because its library has few reads where A and T are frequent |
 | R11 | `dna` on the dog Dalmatian01 | finished at `25e41d2`; plausible, no truth set; 5 h 53 min |
@@ -101,7 +102,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-The other 150 RAMPAGE experiments, when the first five are checked. R25, the male cat FcatDNA1 again with the border between X and Y, when its first run has finished. The comparison of HG006 with its truth set, then the family. Then the other 22 of Genom Austria, when they are downloaded, and more of the Personal Genome Project UK.
+R25, the male cat FcatDNA1 again with the border between X and Y, when its first run has finished. The comparison of HG006 with its truth set, then the family. Then the other 22 of Genom Austria, when they are downloaded, and more of the Personal Genome Project UK.
 
 ## Waits on
 

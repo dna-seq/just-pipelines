@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 20:59 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 21:43 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -14,9 +14,9 @@ The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`: one no
   - The last dog, E419 7041781: into the table of the dogs in the log, `check-genome.sh` with chromosome 1, `sv-sizes.sh`; look at inversions under 250 bases, translocations `at_dropout` and `frac_chimeras` (COL102_WGS has thousands of false ones).
   - Cats 5165_Toothless 7041782, FcatDNA1 7041783, SAMD00621764 7041784: `check-genome.sh` with chromosome A1, a new entry in the log.
 - **R25, the male cat again with the border between X and Y** (`3e9ec81` or later): when FcatDNA1 has finished, from its CRAM file, steps in `docs/RUNS.md`. SAMD00621764: look at its sex first. Low priority.
-- **R24, RAMPAGE** (155, priority 4 of the list, 58 CAGE are done): the first five, AEI, AER, AGJ, AGK, AGL, are in `data/encode-rampage/batch1`, sheet and reads checked, run 7045240, folder `.cache/runs/2026-12-26-RAMPAGE-b1`, checkout `run-rampage` (`c362a20`), 3 h.
-  The sheet has no `trim1`: `auto` cuts 9 and 15 bases for `rampage`. ENCSR000AER is in `docs/VALIDATION.md` already, a control. `linker_left` must be 0; report the share of reads in one place, ours beside ENCODE's.
-  The list is `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, column `assay`.
+- **R24, RAMPAGE** (155): the first five are logged. The other 150 in batches 2 to 16, checkout `run-rampage-rest` (`0a7cd53`), job ids in `.cache/runs/rampage-jobs.tsv` (batch, download, run), lists `data/encode-rampage/batchN.txt`, runs `.cache/runs/2026-12-26-RAMPAGE-bN`. A run that hits 3 h goes on when submitted again.
+  For each batch: `quality.tsv` (`linker_left` must be 0), ENCODE's shares in `data/encode-rampage/encode-shares.tsv`, replicates: `bigtools bigwigtobedgraph --chrom 1` of `*.unique.*.bw` into one folder, then `cage-replicates.py`.
+  Where replicates disagree (under about 0.6), look at marker genes of tissues, as for ENCSR000AGK, whose replicate 1 also holds stomach. Batch 3 has the stomach ENCSR000AGW: estimate from it how much stomach is in AGK.
 - **R23, weak ENCODE experiments** (priority 2 of the list), checkout `run-short-reads` (`d9446d6`), `data/encode-weak/KIND`, ENCODE's complaints in `first.tsv` there. Histone, CAGE, ATAC-seq and the first five each of DNase-seq and TF ChIP-seq are done and logged.
   - The other 40 DNase-seq (the lead said yes; list `data/encode-weak/dnase-40.txt`): downloads 7044600 to 7044603, arrays 7044604 to 7044607 (`dnase-partN.txt`, folders `data/encode-weak/DNase-40-N`), checkout `run-weak-dnase` (`92477cf`), at most six at once.
     After each download look for WARNING in `logs/jp-fetch-DNase-p*.log`. Each run ends with `dnase-verdict.py` (`verdict.txt` in the run folder); it fails when no linker is named for a linker library, or when under 80 % align or under 80 % of ENCODE's strict peaks are found: then stop the rest and tell the lead.
