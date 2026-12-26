@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 03:25 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 03:28 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -9,7 +9,7 @@ Kept by the runner. As of 2026-12-26 03:25 CET, the clock of the scheduler.
 | UK genomes, three that run already | 7034266, 7034267, 7034272 (goes on in 7034273) | `dna` at `7f8cd93` |
 | UK genomes, the other seven | 7037027 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
 | Why `dna` is behind Google's older entry | 7036950 to 7036954 | DeepVariant 1.0.0 on chromosome 20, on Google's alignment and on ours; our steps, trimming and the small model are ruled out |
-| All seven pipelines killed again, with the fixes | 7036506 to 7036512 | R21, at `f59c57a`; from FASTQ, BAM and CRAM files; `dna` passed, `nanopore` passed but for the repair of a damaged file |
+| All seven pipelines killed again, with the fixes | 7036506 to 7036512 | R21, at `f59c57a`; from FASTQ, BAM and CRAM files; `dna` and `rna` passed, `nanopore` passed but for the repair of a damaged file |
 | Reads of the 21 ENCODE experiments of R20 | 7036381 to 7036386 | 423 GB with the 9 controls, from ENCODE; then ATAC-seq, PRO-cap, eCLIP, RNA-seq and ChIP-seq in this order |
 | ENCODE ATAC-seq for KronGenome: ENCSR487QSB, ENCSR628PLS, ENCSR325NFE, ENCSR814RGG | 7036738 to 7036741 | R20, `chromatin` at `bffb1ba`, one job each; ENCSR410DWV follows when its reads are here |
 
