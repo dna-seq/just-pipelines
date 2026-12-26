@@ -1,12 +1,12 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 13:31 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 13:42 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
 - **UK genomes** (`dna`, 16 cores, limit 10 h, one job for each folder, never a second one on it):
-  uk0C72FF 7037027, uk481F67 7037029, uk33D02F 7037030, uk1097F9 7037031, uk85AA3B 7037032, uk4CA868 7037033, all running, checkout `run-kill-2` (`f59c57a`), folders `.cache/runs/2026-12-26-uk...`.
-  Check each with `.cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node), a row in the log entry "the last seven UK genomes"; uk174659 is in it. Anton has the time of uk740176 (topic genomics), the promise is kept.
+  uk0C72FF 7037027, uk33D02F 7037030, uk1097F9 7037031, uk85AA3B 7037032, uk4CA868 7037033, all running, checkout `run-kill-2` (`f59c57a`), folders `.cache/runs/2026-12-26-uk...`.
+  Check each with `.cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node), a row in the log entry "the last seven UK genomes"; uk174659 and uk481F67 are in it. Anton has the time of uk740176 (topic genomics), the promise is kept.
 - **Twelve more genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h. PGA6 7041451 runs with the checkout `run-kill-2` (sheet without sex; its BAM looks like XX).
   With the checkout `run-genomes` (`25e41d2`, faster DeepVariant): HG005 7041774, HG006 7041775, HG007 7041776 (reads in `data/trio2`, all six checksums right);
   dogs COL006_WGS, COL008_WGS, COL102_WGS, Dalmatian01, E419 7041777 to 7041781; cats 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
@@ -15,15 +15,15 @@ First seated 2026-12-25. State as of 26 December, 13:31 CET. Finished runs are i
   At the end: `quality.tsv` (`near_starts`, `right_strand` near 0.49 and 0.85), `bash .cache/runs/compare-procap.sh EXPERIMENT RUN_DIR` (seconds, login node), a row each in both tables of the log entry, then one `info:` to the lead with all four folders.
 - **R23, weak ENCODE experiments**: downloads 7041664 to 7041668 into `data/encode-weak/KIND`, first five of each kind, `data/encode-weak/first.tsv` with ENCODE's complaints. `fetch` writes the sheets. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
   Four of the first five histone ones have no public reads (ENCSR372OTD, ENCSR492PXH, ENCSR559CSJ, ENCSR588WOD). Then `chromatin` for ATAC, DNase and ChIP, `ends` for CAGE; report for each whether our quality numbers show the weakness.
-- **TPM of single reads, mended**: ENCSR619DQO again, 7041841, checkout `run-tpm` (`8fc10ab`), folder `.cache/runs/2026-12-26-rna-tpm-ENCSR619DQO`. Then `compare-encode-rna.py` with `data/encode/rna/ENCFF392DSX.tsv`: before, 91.6 % of the genes within a factor of 2 and 25.3 % within 1.25;
-  EEF2 had 10,605 TPM against ENCODE's 2,164. The lead expects about 68 % within 1.25 now. Log, status, one `info:` to the lead.
-- **Kill test of `nanopore`** with the new repair: 7041651, `25e41d2`; the first repeat must pass now.
+- **TPM of single reads**: compared and logged; 7041841 only writes its coverage tracks still, folder `.cache/runs/2026-12-26-rna-tpm-ENCSR619DQO`.
+- **SRSF1 and RBFOX2 again** (R22): 7042003 and 7042004, checkout `run-eclip2` (`9990624`), folders `.cache/runs/2026-12-26-eclip-ENCSR321PWZ-cut` and `...-eclip-RBFOX2`; SRSF1 with the sheet `data/encode/eclip.ENCSR321PWZ.inputs.tsv`, replicate 1 with input 1 and 2 with input 2, `adapter1` empty.
+  At the end: `sbatch .cache/runs/compare-encode-eclip.sbatch ENCSR321PWZ RUN_DIR ENCSR961NOR_rep1 -`; before: 90 to 92 % of ENCODE's places. RBFOX2: `quality.tsv` and the tracks beside `.cache/validation/eclip/compare/*.theirs` (the lead's folder, only read), before 96.0 and 96.1 %, 6,082,092 crosslinks. Report to the lead how much changed.
 - Kit v0.8.15 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 
 ## Waits for the lead, then to do
 
 - **Aligners**: the lead's subagent compares bwa-mem4 and minibwa with bwa-mem3 and answers Anton (topic genomics). My own test was cancelled.
-- **SRSF1** (ENCSR321PWZ): when `ends` cuts the adapter of single reads in two steps (`AGATCGGAAG`, then `GATATCGA`, then the two random bases). Then run it again with `data/encode/eclip.ENCSR321PWZ.tsv` in a new folder. The two folders of 26 December are not for KronGenome.
+- The two SRSF1 folders of 26 December without `-cut` are not for KronGenome.
 
 The lead has the tracks of all finished ENCODE runs.
 

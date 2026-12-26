@@ -1,17 +1,16 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 13:31 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 13:42 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| UK genomes, six of the last seven | 7037027, 7037029 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
+| UK genomes, five of the last seven | 7037027, 7037030 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, wait for cores | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
 | ENCODE PRO-cap for KronGenome: ENCSR799DGV | 7041626 | R22, `ends` at `25e41d2` with `umi` = `both-6` |
-| 25 weak experiments of ENCODE | 7041664 to 7041668 | R23, only the downloads so far; ATAC-seq has begun |
-| TPM of single reads: ENCSR619DQO again | 7041841, runs | `rna` at `8fc10ab`, which divides by the whole length |
-| kill test of `nanopore` | 7041651 | `25e41d2`, a damaged file must be made again at the first repeat |
+| 25 weak experiments of ENCODE | 7041664 to 7041668 | R23, only the downloads so far; histone ChIP-seq and CAGE are complete |
+| eCLIP of SRSF1 (ENCSR321PWZ) and RBFOX2 (ENCSR987FTF) again | 7042003, 7042004, wait for cores | R22, `ends` at `9990624`: the second adapter of single reads is cut, copies are compared by both ends |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
 | five dogs | 7041777 to 7041781, wait for cores | `dna` at `25e41d2`, on the reference of the dog; no truth set |
 | three cats | 7041782 to 7041784, wait for cores | the same, on the reference of the cat; no truth set |
@@ -28,13 +27,13 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R20 | `chromatin` on all four ChIP-seq experiments: H3K27ac, H3K4me3 and twice H3K4me1 | finished at `bffb1ba`: 95 to 99 % of our peaks are ENCODE's; we lack its weak ones |
 | R20 | `ends` on eCLIP of SRSF1, ENCSR321PWZ, single reads | finished twice at `bffb1ba`, but short fragments are lost: 90 to 92 % of ENCODE's places, 93 to 95 % with a longer adapter; again after the mending |
 | R20 | `rna` on total RNA with pairs, ENCSR701YIC | finished at `bffb1ba`: agrees with ENCODE; the library is stranded, though ENCODE says it is not |
-| R20 | `rna` on total RNA with single reads, ENCSR619DQO | finished at `bffb1ba`: the counts agree with ENCODE's, TPM is wrong for genes with short transcripts |
+| R20 | `rna` on total RNA with single reads, ENCSR619DQO | finished at `bffb1ba`: the counts agree with ENCODE's; TPM was wrong for short transcripts, again at `8fc10ab`: 96.7 % of the genes within a factor of 2 |
 | R20 | `rna` on polyA RNA with pairs, ENCSR527JGN | finished at `bffb1ba`: agrees with ENCODE, rank correlation of the counts 0.995 |
 | R20 | barcodes of the four PRO-cap experiments | 6 bases in both reads, all four |
 | comparison | why `dna` is behind Google's challenge entry | not our steps and not the version: the released DeepVariant misses as much on Google's own alignment |
-| R21 | all seven pipelines and `reference` killed again and again, with the fixes | passed at `f59c57a`, but `nanopore` repairs a damaged file only at the second repeat |
+| R21 | all seven pipelines and `reference` killed again and again, with the fixes | passed at `f59c57a`; `nanopore` repairs a damaged file at the first repeat since `25e41d2` |
 | R22 | `ends` on PRO-cap, ENCSR100LIJ, ENCSR046BCI and ENCSR935RNW | finished at `25e41d2`: correlation with ENCODE's starts 0.91 to 0.98, base by base |
-| R11 | `dna` on the UK genome uk174659 | finished at `f59c57a`; plausible, no truth set |
+| R11 | `dna` on the UK genomes uk174659 and uk481F67 | finished at `f59c57a`; plausible, no truth set |
 | R11 | `dna` on the third and fourth UK genomes, uk740176 and uk2E2AAE | finished at `7f8cd93`; plausible, no truth set; 6 h 27 min and 8 h 36 min with 16 cores |
 | R11 | `dna` on the second UK genome, uk2DF242 | finished at `7f8cd93`; plausible, no truth set |
 | fast mode | DeepVariant 1.10 with one small graphics card | same calls on chromosome 20; the whole genome hung and was cancelled |
@@ -88,4 +87,4 @@ The comparison of the second trio with its truth sets. Then the other 22 of Geno
 
 ## Waits on
 
-The lead: the adapter of eCLIP with single reads.
+Nobody.

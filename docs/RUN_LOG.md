@@ -84,6 +84,8 @@ And for the two replicates of ENCSR527JGN (ENCFF694UYC and ENCFF113DKW, annotati
 - **TPM is wrong for genes with short transcripts.** EEF2 has 36,806 reads with us and 34,868 at ENCODE, but 10,605 TPM against 2,164. With single reads salmon cannot measure the length of the fragments and assumes 250 bases (`frag_length_source`: `prior`).
   A transcript shorter than that gets an effective length of some 10 bases, and a few hundred reads on it become thousands of TPM. 71 % of all TPM of this sample lies on transcripts with an effective length under 60 bases, and the typical gene is 28 % too low in return.
 - TPM calculated again from salmon's reads per transcript, as a test of this: with the whole length instead of the effective one, 97.4 % of the genes are within a factor of 2, 79.1 % within 1.25, and EEF2 has 2,571. Without transcripts under 300 bases: 96.1 %, 64.2 % and 2,076.
+- **Mended and run again** at `8fc10ab`, job 7041841, a new folder: 96.7 % of the genes within a factor of 2, 68.5 % within 1.25, rank correlation of TPM 0.979, and EEF2 has 2,893 on the scale of the comparison, where it had 10,605. These are the numbers that the lead calculated beforehand.
+  TPM is now divided by at least half the length of the transcript. The unrelated SEQC A stays at 43.6 % and 15.4 %. The counts did not change: EEF2 has 36,806 reads again.
 - Paired reads are not touched by this: there the length is measured. In SEQC A, 3 % of TPM lies on transcripts with an effective length under 100 bases, here 82 %.
 - The gene counts and the coverage tracks do not use this length. The tracks of all three experiments were not compared with ENCODE's.
 
@@ -241,6 +243,8 @@ same command repeated. The reads of the repaired file were compared, sorted, wit
 | `ends` | 14 | passed | made again, same reads | 3 min 17 s |
 | `methylation` | 11, one of them while its reference was built | passed | made again, same reads | 2 min 30 s |
 
+- **`nanopore` again at `25e41d2`, with a new repair**, job 7041651, 17 min, 6 GB: both stages passed after the kills, and the alignment cut in half was made again at the first repeat. Its 9,417 lines hold the same reads as three undisturbed runs on the same data,
+  names, flags, positions, sequences and qualities. The normal check of the repaired folder passes too. This was the last pipeline with an open fault in this test.
 - **`reference`** was killed on purpose at the moment when an index file appeared, at three places. The repeat worked each time, and all index files are the same as those of an undisturbed build. In the seven jobs the
   small reference was mostly finished before the kill came, so only `methylation` tested it there.
 - **No temporary folder of a killed step was left** in any of the seven.
@@ -287,6 +291,9 @@ Commit `f59c57a`, reads of the Personal Genome Project UK, 16 cores each. All st
 | Genome, reads | Job, time, memory | Depth | Aligned | Copies of X, Y; sheet | Structural variants, whole genome | Single bases | Insertions and deletions | Transitions per transversion | Two different alleles per two equal ones |
 |---|---|---|---|---|---|---|---|---|---|
 | uk174659, ERR1726431 | 7037028, 6 h 30 min, 86 GB | 34.3 | 99.4 % | 1.01, 1.01; XY | 17,629 | 83,634 | 19,127 | 2.06 | 1.89 |
+| uk481F67, ERR1726433 | 7037029, 6 h 59 min, 107 GB | 29.1 | 99.3 % | 1.00, 0.98; XY | 17,922 | 103,267 | 22,379 | 2.08 | 1.70 |
+
+uk481F67 has 23 % more single bases on chromosome 20 than uk174659. People with African ancestry have about that many more, but the ancestry of this person was not looked up.
 
 The calls were not compared with those that the project itself published.
 
