@@ -5,8 +5,8 @@ First seated 2026-12-25. State as of 26 December, 13:05 CET. Finished runs are i
 ## Running or pending
 
 - **UK genomes** (`dna`, 16 cores, limit 10 h, one job for each folder, never a second one on it):
-  uk0C72FF 7037027, uk174659 7037028, uk481F67 7037029, uk33D02F 7037030, uk1097F9 7037031, uk85AA3B 7037032, uk4CA868 7037033, all running, checkout `run-kill-2` (`f59c57a`), folders `.cache/runs/2026-12-26-uk...`.
-  Check each as in the log entry of uk740176 and uk2E2AAE, one table for all: sex, copies (`qc/*.copies.json`), depth, `bcftools stats` on chromosome 20. Anton has the time of uk740176 (topic genomics), the promise is kept.
+  uk0C72FF 7037027, uk481F67 7037029, uk33D02F 7037030, uk1097F9 7037031, uk85AA3B 7037032, uk4CA868 7037033, all running, checkout `run-kill-2` (`f59c57a`), folders `.cache/runs/2026-12-26-uk...`.
+  Check each with `.cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node), a row in the log entry "the last seven UK genomes"; uk174659 is in it. Anton has the time of uk740176 (topic genomics), the promise is kept.
 - **Twelve more genomes**, submitted 12:25, the same checkout, folders `.cache/runs/2026-12-26-NAME`, limit 10 h: HG005 7041446, HG006 7041448, HG007 7041450 (each after its download 7041445, 7041447, 7041449 by `fetch-google.sbatch` into `data/trio2`);
   PGA6 7041451 (sheet without sex; its BAM looks like XX); dogs COL006_WGS, COL008_WGS, COL102_WGS, Dalmatian01, E419 7041452 to 7041456; cats 5165_Toothless, FcatDNA1, SAMD00621764 7041457 to 7041459.
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.

@@ -248,6 +248,16 @@ same command repeated. The reads of the repaired file were compared, sorted, wit
 - For `contacts`, the undisturbed reads are those that the first round was compared with. Read names, flags, positions, sequences and qualities were compared, not the tags.
 - Not tested: `fetch`, steps as jobs of their own, damage that keeps the size of a file, and a damaged file that no later step reads.
 
+## 2026-12-26 — `dna` on the last seven UK genomes, as they finish: plausible, no truth set
+
+Commit `f59c57a`, reads of the Personal Genome Project UK, 16 cores each. All steps ran without a stop where nothing else is said. The last four columns are for chromosome 20.
+
+| Genome, reads | Job, time, memory | Depth | Aligned | Copies of X, Y; sheet | Structural variants, whole genome | Single bases | Insertions and deletions | Transitions per transversion | Two different alleles per two equal ones |
+|---|---|---|---|---|---|---|---|---|---|
+| uk174659, ERR1726431 | 7037028, 6 h 30 min, 86 GB | 34.3 | 99.4 % | 1.01, 1.01; XY | 17,629 | 83,634 | 19,127 | 2.06 | 1.89 |
+
+The calls were not compared with those that the project itself published.
+
 ## 2026-12-26 — `dna` on the third and fourth UK genomes, uk740176 and uk2E2AAE: finished and plausible, no truth set
 
 Commit `7f8cd93`, reads ERR1726427 (uk740176) and ERR1726425 (uk2E2AAE) of the Personal Genome Project UK. Jobs 7034267, 6 h 27 min, and 7034266, 8 h 36 min, both without a stop; 16 cores, 114 GB of memory at most.
