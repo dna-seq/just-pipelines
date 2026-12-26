@@ -2,6 +2,39 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — ENCODE experiments for KronGenome (R20): eCLIP, as they finish
+
+`ends` at `bffb1ba`, 8 cores for each experiment, two replicates and the size-matched input, K562 cells.
+
+| Protein | Job, time, memory | Crosslinks counted, replicates 1 and 2 | Input | On the strand of the gene | Ribosomal |
+|---|---|---|---|---|---|
+| HNRNPA1, ENCSR154HRN | 7037137, 24 min, 46 GB | 9.5 M, 4.2 M | 10.6 M | 97.2 %, 97.0 % | 1.2 %, 1.3 % |
+
+Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignments (job 7037289, one minute):
+
+| Protein | Replicate, strand | ENCODE's places that we have too | Same count, of all places of both |
+|---|---|---|---|
+| HNRNPA1 | 1, plus | 97.0 % | 89.9 % |
+| HNRNPA1 | 1, minus | 97.0 % | 90.1 % |
+| HNRNPA1 | 2, plus | 97.5 % | 90.5 % |
+| HNRNPA1 | 2, minus | 97.5 % | 90.7 % |
+
+- **The motif sits where it should.** HNRNPA1 binds UAGGG. At the bases with three or more crosslinks of replicate 1, the second of its three Gs is hit 18 times more often than in the input (3.29 % against 0.18 %).
+- The input of HNRNPA1 has 72 % duplicates and 64 % of its reads in several places, so its background is thinner than the number of its reads suggests.
+
+## 2026-12-26 — all four PRO-cap experiments of R20 have a random barcode of 6 bases in both reads
+
+One million pairs of each, adapters cut, aligned to the human genome: how many bases at the start of a read do not fit. Jobs 7036742, 7036797, 7037143 and 7037144.
+
+| Experiment | Read 1: 6 bases do not fit | Read 2: 6 bases do not fit |
+|---|---|---|
+| ENCSR100LIJ | 66.3 % | 59.7 % |
+| ENCSR046BCI | 65.9 % | 59.8 % |
+| ENCSR799DGV | 66.6 % | 62.0 % |
+| ENCSR935RNW | 66.7 % | 60.1 % |
+
+Most other reads have 4 or 5 such bases, as expected when the last bases of the barcode fit by chance. The runs wait until `ends` can take a barcode from both reads.
+
 ## 2026-12-26 — ENCODE experiments for KronGenome (R20): ATAC-seq, as they finish
 
 `chromatin` at `bffb1ba`, 16 cores for each experiment, reads from ENCODE with their checksums. The table grows with each run.
@@ -9,6 +42,7 @@ One entry per run, newest first. Kept by the runner.
 | Experiment | Sample | Job, time, memory | Fragments kept | Mitochondrial | Duplicates | Enrichment at gene starts | Peaks | Fragments in peaks |
 |---|---|---|---|---|---|---|---|---|
 | ENCSR487QSB | GM18907, one replicate | 7036738, 33 min, 51 GB | 87.5 M | 2.6 % | 14.1 % | 9.6 | 126,512 | 23.8 % |
+| ENCSR628PLS | GM18861, one replicate | 7036739, 15 min, 41 GB | 38.2 M | 6.5 % | 7.0 % | 10.7 | 117,996 | 26.0 % |
 
 Compared with the peaks that ENCODE published for the same experiment, chromosomes 1 to 22 and X, any overlap counts; in brackets the level of chance:
 
@@ -16,6 +50,8 @@ Compared with the peaks that ENCODE published for the same experiment, chromosom
 |---|---|---|---|
 | ENCSR487QSB | ENCFF903NSQ, the default set | 86.8 % (5.4 %) | 95.1 % (6.1 %) |
 | ENCSR487QSB | ENCFF966KNT, IDR, the strict set | 53.5 % (3.7 %) | 98.9 % (7.0 %) |
+| ENCSR628PLS | ENCFF439KAX, the default set | 88.1 % (4.6 %) | 92.6 % (4.9 %) |
+| ENCSR628PLS | ENCFF610BYY, IDR, the strict set | 48.8 % (2.8 %) | 99.0 % (5.7 %) |
 
 This shows that the two pipelines agree, not which one is right. The coverage tracks were written but not compared with those of ENCODE.
 
