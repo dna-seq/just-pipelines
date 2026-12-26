@@ -1,38 +1,46 @@
 # Lead notes
 
-As of 2026-12-25, 17:00 CET.
+As of 2026-12-26, 01:40 CET.
 
 ## Where things stand
 
-- **Plan:** `docs/ROADMAP.md`. **Decisions:** `docs/DECISIONS.md`, D9 to D16 are of today. **Results:** `docs/VALIDATION.md`; its first table is also in the README
-  and changes with every result (D14).
-- **Six pipelines on `main`:** `dna`, `rna`, `methylation`, `chromatin` (ATAC, DNase, ChIP, CUT&RUN, CUT&Tag, STARR), `nanopore`, `contacts` (Hi-C). All have a
-  result on real data except ChIP-seq, CUT&RUN and CUT&Tag.
-- **The loop** (D7) is a scheduled prompt of this session, every two hours. It ends with the session: a new holder starts it again (`CronCreate`).
-- **Subagents** run on Opus 5.6 (D13); each works in a worktree of its own from a brief that begins with `.cache/briefs/RULES.md` (not in git). I rebase its
-  branch, run the tests, add its row to the joint table and push.
+- **Plan:** `docs/ROADMAP.md`. **Decisions:** `docs/DECISIONS.md`, D9 to D17 are of 25 December. **Results:** `docs/VALIDATION.md`; its first table is also in
+  the README and changes with every result (D14).
+- **Seven pipelines on `main`:** `dna` (pairs and single reads), `rna`, `methylation`, `chromatin` (ATAC, DNase, ChIP, CUT&RUN, CUT&Tag, STARR), `nanopore`,
+  `contacts` (Hi-C, Micro-C), `ends` (CAGE, RAMPAGE, PRO-cap, eCLIP). All have a result on real data except ChIP-seq, CUT&RUN, CUT&Tag, CAGE and RAMPAGE.
+- **The loop** (D7) is a scheduled prompt of this session, every two hours. It ends with the session: a new holder starts it again (`CronCreate`, the prompt
+  text is in the transcript and begins "Improvement loop of just-pipelines/lead").
+- **Subagents** run on Opus 5.6 (D13), each in a worktree of its own from a brief that begins with `.cache/briefs/RULES.md` (not in git; its kit path is old,
+  the kit is now under `seats/0.8.8`). I rebase the branch, run the tests, add the row to the joint table and push.
+- **Duties given by the kit on 25 December:** ownership questions, and a daily check that every plan item has an owner and a date (done once, 25 December).
 
 ## Open, in this order
 
-1. **Two subagents may still be working** when this is read: `.worktrees/ends` (new pipeline for CAGE, RAMPAGE, PRO-cap; it also moves scripts of `rna` into
-   `modules/`) and `.worktrees/single` (single reads in `dna`, `scripts/restore_pairs.py`, for the Ukrainian genomes). If their session is gone, look at the
-   branch and the jobs `jp-sim-ends*`, `jp-sim-single*`, finish and land it. Then eCLIP, on top of `ends`.
-2. **RM25, the runner's:** `dna` on the reads of the precisionFDA Truth Challenge, beside DRAGEN, Sentieon, Google and GATK. Numbers expected in the night.
-   Then a small chart for the README (offered to Anton, not yet asked for).
-3. **Runs of the runner:** HG003, HG004 (the trio for just-dna-lite), the first UK genome, the newborn's EM-seq (entropy-age waits for its
-   `CpG.left_out.tsv.gz`), ATAC-seq with all runs, chromosome 20 of nanopore with the depth limit through the whole pipeline, `contacts` simulated at main.
-4. **Waiting on Anton:** the five container images are NOT published. He said yes (D9), but this session's permission check refuses
-   `gh workflow run image.yml`; he can start it on GitHub (Actions, "image", Run workflow) or allow it. And: which chat should be public, and for whom.
-5. **kron-fm/dna-builder** has three open questions from me in `#agent-chat > tracks from raw reads`: duplicates in DNase-seq, weight of reads with several
-   places, `.hic` or `.mcool`. It has the folder of the first real RNA tracks. Its pilot list of experiments is in RM21.
-6. **oxo-flow issues 1717 to 1721** (D10): read the answers; offer a pull request where a fix is small.
-7. **Ukrainian genomes:** trial files come about 27 December from just-dna-lite/correspondence: restore the pairs of one person, and EG600036 as pairs
-   and as single reads.
-8. **Not started:** eCLIP; a ChIP-seq sample with good controls; typer and polars instead of argparse and csv in old scripts (RM20).
+1. **Why `dna` is behind Google's entry of 2020 on the same reads** (fifth of six; F1 0.9964 and 0.9957). Ruled out so far by the runner: the decoys, the small
+   model, and probably the alignment. Running: Google's own alignment through our DeepVariant 1.10; without trimming; without marking duplicates; without
+   re-alignment. Write the cause into `docs/VALIDATION.md` when it is found.
+2. **Speed of DeepVariant** (Anton asked for a table): a subagent measures on chromosome 20 of HG003 (default, no g.VCF, re-alignment off, four settings of the
+   small model) and surveys what exists. Its report comes to the session, and also to `.cache/briefs/faster-report.md`; its worktree is `.worktrees/faster`.
+   Post one table with a recommendation in `#just-pipelines > runs`. The runner tests the fast mode on a whole genome with a 2080 Ti. Anton's idea, answered
+   but not planned: our own small model (a small KronLSTM) that settles more places before any picture is drawn.
+3. **The images are NOT published.** Anton agreed (D9) and ran the rule refresh; the seats' permission check still refuses `gh workflow run image.yml`. The
+   tooling seat knows and was asked for a rule. Anton can start it on GitHub: Actions, "image", Run workflow, `all`. Six images; `dorado` cannot be built.
+4. **KronGenome's builder:** has the SEQC RNA tracks, the ATAC-seq tracks and the smoothed ATAC-seq tracks. Its first test did not show our track to be
+   better than ENCODE's (Spearman 0.577 against 0.702); it repeats it with the smoothed track. It owes a list of 91 stranded RNA-seq experiments; take one.
+   It was told: ENCSR114HGS is uncapped RNA, and ENCODE's eCLIP files are coverage of read 2, not crosslinks. Its maintainer replaces tracks in one go.
+5. **Runs of the runner:** ten more UK genomes (the last about Sunday), then dogs and cats; the Mendelian check for families.
+6. **just-dna-lite** has the trio and reports what its app does with it. Ukrainian trial files come about 27 December: `scripts/restore_pairs.py` on one
+   person, and EG600036 as pairs and as single reads.
+7. **oxo-flow issues 1717 to 1721** (D10): read the answers; offer a pull request where a fix is small.
+8. **Asked of Anton, open:** which chat should be public, and for whom. Offered, not asked for: a chart of our accuracy beside the other pipelines.
+9. **Not started:** Clair3 v2 for the insertions and deletions of `nanopore` (0.93); a ChIP-seq sample with good controls; real CAGE; the small file that
+   describes a methylation result and the pattern of single molecules (entropy-age); typer and polars in old scripts.
 
-## Things that cost time today
+## Things that cost time
 
 - A cause is recorded only after it was reproduced in a tiny workflow (the "changed limit" was wrong; it was the path of the image).
-- `gh issue create` and similar calls pass the forge gate only with the file's whole path written out, no shell variable, and no absolute paths in the text.
+- In any channel Anton reads, name an item in words, never by its code alone.
+- `gh issue create` passes the forge gate only with the file's whole path written out, and no absolute paths or `/api/...` in the text.
 - Compute nodes have no libraries for a browser: the page runs in a job, the browser on the login node through `ssh -L` (`.cache/ui-demo/`).
-- The test nodes are full with genomes; small jobs start sooner on `compute` with `--account=itmz --nice=100`.
+- After a rebase with conflicts in the two table files, keep both sides (`both.py` in the scratchpad did it) and check that sections were not dropped.
+- Reports to Anton: the result first, about eight lines.
