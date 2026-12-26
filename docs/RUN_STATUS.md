@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 13:25 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 13:35 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -10,6 +10,7 @@ Kept by the runner. As of 2026-12-26 13:25 CET, the clock of the scheduler.
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | downloads 7041445, 7041447, 7041449, then `dna` 7041774 to 7041776 | `dna` at `25e41d2`, 16 cores each; has a truth set |
 | ENCODE PRO-cap for KronGenome: ENCSR046BCI, ENCSR799DGV, ENCSR935RNW | 7041624, 7041626, 7041627 | R22, `ends` at `25e41d2` with `umi` = `both-6` |
 | 25 weak experiments of ENCODE | 7041664 to 7041668 | R23, only the downloads so far, after those of the second trio |
+| TPM of single reads: ENCSR619DQO again | 7041841, waits for cores | `rna` at `8fc10ab`, which divides by the whole length |
 | kill test of `nanopore` | 7041651 | `25e41d2`, a damaged file must be made again at the first repeat |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
 | five dogs | 7041777 to 7041781, wait for cores | `dna` at `25e41d2`, on the reference of the dog; no truth set |
@@ -87,4 +88,4 @@ The comparison of the second trio with its truth sets. Then the other 22 of Geno
 
 ## Waits on
 
-The lead: the adapter of eCLIP with single reads; TPM of single reads in `rna`.
+The lead: the adapter of eCLIP with single reads.

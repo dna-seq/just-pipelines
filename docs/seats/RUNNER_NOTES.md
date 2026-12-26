@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 13:25 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 13:35 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -15,13 +15,15 @@ First seated 2026-12-25. State as of 26 December, 13:25 CET. Finished runs are i
   At the end: `quality.tsv` (`near_starts`, `right_strand` near 0.49 and 0.85), `.cache/runs/compare-procap.sh EXPERIMENT RUN_DIR` (seconds, login node), a row each in both tables of the log entry, then one `info:` to the lead with all four folders.
 - **R23, weak ENCODE experiments**: downloads 7041664 to 7041668 into `data/encode-weak/KIND`, first five of each kind, `data/encode-weak/first.tsv` with ENCODE's complaints. `fetch` writes the sheets. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
   Four of the first five histone ones have no public reads (ENCSR372OTD, ENCSR492PXH, ENCSR559CSJ, ENCSR588WOD). Then `chromatin` for ATAC, DNase and ChIP, `ends` for CAGE; report for each whether our quality numbers show the weakness.
+- **TPM of single reads, mended**: ENCSR619DQO again, 7041841, checkout `run-tpm` (`8fc10ab`), folder `.cache/runs/2026-12-26-rna-tpm-ENCSR619DQO`. Then `compare-encode-rna.py` with `data/encode/rna/ENCFF392DSX.tsv`: before, 91.6 % of the genes within a factor of 2 and 25.3 % within 1.25;
+  EEF2 had 10,605 TPM against ENCODE's 2,164. With the whole length 97.4 % and 79.1 % are expected. Log, status, one `info:` to the lead.
 - **Kill test of `nanopore`** with the new repair: 7041651, `25e41d2`; the first repeat must pass now.
 - Kit v0.8.15 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 
 ## Waits for the lead, then to do
 
+- **Aligners**: the lead's subagent compares bwa-mem4 and minibwa with bwa-mem3 and answers Anton (topic genomics). My own test was cancelled.
 - **SRSF1** (ENCSR321PWZ): when `ends` cuts the adapter of single reads in two steps (`AGATCGGAAG`, then `GATATCGA`, then the two random bases). Then run it again with `data/encode/eclip.ENCSR321PWZ.tsv` in a new folder. The two folders of 26 December are not for KronGenome.
-- **TPM of single reads** in `rna`: test the mended version on ENCSR619DQO with `.cache/validation/rna-single-tpm.py`.
 
 The lead has the tracks of all finished ENCODE runs.
 
