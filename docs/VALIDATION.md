@@ -190,6 +190,9 @@ large differences would show a fault.
 - **The border between the shared and the own part of X is right.** In the male dog COL008_WGS (SRR5190662) the depth on X falls from 21 to 26 before base 6,590,000 to 8 to 15 after it, in windows of 2,000 bases; in the female
   COL006_WGS it stays the same. The profile has the border at 6,589,345. Measured with `samtools bedcov`.
 - **Variants on Y of a male dog are not usable with this reference.** Reads of two copies that differ in about 0.4 % of their bases lie on one place, so the male shows 2.2 copies of Y. The sex is found correctly.
+- **The border of the cat is new, and measured by us.** In the male FcatDNA1 (ERR14064517) the depth on X is 58 on average from 6.7 million bases to 7,092,000, and 22 from there to 7.4 million. The female 5165_Toothless has 41 on both sides.
+  The border lies just behind the gene SHROOM2, as in the dog. Beside it, at 7,093,000 to 7,093,100, about 75 reads of the male break off at one base and none of the female: the place where X and Y part. Two limits: it is one male,
+  and from 6.8 million bases to the border he has more than two copies. Until now X of male cats was called with two copies.
 - Not known: how many single calls are wrong. DeepVariant and the filter for structural variants were made for human genomes.
 
 ## `methylation`

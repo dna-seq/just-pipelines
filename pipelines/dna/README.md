@@ -98,8 +98,8 @@ The cat sequence itself [seems to contain about 40 errors](https://pmc.ncbi.nlm.
 ### X and Y
 
 With one X and one Y, DeepVariant calls both with one copy, except in the regions they share (PAR), and the final VCF shows
-one allele there. This works for human and dog. For the cat it is switched off until the PAR border on its assembly is
-known, so males get two-copy calls on X.
+one allele there. This works for human, dog and cat. The border of the cat was measured in one male, as no source
+gives it, so it can be wrong by about 1,000 bases. From 6.8 Mb to the border male cats have more than two copies: do not trust calls there.
 
 In a male dog, reads of two slightly different copies of Y lie on one place of the reference. So `y_copies` is about 2, which is no
 extra chromosome, and variants on Y are not usable. The sex is found correctly.

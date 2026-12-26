@@ -6,9 +6,11 @@ x_contig = "X"
 # The assembly comes from a female haplotype: it has no Y chromosome.
 autosome_pattern = '^[A-F][0-9]$'
 
-# X of male cats is called with two copies until the PAR boundary on this assembly is
-# checked against a source. Then set haploid_contigs = ["X"] and par_bed, as in dog.toml.
-haploid_contigs = []
+# No source gives the PAR of this assembly, so it was measured: in the male FcatDNA1 (ERR14064517) the depth on X falls from two
+# copies or more to one at 7,092,000, just behind the gene SHROOM2, where the border of the dog lies too. In the female 5165_Toothless it
+# stays the same. The border can be wrong by about 1,000 bases. One male only. Before it, from 6.8 Mb on, the male has more than two copies.
+haploid_contigs = ["X"]
+par_bed = "cat.par.bed"
 
 # Positions of NC_001700.1. The two ranges are tandem repeats. The single positions are errors of this sequence:
 # all 119 cats of doi.org/10.1186/s12864-023-09789-1 and 10 mitochondria of other laboratories have another base
