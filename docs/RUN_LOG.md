@@ -2,6 +2,19 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — `dna` without trimming: not the reason for the gap to Google's entry
+
+The challenge reads of HG002 were aligned once more by the scripts of the run above, but without fasterp, and called on chromosome 20 with DeepVariant 1.10.0. Job 7034938, 37 min on 32 cores; comparison
+7034939.
+
+| Chromosome 20 | Single bases: missed | false | Insertions and deletions: missed | false |
+|---|---|---|---|---|
+| `dna` as it is | 322 | 44 | 68 | 23 |
+| Without trimming | 325 | 44 | 67 | 25 |
+| Google's entry | 278 | 31 | 50 | 20 |
+
+At the 71 places that only `dna` misses, Google's published alignment of these reads and ours are nearly the same: 1,392 and 1,326 reads, with nearly the same mapping quality. Google's reference has the same sequences.
+
 ## 2026-12-26 — simulated test of `contacts` at main: passed
 
 Commit `d42a37a`, job 7030507 on `test`, 8 cores, 4 min 27 s, 3 GB of memory. The stages `first`, `inputs` and `broken` passed. In `broken` three errors are put in on purpose, in the pairing, the duplicates and
