@@ -181,6 +181,14 @@ entry used the same reads in the same alignment, so probably another network tha
 There is no truth set. The cat FcatDNA1 (ERR14064517) has published calls on the same reference. How far both agree is not accuracy, but
 large differences would show a fault.
 
+**First dog, COL006_WGS** (SRR5190663, depth 22; `dna` at commit `25e41d2`, 2026-12-26). The numbers look plausible: 99.8 % of the reads align, there are two copies of X and none of Y, and the ratio of transitions to transversions is 2.06.
+
+- **The many deletions are mostly real in kind, not noise.** There are 27,008, three times as many as in a person, and half of them have 150 to 249 bases. Of these, **94 % hold the same short sequence**, which marks one repeated
+  element. By its length and its words (such as `AGAAGCAGGCTCCATG`) it is SINEC, a mobile element that some dogs carry at a place and others do not. It was not compared with a library of such elements.
+- How this was measured: the 60 commonest words of 14 bases were taken from one half of these deletions, and an element counts when it holds at least five of them. The other half gave 94 %, deletions of 300 to 999 bases gave 23 %, and
+  the same places moved by 20,000 bases gave 7 %. Script: `.cache/validation/dog/sinec.py`, not in git.
+- Not known: how many single calls are wrong. DeepVariant and the filter for structural variants were made for human genomes.
+
 ## `methylation`
 
 | Sample | Reads | Compare with | Note |

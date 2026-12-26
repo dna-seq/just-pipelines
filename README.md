@@ -254,7 +254,7 @@ On simulated data, where we know the truth because we made it:
 - all seven pipelines passed their whole tests on a cluster, with our images. The simulated genome holds a decoy like the virus in the human reference, and no result may name it. The results of `dna` are below;
 - `fetch` downloaded whole human samples from EBI, and one tiny run from NCBI. The indexes for human, dog and cat were built with our commands;
 - `fetch` with ENCODE: unit tests on the recorded metadata of eight experiments and their six controls. The list of files was compared with ENCODE's own search, without downloading, for the first six of them and for 6 random experiments of each of 19
-  assays. One experiment, eCLIP of HNRNPA1 with its input (ENCSR154HRN, 2 GB), was downloaded, killed after 16 segments and continued; all six checksums were right. What `control` becomes was counted for all 592 experiments of ENCODE in which a sample of ChIP-seq or eCLIP has several controls (December 2026): all 54 such samples of eCLIP and 767 of 776 of TF ChIP-seq get one. No pipeline has run on a sheet that `fetch` wrote for ENCODE yet.
+  assays. One experiment, eCLIP of HNRNPA1 with its input (ENCSR154HRN, 2 GB), was downloaded, killed after 16 segments and continued; all six checksums were right. What `control` becomes was counted for all 592 experiments of ENCODE in which a sample of ChIP-seq or eCLIP has several controls (December 2026): all 54 such samples of eCLIP and 767 of 776 of TF ChIP-seq get one. Since then `ends` ran on such sheets of 49 CAGE experiments.
 
 The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondrial sequence:
 
@@ -268,11 +268,11 @@ The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondria
 
 [docs/VALIDATION.md](docs/VALIDATION.md) collects the measurements on real data. [What to do next](docs/ROADMAP.md) is a list of its own. Simulated reads are much easier than real ones, so this shows that the parts fit together, not how accurate they are. **Not tested**:
 
-- variants of dogs and cats, structural variants, and variants on X, Y and in mitochondria of real samples;
-- ChIP-seq, CUT&RUN and CUT&Tag on real data, and STARR-seq of mammals; `nanopore` beyond the small variants of one chromosome;
+- how accurate structural variants and variants on X, Y and in mitochondria of real samples are;
+- CUT&RUN and CUT&Tag on real data, and STARR-seq of mammals; `nanopore` beyond the small variants of one chromosome;
 - the border between X and Y (PAR) of the dog, which is provisional. The one of the cat is missing: X of male cats is called with two copies;
 - `dna` with single reads of a real sample;
-- small variants in dogs and cats: DeepVariant is trained on humans;
+- how accurate small variants in dogs and cats are: DeepVariant is trained on humans. The [first dog](docs/VALIDATION.md#dna-dogs-and-cats) looks plausible, but there is no truth set;
 - Docker and Podman as the engine that runs the steps, ARM processors, macOS and Windows.
 
 Run the tests yourself. The second and third need Apptainer and our image, and take a few minutes on 16 cores:
