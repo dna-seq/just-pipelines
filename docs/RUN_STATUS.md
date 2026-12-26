@@ -1,18 +1,18 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 19:47 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 19:50 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| weak TF ChIP-seq, five experiments; the five DNase-seq ones are finished | 7043621 and 7043622 run, 7043623 to 7043625 wait | R23, `chromatin` at `d9446d6`, the first with the way for short reads; one run for each experiment |
+| weak TF ChIP-seq, five experiments; the five DNase-seq ones are finished | 7043622 and 7043623 run, 7043624 and 7043625 wait; 7043621 is finished | R23, `chromatin` at `d9446d6`, the first with the way for short reads; one run for each experiment |
 | the other 40 weak DNase-seq experiments, in four parts of ten | downloads 7044600 to 7044603 (572 GB), then the arrays 7044604 to 7044607 | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken |
 | the other 58 human CAGE experiments of the list, five batches | batch 2, 7043310, runs; the other four are finished | R24, `ends` at `33da3a7`; `linker_left` must be 0 |
 | reads of the first five of 155 RAMPAGE experiments | 7044703, waits | R24, `fetch` at `c362a20` |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, all three run | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
-| three dogs | 7041779 to 7041781, all run; COL006_WGS and COL008_WGS are finished | `dna` at `25e41d2`, on the reference of the dog; no truth set |
+| two dogs, Dalmatian01 and E419 | 7041780 and 7041781, both run; three are finished | `dna` at `25e41d2`, on the reference of the dog; no truth set |
 | three cats | 7041782 to 7041784, all three run | the same, on the reference of the cat; no truth set |
 
 ## Done
@@ -37,6 +37,8 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R23 | the same on GM18507, ENCSR000EJI, and GM10248, ENCSR000EJB | finished at `d9446d6`: 97 % and 88 % of the strict peaks; of GM10248 use only the strong peaks |
 | R23 | the same on HPDE6-E6E7, ENCSR000EJX | finished at `d9446d6`: 97 % of ENCODE's strict peaks, the same result as the lead's earlier run; worth using |
 | R23 | the same on HEK293T, ENCSR000EJR | finished at `d9446d6`: 93 % of ENCODE's strict peaks; use only the strong peaks; 10 % of the reads are lost by one unreadable base |
+| R23 | `chromatin` on weak TF ChIP-seq, CTCF in myotubes, ENCSR000ANS | finished at `d9446d6`: 98 % of our common peaks are ENCODE's; worth using |
+| R11 | `dna` on the dog COL102_WGS | finished at `25e41d2`; plausible, no truth set; its library has many chimeric reads, so thousands of false small inversions and translocations |
 | R11 | `dna` on two dogs, COL006_WGS and COL008_WGS | finished at `25e41d2`; plausible, no truth set; many deletions of about 200 bases, a mobile element of the dog; COL008_WGS has 2.2 copies of Y |
 | R24 | `ends` on four of five batches of the other 58 CAGE experiments, 82 libraries | finished at `33da3a7`: no linker left, more reads in one place than at ENCODE in all; six single libraries are weak, and ENCSR000CIR is not worth using |
 | R24 | `ends` on the last three weak CAGE experiments, linkers by `fetch` | finished at `33da3a7`: no linker left, 65 to 79 % of the reads in one place; the replicates of ENCSR000CKM disagree |

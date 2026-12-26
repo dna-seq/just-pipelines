@@ -1,13 +1,13 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 19:47 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 19:50 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
 - **UK genomes**: all finished and logged. uk4CA868 has reads of 100 bases, the others 150. Check a finished genome with `bash .cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node).
 - **Twelve more genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h. PGA6 7041451 runs with the checkout `run-kill-2` (sheet without sex; its BAM looks like XX).
   With the checkout `run-genomes` (`25e41d2`, faster DeepVariant): HG005 7041774, HG006 7041775, HG007 7041776 (reads in `data/trio2`, all six checksums right);
-  dogs COL102_WGS, Dalmatian01, E419 7041779 to 7041781 (all run; the first two are logged, the others go into their table: `check-genome.sh` with chromosome 1, `sv-sizes.sh`); cats wait for cores: 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
+  dogs COL102_WGS, Dalmatian01, E419 7041779 to 7041781 (COL102 is logged, as are COL006 and COL008; for the others compare inversions under 250 bases, translocations and `frac_chimeras`, the others go into their table: `check-genome.sh` with chromosome 1, `sv-sizes.sh`); cats wait for cores: 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
 - **R25, the male cat again with the border between X and Y** (`3e9ec81` or later): when FcatDNA1 (7041783) has finished, from its CRAM file, steps in `docs/RUNS.md`. SAMD00621764: look at its sex first. Low priority, after the genomes and the DNase-seq runs.
 - **PRO-cap (R22)**: all four done and logged, the lead has the folders.
@@ -22,7 +22,7 @@ First seated 2026-12-25. State as of 26 December, 19:47 CET. Finished runs are i
 
 - **Weak DNase-seq and TF ChIP-seq (R23)**: run with the checkout `run-short-reads` (`d9446d6`), one run for each experiment, sheets by `fetch-split.sbatch` (`samples.EXPERIMENT.tsv`), folders `.cache/runs/2026-12-26-weak-DNase-EXPERIMENT` and `-TF-`. Jobs 7043616 to 7043620 (DNase) and 7043621 to 7043625 (TF).
   `fetch` keeps the rows of a sheet that is there, also when they lack a linker, though it prints that it set one: move an old sheet away before, and check `adapter1` in the new one. Written again so on 26 December, 18:15; the lead knows.
-  All five DNase ones are logged. If a DNase run aligns little, look for `N` at one base in whole tiles (EJR: `N` at base 8 loses 10 % of the reads; the lead was told). Of the TF ones 7043621 and 7043622 run. For each: `dnase-verdict.py`, `dnase-sets.py` (ENCODE's sets), `peaks-fifths.sh` against ENCODE's larger set. The lead already ran EJX once (`docs/VALIDATION.md`).
+  All five DNase ones are logged. If a DNase run aligns little, look for `N` at one base in whole tiles (EJR: `N` at base 8 loses 10 % of the reads; the lead was told). Of the TF ones ENCSR000ANS is logged, 7043622 and 7043623 run. For each: `dnase-verdict.py`, `dnase-sets.py` (ENCODE's sets), `peaks-fifths.sh` against ENCODE's larger set. The lead already ran EJX once (`docs/VALIDATION.md`).
   Look at the column `aligned` in `quality.tsv` (under 0.5 the align log warns). FOXP2 (ENCSR000BGB) will have almost no peaks, its input is too shallow. The first DNase experiment with a linker, ENCSR000EIP, is logged. The lead said yes to the other 40 (list `data/encode-weak/dnase-40.txt`): downloads 7044600 to 7044603, arrays 7044604 to 7044607 (parts 1 to 4, `dnase-partN.txt`, folders `data/encode-weak/DNase-40-N`), checkout `run-weak-dnase` (`92477cf`), at most six at once.
   Each run ends with `dnase-verdict.py` (`verdict.txt` in the run folder); it fails when no linker is named for a linker library, when under 80 % align or under 80 % of ENCODE's strict peaks are found: then stop the rest and tell the lead. After each download look for WARNING in `logs/jp-fetch-DNase-p*.log`. One table for the lead at the end. Only ENCSR000EKK has a linker; four experiments have paired and single samples apart. With one replicate `compare-encode-peaks.sh` fails: call `scripts/compare_peaks.py OURS ENCODE_BED` for each set. `chromatin` takes the folder `references`, `ends` and `rna` take `references-rna`.
 
