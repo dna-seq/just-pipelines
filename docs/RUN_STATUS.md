@@ -91,7 +91,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-The 155 RAMPAGE experiments of R24, after the CAGE. The comparison of the second trio with its truth sets. Then the other 22 of Genom Austria, if PGA6 looks right, and more of the Personal Genome Project UK.
+The 155 RAMPAGE experiments of R24, after the CAGE. R25, the male cat FcatDNA1 again with the border between X and Y, when its first run has finished. The comparison of the second trio with its truth sets. Then the other 22 of Genom Austria, if PGA6 looks right, and more of the Personal Genome Project UK.
 
 ## Waits on
 

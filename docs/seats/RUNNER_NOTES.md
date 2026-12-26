@@ -9,6 +9,7 @@ First seated 2026-12-25. State as of 26 December, 16:30 CET. Finished runs are i
   With the checkout `run-genomes` (`25e41d2`, faster DeepVariant): HG005 7041774, HG006 7041775, HG007 7041776 (reads in `data/trio2`, all six checksums right);
   dogs COL102_WGS, Dalmatian01, E419 7041779 to 7041781 (all run; the first two are logged, the others go into their table: `check-genome.sh` with chromosome 1, `sv-sizes.sh`); cats wait for cores: 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
+- **R25, the male cat again with the border between X and Y** (`3e9ec81` or later): when FcatDNA1 (7041783) has finished, from its CRAM file, steps in `docs/RUNS.md`. SAMD00621764: look at its sex first. Low priority, after the genomes and the DNase-seq runs.
 - **PRO-cap (R22)**: all four done and logged, the lead has the folders.
 - **R23, weak ENCODE experiments**, first five of each kind, `data/encode-weak/KIND`, `first.tsv` there has ENCODE's complaints. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
   Histone, CAGE and ATAC-seq are done and logged, folders `.cache/runs/2026-12-26-weak-KIND`. CAGE is not weak: ENCODE did not cut the linkers. The histone experiment is weak, also with the right length of the fragments. The other three CAGE experiments run under R24.
