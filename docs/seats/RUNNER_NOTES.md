@@ -13,8 +13,10 @@ First seated 2026-12-25. State as of 26 December, 14:10 CET. Finished runs are i
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
 - **PRO-cap (R22)**: all four done and logged, the lead has the folders.
 - **R23, weak ENCODE experiments**, first five of each kind, `data/encode-weak/KIND`, `first.tsv` there has ENCODE's complaints. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
-  Histone, CAGE and ATAC-seq are done and logged, folders `.cache/runs/2026-12-26-weak-KIND`. CAGE is not weak: ENCODE did not cut the linkers. The histone experiment is weak, also with the right length of the fragments. The other three CAGE experiments and the rest of the list wait for the lead's word.
+  Histone, CAGE and ATAC-seq are done and logged, folders `.cache/runs/2026-12-26-weak-KIND`. CAGE is not weak: ENCODE did not cut the linkers. The histone experiment is weak, also with the right length of the fragments. The other three CAGE experiments run under R24.
   Report for each whether our quality numbers show the weakness. Run each experiment of ATAC-seq in its own sheet, else the common peaks mix cell types.
+- **R24, CAGE and RAMPAGE**: checkout `run-cage-linkers` (`33da3a7`). First ENCSR000CKM, CLE and CLF: download 7043204 to `data/encode-weak/CAGE-2`, run 7043205 in `.cache/runs/2026-12-26-weak-CAGE-2`. Check `linker_left` = 0, then the other 58 CAGE (priority 5 and 6 of the list), then 155 RAMPAGE (priority 4).
+  The list is `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, column `assay`. For each library: share in one place, ours beside ENCODE's (`Uniquely mapped reads number` by `Number of input reads` in the JSON). Never search with `find` or `grep -r` over `.cache/runs` or the whole disk.
 - **SRSF1 and RBFOX2 again (R22)**: done and logged. The folder for KronGenome is `.cache/runs/2026-12-26-eclip-ENCSR321PWZ-cut`.
 - Kit v0.8.17 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 

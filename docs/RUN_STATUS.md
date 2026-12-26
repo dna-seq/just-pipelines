@@ -1,15 +1,16 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 15:08 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 15:23 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | UK genomes, the last one | 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
+| last three weak CAGE experiments: ENCSR000CKM, ENCSR000CLE, ENCSR000CLF | download 7043204 runs, then the run 7043205 | R24, `ends` at `33da3a7`; `fetch` fills in the linkers, `linker_left` must be 0 |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, all three run | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
-| five dogs | 7041777 to 7041779 run, 7041780 and 7041781 wait for cores | `dna` at `25e41d2`, on the reference of the dog; no truth set |
+| five dogs | 7041777 to 7041780 run, 7041781 waits for cores | `dna` at `25e41d2`, on the reference of the dog; no truth set |
 | three cats | 7041782 to 7041784, wait for cores | the same, on the reference of the cat; no truth set |
 
 ## Done
@@ -85,7 +86,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-The comparison of the second trio with its truth sets. Then the other 22 of Genom Austria, if PGA6 looks right, and more of the Personal Genome Project UK.
+The other 58 human CAGE experiments of R24, then its 155 RAMPAGE experiments, when the first three are right. The comparison of the second trio with its truth sets. Then the other 22 of Genom Austria, if PGA6 looks right, and more of the Personal Genome Project UK.
 
 ## Waits on
 
