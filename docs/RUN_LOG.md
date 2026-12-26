@@ -2,9 +2,9 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-26 — weak DNase-seq of ENCODE (R23): the first experiment with a linker, worth using
+## 2026-12-26 — weak DNase-seq of ENCODE (R23): the first two experiments, both worth using
 
-`chromatin` at `d9446d6`, the first run with the way for short reads. The other four DNase experiments follow here. ENCODE's complaint about each is in brackets.
+`chromatin` at `d9446d6`, the first runs with the way for short reads. The other three of the first five DNase experiments follow here. ENCODE's complaint about each is in brackets.
 
 ### ENCSR000EIP, Ishikawa (extremely low SPOT score)
 
@@ -28,6 +28,14 @@ Job 7043616, 42 min, 16 cores, 75 GB. One replicate, two files with single reads
 - **The way for short reads and linkers works.** The agreement is that of clean reads: for K562 with 36 bases we have 95.0 % and 86.7 % of ENCODE's strict and larger set.
 - **Our numbers show the weakness:** the enrichment at gene starts and the fragments in peaks are about half of those of K562.
 - **It is worth using.** More than ten times as many fragments make up for the weak enrichment, and the peaks agree. The signal beside the peaks is higher than in a good library, so do not compare heights between the two without a correction.
+
+### ENCSR000EJI, GM18507 (extremely low SPOT score, insufficient read length)
+
+Job 7043618, 9 min, 16 cores, 32 GB. One replicate, three files with reads of 20 bases. The linker was removed before the upload, so the sheet names none, and that is right.
+
+- 33.4 M different fragments, 92.4 % aligned, 12.5 % duplicates, 62,515 peaks with 11.9 % of the fragments; enrichment at gene starts 10.7.
+- We have **97.0 % of ENCODE's strict peaks** (ENCFF587IIJ), by chance 2.1 %.
+- **Worth using.** The low share of fragments in peaks shows the weakness, the enrichment at gene starts hardly does. Reads of 20 bases are enough for the peaks.
 
 ## 2026-12-26 — `dna` on dogs (R11): two of five are finished and plausible, no truth set
 
