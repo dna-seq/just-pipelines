@@ -43,6 +43,46 @@ Six others of this kind are closed. Job 7042010, 25 min, 35 GB. One replicate wi
   It also estimates the length of the fragments as 66 bases, less than a read; ENCODE estimates 200. That estimate was not looked at further.
 - Our peaks were not compared with ENCODE's one by one, since we have none.
 
+### CAGE: five experiments, and four of them are not weak at all
+
+Job 7042032, 41 min, 19 GB. Nine libraries of 2012 with single reads of 51 bases. The first nine bases of a read and the adapter at its end are linkers, cut by `trim1` and `adapter1` in the sheet.
+
+| Experiment, replicate | Reads | In one place: ENCODE | In one place: ours | Starts counted | Near known starts | Ribosomal |
+|---|---|---|---|---|---|---|
+| ENCSR000CKF, fibroblast of the aorta, 1 | 29.2 M | 10.6 % | 80.9 % | 27.1 M | 87.5 % | 0.02 % |
+| the same, 2 | 20.5 M | 0.4 % | 77.6 % | 18.5 M | 88.0 % | 0.01 % |
+| ENCSR000CKG, endothelium of the aorta, 1 | 29.4 M | 0.4 % | 76.5 % | 26.5 M | 85.9 % | 0.02 % |
+| the same, 2 | 12.8 M | 0.3 % | 71.0 % | 11.2 M | 74.7 % | 0.04 % |
+| ENCSR000CKI, hair follicle, 1 | 10.2 M | 0.4 % | 77.6 % | 9.0 M | 86.3 % | 0.01 % |
+| the same, 2 | 2.0 M | 3.5 % | 34.4 % | 0.8 M | 62.5 % | 0.01 % |
+| ENCSR000CKJ, mammary epithelium, 1 | 21.2 M | 0.4 % | 74.1 % | 18.7 M | 77.6 % | 0.04 % |
+| ENCSR000CKL, pericyte of the placenta, 1 | 76.9 M | 15.0 % | 72.4 % | 62.8 M | 88.6 % | 0.04 % |
+| the same, 2 | 44.5 M | 0.5 % | 82.0 % | 41.5 M | 87.2 % | 0.01 % |
+
+- **ENCODE's complaint "extremely low read depth" comes from its processing, not from the libraries.** It aligned less than 1 % of the reads of six of the nine. The likely reason is that the linkers were not cut: our runs differ in that, and the reads align.
+- **The starts are real.** On chromosome 1, in windows of 100 bases, each replicate agrees best with the other one of its own cell type: rank correlation 0.77 (CKF), 0.79 (CKG) and 0.77 (CKL), with other cell types 0.44 to 0.75. CKJ has one replicate, so it lacks this check.
+- **One library is really poor, ENCSR000CKI replicate 2**, and our numbers show it: 2 million reads, a third of them in one place, and a rank correlation of 0.20 with its own replicate. Do not use it.
+- 87 to 96 % of the reads are copies by position. Without a barcode nobody can tell copies from many molecules of one start, so none is removed.
+- In replicate 1 of CKL, 12 % of the reads have no linker at the start and lose nine real bases, so their starts are nine bases off.
+- Our starts were not compared with ENCODE's tracks, which rest on too few reads.
+
+### ATAC-seq: three experiments, weak in depth but not in signal
+
+Job 7042033, 36 min, 41 GB. Pairs of 100 bases.
+
+| Experiment, replicate | Fragments kept | Distinct fragments of all (NRF) | Mitochondrial | Enrichment at gene starts | Fragments in peaks | Peaks | ENCODE's strict peaks that we have | Our peaks in ENCODE's default kind |
+|---|---|---|---|---|---|---|---|---|
+| ENCSR019XCN, CD8 T cell, effector memory, 1 | 13.2 M | 0.54 | 4 % | 15.5 | 17.1 % | 36,643 | 97.7 % | 94.4 % |
+| the same, 2 | 31.4 M | 0.83 | 3 % | 12.9 | 13.8 % | 46,235 | 98.0 % | 91.3 % |
+| ENCSR165FYY, CD8 T cell, central memory, 1 | 4.9 M | 0.13 | 11 % | 24.4 | 45.8 % | 43,832 | 97.7 % | 93.5 % |
+| the same, 2 | 10.8 M | 0.26 | 12 % | 24.5 | 50.3 % | 56,477 | 98.4 % | 93.5 % |
+| ENCSR946MAI, left ventricle, 1 | 8.0 M | 0.94 | 43 % | 15.3 | 29.0 % | 73,578 | 98.7 % | 87.5 % |
+
+- **Our numbers show ENCODE's complaints.** Fragments kept and NRF agree with ENCODE's own within 6 % and 0.04. ENCSR165FYY is almost used up: more sequencing would give mostly copies. ENCSR946MAI lost 43 % to mitochondria.
+- **All three are worth using for the places of open chromatin.** We find 98 to 99 % of the strict peaks of ENCODE. The counts within a peak are noisy where few fragments are left, above all in ENCSR165FYY replicate 1.
+- ENCSR019XCN is the weakest in signal, with 14 to 17 % of its fragments in peaks; ENCODE says so too.
+- The three ran in one sheet, so the set of common peaks (92,362) mixes T cells with heart. It is not the set of any one experiment: use the peaks of each replicate.
+
 ## 2026-12-26 — `ends` on RBFOX2 again (R22): comparing copies by both ends changes almost nothing
 
 ENCSR987FTF, replicate 1, with its input ENCSR799EKA, at `9990624`, job 7042004, 16 min, 20 GB. The first run was at `b91d488`, its numbers are in [VALIDATION.md](VALIDATION.md).
