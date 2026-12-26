@@ -97,6 +97,11 @@ With one X and one Y, DeepVariant calls both with one copy, except in the region
 one allele there. This works for human. For dog and cat it is switched off until the PAR border on their assemblies is
 taken from a source and checked, so males get two-copy calls on X.
 
+### Space for small variants
+
+DeepVariant reads a copy of the reads as BAM, because it is faster than from CRAM. The copy lies in the temporary folder and holds only the part of the genome that is being
+called, about a tenth. For chromosome 20 of a human sample at 34x it was 1.1 GB, so expect 5 to 7 GB for a part.
+
 ### Sites without a call
 
 Where DeepVariant sees a possible variant but cannot decide (genotype `./.`, filter `NoCall`), the final VCF has no line. The report

@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- `dna` and `nanopore`: DeepVariant reads a temporary BAM copy of the part of the genome it calls, no longer the CRAM file. On chromosome 20 of HG003 (16 cores) its first stage took 6 min 25 s
+  instead of 7 min 34 s, and the VCF and g.VCF have the same lines. The copy needs space in the temporary folder. A whole genome and long reads were not timed.
+
 - `just-pipelines reference` continues after it was killed while it built an index of bwa-mem3: the genome's index and the two of the mitochondrial
   sequence are now built with `--force`, as the one for methylation already was. Before, every later attempt stopped with "output exists". The index
   files are the same, so the recipes keep their numbers and no finished index is built again.

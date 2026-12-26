@@ -41,18 +41,20 @@ for bed in "$WORK"/*.bed; do
         continue
     fi
     echo "Part $part: $(cut -f1 "$bed" | head -n 5 | paste -sd ' ')"
-    reads=$cram
+    # DeepVariant asks for the reads of every thousand bases on their own. From CRAM that is slow, because a whole block is
+    # unpacked each time, so it reads a BAM copy of the part. The calls are the same.
+    reads=$WORK/reads.bam some=()
     if [[ $share != 1 ]]; then
-        reads=$WORK/reads.bam
-        samtools view --threads "$THREADS" -b --subsample "$share" --subsample-seed 1 -T "$reference/ref.fa" \
-            -M -L "$bed" --write-index -o "$reads##idx##$reads.bai" "$cram"
+        some=(--subsample "$share" --subsample-seed 1)
         echo "Part $part: called from a share of $share of the reads"
     fi
+    samtools view --threads "$THREADS" -b -1 "${some[@]}" -T "$reference/ref.fa" -M -L "$bed" --write-index \
+        -o "$reads##idx##$reads.bai" "$cram"
     /opt/deepvariant/bin/run_deepvariant --model_type="$model" --ref="$reference/ref.fa" --reads="$reads" \
         --regions="$bed" --sample_name="$sample" --num_shards="$THREADS" \
         --postprocess_cpus="$(( last > 0 ? last : 1 ))" --intermediate_results_dir="$WORK/deepvariant" \
         --output_vcf="$parts/$part.vcf.gz" --output_gvcf="$parts/$part.g.vcf.gz" "${options[@]}"
-    rm -rf "$WORK/deepvariant" "$WORK/reads.bam" "$WORK/reads.bam.bai"
+    rm -rf "$WORK/deepvariant" "$reads" "$reads.bai"
     touch "$parts/$part.done"
 done
 

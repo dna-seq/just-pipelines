@@ -67,7 +67,7 @@ See `[config]` in [workflow.oxoflow](workflow.oxoflow), or `just-pipelines list`
 - **Sites without a call:** where DeepVariant sees a possible variant but cannot decide (`./.`, filter `NoCall`), the final VCF has no line. The report counts these sites.
   Most are errors of the reads, but true variants can be among them. They are all in `deepvariant/SAMPLE.vcf.gz`. The number does not measure how many true variants are
   missing: on chromosome 20 of HG002 it was 56,285 with all reads and 60,118 with the limit, which misses far fewer.
-- **Space:** if a share is used, the temporary folder holds a copy of these reads for the part of the genome that is being called, up to about a sixth of them for human.
+- **Space:** the temporary folder holds a copy of the reads for the part of the genome that is being called, up to about a sixth of them for human.
 
 ## What is tested
 
