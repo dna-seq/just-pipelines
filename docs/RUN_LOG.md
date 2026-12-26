@@ -2,6 +2,18 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — mako sorts more than twice as fast as `samtools sort`
+
+The reads of chromosomes 1 and 2 of the challenge genome HG002, 136 million records in the order of their names, were sorted by position. Both programs had 16 threads and 4 GB of memory, so both had to use the disk,
+and wrote without compression. Job 7035792.
+
+| Program | First time | Second time |
+|---|---|---|
+| mako | 76 s | 76 s |
+| `samtools sort` | 172 s | 180 s |
+
+The chromosomes and positions are in the same order in both files. Not measured: the gain within `dna`, where mako sorts while the aligner is still running.
+
 ## 2026-12-26 — `dna` without trimming: not the reason for the gap to Google's entry
 
 The challenge reads of HG002 were aligned once more by the scripts of the run above, but without fasterp, and called on chromosome 20 with DeepVariant 1.10.0. Job 7034938, 37 min on 32 cores; comparison
