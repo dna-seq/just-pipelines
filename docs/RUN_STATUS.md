@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 02:45 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 02:47 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,6 +8,7 @@ Kept by the runner. As of 2026-12-26 02:45 CET, the clock of the scheduler.
 |---|---|---|
 | UK genomes | 7034266 to 7034285 | `dna` on the other ten; on `compute` with 16 cores each, side by side as cores get free, on `test` one after another with 32 |
 | Why `dna` is behind Google's older entry | 7035793, 7035794; 7035800, 7035801 | chromosome 20 of the challenge genome: without the small model; with Google's own alignment |
+| All seven pipelines killed again, with the fixes | 7036506 to 7036512 | R21, at `f59c57a`; from FASTQ, BAM and CRAM files; the seven UK genomes that have not begun wait for it |
 | Reads of the 21 ENCODE experiments of R20 | 7036381 to 7036386 | 423 GB with the 9 controls, from ENCODE; then ATAC-seq, PRO-cap, eCLIP, RNA-seq and ChIP-seq in this order |
 | DeepVariant without re-alignment | 7035878, 7035879 | chromosome 20 of the challenge genome, reads of 150 bases |
 
