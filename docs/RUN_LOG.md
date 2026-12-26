@@ -2,6 +2,40 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — the other 58 CAGE experiments (R24): batch 3 of five, no linker is left
+
+`ends` at `33da3a7`, linkers by `fetch`. Batch 3, job 7043312: 12 experiments, 20 libraries, 16 cores, 1 h 31 min, 19 GB. The other four batches follow here when they end.
+
+| Experiment, cells, replicate | Reads | `linker_left` | In one place: ENCODE | In one place: ours | Starts counted | Near known starts | Rank correlation with the other replicate |
+|---|---|---|---|---|---|---|---|
+| ENCSR000CIR, GM12878, 1 | 22.2 M | 0 | 36.7 % | 45.0 % | 7.6 M | 68.8 % | one library |
+| ENCSR000CIZ, keratinocyte, 1 | 21.7 M | 0 | 21.8 % | 34.8 % | 16.8 M | 46.3 % | one library |
+| ENCSR000CJE, endothelial cell of umbilical vein, 1 | 25.7 M | 0 | 70.0 % | 77.8 % | 22.3 M | 79.1 % | 0.88 |
+| ENCSR000CJE, endothelial cell of umbilical vein, 2 | 27.0 M | 0 | 64.3 % | 76.7 % | 22.6 M | 76.0 % |  |
+| ENCSR000CJJ, HeLa-S3, 1 | 25.8 M | 0 | 65.5 % | 76.3 % | 21.9 M | 78.4 % | 0.88 |
+| ENCSR000CJJ, HeLa-S3, 2 | 22.4 M | 0 | 60.5 % | 75.3 % | 18.2 M | 76.6 % |  |
+| ENCSR000CJO, MCF-7, 1 | 27.7 M | 0 | 62.9 % | 71.5 % | 24.0 M | 62.5 % | 0.76 |
+| ENCSR000CJO, MCF-7, 2 | 9.9 M | 0 | 69.0 % | 76.4 % | 8.7 M | 75.6 % |  |
+| ENCSR000CJU, SK-N-SH, 1 | 15.1 M | 0 | 71.9 % | 79.3 % | 13.4 M | 71.3 % | 0.84 |
+| ENCSR000CJU, SK-N-SH, 2 | 13.3 M | 0 | 74.2 % | 80.4 % | 12.0 M | 73.9 % |  |
+| ENCSR000CJZ, GM12878, 1 | 23.1 M | 0 | 67.1 % | 76.8 % | 19.6 M | 79.9 % | 0.86 |
+| ENCSR000CJZ, GM12878, 2 | 22.9 M | 0 | 69.3 % | 78.0 % | 20.1 M | 79.3 % |  |
+| ENCSR000CKE, hematopoietic multipotent progenitor cell, 1 | 69.4 M | 0 | 24.3 % | 77.5 % | 64.2 M | 78.6 % | one library |
+| ENCSR000CKQ, subcutaneous preadipocyte, 1 | 52.6 M | 0 | 17.3 % | 83.2 % | 49.9 M | 86.1 % | 0.81 |
+| ENCSR000CKQ, subcutaneous preadipocyte, 2 | 13.8 M | 0 | 17.7 % | 81.5 % | 13.1 M | 86.6 % |  |
+| ENCSR000CKV, MCF-7, 3 | 43.0 M | 0 | 23.3 % | 82.1 % | 39.1 M | 53.8 % | 0.90 |
+| ENCSR000CKV, MCF-7, 4 | 21.5 M | 0 | 28.6 % | 78.1 % | 18.5 M | 53.5 % |  |
+| ENCSR000CLA, SK-N-SH, 3 | 48.4 M | 0 | 20.5 % | 79.2 % | 44.7 M | 78.6 % | 0.94 |
+| ENCSR000CLA, SK-N-SH, 4 | 61.4 M | 0 | 23.1 % | 79.8 % | 57.5 M | 78.6 % |  |
+| ENCSR000CLH, HeLa-S3, 1 | 28.0 M | 0 | 53.1 % | 73.1 % | 19.5 M | 70.2 % | one library |
+
+- **`linker_left` is 0 in all 20 libraries, and in each of them more reads have one place than at ENCODE.** The gain is largest where ENCODE has 17 to 29 %: ours are 77 to 83 % there, except in the weak ENCSR000CIZ.
+- The correlation is for windows of 100 bases on chromosome 1, counted over all libraries of the batch. The replicates agree at 0.76 to 0.94.
+- **ENCSR000CIR is a poor library, not worth using.** `fetch` found no linker, and that is right: the uploaded reads have 26 bases, though ENCODE's record says 36, so the linker was cut before the upload.
+  44 % of its aligned reads are left out for an unclear start; why was not looked at. Almost no read begins with the extra G of the cap (0.2 %, the good libraries have 40 to 67 %), so that G was probably cut with the linker.
+  The starts are not shifted by this: compared with ENCSR000CJZ, the same cells and the same fraction, they fit best without a shift. But the correlation with ENCSR000CJZ is only 0.16, and the replicates of ENCSR000CJZ have 0.86.
+- **ENCSR000CIZ, keratinocytes, is weak too:** 52 % of its reads fit several places, 6 % are ribosomal, only 46 % of the starts are near known ones, and 9 % of the reads begin with the G of the cap. Its linkers were found and cut.
+
 ## 2026-12-26 — CAGE by `fetch` alone (R24): the first three experiments, no linker is left
 
 `ends` at `33da3a7`, which fills in the linkers by itself. Job 7043205, 14 min, 9 GB. These are the last three of the eight CAGE experiments that ENCODE marks as weak.
