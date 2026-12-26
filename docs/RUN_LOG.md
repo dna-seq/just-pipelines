@@ -243,15 +243,16 @@ Job 7043619, 40 min, 16 cores, 59 GB. One replicate, two files with reads of 36 
   ENCODE's program, bwa `aln`, places 99.9 % of the reads in its unfiltered files, so it does not lose them there.
 - The lost reads come from whole tiles, not from certain places of the genome, so they cost depth and should not shift the peaks. That was not tested.
 
-## 2026-12-26 — `dna` on dogs (R11): three of five are finished and plausible, no truth set
+## 2026-12-26 — `dna` on dogs (R11): four of five are finished and plausible, no truth set
 
-Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here. Variants are those of chromosome 1 that pass; structural variants are of the whole genome.
+Commit `25e41d2`, the reference of the dog, 16 cores. The fifth, E419, follows here. Variants are those of chromosome 1 that pass; structural variants are of the whole genome.
 
 | Dog, reads | Job, time, memory | Mean depth | Aligned | Copies of X and Y | Single bases | Insertions and deletions | Transitions per transversion | Two different alleles per two equal ones | Structural variants |
 |---|---|---|---|---|---|---|---|---|---|
 | COL006_WGS, SRR5190663 | 7041777, 4 h 23 min, 105 GB | 22.3 | 99.8 % | 2.05, 0.01; XX | 185,914 | 65,379 | 2.06 | 0.68 | 38,164 |
 | COL008_WGS, SRR5190662 | 7041778, 4 h 45 min, 109 GB | 20.2 | 99.8 % | 1.08, **2.22**; XY | 175,027 | 63,039 | 2.04 | 0.39 | 36,122 |
 | COL102_WGS, SRR5190660 | 7041779, 5 h 7 min, 103 GB | 21.3 | 99.7 % | 2.23, 0.02; XX | 171,371 | 61,814 | 2.04 | 0.38 | **42,265** |
+| Dalmatian01, SRR7120157 | 7041780, 5 h 53 min, 95 GB | 21.4 | 99.5 % | 2.02, 0.01; XX | 207,194 | 85,352 | 2.02 | 1.14 | 41,478 |
 
 - Of the time, the alignment took 24 to 29 min and the small variants 3 h 33 min to 3 h 49 min.
 - **There are more than twice as many structural variants as in a human genome, and most of the surplus has a known size.** 13,302 of the 27,008 deletions have 150 to 249 bases; uk1097F9 has 402 of that size among 8,857.
@@ -264,6 +265,9 @@ Commit `25e41d2`, the reference of the dog, 16 cores. The other two follow here.
 - **COL102_WGS has thousands of false structural variants, made by its library.** 3.5 and 3.9 % of its reads 1 and 2 are chimeric, joined from two places; in the other two dogs it is 0.5 to 0.8 %.
   It has 2,654 inversions under 250 bases (the others 114 and 63) and 3,821 translocations (69 and 45), and nearly all of them are on one copy only. Our filter lets them pass. Leave out these two kinds for this dog.
   Its deletions are like those of the others: 24,564, of which 12,102 have 150 to 249 bases. A high share of chimeric reads in `alignment-metrics.txt` is the sign to look for.
+- **Dalmatian01 has the most variants, and nothing in its numbers points to the library.** Its reads are rarely chimeric (1.0 %), with 67 inversions under 250 bases and 82 translocations, as in the first two dogs. 12,772 of its 27,917 deletions have 150 to 249 bases.
+  It has more places with two different alleles than the others, 1.14 per two equal ones, so it is less inbred or further from the dog of the reference; which one was not looked into. 28.7 % of its reads are copies.
+- **COL008_WGS and COL102_WGS have few reads where A and T are frequent:** `at_dropout` is 5.9 and 5.2 %, in COL006_WGS 0.6 and in Dalmatian01 1.3. In the human HG007 a value of 8.6 went with three times as many missed insertions and deletions. So these two probably miss more than the others; without a truth set this cannot be measured.
 - DeepVariant and the filter for structural variants were made for human genomes. Nothing here tells how many calls are wrong.
 
 ## 2026-12-26 — the other 58 CAGE experiments (R24): all finished, no linker is left, two are not worth using

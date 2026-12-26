@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 20:53 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 20:59 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -9,7 +9,7 @@ Kept by the runner. As of 2026-12-26 20:53 CET, the clock of the scheduler.
 | the other 40 weak DNase-seq experiments, in four parts of ten | downloads 7044600 to 7044603 (572 GB), then the arrays 7044604 to 7044607 | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken |
 | the first five of 155 RAMPAGE experiments, ten libraries | 7045240, runs | R24, `ends` at `c362a20`; the reads are complete, checksums right, and begin as RAMPAGE reads must |
 | HG006, third of the second trio of Genome in a Bottle, Google's public reads at a depth of 30 | 7044982, runs; it failed before on a slow node | `dna` at `25e41d2`, 16 cores; then its comparison with the truth set, and whether the child fits the parents |
-| two dogs, Dalmatian01 and E419 | 7041780 and 7041781, both run; three are finished | `dna` at `25e41d2`, on the reference of the dog; no truth set |
+| the fifth dog, E419 | 7041781, runs; four are finished | `dna` at `25e41d2`, on the reference of the dog; no truth set |
 | three cats | 7041782 to 7041784, all three run | the same, on the reference of the cat; no truth set |
 
 ## Done
@@ -41,6 +41,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R23 | the same on FOXP2 in SK-N-MC, ENCSR000BGB | finished at `d9446d6`: 3 and 46 peaks, as in the lead's earlier run; its control is too shallow; not worth using |
 | R17 | `dna` on PGA6 of Genom Austria, from its BAM file | finished at `f59c57a`; plausible, no truth set; 7 h 49 min; 23.8 % copies, so the depth is only 17.5 |
 | second trio | `dna` on HG005 and HG007 | finished at `25e41d2`: F1 0.9958 and 0.9939 for single bases, 0.9954 and 0.9874 for insertions and deletions; HG007 is lower because its library has few reads where A and T are frequent |
+| R11 | `dna` on the dog Dalmatian01 | finished at `25e41d2`; plausible, no truth set; 5 h 53 min |
 | R11 | `dna` on the dog COL102_WGS | finished at `25e41d2`; plausible, no truth set; its library has many chimeric reads, so thousands of false small inversions and translocations |
 | R11 | `dna` on two dogs, COL006_WGS and COL008_WGS | finished at `25e41d2`; plausible, no truth set; many deletions of about 200 bases, a mobile element of the dog; COL008_WGS has 2.2 copies of Y |
 | R24 | `ends` on the other 58 CAGE experiments, 103 libraries | finished at `33da3a7`: no linker left, more reads in one place than at ENCODE in all; seven single libraries are weak, and ENCSR000CIR and ENCSR000CIY are not worth using |
