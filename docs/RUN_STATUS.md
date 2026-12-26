@@ -1,12 +1,12 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 14:58 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 15:08 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| UK genomes, two of the last seven | 7037032 and 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
+| UK genomes, the last one | 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, all three run | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
 | five dogs | 7041777 to 7041779 run, 7041780 and 7041781 wait for cores | `dna` at `25e41d2`, on the reference of the dog; no truth set |
@@ -32,10 +32,10 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R22 | `ends` on eCLIP of SRSF1 again, ENCSR321PWZ | finished at `9990624`: 98 % of ENCODE's places, before 90 to 92 % |
 | R23 | `ends` on five weak CAGE experiments | finished at `9990624`: four are not weak, ENCODE had aligned under 1 % of most; one library of ENCSR000CKI is really poor |
 | R23 | `chromatin` on three weak ATAC-seq experiments | finished at `9990624`: low depth as ENCODE says, but 98 to 99 % of its strict peaks; worth using |
-| R23 | `chromatin` on weak histone ChIP-seq, H3K36me3 in testis, ENCSR561MYM | finished at `9990624`: no peak, but with a wrong length of the fragments; the lead calls the peaks again, the verdict is open |
+| R23 | `chromatin` on weak histone ChIP-seq, H3K36me3 in testis, ENCSR561MYM | finished at `9990624`: no peak, also with the right length of the fragments; not worth using |
 | R22 | `ends` on eCLIP of RBFOX2 again, ENCSR987FTF | finished at `9990624`: 31 of 6 million crosslinks more, nothing else changed |
 | R22 | `ends` on PRO-cap, all four: ENCSR100LIJ, ENCSR046BCI, ENCSR799DGV and ENCSR935RNW | finished at `25e41d2`: correlation with ENCODE's starts 0.91 to 0.98, base by base |
-| R11 | `dna` on the UK genomes uk174659, uk481F67, uk33D02F, uk0C72FF and uk1097F9 | finished at `f59c57a`; plausible, no truth set |
+| R11 | `dna` on the UK genomes uk174659, uk481F67, uk33D02F, uk0C72FF, uk1097F9 and uk85AA3B | finished at `f59c57a`; plausible, no truth set |
 | R11 | `dna` on the third and fourth UK genomes, uk740176 and uk2E2AAE | finished at `7f8cd93`; plausible, no truth set; 6 h 27 min and 8 h 36 min with 16 cores |
 | R11 | `dna` on the second UK genome, uk2DF242 | finished at `7f8cd93`; plausible, no truth set |
 | fast mode | DeepVariant 1.10 with one small graphics card | same calls on chromosome 20; the whole genome hung and was cancelled |
