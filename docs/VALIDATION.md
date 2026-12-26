@@ -145,8 +145,8 @@ Accuracy by `scripts/validate_variants.py` against the truth set of Genome in a 
 | small model decides more (5 and 13) | 503 | −17 % | 62 more single bases missed |
 | small model decides everything | 457 | −25 % | 107 more single bases and 64 more insertions or deletions missed |
 
-What we take from it: the BAM copy is on `main`. jemalloc has to go into the image first. Re-alignment stays on until the runner's check on a whole
-genome with reads of 150 bases says what it costs there. The small model's limits stay as Google set them. Not measured: a whole genome, long reads,
+What we take from it: the BAM copy is on `main`. jemalloc has to go into the image first. Re-alignment stays on until the runner's check on chromosome 20
+of reads of 150 bases says what it costs there; a whole genome follows if that is close. The small model's limits stay as Google set them. Not measured: a whole genome, long reads,
 a graphics card for the second stage (the runner measured 209 s for chromosome 20 with one small card, see `docs/RUN_LOG.md`). The scripts and logs are
 in `.cache/validation/faster-dv/` of the clone that ran them, not in git.
 
