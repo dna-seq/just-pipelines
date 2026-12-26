@@ -29,9 +29,13 @@ As of 2026-12-26, 02:25 CET.
    copy is on `main` (`ffa6494`), not yet run by `test/run.sh`. Next: jemalloc into the DeepVariant image (10 % more, same calls; the library the test used
    is in `.cache/validation/faster-dv/patch/`); the accuracy of `fast_pipeline` with BAM and jemalloc from `bench4-test.log` when the job ends; re-alignment
    off only after the runner's whole-genome check. Anton's idea, answered but not planned: our own small model that settles more places.
-2a. **Subagents running (26 December, 03:10):** `.worktrees/encode-fetch` (fetch by ENCODE accession; report `.cache/briefs/encode-fetch-report.md`) and
-   `.worktrees/robust` (`nanopore` repairs a damaged alignment at the first repeat; jemalloc for DeepVariant; report `.cache/briefs/robust-report.md`). For
-   each: rebase, tests, land, give the runner the run, remove the worktree.
+2a. **Subagent running (26 December):** `.worktrees/robust` (`nanopore` repairs a damaged alignment at the first repeat; jemalloc for DeepVariant; report
+   `.cache/briefs/robust-report.md`): rebase, tests, land, give the runner the run, remove the worktree.
+2b. **`fetch` takes ENCODE experiments** (landed 26 December, report `.cache/briefs/encode-fetch-report.md`). Left open by it, mine to do, in this order:
+   several controls for one sample (54 of 504 eCLIP samples, 604 of 10,060 TF ChIP-seq samples) are fetched but the control cell stays empty, and `init`
+   then lets ChIP-seq run without a control: pool them as lanes of one control sample, as ENCODE does, and make `init` say it loudly; a paired control beside
+   single-read samples; `downloads.py` writes its segment list only after the first segment (a kill before that wastes one download); Mint-ChIP-seq gets a
+   plain sheet; thousands of accessions in one call were not tried; PRO-cap barcodes (the runner measures on ENCSR046BCI).
 3. **The images are NOT published.** Anton agreed (D9) and ran the rule refresh; the seats' permission check still refuses `gh workflow run image.yml`. The
    tooling seat knows and was asked for a rule. Anton can start it on GitHub: Actions, "image", Run workflow, `all`. Six images; `dorado` cannot be built.
 4. **KronGenome's builder** (Anton, 26 December: work for its tracks too; align again what it needs, add tracks as pipelines are validated, redo its weak
