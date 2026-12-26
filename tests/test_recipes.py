@@ -19,9 +19,9 @@ from just_pipelines.rundir import init_run, outdated_indexes, outdated_warning, 
 RECIPES = sorted(p.stem for p in (MODULES_DIR / "reference").glob("*.oxoflow") if p.stem != "base")
 # The number of each recipe and the checksum of its command and scripts.
 BUILT_BY = {
-    "bwa_mem3": (1, "e204879ea353"),
+    "bwa_mem3": (1, "52b90fe3a677"),
     "bwa_mem3_meth": (1, "eb8a30014045"),
-    "mito": (1, "013ffe291cc6"),
+    "mito": (1, "ae7571511be4"),
     "repeats": (1, "ae6be16f4831"),
     "rustar": (1, "d4ca1adf74dd"),
 }

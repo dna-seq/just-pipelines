@@ -21,7 +21,7 @@ shell = """
 for copy in plain rotated; do
     samtools faidx mito/$copy.fa
     samtools dict -o mito/$copy.dict mito/$copy.fa
-    bwa-mem3 index mito/$copy.fa
+    bwa-mem3 index --force mito/$copy.fa
 done
 echo {config.mito_recipe} > index/mito.done
 } 2>&1 | tee {log}

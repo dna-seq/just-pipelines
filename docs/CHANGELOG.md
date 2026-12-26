@@ -4,6 +4,13 @@ Newest first.
 
 ## Unreleased
 
+- `just-pipelines reference` continues after it was killed while it built an index of bwa-mem3: the genome's index and the two of the mitochondrial
+  sequence are now built with `--force`, as the one for methylation already was. Before, every later attempt stopped with "output exists". The index
+  files are the same, so the recipes keep their numbers and no finished index is built again.
+
+- A step that was killed outright left its temporary folder behind. The next step that starts on the same computer removes such a folder: each one names
+  its computer and process, and only one whose process is gone is touched.
+
 - `contacts` writes a `.hic` file by default again (`--set hic=no` turns it off): between chromosomes only and with six bin sizes (`hic_resolutions`), which takes 8 minutes instead of more than an hour on a human library of 99 million read pairs.
 
 - `chromatin`: the raw track of DNase-seq (`SAMPLE.raw.bw`) now counts duplicates, as ENCODE's signal does; `SAMPLE.raw.once.bw` is the track as it was before. ATAC-seq and DNase-seq also get `SAMPLE.raw.smoothed.bw`, in which

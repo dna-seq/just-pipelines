@@ -31,7 +31,17 @@ fi
 DUPBLASTER_OPTIONS=(--sequencing-duplicate-detection off)
 
 mkdir -p "$2"
+# A step that was killed outright leaves its folder behind. Each folder names the computer and the process it belongs
+# to; one of this computer whose process is gone is removed here. Folders of other computers are left alone.
+for old in "$2"/just-pipelines.??????; do
+    if [[ -f $old/owner ]] && read -r host pid < "$old/owner" && [[ $host == "$(uname -n)" && $pid =~ ^[0-9]+$ ]] \
+        && ! kill -0 "$pid" 2> /dev/null; then
+        echo "$(basename "$0" .sh): removing $old, left by a step that was killed"
+        rm -rf "$old"
+    fi
+done
 WORK=$(mktemp -d "$(cd "$2" && pwd)/just-pipelines.XXXXXX")
+echo "$(uname -n) $$" > "$WORK/owner"
 trap 'rm -rf "$WORK"' EXIT
 export TMPDIR=$WORK
 echo "$(basename "$0" .sh): $THREADS threads, $MEMORY_GB GB of memory, on $(uname -n)"
