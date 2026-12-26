@@ -19,8 +19,8 @@ As of 2026-12-26, 16:45 CET.
 1. **Many genomes** (D18, D19; Anton: no go needed, no fight for the small gap to Google's entry). The runner has seven UK genomes running and twelve more queued: the trio
    HG005 to HG007, PGA6 of Genom Austria, five dogs, three cats. If PGA6 is right: the other 22 Austrians, then more UK genomes. The trio has a truth set: write its accuracy
    into `docs/VALIDATION.md`.
-2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). its 21 benchmark
-   experiments are in the hand-over in `#kron-fm > tracks from raw reads`. All 21 are handed over. Next in its list of
+2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). Its 21 benchmark
+   experiments are all handed over, in `#kron-fm > tracks from raw reads`. Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
 3. **Fragment length of single ChIP reads** landed (`96c3f68`); H3K36me3 in testis is weak all the same. **Old CAGE tracks of ENCODE hold almost no reads** (six of nine libraries looked at); KronGenome's
@@ -34,7 +34,7 @@ As of 2026-12-26, 16:45 CET.
    still holds a sample barcode (ENCFF603RJN), the others were not surveyed.
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
    24 inputs with 1.6 billion reads shared by 304 samples, not known to fit; `init` could refuse `both-N` on single reads.
-6. **After the merge of 26 December not repeated:** RBFOX2 eCLIP with the new comparison of copies (counts may change slightly).
+6. **Worktrees:** `.worktrees/loop` is an old branch of mine, not looked at since 25 December. The big test folders below `.cache/validation/` (`short-reads` 28 GB, `cage-fetch` 11 GB) can go when nobody needs their runs.
 7. **The images are NOT published**, now seven with `deepvariant`; without `containers/deepvariant.sif` `dna` and `nanopore` cannot run. Anton agreed (D9); the permission check refuses
    `gh workflow run image.yml`. Anton can start it on GitHub: Actions, "image", Run workflow, `all`.
 8. **just-dna-lite** has the trio and reports what its app does with it. Ukrainian trial files come about 27 December: `scripts/restore_pairs.py` on one person, and EG600036 as
