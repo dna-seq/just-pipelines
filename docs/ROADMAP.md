@@ -130,8 +130,8 @@ D6. The samples and results are in [VALIDATION.md](VALIDATION.md). Still to choo
 
 **State:** unattended · **Owner:** lead
 
-The reference with its checksum, that both strands are added together, the masked read ends, and the rule for duplicates. Asked for by entropy-age.
-The CpGs left out as variants are listed since 2026-12-25 (`SAMPLE.CpG.left_out.tsv.gz`). Also asked for: the pattern of single molecules at chosen CpGs.
+**The file is done** (2026-12-26): `results/SAMPLE.CpG.json` has the reference with its checksums, that both strands are added together, the masked read ends, and the rules for duplicates and variants. Asked for by entropy-age.
+The CpGs left out as variants are listed since 2026-12-25 (`SAMPLE.CpG.left_out.tsv.gz`). Left: the pattern of single molecules at chosen CpGs.
 
 ## RM18 — the improvement loop
 
