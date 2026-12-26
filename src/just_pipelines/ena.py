@@ -281,48 +281,55 @@ def _merged(sheet: Path, runs: list[Run], folder: Path) -> tuple[str, list[str]]
     if not table or not {"sample", "sex"} <= set(table[0]) or len(set(table[0])) < len(table[0]):
         return None
     header = table[0]
-    new_rows = dict(zip((run.accession for run in runs), _sheet_rows(runs, folder), strict=True))
-    files = {
-        (folder / row[column]).resolve(): accession
-        for accession, row in new_rows.items()
-        for column in READS
-        if column in row
-    }
-    accession_of = {run.accession: run.sample_accession for run in runs}
-    control_of = {run.accession: run.control for run in runs}
-    there: set[str] = set()
+    # The same run can be a lane of several controls, so its sample belongs to the key.
+    keys = [(run.accession, run.sample_accession) for run in runs]
+    new_rows = dict(zip(keys, _sheet_rows(runs, folder), strict=True))
+    files: dict[Path, set[tuple[str, str]]] = {}
+    for key, row in new_rows.items():
+        for column in READS:
+            if column in row:
+                files.setdefault((folder / row[column]).resolve(), set()).add(key)
+    control_of = {(run.accession, run.sample_accession): run.control for run in runs}
+    final = sample_names(runs)
+    there: set[tuple[str, str]] = set()
     own: dict[str, dict[str, str]] = {}  # what the user wrote for each sample, without the files
     for cells in table[1:]:
         row = dict(zip(header, cells, strict=False))
-        about = {files.get((folder / row[c].strip()).resolve()) for c in READS if row.get(c, "").strip()}
-        accession = about.pop() if len(about) == 1 else None
-        if accession is None:
+        about = [
+            files.get((folder / row[c].strip()).resolve(), set()) for c in READS if row.get(c, "").strip()
+        ]
+        possible = set.intersection(*about) if about else set()
+        if len(possible) > 1:
+            possible = {key for key in possible if final[key[1]] == row["sample"]}
+        if len(possible) != 1:
             return None
-        there.add(accession)
+        key = possible.pop()
+        there.add(key)
         mine = {column: row.get(column, "") for column in header if column not in READS}
-        if own.setdefault(accession_of[accession], mine) != mine:
+        if own.setdefault(key[1], mine) != mine:
             return None  # the runs of a sample were told apart
-    missing = [accession for accession in new_rows if accession not in there]
+    missing = [key for key in new_rows if key not in there]
     if not missing:
         return text, []
-    if any(set(new_rows[accession]) - set(header) for accession in missing):
+    if any(set(new_rows[key]) - set(header) for key in missing):
         return None
     taken = {row["sample"]: sample for sample, row in own.items()}
-    final = sample_names(runs)
     for sample, name in final.items():
         if sample in own:
             final[sample] = own[sample]["sample"]
         elif taken.get(name, sample) != sample:
             final[sample] = sample  # the user gave this name to another sample
     added = []
-    for accession in missing:
-        row, sample = new_rows[accession], accession_of[accession]
+    for key in missing:
+        row, sample = new_rows[key], key[1]
         row["sample"] = final[sample]
-        if control := control_of[accession]:
+        if control := control_of[key]:
             row["control"] = final[control]
         row |= own.get(sample, {})
         added.append("\t".join(row.get(column, "") for column in header) + "\n")
-    return text + ("" if text.endswith("\n") else "\n") + "".join(added), missing
+    return text + ("" if text.endswith("\n") else "\n") + "".join(added), list(
+        dict.fromkeys(accession for accession, _ in missing)
+    )
 
 
 def _write_sheet(sheet: Path, runs: list[Run], folder: Path, tell: Callable[[str], None]) -> Path:
@@ -440,6 +447,11 @@ def _finished(run: Run, folder: Path) -> bool:
     return run.is_sra and (folder / run.accession / "converted").is_file()
 
 
+def files_of(runs: list[Run]) -> list[RemoteFile]:
+    """Each file once, also if it is a part of several samples."""
+    return list(dict.fromkeys(file for run in runs for file in run.files))
+
+
 def missing_bytes(files: list[RemoteFile], folder: Path) -> int:
     total = 0
     for file in files:
@@ -460,7 +472,7 @@ def fetch(
     """Download the files of all runs, then write the sample sheets."""
     folder.mkdir(parents=True, exist_ok=True)
     todo = [run for run in runs if not _finished(run, folder)]
-    files = [file for run in todo for file in run.files]
+    files = files_of(todo)
     needed, free = missing_bytes(files, folder), shutil.disk_usage(folder).free
     # Converting needs room for plain FASTQ files next to the SRA file, one run at a time.
     needed += max((SRA_ROOM * run.files[0].size for run in todo if run.is_sra), default=0)

@@ -31,7 +31,7 @@ from just_pipelines.pipelines import (
     default_settings,
 )
 from just_pipelines.routing import Decision, Route, route_alignment
-from just_pipelines.samples import FILES, Row, SheetError, read_sheet
+from just_pipelines.samples import FILES, Row, SheetError, read_sheet, waived
 
 REGISTRY = "ghcr.io/dna-seq/just-pipelines-"
 ENGINES = ("apptainer", "docker")
@@ -353,6 +353,8 @@ def init_run(
 
     if warning := outdated_warning(reference_dir, genome, [pipeline]):
         tell(warning)
+    for line in waived(samples, pipeline, settings):
+        tell(line)
     script_folders = [pipeline.folder / "scripts"]
     code = Code.read(files, [MODULES_DIR / "scripts", *script_folders])
     if (run_dir / "main.oxoflow").is_file():

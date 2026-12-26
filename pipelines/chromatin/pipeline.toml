@@ -3,6 +3,7 @@ title = "ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN, CUT&Tag and STARR-seq to peaks,
 inputs = ["paired", "single", "alignment"]
 one_layout = true
 reuse_alignment = true
+shared_files = { assay = ["control"] }  # one input can be a part of several pooled controls
 indexes = ["bwa_mem3"]
 modules = ["short_reads"]
 
@@ -16,9 +17,10 @@ required = true
 choices = ["atac", "dnase", "chip", "cutrun", "cuttag", "starr", "control"]
 
 [columns.control]
-description = "name of the input or IgG sample, if there is one; for starr the DNA of the plasmid library"
+description = "name of the input or IgG sample; for starr the DNA of the plasmid library"
 names_sample = true
-needed_with = { assay = ["starr"] }  # activity is how much more RNA there is than DNA
+needed_with = { assay = ["chip", "starr"] }  # uneven background looks like binding; activity is how much more RNA there is than DNA
+needed_unless = { allow_no_control = ["chip"] }
 not_with = { assay = ["dnase"] }
 
 [columns.target]

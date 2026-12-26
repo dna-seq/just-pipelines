@@ -190,7 +190,7 @@ def fetch(
         raise typer.BadParameter("--files and --source are not for experiments of ENCODE")
     remarks: dict[str, None] = {}  # each once, in this order
     with explained():
-        found: dict[str, ena.Run] = {}
+        found: dict[tuple[str, str], ena.Run] = {}
         for name in accessions:
             if encode.ACCESSION.fullmatch(name):
                 try:
@@ -202,7 +202,7 @@ def fetch(
                 remarks |= dict.fromkeys(said)
             else:
                 more = ena.find_runs(name, files, source)
-            found |= {run.accession: run for run in more}
+            found |= {(run.accession, run.sample_accession): run for run in more}
         runs = list(found.values())
         if not runs:
             raise ena.EnaError("\n".join(remarks))
@@ -217,7 +217,7 @@ def fetch(
                 typer.echo(f"  left out: {', '.join(run.left_out)}")
         for remark in remarks:
             typer.echo(f"NOTE {remark}")
-        everything = [file for run in runs for file in run.files]
+        everything = ena.files_of(runs)
         needed, size = ena.missing_bytes(everything, directory), sum(file.size for file in everything)
         typer.echo(f"To download: {needed / 1e9:.1f} GB of {size / 1e9:.1f} GB in {len(everything)} files")
         if dry_run:

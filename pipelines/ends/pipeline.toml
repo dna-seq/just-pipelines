@@ -21,7 +21,7 @@ description = "name of the size-matched input of an eCLIP sample; it gets its ow
 names_sample = true
 names_only = { assay = ["eclip_input"] }
 needed_with = { assay = ["eclip"] }  # without it, background looks like binding
-needed_unless = "allow_no_input"
+needed_unless = { allow_no_input = ["eclip"] }
 not_with = { assay = ["cage", "rampage", "procap", "eclip_input"] }
 
 [columns.target]

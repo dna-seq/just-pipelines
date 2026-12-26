@@ -11,7 +11,7 @@ from typer.testing import CliRunner
 from just_pipelines import ena, encode
 from just_pipelines.cli import app
 from just_pipelines.pipelines import load_pipeline
-from just_pipelines.samples import SheetError, read_sheet
+from just_pipelines.samples import SheetError, read_sheet, waived
 
 ANSWERS = Path(__file__).parent / "encode"
 
@@ -104,17 +104,31 @@ def test_paired_eclip_has_the_barcode_in_the_names(tmp_path: Path) -> None:
     assert samples["ENCSR154HRN_rep1"][0].extra["target"] == "HNRNPA1"
 
 
-def test_single_eclip_has_the_barcode_in_the_reads_and_two_inputs(tmp_path: Path) -> None:
-    """SRSF1. ENCODE names both inputs for both replicates, so nobody has decided which one belongs to which."""
+def test_single_eclip_gets_the_input_that_encode_called_its_peaks_with(tmp_path: Path) -> None:
+    """SRSF1. The files name both inputs for both replicates; the peaks of each replicate were called with one."""
     runs, said = encode.find_runs("ENCSR321PWZ")
-    assert [(run.sample_accession, run.columns["umi"], len(run.files)) for run in runs] == [
-        ("ENCSR321PWZ_rep1", "read1-10", 1),
-        ("ENCSR321PWZ_rep2", "read1-10", 1),
-        ("ENCSR961NOR_rep1", "read1-10", 1),
-        ("ENCSR961NOR_rep2", "read1-10", 1),
+    assert not said
+    assert [(run.sample_accession, run.columns["umi"], run.control) for run in runs] == [
+        ("ENCSR321PWZ_rep1", "read1-10", "ENCSR961NOR_rep1"),
+        ("ENCSR321PWZ_rep2", "read1-10", "ENCSR961NOR_rep2"),
+        ("ENCSR961NOR_rep1", "read1-10", ""),
+        ("ENCSR961NOR_rep2", "read1-10", ""),
     ]
-    assert len(said) == 1 and "names 2 controls" in said[0]
-    with pytest.raises(SheetError, match="needs the column control"):  # not a run without an input, unnoticed
+    assert len(sheet_of(runs, tmp_path, "ends")) == 4
+
+
+@pytest.mark.parametrize("peaks", ["none", "with both"])
+def test_two_inputs_of_eclip_are_never_pooled(portal: dict, tmp_path: Path, peaks: str) -> None:
+    files = portal["ENCSR321PWZ"]["files"]
+    for file in [file for file in files if file["file_format"] == "bed"]:
+        if peaks == "none":
+            files.remove(file)
+        elif len(file["biological_replicates"]) == 1:
+            file["derived_from"] = ["/files/ENCFF241WHP/", "/files/ENCFF555ISB/"]
+    runs, said = encode.find_runs("ENCSR321PWZ")
+    assert len(runs) == 4 and not any(run.control for run in runs)
+    assert len(said) == 1 and "names 2 controls" in said[0] and "belongs to this replicate" in said[0]
+    with pytest.raises(SheetError, match=r"ENCSR321PWZ_rep1.*needs the column control"):  # not unnoticed
         sheet_of(runs, tmp_path, "ends")
     sheet = tmp_path / "samples.ends.tsv"
     lines = [line.split("\t") for line in sheet.read_text().splitlines()]
@@ -122,6 +136,101 @@ def test_single_eclip_has_the_barcode_in_the_reads_and_two_inputs(tmp_path: Path
         line[lines[0].index("control")] = "ENCSR961NOR_rep1"
     sheet.write_text("\n".join("\t".join(line) for line in lines) + "\n")
     assert len(read_sheet(sheet, load_pipeline("ends"))) == 4
+
+
+def test_several_controls_of_chip_are_lanes_of_one(tmp_path: Path) -> None:
+    runs, said = encode.find_runs("ENCSR000AUF")
+    pool = "ENCSR000ASS_rep1_rep2"
+    assert {run.control for run in runs if run.sample_accession.startswith("ENCSR000AUF")} == {pool}
+    assert any(
+        f"names 2 controls, ENCSR000ASS_rep1, ENCSR000ASS_rep2. They are lanes of one control sample, {pool}"
+        in line
+        for line in said
+    )
+    samples = sheet_of(runs, tmp_path, "chromatin")
+    assert set(samples) == {
+        "ENCSR000AUF_rep1",
+        pool,
+    }  # not its replicates 3 and 4, which ENCODE does not name
+    named = {"ENCFF000AHV", "ENCFF000AHM"}
+    assert {row.reads1.name.partition(".")[0] for row in samples[pool] if row.reads1} == named
+    assert {row.extra["assay"] for row in samples[pool]} == {"control"}
+
+
+def test_controls_of_two_experiments(tmp_path: Path) -> None:
+    runs, _ = encode.find_runs("ENCSR057DTZ")
+    samples = sheet_of(runs, tmp_path, "chromatin")
+    (pool,) = {rows[0].extra["control"] for name, rows in samples.items() if name.startswith("ENCSR057DTZ")}
+    assert pool.startswith("pool2_") and len(samples) == 3 and len(samples[pool]) == 2
+    assert samples[pool][0].notes["note_experiment"] == "ENCSR161EAA, ENCSR446IEV"
+
+
+def test_controls_that_are_not_pooled(portal: dict, tmp_path: Path) -> None:
+    """Made from the experiment above: one control gets reads of another length, another machine, or single reads."""
+    files = [file for file in portal["ENCSR446IEV"]["files"] if file["file_format"] == "fastq"]
+    for file in files:
+        file["read_length"] = 36
+    runs, said = encode.find_runs("ENCSR057DTZ")
+    assert not any(run.control for run in runs)
+    assert {run.sample_accession for run in runs} > {"ENCSR161EAA_rep1", "ENCSR446IEV_rep1"}  # to choose from
+    assert "length of the reads (36 to 101 bases)" in "".join(said)
+    with pytest.raises(SheetError, match=r"\(ENCSR057DTZ_rep1\).*--set allow_no_control=true"):
+        sheet_of(runs, tmp_path, "chromatin")
+    allowed = read_sheet(
+        tmp_path / "samples.chromatin.tsv", load_pipeline("chromatin"), {"allow_no_control": True}
+    )
+    assert waived(allowed, load_pipeline("chromatin"), {"allow_no_control": True}) == [
+        "WARNING: without `control`, because allow_no_control is true: ENCSR057DTZ_rep1, ENCSR057DTZ_rep2"
+    ]
+    for change, reason in (
+        (
+            {"read_length": 100, "platform": {"term_name": "ABI SOLiD System 4.0"}},
+            "maker of the sequencing machine",
+        ),
+        ({"run_type": "single-ended"}, "having pairs"),
+    ):
+        for file in files:
+            file.update(change)
+        encode._experiment.cache_clear()
+        runs, said = encode.find_runs("ENCSR057DTZ")
+        assert not any(run.control for run in runs) and reason in "".join(said)
+
+
+def test_replicates_that_share_a_control_get_all_of_them(portal: dict) -> None:
+    """Else the shared one would count twice where the peaks of the replicates are called together."""
+    keep = {file["accession"] for file in portal["ENCSR161EAA"]["files"]}
+    for file in portal["ENCSR057DTZ"]["files"]:
+        if (file.get("replicate") or {}).get("biological_replicate_number") == 1:
+            file["controlled_by"] = [c for c in file["controlled_by"] if c.split("/")[2] in keep]
+    runs, _ = encode.find_runs("ENCSR057DTZ")
+    treated = [run.control for run in runs if run.sample_accession.startswith("ENCSR057DTZ")]
+    assert len(set(treated)) == 1 and treated[0].startswith("pool2_")
+
+
+def test_a_control_in_two_pools(portal: dict, tmp_path: Path) -> None:
+    """Another experiment has one of the two controls alone. Its files are listed twice, but fetched once."""
+    other = copy.deepcopy(portal["ENCSR057DTZ"]) | {"accession": "ENCSR000ZZZ"}
+    other["possible_controls"] = [{"@id": "/experiments/ENCSR161EAA/"}]
+    for file in other["files"]:
+        file.pop("controlled_by", None)
+        file["accession"] = file["accession"].replace("ENCFF", "ENCZZ")
+        if file.get("paired_with"):
+            file["paired_with"] = file["paired_with"].replace("ENCFF", "ENCZZ")
+    portal["ENCSR000ZZZ"] = other
+    runs = encode.find_runs("ENCSR057DTZ")[0] + encode.find_runs("ENCSR000ZZZ")[0]
+    lanes = [
+        run for run in runs if run.accession.startswith("ENCFF") and "ENCSR161EAA" in run.files[0].path.parts
+    ]
+    assert len(lanes) == 2 and len(ena.files_of(lanes)) == len(lanes[0].files)
+    samples = sheet_of(runs, tmp_path, "chromatin")
+    assert (
+        len(samples) == 6
+        and samples["ENCSR161EAA_rep1"][0].reads1
+        == next(rows for name, rows in samples.items() if name.startswith("pool2_"))[0].reads1
+    )
+    before = (tmp_path / "samples.chromatin.tsv").read_text()
+    assert ena.write_sheets(runs, tmp_path) == [tmp_path / "samples.chromatin.tsv"]  # and again
+    assert (tmp_path / "samples.chromatin.tsv").read_text() == before
 
 
 @pytest.mark.parametrize("accession", ["ENCSR154HRN", "ENCSR321PWZ"])
@@ -196,17 +305,19 @@ def test_control_of_another_experiment_or_none(portal: dict) -> None:
     portal["ENCFF392LUJ"] = portal["ENCFF641ZFS"] = {"dataset": "/experiments/ENCSR455AFK/"}
     runs, said = encode.find_runs("ENCSR863PSM")
     assert [run.control for run in runs] == ["ENCSR455AFK_rep1", "ENCSR455AFK_rep2", "", ""] and not said
-    # Nothing but the experiment is named, and it has two samples.
+    # Nothing but the experiment is named, and it has two samples: ENCODE's pipeline takes both.
     encode._experiment.cache_clear()
     portal["ENCSR863PSM"]["possible_controls"] = [{"@id": "/experiments/ENCSR455AFK/"}]
     for file in portal["ENCSR863PSM"]["files"]:
         file.pop("controlled_by", None)
     runs, said = encode.find_runs("ENCSR863PSM")
-    assert [run.control for run in runs] == [""] * 4
-    assert len(said) == 1 and "does not say which of ENCSR455AFK_rep1, ENCSR455AFK_rep2" in said[0]
+    assert [run.control for run in runs] == ["ENCSR455AFK_rep1_rep2"] * 2 + ["", ""]
+    assert len(said) == 1 and "names 2 controls, ENCSR455AFK_rep1, ENCSR455AFK_rep2" in said[0]
     # Now it has one sample.
     encode._experiment.cache_clear()
-    portal["ENCSR455AFK"]["files"] = portal["ENCSR455AFK"]["files"][:1]
+    portal["ENCSR455AFK"]["files"] = [
+        next(file for file in portal["ENCSR455AFK"]["files"] if file["file_format"] == "fastq")
+    ]
     runs, said = encode.find_runs("ENCSR863PSM")
     assert len({run.control for run in runs[:2]} - {""}) == 1 and not said
     # The control is gone.
@@ -289,7 +400,7 @@ def test_command(tmp_path: Path) -> None:
     shown = CliRunner().invoke(app, ["fetch", *accessions, "--dry-run", "--dir", str(tmp_path)])
     assert shown.exit_code == 0, shown.output
     assert "To download: 20.7 GB of 20.7 GB in 14 files" in shown.output
-    assert "NOTE ENCSR321PWZ_rep1, ENCSR321PWZ_rep2: ENCODE names 2 controls" in shown.output
+    assert "NOTE" not in shown.output
     assert not list(tmp_path.iterdir())
     refused = CliRunner().invoke(app, ["fetch", "ENCSR863PSM", "--source", "ncbi", "--dry-run"])
     assert refused.exit_code != 0

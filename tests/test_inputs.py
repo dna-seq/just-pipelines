@@ -142,7 +142,13 @@ def test_starr_needs_its_input_and_no_antibody(tmp_path: Path) -> None:
         ("starr\tC\t\t", "control must name another sample"),
         ("starr\tB\tCTCF\t", "target 'CTCF' does not go with assay 'starr'"),
         ("starr\tB\t\tbroad", "peaks 'broad' does not go with assay 'starr'"),
-        ("chip\t\tCTCF\t", None),
+        ("cutrun\t\tCTCF\t", None),
+        ("cuttag\t\tCTCF\t", None),
+        ("atac\t\t\t", None),
+        (
+            "chip\t\tCTCF\t",
+            r"row 1 \(A\): assay 'chip' needs the column control .* --set allow_no_control=true",
+        ),
     ):
         sheet = _sheet(tmp_path, f"{head}A\t{cells}\ta1.fq\nB\tcontrol\t\t\t\ta2.fq\n")
         if message is None:
@@ -151,8 +157,25 @@ def test_starr_needs_its_input_and_no_antibody(tmp_path: Path) -> None:
             with pytest.raises(SheetError, match=message):
                 read_sheet(sheet, chromatin)
     without = _sheet(tmp_path, "sample\tassay\treads1\nA\tstarr\ta1.fq\n")
-    with pytest.raises(SheetError, match="needs the column control"):
-        read_sheet(without, chromatin)
+    for settings in ({}, {"allow_no_control": True}):  # which is for ChIP-seq only
+        with pytest.raises(SheetError, match="needs the column control [^.]*$"):
+            read_sheet(without, chromatin, settings)
+    chip = _sheet(tmp_path, "sample\tassay\treads1\nA\tchip\ta1.fq\n")
+    assert read_sheet(chip, chromatin, {"allow_no_control": True})["A"][0].extra["control"] == "-"
+
+
+def test_only_controls_may_share_a_file(tmp_path: Path) -> None:
+    """One input can be a part of two pooled controls. Anything else that is there twice is a mistake."""
+    chromatin, head = load_pipeline("chromatin"), "sample\tassay\treads1\n"
+    good = f"{head}A\tcontrol\ta1.fq\nB\tcontrol\ta1.fq\nB\tcontrol\ta2.fq\n"
+    assert [len(rows) for rows in read_sheet(_sheet(tmp_path, good), chromatin).values()] == [1, 2]
+    for rows in (
+        "A\tcontrol\ta1.fq\nA\tcontrol\ta1.fq\n",
+        "A\tcontrol\ta1.fq\nB\tatac\ta1.fq\n",
+        "A\tatac\ta1.fq\nB\tatac\ta1.fq\n",
+    ):
+        with pytest.raises(SheetError, match="is used in rows 1 and 2"):
+            read_sheet(_sheet(tmp_path, head + rows), chromatin)
 
 
 def test_eclip_needs_its_input_and_random_barcodes(tmp_path: Path) -> None:

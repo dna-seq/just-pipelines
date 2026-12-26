@@ -104,10 +104,11 @@ def _extra_columns(
         for other, values in column.not_with.items():
             if extra[name] != column.default and extra[other] in values:
                 raise SheetError(f"{name} {extra[name]!r} does not go with {other} {extra[other]!r}")
-        waiver = column.needed_unless
         for other, values in column.needed_with.items():
-            if extra[name] == column.default and extra[other] in values and not settings.get(waiver or ""):
-                hint = f". To go on without it: --set {waiver}=true" if waiver else ""
+            waivers = [w for w, freed in column.needed_unless.items() if extra[other] in freed]
+            needed = extra[other] in values and not any(settings.get(waiver) for waiver in waivers)
+            if extra[name] == column.default and needed:
+                hint = f". To go on without it: --set {waivers[0]}=true" if waivers else ""
                 raise SheetError(
                     f"{other} {extra[other]!r} needs the column {name} ({column.description}){hint}"
                 )
@@ -174,18 +175,49 @@ def _check_layout(name: str, rows: list[Row]) -> None:
             )
 
 
+def _may_share(one: Row, other: Row, pipeline: Pipeline) -> bool:
+    """Can both rows have the same file? Only as parts of two samples, of a kind that the pipeline names."""
+    kinds = pipeline.shared_files.items()
+    return (
+        bool(kinds)
+        and one.sample != other.sample
+        and all(row.extra[column] in values for row in (one, other) for column, values in kinds)
+    )
+
+
+def waived(
+    samples: Mapping[str, list[Row]], pipeline: Pipeline, settings: Mapping[str, Setting]
+) -> list[str]:
+    """What a setting let pass: the samples without something that they normally need."""
+    lines = []
+    for name, column in pipeline.columns.items():
+        for waiver, freed in column.needed_unless.items():
+            without = [
+                sample
+                for sample, rows in samples.items()
+                if rows[0].extra[name] == column.default
+                and any(
+                    rows[0].extra[other] in set(v) & set(freed) for other, v in column.needed_with.items()
+                )
+            ]
+            if without and settings.get(waiver):
+                lines.append(f"WARNING: without `{name}`, because {waiver} is true: {', '.join(without)}")
+    return lines
+
+
 def read_sheet(
     path: Path, pipeline: Pipeline, settings: Mapping[str, Setting] | None = None
 ) -> dict[str, list[Row]]:
     """Return the rows of each sample, in the order of the sheet. `settings` are those of the run."""
     samples: dict[str, list[Row]] = {}
-    used: dict[Path, int] = {}
+    used: dict[Path, list[tuple[int, Row]]] = {}
     with path.open(newline="", encoding="utf-8") as stream:
         lines = [line for line in stream if line.strip() and not line.startswith("#")]
     reader = csv.DictReader(lines, delimiter="\t")
     noted = _columns(list(reader.fieldnames or []), path.name)
     for number, raw in enumerate(reader, start=1):
         cells = {k.strip(): v.strip() for k, v in raw.items() if k and v and v.strip()}
+        where = f"{path.name}, sample row {number} ({cells.get('sample', 'no name')})"
         try:
             extra, notes = _extra_columns(cells, pipeline, settings or {}), _notes(cells, noted)
             row = Row.model_validate(cells | {"extra": extra, "notes": notes})
@@ -197,17 +229,21 @@ def read_sheet(
                 else e["msg"].removeprefix("Value error, ")
                 for e in error.errors()
             )
-            raise SheetError(f"{path.name}, sample row {number}: {details}") from error
+            raise SheetError(f"{where}: {details}") from error
         except SheetError as error:
-            raise SheetError(f"{path.name}, sample row {number}: {error}") from error
+            raise SheetError(f"{where}: {error}") from error
         if row.kind not in pipeline.inputs:
             raise SheetError(
-                f"{path.name}, sample row {number}: the pipeline {pipeline.name} does not read "
+                f"{where}: the pipeline {pipeline.name} does not read "
                 f"{row.kind} input, only {', '.join(sorted(pipeline.inputs))}"
             )
         for file in row.files:
-            if file != row.reference and used.setdefault(file, number) != number:
-                raise SheetError(f"{path.name}: {file} is used in rows {used[file]} and {number}")
+            if file == row.reference:
+                continue
+            for earlier, other in used.setdefault(file, []):
+                if not _may_share(row, other, pipeline):
+                    raise SheetError(f"{path.name}: {file} is used in rows {earlier} and {number}")
+            used[file].append((number, row))
         samples.setdefault(row.sample, []).append(row)
     if not samples:
         raise SheetError(f"{path.name} names no samples")

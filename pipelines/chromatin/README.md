@@ -20,7 +20,7 @@ reused. Besides the [usual columns](../../README.md#sample-sheet):
 | Column | Meaning |
 |---|---|
 | `assay` | `atac`, `dnase`, `chip`, `cutrun`, `cuttag`, `starr` for the RNA of STARR-seq, or `control` for an input or IgG sample, and for the DNA of a STARR-seq library. Needed. |
-| `control` | Name of the input or IgG sample of this sample. `init` refuses a name that is not in the sheet, any control of `dnase`, and `starr` without one. |
+| `control` | Name of the input or IgG sample of this sample. `init` refuses a name that is not in the sheet, any control of `dnase`, and `chip` and `starr` without one. If ChIP-seq really has none: `--set allow_no_control=true`. |
 | `target` | What the antibody binds; not for `dnase` and `starr`. Samples of one assay and target share one table of counts. |
 | `group` | Samples with the same assay, target and group are biological replicates. |
 | `peaks` | `narrow` (default) for open chromatin, transcription factors, H3K4me3 and H3K27ac; `broad` for H3K27me3, H3K9me3 and H3K36me3. `dnase` and `starr` are always narrow. |
@@ -39,6 +39,19 @@ plasmids	control					plasmids_R1.fastq.gz	plasmids_R2.fastq.gz
 ```
 
 A sample and its control, and replicates of one group, must be all paired or all single-end.
+
+### Several controls
+
+A sample names one control. If there are several, for example an input of each replicate, give them all the same name in `sample`: they become lanes of one control. `just-pipelines fetch` does this for
+experiments of ENCODE. A file may be in several such controls, but then it is aligned for each of them.
+
+- **ENCODE pools as well.** Its [pipeline for ChIP-seq](https://github.com/ENCODE-DCC/chip-seq-pipeline2/blob/26eeda81a0540dc793fc69b0c390d232ca7ca50a/docs/input.md) compares every replicate with all controls together (`always_use_pooled_ctl`, on by
+  default). Only if that is switched off does depth decide: a replicate then gets its own control, unless two controls differ by more than 1.2 times in depth (`ctl_depth_ratio`), its own control has fewer reads than the replicate, or it has none.
+- **A very deep control is used whole here.** ENCODE takes a random part of it, as many reads as 5 times those of the sample, or 200 million if that is more ([code](https://github.com/ENCODE-DCC/chip-seq-pipeline2/blob/26eeda81a0540dc793fc69b0c390d232ca7ca50a/src/encode_task_choose_ctl.py)).
+  MACS3 scales the deeper of the two down in both cases. The largest such control that `fetch` makes has 24 inputs, 144 GB and 1.6 billion reads. Nothing of that size was run; the step for peaks asks for 32 GB of memory.
+- **Copies are looked for across all lanes**, as if they were one library. ENCODE looks in each control alone and then joins them. Two different molecules at the same place in two inputs count once here, twice there. For pairs this
+  hardly ever happens. For single reads we worked out the loss from the numbers of reads in 166 such controls of ENCODE, as if the reads were spread evenly: at most 1.2 % for human, 9 % for fly and 15 % for worm.
+- **Not pooled by `fetch`**, and left to you: pairs with single reads, reads that differ by 7 bases or more in length (from there on ENCODE's own [check](https://github.com/ENCODE-DCC/encoded/blob/dev/src/encoded/audit/experiment.py) reports it), and machines of different makers.
 
 ## Results
 
@@ -236,6 +249,8 @@ bases. `test/check.py` compares with numbers that it works out itself:
   of them sequenced twice. All 20 active places were found in both replicates, without a false peak. At 3 places only the library has more; RNA over DNA is at most 1.1 there
   and at least 4.6 at the active places. The raw tracks differ from the simulated fragments by less than 0.1 %. Counter-checks: called without the DNA, the 3 places become false peaks; the same
   comparison notices when copies are counted (33 % differ) and when RNA and DNA are exchanged (49 % or more). The simulation takes a library in which hardly any fragment is there twice.
+- **Controls on two lanes** (December 2026): the inputs of ChIP-seq, one of pairs and one of single reads, come as two files each, with copies of a fragment on either lane. Fragments, share of duplicates and raw track agree with
+  the truth as before, and each read still names its lane. Counter-check: with each lane as a library of its own, only half of the duplicates are found. `init` refuses ChIP-seq without a control and takes it with the setting.
 - **Notes** of the sample sheet reach `results/samples.tsv` and `tracks.tsv` unchanged, also with signs that mean something to a shell. After a correction and a second `init`, only the table
   of the tracks is made again.
 
@@ -248,4 +263,4 @@ The script of the raw tracks also ran on its own on one real ATAC-seq sample wit
 cuts as twice the fragments. With the smoothed track, a sample of 100 million fragments took 4 minutes on 8 cores and just fitted into 32 GB; one of 185 million took 70 GB. The step asks for 48 GB.
 
 Not tested: STARR-seq with single reads, of mammals, with several PCR reactions per sample, or with a library that is too small; DNase-seq with reads longer than 36 bases, replicates of single DNase-seq reads, DNase-seq of other species; raw tracks of real ChIP-seq, CUT&RUN and CUT&Tag; a control of ATAC-seq or CUT&Tag in `tracks.tsv`; alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
-and CRAM files, ChIP-seq on real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control.
+and CRAM files, ChIP-seq on real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control, several real controls as lanes of one.

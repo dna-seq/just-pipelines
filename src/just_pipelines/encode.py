@@ -7,12 +7,17 @@ such as https://www.encodeproject.org/profiles/file.json, say what each field me
     a row      for each FASTQ file, or pair of files, that is released and open to the public
     columns    of the pipeline that takes this assay, as far as ENCODE's metadata decides them
 
+Several controls of a ChIP-seq sample become lanes of one, because ENCODE's pipeline pools them as well: its setting
+always_use_pooled_ctl is on by default (github.com/ENCODE-DCC/chip-seq-pipeline2, docs/input.md). For eCLIP ENCODE takes
+one input for each replicate.
+
 What the metadata does not decide stays empty and is said in a remark. Downloads and sample sheets are those of ena.py.
 
 The files come from ENCODE itself, also where the public archives have the same reads: the archives replace the names of
 the reads, and in paired eCLIP the random barcode is in the name.
 """
 
+import hashlib
 import re
 import urllib.error
 from collections import defaultdict
@@ -55,6 +60,9 @@ ASSAYS: dict[str, tuple[str, dict[str, str]]] = {
 CONTROL_OF = {"chip": "control", "eclip": "eclip_input"}  # our name for the control of an assay
 # The protocol of eCLIP with single reads, seCLIP_SOP_v4.0.pdf: its adapter InvRand3Tr3 puts 10 random bases first.
 SECLIP = "027c82b0-601e-4543-9f37-0d60344a0163"
+# From this difference in bases on, ENCODE's audit reports peaks "derived from alignments files with inconsistent mapped
+# reads lengths" (audit_experiment_mapped_read_length in github.com/ENCODE-DCC/encoded, src/encoded/audit/experiment.py).
+OTHER_LENGTH = 7
 ENZYMES = ("DpnII", "MboI", "HindIII", "NcoI")
 
 Record = dict[str, Any]
@@ -72,6 +80,9 @@ class Experiment:
     controlled_by: dict[str, set[str]]  # sample: the files that ENCODE names as its control
     controls: tuple[str, ...]  # experiments
     remarks: tuple[str, ...]
+    lengths: dict[str, set[int]]  # sample: lengths of its reads
+    alignments: dict[str, str]  # BAM file of ENCODE: the sample that it was made from
+    called_with: dict[str, set[str]]  # sample: what ENCODE made the peaks of this sample alone from
 
     @property
     def files(self) -> dict[str, Run]:
@@ -269,6 +280,24 @@ def _replicate(file: Record) -> int:
     return file["replicate"]["biological_replicate_number"]
 
 
+def _made_by_encode(
+    experiment: Record, name: str, samples: list[tuple[int, str]]
+) -> tuple[dict[str, str], dict[str, set[str]]]:
+    """Of ENCODE's results: which sample each alignment comes from, and what the peaks of each sample were made from."""
+    alignments: dict[str, str] = {}
+    called_with: dict[str, set[str]] = {f"{name}_rep{number}{layout}": set() for number, layout in samples}
+    for file in experiment["files"]:
+        replicates = file.get("biological_replicates") or []
+        mine = [f"{name}_rep{number}{layout}" for number, layout in samples if [number] == replicates]
+        if file["status"] != "released" or len(mine) != 1:
+            continue
+        if file["file_format"] == "bam":
+            alignments[file["accession"]] = mine[0]
+        elif file["file_format"] == "bed" and file["output_type"] == "peaks":
+            called_with[mine[0]] |= {_accession(link) for link in file.get("derived_from") or []}
+    return alignments, called_with
+
+
 def parse_experiment(experiment: Record, as_control: bool = False) -> Experiment:
     """The runs of one experiment, from the answer of the portal."""
     name, remarks = experiment["accession"], Remarks()
@@ -286,12 +315,13 @@ def parse_experiment(experiment: Record, as_control: bool = False) -> Experiment
     for lane in lanes:
         layout = ("_paired" if len(lane) == 2 else "_single") if mixed else ""
         samples[_replicate(lane[0]), layout].append(lane)
-    runs, controlled_by = [], {}
+    runs, controlled_by, lengths = [], {}, {}
     for (number, layout), mine in sorted(samples.items()):
         sample = f"{name}_rep{number}{layout}"
         controlled_by[sample] = {
             _accession(c) for lane in mine for f in lane for c in f.get("controlled_by") or []
         }
+        lengths[sample] = {f["read_length"] for lane in mine for f in lane if f.get("read_length")}
         if len({lane[0]["replicate"]["technical_replicate_number"] for lane in mine}) > 1:
             remarks.add(sample, "its technical replicates are lanes of one sample")
         files = [file for lane in mine for file in lane]
@@ -314,14 +344,14 @@ def parse_experiment(experiment: Record, as_control: bool = False) -> Experiment
             for x in made
         ]
         for lane in sorted(mine, key=lambda lane: lane[0]["accession"]):
-            lengths = "+".join(str(file.get("read_length", "?")) for file in lane)
+            bases = "+".join(str(file.get("read_length", "?")) for file in lane)
             runs.append(
                 Run(
                     accession=lane[0]["accession"],
                     sample_accession=sample,
                     alias=sample,
                     species=species[0] or "unknown",
-                    strategy=f"{experiment['assay_title']} ({kind}, {lengths} bases)",
+                    strategy=f"{experiment['assay_title']} ({kind}, {bases} bases)",
                     platform=(lane[0].get("platform") or {}).get("term_name", ""),
                     bases=sum((f.get("read_count") or 0) * (f.get("read_length") or 0) for f in lane),
                     files=tuple(_remote(file, name) for file in lane),
@@ -331,11 +361,14 @@ def parse_experiment(experiment: Record, as_control: bool = False) -> Experiment
                 )
             )
     controls = tuple(sorted(_accession(c) for c in experiment.get("possible_controls") or []))
-    return Experiment(name, tuple(runs), controlled_by, controls, remarks.lines())
+    alignments, called_with = _made_by_encode(experiment, name, list(samples))
+    return Experiment(
+        name, tuple(runs), controlled_by, controls, remarks.lines(), lengths, alignments, called_with
+    )
 
 
 @cache
-def _experiment(accession: str, as_control: bool = False) -> Experiment:
+def _experiment(accession: str, as_control: bool) -> Experiment:
     return parse_experiment(_ask("experiments", accession), as_control)
 
 
@@ -351,59 +384,132 @@ def _controls_of(treated: Experiment, remarks: Remarks) -> list[Experiment]:
                 remarks.add(treated.accession, f"its control cannot be used. {error}")
 
     load(treated.controls)
-    known = {file for control in found.values() for file in control.files}
+    known = {file for one in (treated, *found.values()) for file in one.files}
     load(_experiment_of(file) for file in sorted(set().union(*treated.controlled_by.values()) - known))
     return list(found.values())
 
 
-def _choose(run: Run, named: set[str], controls: list[Experiment]) -> tuple[Run | None, str]:
-    """The one control of a sample, or why there is none."""
-    by_file = {file: control for experiment in controls for file, control in experiment.files.items()}
-    by_sample = {control.sample_accession: control for control in by_file.values()}
-    chosen = {by_file[file].sample_accession for file in named if file in by_file}
-    if not chosen and len(by_sample) == 1:
-        chosen = set(by_sample)
-    empty = "`control` is empty, fill it in"
-    if not by_sample:
-        return None, f"ENCODE has no reads of a control; {empty} if you have one"
-    if not chosen:
-        return None, f"ENCODE does not say which of {_some(by_sample)} is its control; {empty}"
-    if len(chosen) > 1:
-        return (
-            None,
-            f"ENCODE names {len(chosen)} controls, {_some(chosen)}, and the pipeline takes one; {empty}",
-        )
-    control = by_sample[chosen.pop()]
-    if len(control.files) != len(run.files) or control.species != run.species:
-        return None, (
-            f"its control {control.sample_accession} differs from it in species or in having pairs, "
-            f"so they cannot be compared; {empty}"
-        )
-    return control, ""
+def _joined(lanes: list[Run], name: str) -> list[Run]:
+    """The lanes of several controls as one sample. What their notes say apart stands side by side."""
+    columns = {
+        key: ", ".join(dict.fromkeys(text for run in lanes if (text := run.columns.get(key))))
+        for key in dict.fromkeys(key for run in lanes for key in run.columns)
+    }
+    return [replace(run, sample_accession=name, alias=name, columns=columns) for run in lanes]
+
+
+def _pool_name(samples: Iterable[str]) -> str:
+    """The same name for the same controls, whichever experiment asks for them."""
+    parts = sorted(samples)
+    experiments = {part.partition("_")[0] for part in parts}
+    if len(experiments) == 1:
+        return "_".join([*experiments, *(part.partition("_")[2] for part in parts)])
+    return f"pool{len(parts)}_{hashlib.sha256(' '.join(parts).encode()).hexdigest()[:8]}"
+
+
+class Controls:
+    """The control samples that ENCODE names for one experiment, and which of them each sample gets."""
+
+    def __init__(self, treated: Experiment, experiments: list[Experiment]) -> None:
+        self.treated, self.lanes, self.lengths = treated, defaultdict(list), dict(treated.lengths)
+        self.sample_of: dict[str, str] = {}  # FASTQ files and alignments
+        for experiment in experiments:
+            for run in experiment.runs:
+                self.lanes[run.sample_accession].append(run)
+            self.sample_of |= {file: run.sample_accession for file, run in experiment.files.items()}
+            self.sample_of |= experiment.alignments
+            self.lengths |= experiment.lengths
+
+    def named(self, run: Run) -> frozenset[str]:
+        """The control samples of a sample: those of its files, or else all of the experiment."""
+        sample = run.sample_accession
+        named = {self.sample_of[f] for f in self.treated.controlled_by[sample] if f in self.sample_of}
+        named = named or set(self.lanes)
+        if run.columns["assay"] == "eclip" and len(named) > 1:
+            # ENCODE does not pool inputs of eCLIP. Its own peaks tell which one it took for this replicate.
+            called = {self.sample_of[f] for f in self.treated.called_with[sample] if f in self.sample_of}
+            if len(called & named) == 1:
+                named = called & named
+        return frozenset(named)
+
+    def problem(self, run: Run, chosen: frozenset[str]) -> str:
+        """Why these controls cannot be the control of this sample, or nothing."""
+        if not chosen:
+            return "ENCODE has no reads of a control; `control` is empty, fill it in if you have one"
+        lanes = [lane for sample in chosen for lane in self.lanes[sample]]
+        empty = "`control` is empty, fill it in"
+        which = f"its control {_some(chosen)} differs"
+        if len(chosen) > 1:
+            which = f"ENCODE names {len(chosen)} controls, {_some(chosen)}, and some differ"
+        if any(len(lane.files) != len(run.files) or lane.species != run.species for lane in lanes):
+            return f"{which} from it in species or in having pairs, so they cannot be compared; {empty}"
+        if len(chosen) == 1:
+            return ""
+        if run.columns["assay"] == "eclip":
+            return (
+                f"ENCODE names {len(chosen)} controls, {_some(chosen)}, and neither its metadata nor its peaks say "
+                f"which one belongs to this replicate; {empty}"
+            )
+        lengths = set().union(*(self.lengths[sample] for sample in (run.sample_accession, *chosen)))
+        if lengths and max(lengths) - min(lengths) >= OTHER_LENGTH:
+            return (
+                f"{which} in the length of the reads ({min(lengths)} to {max(lengths)} bases), "
+                f"so they are not pooled; {empty}"
+            )
+        if len({lane.platform.partition(" ")[0] for lane in (run, *lanes)}) > 1:
+            return f"{which} in the maker of the sequencing machine, so they are not pooled; {empty}"
+        return ""
+
+    def choose(self, runs: Iterable[Run], remarks: Remarks) -> dict[str, frozenset[str]]:
+        """The controls of each sample; none if they cannot be used."""
+        samples = {run.sample_accession: run for run in runs}
+        named = {sample: self.named(run) for sample, run in samples.items()}
+        chosen = {}
+        for sample, run in samples.items():
+            mine = named[sample]
+            if lost := self.treated.controlled_by[sample] - set(self.sample_of):
+                text = f"ENCODE also names {_some(lost)} as its control, which cannot be used"
+                remarks.add(sample, f"{text}: not open to the public, or reads of this experiment itself")
+            # Replicates that have a part of their controls in common get all of them, as at ENCODE. Otherwise a
+            # control would count twice where the replicates are joined.
+            while (more := mine.union(*(other for other in named.values() if other & mine))) != mine:
+                mine = more
+            if mine != named[sample] and self.problem(run, mine):
+                mine = named[sample]
+            if problem := self.problem(run, mine):
+                remarks.add(sample, problem)
+                mine = frozenset()
+            elif len(mine) > 1:
+                text = f"ENCODE names {len(mine)} controls, {_some(mine)}. They are lanes of one control sample, "
+                remarks.add(sample, f"{text}{_pool_name(mine)}, because ENCODE's pipeline pools them too")
+            chosen[sample] = mine
+        return chosen
 
 
 def find_runs(accession: str) -> tuple[list[Run], list[str]]:
     """The runs of an experiment and, for ChIP-seq and eCLIP, of its controls; and what the user should know."""
-    treated = _experiment(accession)
+    treated = _experiment(accession, False)
     if not any(run.columns.get("assay") in CONTROL_OF for run in treated.runs):
         said = list(treated.remarks)
         if treated.controls:
             said.append(f"{accession}: ENCODE names {_some(treated.controls)} as control; not fetched")
         return list(treated.runs), said
     remarks = Remarks()
-    controls = _controls_of(treated, remarks)
-    runs, needed, open_question = [], set(), False
-    for run in treated.runs:
-        control, problem = _choose(run, treated.controlled_by[run.sample_accession], controls)
-        if control is None:
-            remarks.add(run.sample_accession, problem)
-            open_question = True
-            runs.append(run)
-        else:
-            needed.add(control.sample_accession)
-            runs.append(replace(run, control=control.sample_accession))
-    for experiment in controls:
-        # Without a decision, all controls are fetched to choose from.
-        runs += [run for run in experiment.runs if open_question or run.sample_accession in needed]
-    said = [*treated.remarks, *remarks.lines(), *(line for control in controls for line in control.remarks)]
+    experiments = _controls_of(treated, remarks)
+    controls = Controls(treated, experiments)
+    chosen = controls.choose(treated.runs, remarks)
+    names = {
+        some: next(iter(some)) if len(some) == 1 else _pool_name(some) for some in chosen.values() if some
+    }
+    runs = [replace(run, control=names.get(chosen[run.sample_accession], "")) for run in treated.runs]
+    for some, name in names.items():
+        lanes = [run for sample in sorted(some) for run in controls.lanes[sample]]
+        runs += _joined(lanes, name) if len(some) > 1 else lanes
+    if not all(chosen.values()):  # all controls are fetched to choose from
+        runs += [run for name, lanes in controls.lanes.items() if name not in names.values() for run in lanes]
+    said = [
+        *treated.remarks,
+        *remarks.lines(),
+        *(line for experiment in experiments for line in experiment.remarks),
+    ]
     return runs, said

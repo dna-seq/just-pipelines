@@ -55,9 +55,8 @@ class Column(BaseModel):
     not_with: dict[str, list[str]] = Field(default_factory=dict)
     # Other columns, and the values there with which this one must be filled
     needed_with: dict[str, list[str]] = Field(default_factory=dict)
-    needed_unless: str | None = (
-        None  # a yes-or-no setting that allows it to be empty in spite of `needed_with`
-    )
+    # Yes-or-no settings, and the values in `needed_with` with which each of them allows it to be empty all the same
+    needed_unless: dict[str, list[str]] = Field(default_factory=dict)
 
 
 class Pipeline(BaseModel):
@@ -68,6 +67,8 @@ class Pipeline(BaseModel):
     inputs: set[Literal["paired", "single", "alignment", "signal"]] = Field(min_length=1)
     one_layout: bool = False  # a sample must have only pairs or only single reads
     reuse_alignment: bool = False
+    # Columns, and the values there with which samples may have a file in common: a control can be in several pools
+    shared_files: dict[str, list[str]] = Field(default_factory=dict)
     needs: set[Literal["annotation"]] = Field(default_factory=set)
     indexes: list[str] = Field(default_factory=list)
     modules: list[str] = Field(default_factory=list)

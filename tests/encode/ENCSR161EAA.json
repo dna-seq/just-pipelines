@@ -1,0 +1,122 @@
+{
+ "@id": "/experiments/ENCSR161EAA/",
+ "@type": [
+  "Experiment",
+  "Dataset",
+  "Item"
+ ],
+ "accession": "ENCSR161EAA",
+ "status": "released",
+ "assay_term_name": "ChIP-seq",
+ "assay_title": "Control ChIP-seq",
+ "biosample_summary": "Homo sapiens GM12878 genetically modified (insertion) using CRISPR targeting H. sapiens ZBTB11",
+ "possible_controls": [],
+ "biosample_ontology": {
+  "term_name": "GM12878"
+ },
+ "lab": {
+  "title": "Michael Snyder, Stanford"
+ },
+ "replicates": [
+  {
+   "biological_replicate_number": 1,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB671NRC/",
+    "documents": [],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "files": [
+  {
+   "@id": "/files/ENCFF852WVP/",
+   "accession": "ENCFF852WVP",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "no_file_available": false,
+   "md5sum": "62cf35c6115534c1ae31beee5aa2a538",
+   "file_size": 3545729285,
+   "read_count": 54247361,
+   "read_length": 101,
+   "flowcell_details": [
+    {
+     "barcode": "GGCTAC",
+     "lane": "3"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2017/07/19/79fc4d29-2961-4262-9e1c-a238242cfdfb/ENCFF852WVP.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 4000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB671NRC/"
+   },
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF585YIQ/"
+  },
+  {
+   "@id": "/files/ENCFF585YIQ/",
+   "accession": "ENCFF585YIQ",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "no_file_available": false,
+   "md5sum": "3fef3e25315f105b944691668838b9b5",
+   "file_size": 3057383844,
+   "read_count": 54247361,
+   "read_length": 101,
+   "flowcell_details": [
+    {
+     "barcode": "GGCTAC",
+     "lane": "3"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2017/07/19/3d386a8a-63c7-484e-9274-f779fcb3832b/ENCFF585YIQ.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 4000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB671NRC/"
+   },
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF852WVP/"
+  },
+  {
+   "accession": "ENCFF620DRI",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF906ZGO",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  }
+ ],
+ "control_type": "input library"
+}

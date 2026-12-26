@@ -86,7 +86,7 @@ signal files show the coverage of the whole read 2 instead, per million reads.) 
 **Barcodes.** The random barcode (UMI) has 5 or 10 bases at the start of read 2, or 10 at the start of a single read. In pairs, read 1 begins with a barcode of the sample; cut it with `trim1`, and give one file per
 barcode as lanes of one sample if their lengths are the same. **In the paired eCLIP files of ENCODE both are gone from the reads**, and the random barcode is the first part of the read name: `umi` = `name`, no `trim1`. Take the files from ENCODE, because
 the public archives replace the names. **In its files with single reads**, such as SRSF1 (ENCSR321PWZ), the barcode is still in the reads: `umi` = `read1-10`. 30 paired files have no barcode in the names either. `just-pipelines fetch ENCSR...` tells
-them apart by ENCODE's metadata; it leaves `umi` empty for these 30. The names that `umi_tools` and
+them apart by ENCODE's metadata; it leaves `umi` empty for these 30. Where ENCODE names two inputs for a sample, `fetch` takes the one that ENCODE called the peaks of this replicate with. The names that `umi_tools` and
 this pipeline write work with `name` as well.
 
 **Copies are not signal here**, unlike in CAGE. Reads with the same random barcode, crosslink and fragment length count once, as in [ENCODE's pipeline](https://www.encodeproject.org/documents/739ca190-8d43-4a68-90ce-1a0ddfffc6fd/@@download/attachment/eCLIP_analysisSOP_v2.2.pdf).
@@ -189,7 +189,7 @@ Settings, changed with `--set`: `max_clip` (3), `allow_no_input` (false) and `ra
 ## What is tested
 
 `test/run.sh WORK_DIR` simulates 76 genes on both strands with 867 known starts: sharp and broad promoters, an intron 40 bases after a start, starts one base before an exon, two genes with a
-second copy, ribosomal RNA, starts at random places, sequencing errors and a decoy. The reads are CAGE on two lanes and RAMPAGE, both with an extra G on 60 % of the reads, paired PRO-cap with a
+second copy, ribosomal RNA, starts at random places, sequencing errors and a decoy. The reads are CAGE on two lanes (as are the inputs of eCLIP) and RAMPAGE, both with an extra G on 60 % of the reads, paired PRO-cap with a
 barcode and adapters, paired PRO-cap with six random bases in both reads, and single PRO-cap reads with a UMI and one to four copies, 60,000 RNAs each. It passed on a cluster in December 2026, from FASTQ, BAM and CRAM:
 
 - **Exact base and strand:** compared with the RNAs put in, 0.1 to 0.3 % are missing or at another base in the tracks with one place, and at most 1.4 % in those with several.

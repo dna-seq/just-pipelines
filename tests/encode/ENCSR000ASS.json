@@ -1,0 +1,569 @@
+{
+ "@id": "/experiments/ENCSR000ASS/",
+ "@type": [
+  "Experiment",
+  "Dataset",
+  "Item"
+ ],
+ "accession": "ENCSR000ASS",
+ "status": "released",
+ "assay_term_name": "ChIP-seq",
+ "assay_title": "Control ChIP-seq",
+ "biosample_summary": "Homo sapiens A549 treated with 0.02% ethanol for 1 hour",
+ "possible_controls": [],
+ "biosample_ontology": {
+  "term_name": "A549"
+ },
+ "lab": {
+  "title": "Bradley Bernstein, Broad"
+ },
+ "replicates": [
+  {
+   "biological_replicate_number": 2,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB695ADE/",
+    "fragmentation_methods": [
+     "see document"
+    ],
+    "documents": [
+     "/documents/f10bdd36-e370-4777-a7f3-83091c115749/"
+    ],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  },
+  {
+   "biological_replicate_number": 1,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB695ADF/",
+    "fragmentation_methods": [
+     "see document"
+    ],
+    "documents": [
+     "/documents/f10bdd36-e370-4777-a7f3-83091c115749/"
+    ],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  },
+  {
+   "biological_replicate_number": 4,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB859JLI/",
+    "documents": [],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  },
+  {
+   "biological_replicate_number": 3,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB380JYP/",
+    "documents": [],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "files": [
+  {
+   "@id": "/files/ENCFF000AHM/",
+   "accession": "ENCFF000AHM",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "single-ended",
+   "no_file_available": false,
+   "md5sum": "442fd4165ad1a102ef3f2311ef595f00",
+   "file_size": 1463300751,
+   "read_count": 40302295,
+   "read_length": 36,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2010/11/16/a6e6d6a8-22e5-4584-9790-e147da2cefbe/ENCFF000AHM.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB695ADE/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF000AHV/",
+   "accession": "ENCFF000AHV",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "single-ended",
+   "no_file_available": false,
+   "md5sum": "fcb4b21a280e66d2e652bc67f533f569",
+   "file_size": 5342631137,
+   "read_count": 148605824,
+   "read_length": 36,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2010/11/16/1f5af66d-f836-41e0-b1e1-e2b1818b02d5/ENCFF000AHV.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB695ADF/"
+   }
+  },
+  {
+   "accession": "ENCFF861CKE",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF420SBL",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF185RZC",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF948UNV",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF482SGU",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF043PUQ",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF114ODP",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF408NTN",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF987CPC",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF957AOI",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF502CGT",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "@id": "/files/ENCFF122PEM/",
+   "accession": "ENCFF122PEM",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "single-ended",
+   "no_file_available": false,
+   "md5sum": "aadab5d8c269deba42ad2e11228ca33f",
+   "file_size": 651489780,
+   "read_count": 19624885,
+   "read_length": 36,
+   "flowcell_details": [
+    {
+     "barcode": "tagged_954",
+     "lane": "3"
+    },
+    {
+     "barcode": "tagged_954",
+     "lane": "2"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2017/01/26/52c23de9-1b25-44cf-968a-db5db44a0210/ENCFF122PEM.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 4,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB859JLI/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF719NBM/",
+   "accession": "ENCFF719NBM",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "single-ended",
+   "no_file_available": false,
+   "md5sum": "7e7c6ab7c5edd851b850e05a589fdcaa",
+   "file_size": 792894642,
+   "read_count": 22877129,
+   "read_length": 36,
+   "flowcell_details": [
+    {
+     "barcode": "tagged_117",
+     "lane": "3"
+    },
+    {
+     "barcode": "tagged_117",
+     "lane": "2"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2017/01/26/363256f1-14a4-49c5-84f7-9baf3d5fe469/ENCFF719NBM.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 3,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB380JYP/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF550UKJ/",
+   "accession": "ENCFF550UKJ",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "single-ended",
+   "no_file_available": false,
+   "md5sum": "495ea87a213faff5e0e63667c940f6e6",
+   "file_size": 782196188,
+   "read_count": 22611542,
+   "read_length": 36,
+   "flowcell_details": [
+    {
+     "barcode": "tagged_117",
+     "lane": "3"
+    },
+    {
+     "barcode": "tagged_117",
+     "lane": "2"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2017/01/26/202fefcc-053c-4478-9e5d-32d118c810f9/ENCFF550UKJ.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 3,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB380JYP/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF824LNT/",
+   "accession": "ENCFF824LNT",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "single-ended",
+   "no_file_available": false,
+   "md5sum": "ab62cd9590f2825dc8c444ba61e08eb7",
+   "file_size": 660795429,
+   "read_count": 19864787,
+   "read_length": 36,
+   "flowcell_details": [
+    {
+     "barcode": "tagged_954",
+     "lane": "3"
+    },
+    {
+     "barcode": "tagged_954",
+     "lane": "2"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2017/01/26/508591d4-9d3b-4431-84ef-cc32713d3d84/ENCFF824LNT.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 4,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB859JLI/"
+   }
+  },
+  {
+   "accession": "ENCFF473CGT",
+   "biological_replicates": [
+    4
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF003XWF",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF229IQV",
+   "biological_replicates": [
+    4
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF316DLI",
+   "biological_replicates": [
+    3
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF187NSK",
+   "biological_replicates": [
+    3
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF300EEP",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF091TUJ",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF728MDD",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF967DHR",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF373KCL",
+   "biological_replicates": [
+    4
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF104RED",
+   "biological_replicates": [
+    3
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF898KOC",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF546UNR",
+   "biological_replicates": [
+    3
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF408GMJ",
+   "biological_replicates": [
+    4
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF745CZQ",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF270RTT",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF597SEJ",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF052NXN",
+   "biological_replicates": [
+    3
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF615YWF",
+   "biological_replicates": [
+    4
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF110QOJ",
+   "biological_replicates": [
+    3
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF978DFD",
+   "biological_replicates": [
+    4
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  }
+ ],
+ "control_type": "input library"
+}

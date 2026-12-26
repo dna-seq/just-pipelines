@@ -1,0 +1,249 @@
+{
+ "@id": "/experiments/ENCSR057DTZ/",
+ "@type": [
+  "Experiment",
+  "Dataset",
+  "Item"
+ ],
+ "accession": "ENCSR057DTZ",
+ "status": "released",
+ "assay_term_name": "ChIP-seq",
+ "assay_title": "TF ChIP-seq",
+ "biosample_summary": "Homo sapiens GM12878 genetically modified (insertion) using CRISPR targeting H. sapiens ZBTB11",
+ "possible_controls": [
+  {
+   "@id": "/experiments/ENCSR161EAA/",
+   "accession": "ENCSR161EAA"
+  },
+  {
+   "@id": "/experiments/ENCSR446IEV/",
+   "accession": "ENCSR446IEV"
+  }
+ ],
+ "target": {
+  "label": "ZBTB11",
+  "investigated_as": [
+   "transcription factor"
+  ]
+ },
+ "biosample_ontology": {
+  "term_name": "GM12878"
+ },
+ "lab": {
+  "title": "Michael Snyder, Stanford"
+ },
+ "replicates": [
+  {
+   "biological_replicate_number": 1,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB138WUA/",
+    "documents": [],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  },
+  {
+   "biological_replicate_number": 2,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB718IYR/",
+    "documents": [],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "files": [
+  {
+   "@id": "/files/ENCFF146WEH/",
+   "accession": "ENCFF146WEH",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "controlled_by": [
+    "/files/ENCFF585YIQ/",
+    "/files/ENCFF594SCX/"
+   ],
+   "no_file_available": false,
+   "md5sum": "63a24869606e002534e11f04e86116a5",
+   "file_size": 2612689920,
+   "read_count": 42212784,
+   "read_length": 101,
+   "flowcell_details": [
+    {
+     "barcode": "ATCACG",
+     "lane": "3"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2017/07/19/87d92759-b630-44d2-a7d6-102577c08599/ENCFF146WEH.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 4000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB138WUA/"
+   },
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF479XOW/"
+  },
+  {
+   "@id": "/files/ENCFF479XOW/",
+   "accession": "ENCFF479XOW",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "controlled_by": [
+    "/files/ENCFF852WVP/",
+    "/files/ENCFF929TNV/"
+   ],
+   "no_file_available": false,
+   "md5sum": "124dc9c37b613831243132e723767606",
+   "file_size": 2596401382,
+   "read_count": 42212784,
+   "read_length": 101,
+   "flowcell_details": [
+    {
+     "barcode": "ATCACG",
+     "lane": "3"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2017/07/19/045b3e33-7d78-457b-a5dd-c14d70a12748/ENCFF479XOW.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 4000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB138WUA/"
+   },
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF146WEH/"
+  },
+  {
+   "@id": "/files/ENCFF676FPG/",
+   "accession": "ENCFF676FPG",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "controlled_by": [
+    "/files/ENCFF585YIQ/",
+    "/files/ENCFF594SCX/"
+   ],
+   "no_file_available": false,
+   "md5sum": "88095c25a3e6d5036433631414a4da32",
+   "file_size": 3300112731,
+   "read_count": 58795260,
+   "read_length": 101,
+   "flowcell_details": [
+    {
+     "barcode": "CGATGT",
+     "lane": "3"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2017/07/19/62008289-8416-4108-905a-fb405b17a990/ENCFF676FPG.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 4000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB718IYR/"
+   },
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF378RAX/"
+  },
+  {
+   "@id": "/files/ENCFF378RAX/",
+   "accession": "ENCFF378RAX",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "controlled_by": [
+    "/files/ENCFF852WVP/",
+    "/files/ENCFF929TNV/"
+   ],
+   "no_file_available": false,
+   "md5sum": "16bdd20eb515c134e84facf35f033713",
+   "file_size": 3755910569,
+   "read_count": 58795260,
+   "read_length": 101,
+   "flowcell_details": [
+    {
+     "barcode": "CGATGT",
+     "lane": "3"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2017/07/19/45445ec4-7455-443c-ac67-b40ba699ded9/ENCFF378RAX.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 4000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB718IYR/"
+   },
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF676FPG/"
+  },
+  {
+   "accession": "ENCFF421ASN",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF044JTQ",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF592GZE",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF897HIU",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  }
+ ]
+}

@@ -385,7 +385,7 @@ def main() -> None:
             copies, _ = library(rng, genome, Rna(DECOY, rng.choice("+-"), 1_000 + 17 * number, ()))
             pairs += [(f"DECOY:{number}:{n}", *pair) for n, pair in enumerate(copies)]
         rng.shuffle(pairs)
-        half = len(pairs) // 2 if sample == "cage" else len(pairs)
+        half = len(pairs) // 2 if sample in ("cage", "eclip_input", "seclip_input") else len(pairs)
         for lane, part in enumerate((pairs[:half], pairs[half:]), start=1):
             if part:
                 write_pairs(args.outdir / f"{sample}_L{lane}", part)
@@ -421,8 +421,10 @@ def main() -> None:
         "procap_umi\tprocap\t\t\t\tread1-10\tprocap_umi_L1_R1.fastq.gz\t",
         "eclip\teclip\teclip_input\t7\t\tread2-10\teclip_L1_R1.fastq.gz\teclip_L1_R2.fastq.gz",
         "eclip_input\teclip_input\t\t\t\tread2-10\teclip_input_L1_R1.fastq.gz\teclip_input_L1_R2.fastq.gz",
+        "eclip_input\teclip_input\t\t\t\tread2-10\teclip_input_L2_R1.fastq.gz\teclip_input_L2_R2.fastq.gz",
         "seclip\teclip\tseclip_input\t\t\tread1-10\tseclip_L1_R1.fastq.gz\t",
         "seclip_input\teclip_input\t\t\t\tread1-10\tseclip_input_L1_R1.fastq.gz\t",
+        "seclip_input\teclip_input\t\t\t\tread1-10\tseclip_input_L2_R1.fastq.gz\t",
     ]
     (args.outdir / "samples.tsv").write_text("\n".join(rows) + "\n")
     print(f"{len(genes)} genes, {sum(len(gene.starts) for gene in genes)} places where they start")

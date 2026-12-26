@@ -118,8 +118,10 @@ uv run just-pipelines fetch ENCSR863PSM ENCSR154HRN --dir data/encode --dry-run
 - The columns of the pipeline are filled in as far as ENCODE's metadata decides them: assay, target, group, narrow or broad peaks, strandedness, enzyme, place of the random barcode. Cells,
   treatment, target and laboratory go into [notes](#notes-about-a-sample).
 - For ChIP-seq and eCLIP the control experiments are fetched too, and `control` names the one that ENCODE gives for each replicate. For other assays, such as RNA-seq after a knockdown, `fetch` only names them.
-- **Read the lines that begin with `NOTE`.** They say what ENCODE leaves open, and the cell stays empty. The most important case: ENCODE names several controls for a sample, but our pipelines take one. Choose it yourself.
-  Without a control `init` refuses eCLIP, but not ChIP-seq.
+- If ENCODE names **several controls** for a sample of ChIP-seq, they become lanes of one control sample, because [ENCODE's pipeline pools them too](pipelines/chromatin/README.md#several-controls). Inputs of eCLIP are never pooled: the
+  sample gets the one that ENCODE called the peaks of this replicate with.
+- **Read the lines that begin with `NOTE`.** They say what was pooled and what ENCODE leaves open; such a cell stays empty. Without a control `init` refuses ChIP-seq and eCLIP and names the sample. If there really is none:
+  `--set allow_no_control=true` for `chromatin`, `--set allow_no_input=true` for `ends`.
 - Experiments without files for the public are skipped, with a `NOTE`. Assays that no pipeline here is made for get a sheet with the usual columns only.
 
 Settings of your computer, such as `https_proxy` or `APPTAINER_CACHEDIR`, can be put into a file `.env` in this folder.
@@ -247,8 +249,8 @@ On simulated data, where we know the truth because we made it:
 
 - all seven pipelines passed their whole tests on a cluster, with our images. The simulated genome holds a decoy like the virus in the human reference, and no result may name it. The results of `dna` are below;
 - `fetch` downloaded whole human samples from EBI, and one tiny run from NCBI. The indexes for human, dog and cat were built with our commands;
-- `fetch` with ENCODE: unit tests on the recorded metadata of six experiments and their three controls. The list of files was compared with ENCODE's own search, without downloading, for these and for 6 random experiments of each of 19
-  assays. One experiment, eCLIP of HNRNPA1 with its input (ENCSR154HRN, 2 GB), was downloaded, killed after 16 segments and continued; all six checksums were right. No pipeline has run on a sheet that `fetch` wrote for ENCODE yet.
+- `fetch` with ENCODE: unit tests on the recorded metadata of eight experiments and their six controls. The list of files was compared with ENCODE's own search, without downloading, for the first six of them and for 6 random experiments of each of 19
+  assays. One experiment, eCLIP of HNRNPA1 with its input (ENCSR154HRN, 2 GB), was downloaded, killed after 16 segments and continued; all six checksums were right. What `control` becomes was counted for all 592 experiments of ENCODE in which a sample of ChIP-seq or eCLIP has several controls (December 2026): all 54 such samples of eCLIP and 767 of 776 of TF ChIP-seq get one. No pipeline has run on a sheet that `fetch` wrote for ENCODE yet.
 
 The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondrial sequence:
 

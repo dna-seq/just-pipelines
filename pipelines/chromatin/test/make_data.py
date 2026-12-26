@@ -1,5 +1,6 @@
 """Make a tiny genome with genes, and reads of ATAC-seq, DNase-seq, ChIP-seq, CUT&Tag and STARR-seq with peaks at known places.
 
+ATAC-seq, and the inputs of ChIP-seq, are on two lanes, with the copies of a fragment on either of them.
 Samples: two ATAC replicates, two DNase replicates of pairs and one of single reads, all of 36 bases, two ChIP replicates with input, a broad mark, a single-end ChIP with its own
 input, CUT&Tag without control, two STARR-seq replicates (RNA) with the DNA of their library. Traps: mitochondrial reads, PCR duplicates, adapters in short fragments,
 a repeat, a blacklisted region, regions that are high in the input too, peaks in only one replicate.
@@ -20,6 +21,7 @@ DOMAINS = [("2", 400_000, 430_000), ("2", 600_000, 612_000)]
 HOT_CUT = ("X", 50_000)  # many fragments begin or end at exactly this cut
 ADAPTERS = {"tn5": "CTGTCTCTTATACACATCTCCGAGCCCACGAGAC", "truseq": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCA"}
 BACKGROUND = 40_000
+LANES = ("atac_1", "input", "single_input")
 # Free text in the sample sheet, treatment and age. Signs that a shell or a table could take for something else.
 NOTES = {
     "starr_1": ("dexamethasone, 100 nM; 4 h & 'fresh' $HOME", "52 years"),
@@ -222,15 +224,14 @@ def main() -> None:
         for number, fragment in enumerate(molecules):
             first, second = read_pair(rng, genome, fragment, turned[fragment], length, adapter)
             pairs.append((f"SIM:1:{name}:1:{1101 + number % 78}:{number % 30000}:{number}", first, second))
-        if single:
-            with gzip.open(out / f"{name}.fastq.gz", "wt", compresslevel=1) as fastq:
-                fastq.writelines(f"@{n} 1:N:0:ACGT\n{r}\n+\n{'I' * len(r)}\n" for n, r, _ in pairs)
-        elif name == "atac_1":
-            half = len(pairs) // 2
-            write_pairs(out / "atac_1_L1", pairs[:half])
-            write_pairs(out / "atac_1_L2", pairs[half:])
-        else:
-            write_pairs(out / name, pairs)
+        half = len(pairs) // 2
+        lanes = {f"{name}_L1": pairs[:half], f"{name}_L2": pairs[half:]} if name in LANES else {name: pairs}
+        for file, part in lanes.items():
+            if single:
+                with gzip.open(out / f"{file}.fastq.gz", "wt", compresslevel=1) as fastq:
+                    fastq.writelines(f"@{n} 1:N:0:ACGT\n{r}\n+\n{'I' * len(r)}\n" for n, r, _ in part)
+            else:
+                write_pairs(out / file, part)
         print(f"{name}: {len(molecules)} fragments, {len(kept)} different ones should be found")
 
     with (out / "truth" / "peaks.tsv").open("w") as table:
@@ -244,6 +245,8 @@ def main() -> None:
     sheet = ["sample\tassay\ttarget\tgroup\tcontrol\tpeaks\treads1\treads2\tnote_treatment\tnote_age"]
     for lane in ("L1", "L2"):
         sheet.append(f"atac_1\tatac\t\tcells\t\t\tatac_1_{lane}_R1.fastq.gz\tatac_1_{lane}_R2.fastq.gz\t\t")
+        sheet.append(f"input\tcontrol\t\t\t\t\tinput_{lane}_R1.fastq.gz\tinput_{lane}_R2.fastq.gz\t\t")
+        sheet.append(f"single_input\tcontrol\t\t\t\t\tsingle_input_{lane}.fastq.gz\t\t\t")
     for name, design in {
         "atac_2": "atac\t\tcells\t\t",
         "dnase_1": "dnase\t\tcells\t\t",
@@ -252,7 +255,6 @@ def main() -> None:
         "tf_2": "chip\tTF\tcells\tinput\t",
         "mark": "chip\tMARK\t\tinput\tbroad",
         "tag": "cuttag\tTF\t\t\t",
-        "input": "control\t\t\t\t",
         "starr_1": "starr\t\tcells\tstarr_input\t",
         "starr_2": "starr\t\tcells\tstarr_input\t",
         "starr_input": "control\t\t\t\t",
@@ -260,7 +262,6 @@ def main() -> None:
         notes = "\t".join(NOTES.get(name, ("", "")))
         sheet.append(f"{name}\t{design}\t{name}_R1.fastq.gz\t{name}_R2.fastq.gz\t{notes}")
     sheet.append("single\tchip\tTF\tother\tsingle_input\t\tsingle.fastq.gz\t\t\t")
-    sheet.append("single_input\tcontrol\t\t\t\t\tsingle_input.fastq.gz\t\t\t")
     sheet.append("dnase_single\tdnase\t\tsingle\t\t\tdnase_single.fastq.gz\t\t\t")
     (out / "first.tsv").write_text("\n".join(sheet) + "\n")
 

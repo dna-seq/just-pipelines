@@ -3,7 +3,7 @@
 #   pipelines/ends/test/run.sh WORK_DIR [first|inputs] [options for just-pipelines run]
 #
 # first   FASTQ files: CAGE on two lanes, RAMPAGE, paired PRO-cap, the same with random barcodes in both reads, single
-#         PRO-cap with random barcodes, paired and single eCLIP with their inputs; and `init` has to refuse eCLIP
+#         PRO-cap with random barcodes, paired and single eCLIP with their inputs on two lanes; and `init` has to refuse eCLIP
 #         without an input
 # inputs  the same reads as BAM and CRAM files. Needs a finished `first`.
 set -euo pipefail

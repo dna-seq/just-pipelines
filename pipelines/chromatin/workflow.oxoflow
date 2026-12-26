@@ -10,6 +10,7 @@ version = "0.1.0"
 [config]
 min_mapq = 30       # leave out reads that fit almost as well somewhere else
 max_qvalue = 0.01   # false discovery rate of the peaks (MACS3)
+allow_no_control = false   # ChIP-seq: go on without the input or IgG sample of a sample
 cut_window = 150    # bases over which each cut is spread in the smoothed raw track of ATAC-seq and DNase-seq
 
 [[rules]]

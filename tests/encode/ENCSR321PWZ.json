@@ -132,23 +132,84 @@
    }
   },
   {
-   "@id": "/files/ENCFF595NHE/",
    "accession": "ENCFF595NHE",
-   "status": "released",
+   "biological_replicates": [
+    1
+   ],
    "file_format": "bam",
    "output_type": "unfiltered alignments",
-   "no_file_available": false,
-   "md5sum": "76b57480ab9860a4f22e537054bd19dd",
-   "file_size": 511201494,
-   "flowcell_details": [],
-   "cloud_metadata": {
-    "url": "https://encode-public.s3.amazonaws.com/2022/01/12/5730bf72-6214-4ba6-9656-e28b78ca3cad/ENCFF595NHE.bam"
-   },
-   "replicate": {
-    "biological_replicate_number": 1,
-    "technical_replicate_number": 1,
-    "library": "/libraries/ENCLB509JKW/"
-   }
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF810FCS",
+   "biological_replicates": [
+    1
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF369EUU",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF305QSS",
+   "biological_replicates": [
+    2
+   ],
+   "file_format": "bam",
+   "output_type": "alignments",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF487OCT",
+   "biological_replicates": [
+    1
+   ],
+   "derived_from": [
+    "/files/ENCFF810FCS/",
+    "/files/ENCFF241WHP/"
+   ],
+   "file_format": "bed",
+   "output_type": "peaks",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF969OHE",
+   "biological_replicates": [
+    2
+   ],
+   "derived_from": [
+    "/files/ENCFF305QSS/",
+    "/files/ENCFF555ISB/"
+   ],
+   "file_format": "bed",
+   "output_type": "peaks",
+   "status": "released"
+  },
+  {
+   "accession": "ENCFF223KVR",
+   "biological_replicates": [
+    1,
+    2
+   ],
+   "derived_from": [
+    "/files/ENCFF810FCS/",
+    "/files/ENCFF305QSS/",
+    "/files/ENCFF241WHP/",
+    "/files/ENCFF555ISB/",
+    "/files/ENCFF487OCT/",
+    "/files/ENCFF969OHE/"
+   ],
+   "file_format": "bed",
+   "output_type": "peaks",
+   "status": "released"
   }
  ]
 }

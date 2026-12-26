@@ -4,6 +4,12 @@ Newest first.
 
 ## Unreleased
 
+- **`chromatin` refuses ChIP-seq without a control.** `init` names the sample. If there really is no input or IgG: `--set allow_no_control=true`; `init` then lists the samples without one. The same list is shown for eCLIP with
+  `allow_no_input`. ATAC-seq, CUT&RUN and CUT&Tag run without a control as before.
+
+- `fetch` with ENCODE fills in `control` where ENCODE names several. ChIP-seq: they become lanes of one control sample, as ENCODE's pipeline pools them. eCLIP: the input that ENCODE called the peaks of this replicate with. A
+  `NOTE` says what was pooled, or why not. The same file can now be in several controls of a sheet.
+
 - Downloads (`fetch` and `reference`): a download that was killed before its first piece of 16 MB was complete could count as complete up to its last byte, holes included. The checksum noticed it at the end,
   and the whole file was fetched again. The list of finished pieces is now written before the first byte.
 

@@ -37,6 +37,14 @@ if [[ $stage == first ]]; then
     if "${jp[@]}" init chromatin "$work/wrong" --samples "$data/wrong.tsv" --genome "$genome" --references "$work/references"; then
         echo "init accepted a control of DNase-seq"; exit 1
     fi
+    # ChIP-seq needs its input, unless a setting allows to go without.
+    sed 's/\tchip\tTF\tcells\tinput\t/\tchip\tTF\tcells\t\t/' "$data/first.tsv" > "$data/wrong.tsv"
+    if "${jp[@]}" init chromatin "$work/wrong" --samples "$data/wrong.tsv" --genome "$genome" --references "$work/references"; then
+        echo "init accepted ChIP-seq without its input"; exit 1
+    fi
+    "${jp[@]}" init chromatin "$work/no_control" --samples "$data/wrong.tsv" --genome "$genome" --references "$work/references" \
+        --set allow_no_control=true | tee "$work/no_control.txt"
+    grep -q '^WARNING: without `control`.*: tf_1, tf_2$' "$work/no_control.txt"
     # STARR-seq needs the DNA of its library.
     sed 's/\tstarr_input\t/\t\t/' "$data/first.tsv" > "$data/wrong.tsv"
     if "${jp[@]}" init chromatin "$work/wrong" --samples "$data/wrong.tsv" --genome "$genome" --references "$work/references"; then
@@ -44,6 +52,14 @@ if [[ $stage == first ]]; then
     fi
     "${jp[@]}" init chromatin "$work/first" --samples "$data/first.tsv" --genome "$genome" --references "$work/references"
     "${jp[@]}" run "$work/first" "$@"
+    # The lanes of a control are one sample, and each read still says which lane it comes from.
+    for name in input single_input; do
+        tools samtools view -T "$work/references/synthetic/ref.fa" "$work/first/aligned/$name.cram" \
+            | grep -o 'RG:Z:[^[:space:]]*' | sort | uniq -c | awk '{ print $2, ($1 > 20000 ? "many" : $1) }' > "$work/groups.txt"
+        diff "$work/groups.txt" <(printf 'RG:Z:%s.1 many\nRG:Z:%s.2 many\n' "$name" "$name")
+        diff <(tools samtools view -H "$work/first/aligned/$name.cram" | grep '^@RG' | grep -o 'SM:[^[:space:]]*' | sort | uniq -c | awk '{ print $1, $2 }') \
+            <(echo "2 SM:$name")
+    done
     mkdir -p "$work/first/coverage_test"
     for pair in atac_1:atac.narrow dnase_1:dnase.narrow dnase_single:dnase.narrow tf_1:chip.TF.narrow starr_1:starr.narrow; do
         table=$work/first/coverage_test/${pair%%:*}
