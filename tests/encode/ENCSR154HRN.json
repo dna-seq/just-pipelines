@@ -1,0 +1,239 @@
+{
+ "@id": "/experiments/ENCSR154HRN/",
+ "@type": [
+  "Experiment",
+  "Dataset",
+  "Item"
+ ],
+ "accession": "ENCSR154HRN",
+ "status": "released",
+ "assay_term_name": "eCLIP",
+ "assay_title": "eCLIP",
+ "biosample_summary": "Homo sapiens K562",
+ "possible_controls": [
+  {
+   "@id": "/experiments/ENCSR898ZCL/",
+   "accession": "ENCSR898ZCL"
+  }
+ ],
+ "target": {
+  "label": "HNRNPA1",
+  "investigated_as": [
+   "RNA binding protein"
+  ]
+ },
+ "biosample_ontology": {
+  "term_name": "K562"
+ },
+ "lab": {
+  "title": "Gene Yeo, UCSD"
+ },
+ "replicates": [
+  {
+   "biological_replicate_number": 2,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB932JNU/",
+    "strand_specificity": "strand-specific",
+    "fragmentation_methods": [
+     "see document"
+    ],
+    "documents": [
+     "/documents/842f7424-5396-424a-a1a3-3f18707c3222/"
+    ],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  },
+  {
+   "biological_replicate_number": 1,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB989WTG/",
+    "strand_specificity": "strand-specific",
+    "fragmentation_methods": [
+     "see document"
+    ],
+    "documents": [
+     "/documents/842f7424-5396-424a-a1a3-3f18707c3222/"
+    ],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "files": [
+  {
+   "@id": "/files/ENCFF107UYK/",
+   "accession": "ENCFF107UYK",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF546OAU/",
+   "controlled_by": [
+    "/files/ENCFF895XZY/"
+   ],
+   "no_file_available": false,
+   "md5sum": "5b909a16b18df1990e642c932e145d7e",
+   "file_size": 364375479,
+   "read_count": 13141315,
+   "read_length": 43,
+   "flowcell_details": [
+    {
+     "barcode": "A01_B06_UMI5"
+    },
+    {
+     "barcode": "AUUGCUUAGAUCGGAAGAGCGUCGUGUAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2016/03/21/911e79ef-10d1-4952-95f5-27edca071357/ENCFF107UYK.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB989WTG/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF352GSS/",
+   "accession": "ENCFF352GSS",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF850NCY/",
+   "controlled_by": [
+    "/files/ENCFF895XZY/"
+   ],
+   "no_file_available": false,
+   "md5sum": "34e1619b22b2362d4d823a5560055ab4",
+   "file_size": 162678763,
+   "read_count": 5945271,
+   "read_length": 43,
+   "flowcell_details": [
+    {
+     "barcode": "C01_D08fixed_UMI5"
+    },
+    {
+     "barcode": "AACUUGUAGAUCGGAAGAGCGUCGUGUAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2016/03/21/f1745259-0437-465d-be6e-4ae3e745c932/ENCFF352GSS.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB932JNU/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF546OAU/",
+   "accession": "ENCFF546OAU",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF107UYK/",
+   "controlled_by": [
+    "/files/ENCFF872NAM/"
+   ],
+   "no_file_available": false,
+   "md5sum": "f0b4681f594223c016a4f37277ba0e2c",
+   "file_size": 373375713,
+   "read_count": 13141315,
+   "read_length": 45,
+   "flowcell_details": [
+    {
+     "barcode": "A01_B06_UMI5"
+    },
+    {
+     "barcode": "ACAAGCCAGAUCGGAAGAGCGUCGUGUAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2016/03/22/5ec9134c-b201-4c0a-9455-520700a42155/ENCFF546OAU.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB989WTG/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF850NCY/",
+   "accession": "ENCFF850NCY",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF352GSS/",
+   "controlled_by": [
+    "/files/ENCFF872NAM/"
+   ],
+   "no_file_available": false,
+   "md5sum": "7fdc6708a1fee7c1b203832596adc5e2",
+   "file_size": 168382489,
+   "read_count": 5945271,
+   "read_length": 45,
+   "flowcell_details": [
+    {
+     "barcode": "C01_D08fixed_UMI5"
+    },
+    {
+     "barcode": "AGGACCAAGAUCGGAAGAGCGUCGUGUAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2016/03/22/856b6081-d5cb-446e-ab33-cdb6855b6b12/ENCFF850NCY.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB932JNU/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF012EDL/",
+   "accession": "ENCFF012EDL",
+   "status": "released",
+   "file_format": "bam",
+   "output_type": "alignments",
+   "no_file_available": false,
+   "md5sum": "4bb868e3354dcadab91c6a62f2d0078d",
+   "file_size": 521167959,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2016/03/23/d4e06d98-a1b2-46a6-8be8-6f1ce62d530d/ENCFF012EDL.bam"
+   }
+  }
+ ]
+}

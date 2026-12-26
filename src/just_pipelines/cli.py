@@ -12,7 +12,7 @@ from typing import Annotated
 import typer
 from dotenv import load_dotenv
 
-from just_pipelines import ena
+from just_pipelines import ena, encode
 from just_pipelines import ui as web
 from just_pipelines.changes import check_not_running, remove_files
 from just_pipelines.genomes import REPO, known_genomes, load_genome
@@ -163,7 +163,9 @@ def reference(
 def fetch(
     accessions: Annotated[
         list[str],
-        typer.Argument(help="Runs, samples or projects, such as ERR1955491, PRJEB16012 or GSM2692389"),
+        typer.Argument(
+            help="Runs, samples or projects, such as ERR1955491, PRJEB16012 or GSM2692389, or experiments of ENCODE, such as ENCSR637XSC"
+        ),
     ],
     directory: Annotated[Path, typer.Option("--dir", help="Folder for the reads")] = Path("data/ena"),
     files: Annotated[
@@ -177,27 +179,47 @@ def fetch(
     threads: Annotated[int, typer.Option(min=1, help="Threads to convert files of NCBI")] = 4,
     dry_run: Annotated[bool, typer.Option(help="Only show what would be downloaded")] = False,
 ) -> None:
-    """Download public reads from ENA (EMBL-EBI), or else NCBI, check them, and write their sample sheet."""
+    """Download public reads from ENA (EMBL-EBI), or else NCBI, or from ENCODE, check them, and write their sample sheet."""
     if files not in ena.KINDS:
         raise typer.BadParameter(f"--files must be one of {', '.join(ena.KINDS)}")
     if source not in ena.SOURCES:
         raise typer.BadParameter(f"--source must be one of {', '.join(ena.SOURCES)}")
     if source == "ncbi" and files == "submitted":
         raise typer.BadParameter("--files submitted works only with EBI")
+    if (files, source) != ("fastq", "auto") and any(encode.ACCESSION.fullmatch(name) for name in accessions):
+        raise typer.BadParameter("--files and --source are not for experiments of ENCODE")
+    remarks: dict[str, None] = {}  # each once, in this order
     with explained():
-        found = {run.accession: run for name in accessions for run in ena.find_runs(name, files, source)}
+        found: dict[str, ena.Run] = {}
+        for name in accessions:
+            if encode.ACCESSION.fullmatch(name):
+                try:
+                    more, said = encode.find_runs(name)
+                except encode.NoReadsError as problem:
+                    if len(accessions) == 1:
+                        raise
+                    more, said = [], [f"SKIPPED {problem}"]  # one of thousands must not stop the others
+                remarks |= dict.fromkeys(said)
+            else:
+                more = ena.find_runs(name, files, source)
+            found |= {run.accession: run for run in more}
         runs = list(found.values())
+        if not runs:
+            raise ena.EnaError("\n".join(remarks))
         names = ena.sample_names(runs)
         for run in runs:
             size = sum(file.size for file in run.files) / 1e9
             typer.echo(
-                f"{run.accession} ({'NCBI' if run.is_sra else 'EBI'}): {names[run.sample_accession]}, {run.species}, {run.strategy}, {run.platform}, "
+                f"{run.accession} ({run.archive}): {names[run.sample_accession]}, {run.species}, {run.strategy}, {run.platform}, "
                 f"{run.bases / 1e9:.1f} Gb in {len(run.files)} file(s), {size:.1f} GB"
             )
             if run.left_out:
                 typer.echo(f"  left out: {', '.join(run.left_out)}")
-        needed = ena.missing_bytes([file for run in runs for file in run.files], directory)
-        typer.echo(f"To download: {needed / 1e9:.1f} GB")
+        for remark in remarks:
+            typer.echo(f"NOTE {remark}")
+        everything = [file for run in runs for file in run.files]
+        needed, size = ena.missing_bytes(everything, directory), sum(file.size for file in everything)
+        typer.echo(f"To download: {needed / 1e9:.1f} GB of {size / 1e9:.1f} GB in {len(everything)} files")
         if dry_run:
             return
         sheets = ena.fetch(runs, directory, jobs, typer.echo, threads, connections)

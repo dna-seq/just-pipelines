@@ -107,6 +107,21 @@ Repeating the command continues an interrupted download. Then use `data/dogs/sam
 What you changed in the sheet stays when the command is repeated: only runs that it lacks are added. If that is not possible, for example because the sheet lists
 other files, the new sheet is written beside it as `samples.2.tsv`, and `fetch` says so.
 
+It also takes experiments of [ENCODE](https://www.encodeproject.org), several at once:
+
+```bash
+uv run just-pipelines fetch ENCSR863PSM ENCSR154HRN --dir data/encode --dry-run
+```
+
+- The files come from ENCODE itself, not from EBI: in paired eCLIP the random barcode is in the names of the reads, and the public archives replace these names.
+- There is one sheet for each pipeline, such as `samples.chromatin.tsv` or `samples.ends.tsv`. Each biological replicate is a sample, `ENCSR863PSM_rep1`; technical replicates are lanes of it.
+- The columns of the pipeline are filled in as far as ENCODE's metadata decides them: assay, target, group, narrow or broad peaks, strandedness, enzyme, place of the random barcode. Cells,
+  treatment, target and laboratory go into [notes](#notes-about-a-sample).
+- For ChIP-seq and eCLIP the control experiments are fetched too, and `control` names the one that ENCODE gives for each replicate. For other assays, such as RNA-seq after a knockdown, `fetch` only names them.
+- **Read the lines that begin with `NOTE`.** They say what ENCODE leaves open, and the cell stays empty. The most important case: ENCODE names several controls for a sample, but our pipelines take one. Choose it yourself.
+  Without a control `init` refuses eCLIP, but not ChIP-seq.
+- Experiments without files for the public are skipped, with a `NOTE`. Assays that no pipeline here is made for get a sheet with the usual columns only.
+
 Settings of your computer, such as `https_proxy` or `APPTAINER_CACHEDIR`, can be put into a file `.env` in this folder.
 
 ### Another species, reference or setting
@@ -231,7 +246,9 @@ Each row rests on one data set so far, and agreement with another pipeline is no
 On simulated data, where we know the truth because we made it:
 
 - all seven pipelines passed their whole tests on a cluster, with our images. The simulated genome holds a decoy like the virus in the human reference, and no result may name it. The results of `dna` are below;
-- `fetch` downloaded whole human samples from EBI, and one tiny run from NCBI. The indexes for human, dog and cat were built with our commands.
+- `fetch` downloaded whole human samples from EBI, and one tiny run from NCBI. The indexes for human, dog and cat were built with our commands;
+- `fetch` with ENCODE: unit tests on the recorded metadata of six experiments and their three controls. The list of files was compared with ENCODE's own search, without downloading, for these and for 6 random experiments of each of 19
+  assays. One experiment, eCLIP of HNRNPA1 with its input (ENCSR154HRN, 2 GB), was downloaded, killed after 16 segments and continued; all six checksums were right. No pipeline has run on a sheet that `fetch` wrote for ENCODE yet.
 
 The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondrial sequence:
 

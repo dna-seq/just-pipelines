@@ -4,6 +4,11 @@ Newest first.
 
 ## Unreleased
 
+- `just-pipelines fetch` takes experiments of ENCODE (`ENCSR...`). It downloads their FASTQ files from ENCODE, with the controls of ChIP-seq and eCLIP, and writes one sample sheet per pipeline with the columns that ENCODE's metadata decides.
+  What it does not decide stays empty and is said. A question to an archive that got no answer is asked three times. The last line of the list also shows the size and the number of all files.
+
+- `ends`: the README said that all eCLIP files of ENCODE have the random barcode in the names of the reads. That is true for pairs only; single reads begin with it (`umi` = `read1-10`).
+
 - `dna` and `nanopore`: DeepVariant reads a temporary BAM copy of the part of the genome it calls, no longer the CRAM file. On chromosome 20 of HG003 (16 cores) its first stage took 6 min 25 s
   instead of 7 min 34 s, and the VCF and g.VCF have the same lines. The copy needs space in the temporary folder. The simulated tests of both pipelines pass with it. A whole genome and real long reads were not timed.
 

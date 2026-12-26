@@ -83,7 +83,9 @@ signal files show the coverage of the whole read 2 instead, per million reads.) 
 - If the read begins with the first base of an exon, the crosslink was at the end of the exon before it, but the count goes to the last base of the intron.
 
 **Barcodes.** The random barcode (UMI) has 5 or 10 bases at the start of read 2, or 10 at the start of a single read. In pairs, read 1 begins with a barcode of the sample; cut it with `trim1`, and give one file per
-barcode as lanes of one sample if their lengths are the same. **In the eCLIP files of ENCODE both are gone from the reads**, and the random barcode is the first part of the read name: `umi` = `name`, no `trim1`. The names that `umi_tools` and
+barcode as lanes of one sample if their lengths are the same. **In the paired eCLIP files of ENCODE both are gone from the reads**, and the random barcode is the first part of the read name: `umi` = `name`, no `trim1`. Take the files from ENCODE, because
+the public archives replace the names. **In its files with single reads**, such as SRSF1 (ENCSR321PWZ), the barcode is still in the reads: `umi` = `read1-10`. 30 paired files have no barcode in the names either. `just-pipelines fetch ENCSR...` tells
+them apart by ENCODE's metadata; it leaves `umi` empty for these 30. The names that `umi_tools` and
 this pipeline write work with `name` as well.
 
 **Copies are not signal here**, unlike in CAGE. Reads with the same random barcode, crosslink and fragment length count once, as in [ENCODE's pipeline](https://www.encodeproject.org/documents/739ca190-8d43-4a68-90ce-1a0ddfffc6fd/@@download/attachment/eCLIP_analysisSOP_v2.2.pdf).

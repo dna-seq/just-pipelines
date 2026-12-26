@@ -1,6 +1,7 @@
 import hashlib
 import json
 import threading
+import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -96,7 +97,7 @@ def test_ebi_comes_before_ncbi(
 
 def test_ncbi_file_without_qualities_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     lite = {"type": "sralite", "md5": MD5, "size": 1, "locations": [{"link": ena.NCBI_HOST + "SRR1"}]}
-    monkeypatch.setattr(ena, "_get", lambda *_: json.dumps({"result": [{"files": [lite]}]}))
+    monkeypatch.setattr(ena, "get", lambda *_: json.dumps({"result": [{"files": [lite]}]}))
     with pytest.raises(ena.EnaError, match="base qualities"):
         ena._ncbi_run({"Run": "SRR1"})
 
@@ -290,3 +291,19 @@ def test_full_disk(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(ena.shutil, "disk_usage", lambda _: type("Usage", (), {"free": 10})())
     with pytest.raises(ena.EnaError, match="GB are needed"):
         ena.fetch([ena.parse_run(record("ERR1", ["ERR1.fastq.gz"]))], tmp_path, 1, print)
+
+
+@pytest.mark.parametrize(("code", "asked"), [(503, 3), (404, 1)])
+def test_a_question_is_repeated_unless_it_was_refused(
+    monkeypatch: pytest.MonkeyPatch, code: int, asked: int
+) -> None:
+    questions = []
+
+    def urlopen(address: str, timeout: int) -> None:
+        questions.append(address)
+        raise urllib.error.HTTPError(address, code, "no", None, None)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(ena.urllib.request, "urlopen", urlopen)
+    with pytest.raises(ena.EnaError, match="does not answer"):
+        ena.get("https://example.org/x", {}, pause=0)
+    assert len(questions) == asked

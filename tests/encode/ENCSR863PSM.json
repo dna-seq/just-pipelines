@@ -1,0 +1,150 @@
+{
+ "@id": "/experiments/ENCSR863PSM/",
+ "@type": [
+  "Experiment",
+  "Dataset",
+  "Item"
+ ],
+ "accession": "ENCSR863PSM",
+ "status": "released",
+ "assay_term_name": "ChIP-seq",
+ "assay_title": "Histone ChIP-seq",
+ "biosample_summary": "Homo sapiens BLaER1",
+ "possible_controls": [
+  {
+   "@id": "/experiments/ENCSR455AFK/",
+   "accession": "ENCSR455AFK"
+  }
+ ],
+ "target": {
+  "label": "H3K4me1",
+  "investigated_as": [
+   "histone",
+   "broad histone mark"
+  ]
+ },
+ "biosample_ontology": {
+  "term_name": "BLaER1"
+ },
+ "lab": {
+  "title": "Roderic Guigo, CRG"
+ },
+ "replicates": [
+  {
+   "biological_replicate_number": 1,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB250DKB/",
+    "fragmentation_methods": [
+     "shearing (Covaris generic)"
+    ],
+    "documents": [
+     "/documents/74685878-ae42-4070-955a-b3faabf64d44/",
+     "/documents/a60eb23e-58cd-4b29-a925-cf0c3d7d2e42/",
+     "/documents/cbec7655-48a2-4166-af75-d71b44e00f46/"
+    ],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  },
+  {
+   "biological_replicate_number": 2,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB450VRK/",
+    "fragmentation_methods": [
+     "shearing (Covaris generic)"
+    ],
+    "documents": [
+     "/documents/74685878-ae42-4070-955a-b3faabf64d44/",
+     "/documents/a60eb23e-58cd-4b29-a925-cf0c3d7d2e42/",
+     "/documents/cbec7655-48a2-4166-af75-d71b44e00f46/"
+    ],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "files": [
+  {
+   "@id": "/files/ENCFF909EOW/",
+   "accession": "ENCFF909EOW",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "single-ended",
+   "controlled_by": [
+    "/files/ENCFF392LUJ/"
+   ],
+   "no_file_available": false,
+   "md5sum": "a53c8e56a249a0278297034ae57f15d5",
+   "file_size": 2974183204,
+   "read_count": 58260540,
+   "read_length": 51,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/01/27/fb2eca21-c3dc-418f-95d7-32cd9388c464/ENCFF909EOW.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB250DKB/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF116ACL/",
+   "accession": "ENCFF116ACL",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "single-ended",
+   "controlled_by": [
+    "/files/ENCFF641ZFS/"
+   ],
+   "no_file_available": false,
+   "md5sum": "6daded0ff51eb9b15a3dbf60d8c87bb2",
+   "file_size": 2738829617,
+   "read_count": 56912591,
+   "read_length": 51,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/01/27/793e274c-cddf-4a10-9f2c-dd4ec600b7ba/ENCFF116ACL.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB450VRK/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF415FOS/",
+   "accession": "ENCFF415FOS",
+   "status": "released",
+   "file_format": "bam",
+   "output_type": "alignments",
+   "no_file_available": false,
+   "md5sum": "075101f488eeb116e186eace388d82c1",
+   "file_size": 2722395775,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/01/27/9685f12a-b097-45e6-a06e-aaa669fc19de/ENCFF415FOS.bam"
+   }
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "@id": "/experiments/ENCSR898ZCL/",
+ "@type": [
+  "Experiment",
+  "Dataset",
+  "Item"
+ ],
+ "accession": "ENCSR898ZCL",
+ "status": "released",
+ "assay_term_name": "eCLIP",
+ "assay_title": "Control eCLIP",
+ "biosample_summary": "Homo sapiens K562",
+ "control_type": "mock input",
+ "possible_controls": [],
+ "biosample_ontology": {
+  "term_name": "K562"
+ },
+ "lab": {
+  "title": "Gene Yeo, UCSD"
+ },
+ "replicates": [
+  {
+   "biological_replicate_number": 1,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB113XXI/",
+    "strand_specificity": "strand-specific",
+    "fragmentation_methods": [
+     "see document"
+    ],
+    "documents": [
+     "/documents/842f7424-5396-424a-a1a3-3f18707c3222/"
+    ],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "files": [
+  {
+   "@id": "/files/ENCFF895XZY/",
+   "accession": "ENCFF895XZY",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF872NAM/",
+   "no_file_available": false,
+   "md5sum": "3ae985885e455815018f5c0e4cfb28e0",
+   "file_size": 464202926,
+   "read_count": 17579041,
+   "read_length": 50,
+   "flowcell_details": [
+    {
+     "barcode": "none_UMI5"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2016/03/21/04fcfaca-0563-4b35-8b41-f7662e7c490f/ENCFF895XZY.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB113XXI/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF872NAM/",
+   "accession": "ENCFF872NAM",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF895XZY/",
+   "no_file_available": false,
+   "md5sum": "fb448a3b35f28e1750084aa3580c7dd2",
+   "file_size": 445003758,
+   "read_count": 17579041,
+   "read_length": 45,
+   "flowcell_details": [
+    {
+     "barcode": "none_UMI5"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2016/03/22/404845db-03e6-4409-bbea-c7efe0151291/ENCFF872NAM.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq 2000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB113XXI/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF335HAD/",
+   "accession": "ENCFF335HAD",
+   "status": "released",
+   "file_format": "bam",
+   "output_type": "alignments",
+   "no_file_available": false,
+   "md5sum": "99d0fc9fea9f8db49f52b0fd74c836dc",
+   "file_size": 248049222,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2016/03/23/8224a204-adcd-42f6-9a2b-df2862f6e07e/ENCFF335HAD.bam"
+   }
+  }
+ ]
+}

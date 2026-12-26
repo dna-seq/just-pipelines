@@ -12,17 +12,20 @@ continues where it stopped.
 """
 
 import csv
+import http.client
 import json
 import os
 import re
 import shutil
 import subprocess
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import polars as pl
@@ -50,6 +53,7 @@ ACCESSION = re.compile(r"([EDS]R[RXSP]\d+|SAM(EA|N|D)\d+|PRJ(EB|NA|DB)\d+)")
 GEO = re.compile(r"GS[EM]\d+")
 KINDS = ("fastq", "submitted")
 SOURCES = ("auto", "ebi", "ncbi")
+TRIES = 3  # for one question to an archive
 SRA_ROOM = 15  # times the size of the SRA file: an estimate
 
 
@@ -77,6 +81,10 @@ class Run:
     files: tuple[RemoteFile, ...]  # reads 1 and 2, single reads, or one BAM, CRAM or SRA file
     left_out: tuple[str, ...] = ()
     spots: int = 0  # reads or pairs of an SRA file
+    archive: str = "EBI"
+    pipeline: str = ""  # that has the columns below, if the archive's metadata decides it
+    columns: dict[str, str] = field(default_factory=dict)  # of the sample sheet, beside the usual ones
+    control: str = ""  # accession of the sample that is the control of this one
 
     @property
     def is_sra(self) -> bool:
@@ -137,12 +145,19 @@ def parse_run(record: dict[str, str], kind: str = "fastq") -> Run:
     )
 
 
-def _get(address: str, query: dict[str, str | int]) -> str:
-    try:
-        with urllib.request.urlopen(f"{address}?{urllib.parse.urlencode(query)}", timeout=120) as answer:
-            return answer.read().decode()
-    except OSError as error:
-        raise EnaError(f"{urllib.parse.urlsplit(address).hostname} does not answer: {error}") from error
+def get(address: str, query: dict[str, str | int], pause: float = 5) -> str:
+    """Ask an archive. A question that got no answer is repeated, one that was refused is not."""
+    for attempt in range(1, TRIES + 1):
+        try:
+            with urllib.request.urlopen(f"{address}?{urllib.parse.urlencode(query)}", timeout=120) as answer:
+                return answer.read().decode()
+        except (OSError, http.client.HTTPException) as error:
+            refused = isinstance(error, urllib.error.HTTPError) and error.code < 500 and error.code != 429
+            if refused or attempt == TRIES:
+                host = urllib.parse.urlsplit(address).hostname
+                raise EnaError(f"{host} does not answer: {error}") from error
+        time.sleep(pause * attempt)
+    raise AssertionError
 
 
 def _table(text: str, separator: str) -> list[dict[str, str]]:
@@ -156,14 +171,14 @@ def _ena_records(accession: str) -> list[dict[str, str]]:
     if GEO.fullmatch(accession):
         # ENA keeps the names of GEO as the names of the submitter.
         column = "experiment_alias" if accession.startswith("GSM") else "study_alias"
-        return _table(_get(f"{API}/search", common | {"query": f'{column}="{accession}"'}), "\t")
-    return _table(_get(f"{API}/filereport", common | {"accession": accession}), "\t")
+        return _table(get(f"{API}/search", common | {"query": f'{column}="{accession}"'}), "\t")
+    return _table(get(f"{API}/filereport", common | {"accession": accession}), "\t")
 
 
 def _ncbi_run(record: dict[str, str]) -> Run:
     """The SRA file of one run, from a line of NCBI's table of runs."""
     run = record["Run"]
-    bundle = json.loads(_get(NCBI_FILES, {"acc": run}))["result"][0]
+    bundle = json.loads(get(NCBI_FILES, {"acc": run}))["result"][0]
     # Files of the type sralite have made-up base qualities, which a variant caller must not see.
     files = [f for f in bundle.get("files", []) if f["type"] == "sra"]
     links = [place["link"] for f in files for place in f["locations"] if place["link"].startswith(NCBI_HOST)]
@@ -180,11 +195,12 @@ def _ncbi_run(record: dict[str, str]) -> Run:
         bases=int(record["bases"] or 0),
         files=(file,),
         spots=int(record["spots"] or 0),
+        archive="NCBI",
     )
 
 
 def _ncbi_runs(accession: str) -> list[Run]:
-    return [_ncbi_run(record) for record in _table(_get(NCBI_RUNS, {"acc": accession}), ",")]
+    return [_ncbi_run(record) for record in _table(get(NCBI_RUNS, {"acc": accession}), ",")]
 
 
 def _best(record: dict[str, str], source: str) -> Run:
@@ -247,7 +263,12 @@ def _sheet_rows(runs: list[Run], folder: Path) -> list[dict[str, str]]:
     for run in runs:
         paths = [str(path) for path in reads_of(run, folder)]
         columns = ("alignment",) if run.is_alignment else ("reads1", "reads2")
-        rows.append({"sample": names[run.sample_accession], **dict(zip(columns, paths, strict=False))})
+        row = {
+            "sample": names[run.sample_accession],
+            **run.columns,
+            **dict(zip(columns, paths, strict=False)),
+        }
+        rows.append(row | ({"control": names[run.control]} if run.control else {}))
     return rows
 
 
@@ -268,6 +289,7 @@ def _merged(sheet: Path, runs: list[Run], folder: Path) -> tuple[str, list[str]]
         if column in row
     }
     accession_of = {run.accession: run.sample_accession for run in runs}
+    control_of = {run.accession: run.control for run in runs}
     there: set[str] = set()
     own: dict[str, dict[str, str]] = {}  # what the user wrote for each sample, without the files
     for cells in table[1:]:
@@ -286,11 +308,18 @@ def _merged(sheet: Path, runs: list[Run], folder: Path) -> tuple[str, list[str]]
     if any(set(new_rows[accession]) - set(header) for accession in missing):
         return None
     taken = {row["sample"]: sample for sample, row in own.items()}
+    final = sample_names(runs)
+    for sample, name in final.items():
+        if sample in own:
+            final[sample] = own[sample]["sample"]
+        elif taken.get(name, sample) != sample:
+            final[sample] = sample  # the user gave this name to another sample
     added = []
     for accession in missing:
         row, sample = new_rows[accession], accession_of[accession]
-        if taken.get(row["sample"], sample) != sample:
-            row["sample"] = sample  # the user gave this name to another sample
+        row["sample"] = final[sample]
+        if control := control_of[accession]:
+            row["control"] = final[control]
         row |= own.get(sample, {})
         added.append("\t".join(row.get(column, "") for column in header) + "\n")
     return text + ("" if text.endswith("\n") else "\n") + "".join(added), missing
@@ -312,19 +341,24 @@ def _write_sheet(sheet: Path, runs: list[Run], folder: Path, tell: Callable[[str
     if sheet != first:
         tell(f"{first} is about other files or was changed too much to add these runs. It stays as it is")
     rows = _sheet_rows(runs, folder)
-    lines = ["\t".join(row.get(column, "") for column in SHEET_COLUMNS) + "\n" for row in rows]
-    sheet.write_text("\t".join(SHEET_COLUMNS) + "\n" + "".join(lines))
+    columns = list(dict.fromkeys([*SHEET_COLUMNS, *(column for row in rows for column in row)]))
+    lines = ["\t".join(row.get(column, "") for column in columns) + "\n" for row in rows]
+    sheet.write_text("\t".join(columns) + "\n" + "".join(lines))
     return sheet
 
 
 def write_sheets(runs: list[Run], folder: Path, tell: Callable[[str], None] = print) -> list[Path]:
-    """Write a sample sheet for `init`; one per species, because all samples of a run folder share a genome."""
-    species = sorted({run.species for run in runs})
+    """Write a sample sheet for `init`; one per pipeline, whose columns differ, and one per species, because all
+    samples of a run folder share a genome."""
     sheets = []
-    for one in species:
-        suffix = "" if len(species) == 1 else "." + re.sub(r"[^A-Za-z0-9]+", "_", one)
-        chosen = [run for run in runs if run.species == one]
-        sheets.append(_write_sheet(folder / f"samples{suffix}.tsv", chosen, folder, tell))
+    for pipeline in sorted({run.pipeline for run in runs}):
+        mine = [run for run in runs if run.pipeline == pipeline]
+        species = sorted({run.species for run in mine})
+        for one in species:
+            suffix = f".{pipeline}" if pipeline else ""
+            suffix += "" if len(species) == 1 else "." + re.sub(r"[^A-Za-z0-9]+", "_", one)
+            chosen = [run for run in mine if run.species == one]
+            sheets.append(_write_sheet(folder / f"samples{suffix}.tsv", chosen, folder, tell))
     return sheets
 
 

@@ -1,0 +1,292 @@
+{
+ "@id": "/experiments/ENCSR046BCI/",
+ "@type": [
+  "Experiment",
+  "Dataset",
+  "Item"
+ ],
+ "accession": "ENCSR046BCI",
+ "status": "released",
+ "assay_term_name": "PRO-cap",
+ "assay_title": "PRO-cap",
+ "biosample_summary": "Homo sapiens A673",
+ "possible_controls": [],
+ "biosample_ontology": {
+  "term_name": "A673"
+ },
+ "lab": {
+  "title": "Haiyuan Yu, Cornell"
+ },
+ "replicates": [
+  {
+   "biological_replicate_number": 1,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB986UCY/",
+    "strand_specificity": "reverse",
+    "construction_method": [
+     "capped RNA enrichment"
+    ],
+    "documents": [],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  },
+  {
+   "biological_replicate_number": 2,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB616FNA/",
+    "strand_specificity": "reverse",
+    "construction_method": [
+     "capped RNA enrichment"
+    ],
+    "documents": [],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "files": [
+  {
+   "@id": "/files/ENCFF453IUR/",
+   "accession": "ENCFF453IUR",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF412AKS/",
+   "no_file_available": false,
+   "md5sum": "12335100c353e673592f1a8374fe2fea",
+   "file_size": 2508341595,
+   "read_count": 37005571,
+   "read_length": 150,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/01/31/dd613cd1-f203-4ae6-ba42-d207894ae241/ENCFF453IUR.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq X Ten"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB986UCY/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF412AKS/",
+   "accession": "ENCFF412AKS",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF453IUR/",
+   "no_file_available": false,
+   "md5sum": "e715d57cdb5edf8476ca67a052d1d9b3",
+   "file_size": 3141331188,
+   "read_count": 37005571,
+   "read_length": 150,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/01/31/81e2846f-6061-4487-b475-9cc3471b72db/ENCFF412AKS.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq X Ten"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB986UCY/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF997TIG/",
+   "accession": "ENCFF997TIG",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF365PEC/",
+   "no_file_available": false,
+   "md5sum": "1e969bf24df97b40e2707dc4c9470d9b",
+   "file_size": 5893398200,
+   "read_count": 74846270,
+   "read_length": 150,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/01/31/d1f68ae1-9366-42cd-b8cc-d127b8bcc654/ENCFF997TIG.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq X Ten"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB986UCY/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF365PEC/",
+   "accession": "ENCFF365PEC",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF997TIG/",
+   "no_file_available": false,
+   "md5sum": "07516ceb6015879be1d4b48d4c5e86ae",
+   "file_size": 6781038966,
+   "read_count": 74846270,
+   "read_length": 150,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/01/31/51d053c6-3140-41fb-970e-8011183219aa/ENCFF365PEC.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq X Ten"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB986UCY/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF668SUK/",
+   "accession": "ENCFF668SUK",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF050GZN/",
+   "no_file_available": false,
+   "md5sum": "23a0856e8913d803e8d0ca384e50ad67",
+   "file_size": 4432442165,
+   "read_count": 53367741,
+   "read_length": 150,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/01/31/62f3f35f-4510-4378-ba2c-7a5c7652583f/ENCFF668SUK.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq X Ten"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB616FNA/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF050GZN/",
+   "accession": "ENCFF050GZN",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF668SUK/",
+   "no_file_available": false,
+   "md5sum": "feb4e285ae0c0286dda40499dea9f3b9",
+   "file_size": 3673182121,
+   "read_count": 53367741,
+   "read_length": 150,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/01/31/98346f12-677c-48cc-b28d-ae772f6c7f32/ENCFF050GZN.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq X Ten"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB616FNA/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF696UNL/",
+   "accession": "ENCFF696UNL",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF596YSI/",
+   "no_file_available": false,
+   "md5sum": "9145954b839ca67ff1354fc2f1ce3fde",
+   "file_size": 6004617713,
+   "read_count": 76392071,
+   "read_length": 150,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/01/31/930ac9c7-00d8-4287-b243-5800cffc19e1/ENCFF696UNL.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq X Ten"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB616FNA/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF596YSI/",
+   "accession": "ENCFF596YSI",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF696UNL/",
+   "no_file_available": false,
+   "md5sum": "d3c4b6ea3c957a6fb60f1a74bbd9ab41",
+   "file_size": 6705619820,
+   "read_count": 76392071,
+   "read_length": 150,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/01/31/53cd853a-1038-4567-b7bd-cb2a2cedae59/ENCFF596YSI.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina HiSeq X Ten"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB616FNA/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF634RDL/",
+   "accession": "ENCFF634RDL",
+   "status": "released",
+   "file_format": "bam",
+   "output_type": "unfiltered alignments",
+   "no_file_available": false,
+   "md5sum": "274c66d6acb00b6c5923f382c949458f",
+   "file_size": 1208110845,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2022/02/04/72742c82-d31d-4e93-bfde-7318b2dab704/ENCFF634RDL.bam"
+   }
+  }
+ ]
+}

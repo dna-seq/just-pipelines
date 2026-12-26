@@ -42,7 +42,7 @@ description = "the same for read 2; auto: 15 for rampage, else 0"
 default = "auto"
 
 [columns.umi]
-description = "a random barcode (UMI) at the start of a read, as READ-LENGTH, for example read2-10; name if it is in the name of the read already, as in the eCLIP files of ENCODE"
+description = "a random barcode (UMI) at the start of a read, as READ-LENGTH, for example read2-10; name if it is in the name of the read already, as in the paired eCLIP files of ENCODE"
 needed_with = { assay = ["eclip", "eclip_input"] }  # copies of the PCR are not signal there
 
 [columns.adapter1]

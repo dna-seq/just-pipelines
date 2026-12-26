@@ -1,0 +1,860 @@
+{
+ "@id": "/experiments/ENCSR637XSC/",
+ "@type": [
+  "Experiment",
+  "Dataset",
+  "Item"
+ ],
+ "accession": "ENCSR637XSC",
+ "status": "released",
+ "assay_term_name": "ATAC-seq",
+ "assay_title": "ATAC-seq",
+ "biosample_summary": "Homo sapiens GM12878",
+ "possible_controls": [],
+ "biosample_ontology": {
+  "term_name": "GM12878"
+ },
+ "lab": {
+  "title": "Michael Snyder, Stanford"
+ },
+ "replicates": [
+  {
+   "biological_replicate_number": 1,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB792FPR/",
+    "fragmentation_methods": [
+     "chemical (Tn5 transposase)"
+    ],
+    "documents": [],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  },
+  {
+   "biological_replicate_number": 3,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB873CZV/",
+    "fragmentation_methods": [
+     "chemical (Tn5 transposase)"
+    ],
+    "documents": [],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  },
+  {
+   "biological_replicate_number": 2,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB802IWU/",
+    "fragmentation_methods": [
+     "chemical (Tn5 transposase)"
+    ],
+    "documents": [],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "files": [
+  {
+   "@id": "/files/ENCFF948NNH/",
+   "accession": "ENCFF948NNH",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF181DBZ/",
+   "no_file_available": false,
+   "md5sum": "5e22728d0e2e9ce2831527b5aa1ed6e2",
+   "file_size": 1489550428,
+   "read_count": 29242780,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "1",
+     "barcode": "GGACTCCT-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/68f91f32-88ff-4919-8b6c-31d24dd89668/ENCFF948NNH.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB802IWU/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF453JCV/",
+   "accession": "ENCFF453JCV",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF759NXZ/",
+   "no_file_available": false,
+   "md5sum": "2160eeb0df484f72bca080df48cb9bad",
+   "file_size": 1885519567,
+   "read_count": 34885065,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "2",
+     "barcode": "TCCTGAGC-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/509f678f-2fac-4e4d-a49d-52c19606dd71/ENCFF453JCV.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB792FPR/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF661MZA/",
+   "accession": "ENCFF661MZA",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF937WNE/",
+   "no_file_available": false,
+   "md5sum": "3ffccbbb0b0e40c7c0c6b27030cc5bfc",
+   "file_size": 1490578624,
+   "read_count": 29043137,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "4",
+     "barcode": "GGACTCCT-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/497f2e49-8caa-4821-a56c-d3033e6cb579/ENCFF661MZA.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB802IWU/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF733YOH/",
+   "accession": "ENCFF733YOH",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF470FPF/",
+   "no_file_available": false,
+   "md5sum": "8d153e827d88bce392801942e9165d78",
+   "file_size": 1476864262,
+   "read_count": 28875702,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "2",
+     "barcode": "GGACTCCT-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/c73cfd81-949a-4839-91b2-50366fa4a56b/ENCFF733YOH.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB802IWU/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF856KEW/",
+   "accession": "ENCFF856KEW",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF452AYO/",
+   "no_file_available": false,
+   "md5sum": "36e45319e9ca53d64c45a1d7f002f943",
+   "file_size": 1849930920,
+   "read_count": 36531790,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "4",
+     "barcode": "TAGGCATG-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/6c4e7816-e538-44f0-bab6-720a4dd97737/ENCFF856KEW.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 3,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB873CZV/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF670PJU/",
+   "accession": "ENCFF670PJU",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF847GGY/",
+   "no_file_available": false,
+   "md5sum": "624f44cd0e3e7148d99da8a9dbd57bc2",
+   "file_size": 1830214460,
+   "read_count": 36289092,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "2",
+     "barcode": "TAGGCATG-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/ec76ce26-8098-4543-9573-04455fd85909/ENCFF670PJU.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 3,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB873CZV/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF853XDP/",
+   "accession": "ENCFF853XDP",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF620NLF/",
+   "no_file_available": false,
+   "md5sum": "e17a7ce81845024fce0e7cfc7ad663f3",
+   "file_size": 1861379934,
+   "read_count": 37029603,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "1",
+     "barcode": "TAGGCATG-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/654575d9-6439-4602-bb1c-5893a77ce3ed/ENCFF853XDP.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 3,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB873CZV/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF711IDE/",
+   "accession": "ENCFF711IDE",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF318JAY/",
+   "no_file_available": false,
+   "md5sum": "2fdf6fbb818a4102a714db8318ae5870",
+   "file_size": 1906582616,
+   "read_count": 35179336,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "4",
+     "barcode": "TCCTGAGC-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/d54a3363-bd27-4b32-8e04-0ff4c8b6b69b/ENCFF711IDE.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB792FPR/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF063GWP/",
+   "accession": "ENCFF063GWP",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF095PJX/",
+   "no_file_available": false,
+   "md5sum": "00247585a05a2fac07de7e82c3fe453f",
+   "file_size": 1915033341,
+   "read_count": 35402989,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "3",
+     "barcode": "TCCTGAGC-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/57fd2748-1afb-487c-891a-7f7fd9d65aa6/ENCFF063GWP.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB792FPR/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF747WKN/",
+   "accession": "ENCFF747WKN",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF225QOQ/",
+   "no_file_available": false,
+   "md5sum": "466640bfaecdd6436b25ebb7e10cc9d0",
+   "file_size": 1856098651,
+   "read_count": 36681253,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "3",
+     "barcode": "TAGGCATG-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/8ccebdd2-f986-4824-b633-7c411e01b8b3/ENCFF747WKN.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 3,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB873CZV/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF095PJX/",
+   "accession": "ENCFF095PJX",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF063GWP/",
+   "no_file_available": false,
+   "md5sum": "164fa9ea9dd60de5e283318ae411d0c0",
+   "file_size": 1967102991,
+   "read_count": 35402989,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "3",
+     "barcode": "TCCTGAGC-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/48e83af3-3123-4e79-a27e-32379813dda1/ENCFF095PJX.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB792FPR/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF759NXZ/",
+   "accession": "ENCFF759NXZ",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF453JCV/",
+   "no_file_available": false,
+   "md5sum": "660473ba66160847a900684e70ea506f",
+   "file_size": 1935278053,
+   "read_count": 34885065,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "2",
+     "barcode": "TCCTGAGC-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/d01b707f-3b16-40f0-918a-1b9b61a56acd/ENCFF759NXZ.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB792FPR/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF525KYE/",
+   "accession": "ENCFF525KYE",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF850AYG/",
+   "no_file_available": false,
+   "md5sum": "e8158082aada44b60d481dbf782a92d5",
+   "file_size": 1933208898,
+   "read_count": 35771713,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "1",
+     "barcode": "CGTACTAG-TGGAAATC"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/07/30/0f660752-d3fd-410c-9816-2af101cc9b2c/ENCFF525KYE.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB792FPR/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF318JAY/",
+   "accession": "ENCFF318JAY",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF711IDE/",
+   "no_file_available": false,
+   "md5sum": "e998d0667ff9705f2d63ae0fdd28f80d",
+   "file_size": 1960959512,
+   "read_count": 35179336,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "4",
+     "barcode": "TCCTGAGC-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/5682c8c6-ce63-4042-9365-6343a62220d2/ENCFF318JAY.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB792FPR/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF850AYG/",
+   "accession": "ENCFF850AYG",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF525KYE/",
+   "no_file_available": false,
+   "md5sum": "4ae5c3fffc9a1db8a4d0c3c0dcb3299e",
+   "file_size": 1978769414,
+   "read_count": 35771713,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "1",
+     "barcode": "TCCTGAGC-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/212e3aa4-023d-4017-a74e-65740a8e6e27/ENCFF850AYG.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB792FPR/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF470FPF/",
+   "accession": "ENCFF470FPF",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF733YOH/",
+   "no_file_available": false,
+   "md5sum": "af827d6daa6ec5ef4007cccb38155913",
+   "file_size": 1590601886,
+   "read_count": 28875702,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "2",
+     "barcode": "GGACTCCT-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/db181eb8-2712-4c9b-9180-e3781fbc1f04/ENCFF470FPF.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB802IWU/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF937WNE/",
+   "accession": "ENCFF937WNE",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF661MZA/",
+   "no_file_available": false,
+   "md5sum": "d51053c57a2f5cfe4aa63d2aa6d76967",
+   "file_size": 1607994129,
+   "read_count": 29043137,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "4",
+     "barcode": "GGACTCCT-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/30944105-90e9-4444-b592-bb6fee824b33/ENCFF937WNE.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB802IWU/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF225QOQ/",
+   "accession": "ENCFF225QOQ",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF747WKN/",
+   "no_file_available": false,
+   "md5sum": "1a13ae71c4ffb7314f47518c35dd4970",
+   "file_size": 1999430139,
+   "read_count": 36681253,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "3",
+     "barcode": "TAGGCATG-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/a065a8ce-6965-464c-a51b-17d4f08b4fb2/ENCFF225QOQ.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 3,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB873CZV/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF181DBZ/",
+   "accession": "ENCFF181DBZ",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF948NNH/",
+   "no_file_available": false,
+   "md5sum": "dee0b156b597dc7c23117d2b7d459641",
+   "file_size": 1607190466,
+   "read_count": 29242780,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "1",
+     "barcode": "GGACTCCT-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/35033a22-2757-45fc-8168-921de8cfeb26/ENCFF181DBZ.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB802IWU/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF452AYO/",
+   "accession": "ENCFF452AYO",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF856KEW/",
+   "no_file_available": false,
+   "md5sum": "4567ac8cc22e3e71544532844f690d7c",
+   "file_size": 1994347608,
+   "read_count": 36531790,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "4",
+     "barcode": "TAGGCATG-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/30be30b5-5435-450d-8316-7e8e8eba7f42/ENCFF452AYO.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 3,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB873CZV/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF847GGY/",
+   "accession": "ENCFF847GGY",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF670PJU/",
+   "no_file_available": false,
+   "md5sum": "2fbfa91af5686d1baf2457c6fa51ae3d",
+   "file_size": 1971218867,
+   "read_count": 36289092,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "2",
+     "barcode": "TAGGCATG-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/ce4ed478-c182-42f5-a4e6-6e7d38366d56/ENCFF847GGY.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 3,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB873CZV/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF620NLF/",
+   "accession": "ENCFF620NLF",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF853XDP/",
+   "no_file_available": false,
+   "md5sum": "42480311a61a0012eaab641cf784b2e4",
+   "file_size": 2007271073,
+   "read_count": 37029603,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "1",
+     "barcode": "TAGGCATG-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/24333cae-6b51-4efa-b8b9-1ab611e2ae6d/ENCFF620NLF.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 3,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB873CZV/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF587MZS/",
+   "accession": "ENCFF587MZS",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "1",
+   "paired_with": "/files/ENCFF930HSV/",
+   "no_file_available": false,
+   "md5sum": "cbc51e91091138fc9026fce49ea1deb5",
+   "file_size": 1494377779,
+   "read_count": 29149574,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "3",
+     "barcode": "GGACTCCT-GTAAGGAG"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/08/01/2c1c0918-c7ce-49a2-a66d-3eecc288c7a3/ENCFF587MZS.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB802IWU/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF930HSV/",
+   "accession": "ENCFF930HSV",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "paired-ended",
+   "paired_end": "2",
+   "paired_with": "/files/ENCFF587MZS/",
+   "no_file_available": false,
+   "md5sum": "01347dca9a0d1a28e41bf861f2f67f2b",
+   "file_size": 1609957182,
+   "read_count": 29149574,
+   "read_length": 100,
+   "flowcell_details": [
+    {
+     "lane": "3",
+     "barcode": "CGTACTAG-TGGAAATC"
+    }
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2019/07/30/15e11bb8-8b8b-45a1-acec-e8f40acb977e/ENCFF930HSV.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina NovaSeq 6000"
+   },
+   "replicate": {
+    "biological_replicate_number": 2,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB802IWU/"
+   }
+  },
+  {
+   "@id": "/files/ENCFF962FMH/",
+   "accession": "ENCFF962FMH",
+   "status": "released",
+   "file_format": "bam",
+   "output_type": "alignments",
+   "no_file_available": false,
+   "md5sum": "9d7b262ae771a5e638473f801840772e",
+   "file_size": 7681789216,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2021/03/16/0654ab9c-d797-4945-869a-dfdb488196cd/ENCFF962FMH.bam"
+   }
+  }
+ ]
+}
