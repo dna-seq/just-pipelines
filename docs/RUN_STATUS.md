@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 02:41 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 02:45 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,7 +8,6 @@ Kept by the runner. As of 2026-12-26 02:41 CET, the clock of the scheduler.
 |---|---|---|
 | UK genomes | 7034266 to 7034285 | `dna` on the other ten; on `compute` with 16 cores each, side by side as cores get free, on `test` one after another with 32 |
 | Why `dna` is behind Google's older entry | 7035793, 7035794; 7035800, 7035801 | chromosome 20 of the challenge genome: without the small model; with Google's own alignment |
-| `dna` and `nanopore` killed at random moments; the other five passed | 7036409, 7036410 | the simulated tests at `84f61d4`, each run killed up to seven times; then a finished file cut in half |
 | Reads of the 21 ENCODE experiments of R20 | 7036381 to 7036386 | 423 GB with the 9 controls, from ENCODE; then ATAC-seq, PRO-cap, eCLIP, RNA-seq and ChIP-seq in this order |
 | DeepVariant without re-alignment | 7035878, 7035879 | chromosome 20 of the challenge genome, reads of 150 bases |
 

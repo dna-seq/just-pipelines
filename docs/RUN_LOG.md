@@ -2,6 +2,24 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — all seven pipelines continue after a sudden kill, but building a reference does not
+
+The simulated test `first` of each pipeline at `84f61d4`, on 8 cores. Every run was killed with all its processes up to seven times, after 2 to 14 seconds, and started again. Then a finished alignment was cut in
+half and the same command repeated. Jobs 7036322 to 7036328, 7036409, 7036410 and 7036504.
+
+| Pipeline | The normal check after the kills | The alignment cut in half |
+|---|---|---|
+| `rna`, `contacts` | passed | noticed and made again; the reads are the same as in earlier undisturbed runs |
+| `chromatin`, `dna` | passed | noticed and made again; the check passes again |
+| `ends`, `methylation` | passed | noticed and made again; the check was not repeated |
+| `nanopore` | passed | noticed, but the first repeat failed and only the second made it again; then the check passes |
+
+- **`reference` cannot continue** if it was killed while bwa-mem3 builds an index: the next attempt stops with "output exists: ref.fa.pac; use --force". It concerns `bwa_mem3` and `mito`. With `--force` the files are
+  the same as those of an undisturbed build. The runs of `dna` and `nanopore` above had a reference that was not killed. Until it is mended: delete the files that the message names, or the folder `mito`.
+- **`nanopore`**: the step that phases needs the untagged alignment, a temporary file that is gone by then.
+- **Temporary folders of killed steps stay** in the folder for temporary files; nothing removes them.
+- Not tested: alignments as input, `fetch`, steps as jobs of their own, damage that keeps the size of a file, and a damaged file that no later step reads.
+
 ## 2026-12-26 — mako sorts more than twice as fast as `samtools sort`
 
 The reads of chromosomes 1 and 2 of the challenge genome HG002, 136 million records in the order of their names, were sorted by position. Both programs had 16 threads and 4 GB of memory, so both had to use the disk,
