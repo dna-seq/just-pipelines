@@ -2,9 +2,25 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-26 — weak TF ChIP-seq of ENCODE (R23): the first two experiments
+## 2026-12-26 — `dna` on HG006 failed in the alignment: a node 20 times too slow, then the sorter's limit of 60 seconds
 
-`chromatin` at `d9446d6`, one run for each experiment, 16 cores. The other three follow here. ENCODE's complaint is in brackets.
+Job 7041775, commit `25e41d2`, 16 cores, failed after 5 h 20 min in the step `align`, with 432 of about 1,070 batches of reads done. Started again on another node as 7044982; the result follows with HG005 and HG007.
+
+- **The direct cause is the sorter, `mako` of fgumi 0.9.0.** It stopped itself: "pipeline deadlock detected: no progress for 60s with work still in flight". The other programs of the pipe then ended with "Broken pipe", and `align.log` only says "EOF marker is absent", which sounds like a damaged input. The reads are complete, their checksums are right.
+- **There was no deadlock. The aligner was too slow to send anything for a minute:** its last batch took 74 s.
+
+| | HG006, failed | HG005 | HG007 |
+|---|---|---|---|
+| Time for one batch of reads, mean | 42.4 s | 2.6 s | 2.6 s |
+| Processor time of the first batch | 765 s | 37 s | 41 s |
+| Whole step `align` | stopped after 5 h 19 min | 56 min | 54 min |
+
+- **The node was slow, not the program:** the first batch already needed 20 times the processor time, and both other runs had nodes of the same type, with the same instructions (AVX-512) in use. Why this node is slow is not known.
+- `mako` has an option for this, `--deadlock-timeout` (default 10 s; it fails after six times that, and 0 turns it off). Our pipelines do not set it. A larger value would have kept this run alive, though at this speed the alignment alone would have taken about 13 hours, longer than the job's limit of 10.
+
+## 2026-12-26 — weak TF ChIP-seq of ENCODE (R23): the first three experiments
+
+`chromatin` at `d9446d6`, one run for each experiment, 16 cores. The other two follow here. ENCODE's complaint is in brackets.
 
 ### ENCSR000ANS, CTCF in myotubes (missing control alignments, insufficient read depth)
 
@@ -41,6 +57,24 @@ Job 7043622, 17 min, 32 GB. Two replicates, each with its own control (ENCSR000A
   For replicate 1 itself the filter hardly matters: ENCODE aligns only 36 % of its reads.
 - The log of the run warns of both files, but advises to look for a linker, which is not the reason here.
 - **Again with the good control for both replicates:** job 7044953, sheet `samples.ENCSR000APM-control2.tsv`. The result follows here. The control is of the same cells and the same laboratory.
+
+### ENCSR000ARO, EZH2 in fibroblasts of the lung (missing control alignments)
+
+Job 7043623, 14 min, 25 GB. Two replicates and two controls (ENCSR000AMZ), single reads of 36 bases.
+
+| | Replicate 1 | Replicate 2 | Both |
+|---|---|---|---|
+| Different fragments | 21.1 M (ENCODE 21.4 to 22.7 M) | 25.6 M (26.0 to 27.9 M) | |
+| Aligned | 92.9 % | 94.8 % | |
+| Enrichment at gene starts | 1.7 | 1.7 | |
+| Fragments in peaks | 4.9 % (ENCODE 4.4 %) | 4.6 % (3.3 %) | |
+| Peaks | 5,339 | 7,401 | 2,810 |
+| ENCODE's peaks that we have, by chance about 1 % | 47.7 % (ENCFF071HYM) | 66.2 % (ENCFF877OES) | 43.7 % (ENCFF078YQZ, default) |
+| Our peaks that ENCODE has, by chance 1 to 2 % | 81.1 % | 70.7 % | 93.6 % |
+
+- **Worth using only for its strong peaks, those in both replicates.** The reads and the depth are fine; the enrichment is weak, at ENCODE too.
+- The controls are shallow, 7.5 and 3.2 M fragments, less than the samples themselves. That makes weak peaks uncertain.
+- EZH2 lies on broad domains, and `fetch` sets `narrow` for every factor, as ENCODE does. A run with `broad` was not tried.
 
 ## 2026-12-26 — weak DNase-seq of ENCODE (R23): the first five experiments, three worth using, two only for their strong peaks
 
