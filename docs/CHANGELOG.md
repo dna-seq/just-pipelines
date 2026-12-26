@@ -4,6 +4,11 @@ Newest first.
 
 ## Unreleased
 
+- `chromatin`: the fragment length of single reads is no longer taken from the shoulder of the false peak at the read length. Two controls with reads of 50 bases got 62 bases, a weak library with reads of 76 bases got 66, and its peaks were
+  called with that. Without a clear peak it is 200 bases now. RSC takes its background at a distance of 1,500 bases, as ENCODE's program does. NSC is gone from the quality table: it was empty for controls and weak libraries, and its
+  numbers could not be compared with ENCODE's limit. RSC is given for single reads only,
+  because it did not tell controls of pairs from samples. Peaks and tracks of pairs do not change.
+
 - `ends`: single eCLIP reads whose adapter carries a barcode of the sample keep their short fragments. The barcode is found from the reads and cut with the two random bases before it, also where a second adapter was joined. Of a million reads of SRSF1
   (ENCSR321PWZ) 86.7 and 88.1 % align in full length instead of 79.6 and 82.5 %. Its input, reads without such a barcode and pairs do not change. `quality.tsv` has a new column `sample_barcode`. The whole experiment was not repeated yet.
   **Run single-end eCLIP samples again**; an `adapter1` in the sheet still goes first.

@@ -94,7 +94,25 @@ def test_distance_between_strands_is_the_fragment_length() -> None:
             rows.append((start, start + 50, "+") if rng.random() < 0.5 else (start + 130, start + 180, "-"))
     found = signal_quality.strand_correlation(fragments(rows).collect(), 1_000_000, 50)
     assert abs(found["fragment_length"] - 180) <= 10
-    assert signal_quality.strand_correlation(fragments(rows[:1]).collect(), 1000, 50)["nsc"] is None
+    assert signal_quality.strand_correlation(fragments(rows[:1]).collect(), 1000, 50)["rsc"] is None
+
+
+@pytest.mark.parametrize(("enriched", "length"), [(30_000, 180), (0, signal_quality.TYPICAL)])
+def test_false_peak_at_the_read_length_is_not_the_fragment_length(enriched: int, length: int) -> None:
+    """Reads on both strands of the same places, as repeats show them, a little off: a wide false peak at 76 bases."""
+    rng = random.Random(2)
+    rows = []
+    for _ in range(4_000):
+        at = rng.randrange(1_000, 990_000)
+        rows += [(at, at + 76, "+"), (at + round(rng.gauss(0, 12)), 0, "-")]
+    sites = [rng.randrange(1_000, 990_000) for _ in range(100)]
+    for _ in range(enriched):
+        at = rng.choice(sites) - rng.randrange(180)
+        rows.append((at, at + 76, "+") if rng.random() < 0.5 else (at + 104, 0, "-"))
+    rows = [(start, start + 76, strand) for start, _, strand in rows]
+    found = signal_quality.strand_correlation(fragments(rows).collect(), 1_000_000, 76)
+    assert abs(found["fragment_length"] - length) <= 10
+    assert (found["rsc"] >= 0.8) == (enriched > 0)
 
 
 def test_signal_at_gene_starts(tmp_path: Path) -> None:
@@ -154,7 +172,7 @@ def test_share_of_cuts_counts_ends_not_fragments() -> None:
 )
 def test_report_claims_nothing_that_single_dnase_reads_do_not_show(assay, paired, shown) -> None:
     names = ("fragments", "mitochondrial", "mapped", "nuclear_duplicates", "nuclear", "nrf", "pbc1", "pbc2")
-    strands = {"fragment_length": 90, "nsc": 1.1, "rsc": 1.2}
+    strands = {"fragment_length": 90, "rsc": 1.2}
     signal = dict.fromkeys(names, 1) | {
         "assay": assay,
         "paired": paired,
@@ -163,7 +181,7 @@ def test_report_claims_nothing_that_single_dnase_reads_do_not_show(assay, paired
     }
     row = chromatin_report.one_row(signal, {})
     assert row["fragment_length"] == shown
-    assert row["nsc"] == (None if assay == "dnase" else 1.1)
+    assert row["rsc"] == (1.2 if assay == "chip" else None)
 
 
 @pytest.mark.parametrize("assay", ["atac", "dnase"])

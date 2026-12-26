@@ -198,7 +198,7 @@ class Check:
         expected = truth.enrichment(self.genes)
         self.close(f"{name}: TSS enrichment", float(row["tss_enrichment"]), expected, 0.12 * expected)
         if truth.dnase:
-            self.expect(not row["nsc"] and not row["rsc"], f"{name}: a strand correlation is reported")
+            self.expect(not row["rsc"], f"{name}: a strand correlation is reported")
             single = name == "dnase_single"
             self.expect((not row["fragment_length"]) == single, f"{name}: length {row['fragment_length']}")
         if name.startswith("single"):

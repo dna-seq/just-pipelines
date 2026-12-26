@@ -112,7 +112,7 @@ different fragment once, without mitochondria, low mapping quality, blacklist an
 2. **Fragments.** Kept are proper pairs or single reads with a mapping quality of 30 or more (`min_mapq`), each different
    fragment once. Left out are mitochondria and what touches the blacklist of the genome; dog and cat have none, which is fine.
    Everything after this step reads only this small file.
-3. **Quality**: library complexity (NRF, PBC1, PBC2), fragment sizes, enrichment at gene starts, strand correlation (NSC, RSC).
+3. **Quality**: library complexity (NRF, PBC1, PBC2), fragment sizes, enrichment at gene starts, strand correlation of single reads (RSC).
 4. **Peaks** per sample at a false discovery rate of 0.01 (`max_qvalue`), with the control if there is one, and the coverage track.
    A control gets peaks as well, called alone: they show where the input is uneven.
 5. **Consensus**, common peaks and counts.
@@ -131,6 +131,9 @@ different fragment once, without mitochondria, low mapping quality, blacklist an
 - **DNase-seq has no control here.** `init` refuses one, because peaks are compared with the cuts around them. Naked DNA cut with DNase I shows which
   sequences the enzyme prefers; that belongs into a model of footprints, which this pipeline does not make. Run such a sample as `control`, without naming it anywhere.
 - **Duplicates of DNase-seq** count in `SAMPLE.raw.bw` and nowhere else, see [below](#duplicates-of-dnase-seq).
+- **Strand correlation of ChIP-seq.** RSC sets the peak at the fragment length beside the false peak at the read length, both above the background at a distance of 1,500 bases, as ENCODE's program does. 0.8 or more is good.
+  In real libraries of single reads, two replicates of H3K4me1 got 2.7 and 3.1, two controls and a weak library 0.13 to 0.17. It is given for single reads only: of pairs, a control got 2.0. NSC is not reported: it divides by the background alone, which is almost zero here, because our fragments leave out the regions on the blacklist. So it cannot be compared with ENCODE's limit of 1.05.
+- **Fragment length of single reads** comes from the same curve. If the peak is not clear (RSC under 0.8, as in most controls), 200 bases are taken. Peaks and tracks widen the reads to this length.
 - **Quality of DNase-seq:** the share in peaks is one of cuts, not of fragments, like SPOT of ENCODE. Strand correlation is not reported, and
   no fragment length for single reads, because they do not show it.
 - **Tn5 shift: 4 bases inwards on both sides.** The transposase copies 9 bases, and the fifth is the middle. In BED

@@ -17,8 +17,7 @@ COLUMNS = {
     "pbc2": "Library complexity, PBC2: seen once / seen twice. ENCODE wants 3 (ATAC) or 10 (ChIP) or more",
     "fragment_length": "Median length of the fragments, or estimate from the strand correlation (single reads; none for DNase-seq)",
     "tss_enrichment": "Signal at gene starts compared with 2 kb away. For ATAC-seq 7 or more is good, below 5 is poor; there is no such limit for DNase-seq",
-    "nsc": "Strand correlation, NSC. ChIP-seq: 1.05 or more",
-    "rsc": "Strand correlation, RSC. ChIP-seq: 0.8 or more",
+    "rsc": "Strand correlation, RSC, single reads only. ChIP-seq: 0.8 or more",
     "peaks": "Peaks of this sample alone",
     "frip": "Share of the fragments in peaks of this sample, for DNase-seq of the cuts. ENCODE wants 0.3 or more for ATAC-seq, "
     "0.01 for ChIP-seq, and for DNase-seq 0.4 in its own hotspots (SPOT), which are wider than our peaks",
@@ -29,7 +28,8 @@ COLUMNS = {
 
 def one_row(signal: dict, peaks: dict[str, str]) -> dict:
     strands = signal["strands"]
-    correlated = signal["assay"] not in NO_STRAND_CORRELATION
+    # Pairs show their length themselves, and among them a control can have a high value.
+    correlated = signal["assay"] not in NO_STRAND_CORRELATION and not signal["paired"]
     length_known = signal["paired"] or signal["assay"] != "dnase"
     row = {
         "assay": signal["assay"],
@@ -39,7 +39,6 @@ def one_row(signal: dict, peaks: dict[str, str]) -> dict:
         **{name: signal[name] for name in ("nrf", "pbc1", "pbc2")},
         "fragment_length": strands["fragment_length"] if length_known else None,
         "tss_enrichment": signal["tss"]["score"],
-        "nsc": strands["nsc"] if correlated else None,
         "rsc": strands["rsc"] if correlated else None,
         **{
             name: float(peaks[name]) if name in peaks else None

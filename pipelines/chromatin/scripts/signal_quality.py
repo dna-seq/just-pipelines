@@ -3,14 +3,13 @@
 library complexity   ENCODE's NRF, PBC1 and PBC2
 fragment sizes       pairs only
 TSS enrichment       how much more signal there is at gene starts than 2 kb away
-strand correlation   NSC, RSC and the fragment length, from the distance between the two strands
+strand correlation   RSC and the fragment length, from the distance between the two strands
 """
 
 import argparse
 import json
-from itertools import pairwise
 from pathlib import Path
-from statistics import fmean, median
+from statistics import fmean
 
 import polars as pl
 from fragments_io import CUT_ASSAYS, cuts, dna, overlap, read_counts, scan_fragments
@@ -18,6 +17,10 @@ from fragments_io import CUT_ASSAYS, cuts, dna, overlap, read_counts, scan_fragm
 FLANK = 2000  # bases on each side of a gene start
 SMOOTH = 100
 LONGEST = 600  # longest distance between the strands that is looked at
+FAR = 1500  # distance of the background, as run_spp.R of phantompeakqualtools takes it
+FAR_WINDOW = 50  # bases before it, over which the background is averaged
+VALLEY = 10  # so many bases behind it are not lower
+CLEAR = 0.8  # RSC from which on the peak is taken for the fragment length; ENCODE's limit for a good library
 ENOUGH = 15_000_000  # reads used for the strand correlation, and at most one per 20 bases of the genome
 TYPICAL = 200  # fragment length if the data do not show it
 
@@ -104,27 +107,39 @@ def strand_correlation(fragments: pl.DataFrame, genome_size: int, read_length: i
     minus = used.filter(~pl.col("left")).select("contig", at=pl.col("end") - 1).unique().collect()
     share = [len(positions) / genome_size for positions in (plus, minus)]
     if not all(share):
-        return {"fragment_length": TYPICAL, "nsc": None, "rsc": None, "profile": {}}
-    found = pairs_per_distance(
-        plus.lazy().with_columns(start="at", end=pl.col("at") + LONGEST + 1),
-        minus.lazy().with_columns(start="at", end=pl.col("at") + 1),
-        pl.col("at_right") - pl.col("at"),
-    )
+        return {"fragment_length": TYPICAL, "rsc": None, "profile": {}}
+
+    def pairs(first: int, last: int) -> dict[int, int]:
+        return pairs_per_distance(
+            plus.lazy().with_columns(start=pl.col("at") + first, end=pl.col("at") + last + 1),
+            minus.lazy().with_columns(start="at", end=pl.col("at") + 1),
+            pl.col("at_right") - pl.col("at"),
+        )
+
+    found = pairs(0, LONGEST)
     spread = (share[0] * (1 - share[0]) * share[1] * (1 - share[1])) ** 0.5
     raw = [(found.get(d, 0) / genome_size - share[0] * share[1]) / spread for d in range(LONGEST + 1)]
     correlation = [fmean(raw[min(max(d + i, 0), LONGEST)] for i in range(-5, 6)) for d in range(LONGEST + 1)]
-    # Repeats make a second, false peak at the read length.
-    allowed = [d for d in range(50, LONGEST + 1) if abs(d - read_length) > 10]
-    best = max(allowed, key=correlation.__getitem__)
-    values = [correlation[d] for d in allowed]
-    noise = max(abs(b - a) for a, b in pairwise(values))
-    if correlation[best] - median(values) < 3 * noise:  # no clear peak, as in most controls
-        best = TYPICAL - 1
-    top, lowest, at_read_length = correlation[best], min(correlation), correlation[min(read_length, LONGEST)]
+    far = pairs(FAR - FAR_WINDOW, FAR).values()
+    background = (sum(far) / (FAR_WINDOW + 1) / genome_size - share[0] * share[1]) / spread
+    # Repeats make a second, false peak at the read length. It has wide shoulders, so the true one is looked for
+    # behind the first valley after it.
+    at_read_length = correlation[min(read_length, LONGEST)]
+    valley = next(
+        (
+            d
+            for d in range(min(read_length, LONGEST), LONGEST - VALLEY)
+            if correlation[d] <= min(correlation[d + 1 : d + VALLEY + 1])
+        ),
+        LONGEST,
+    )
+    best = max(range(valley, LONGEST + 1), key=correlation.__getitem__)
+    height, false_height = correlation[best] - background, at_read_length - background
+    # Without a clear peak, as in most controls and in libraries with little enrichment, the length is not known.
+    clear = height > max(CLEAR * false_height, 0) and valley < best < LONGEST
     return {
-        "fragment_length": best + 1,
-        "nsc": top / lowest if lowest > 0 else None,
-        "rsc": (top - lowest) / (at_read_length - lowest) if at_read_length > lowest else None,
+        "fragment_length": best + 1 if clear else TYPICAL,
+        "rsc": height / false_height if false_height > 0 else None,
         "profile": {d: round(correlation[d], 6) for d in range(0, LONGEST + 1, 5)},
     }
 
