@@ -434,7 +434,7 @@ ENCODE's own for the same experiment. All numbers, jobs and files are in `docs/R
 | ChIP-seq, H3K27ac | ENCSR754DRC | **64 %** of the default peaks | 99 % |
 | ChIP-seq, H3K4me1 | ENCSR682BFG, ENCSR863PSM | 93 %, 91 % of the default peaks | 95 %, 95 % |
 | eCLIP, paired reads | ENCSR154HRN, ENCSR862QCH, ENCSR249ROI, ENCSR484LTQ | 96 to 98 % of the crosslinked bases on chromosome 1 | |
-| eCLIP, single reads | ENCSR321PWZ | **90 to 92 %**: a second adapter was not cut, being mended | |
+| eCLIP, single reads | ENCSR321PWZ | 98 % of the crosslinked bases on chromosome 1 (commit `9990624`; before the second adapter was cut, 90 to 92 %) | |
 | RNA-seq, pairs | ENCSR527JGN, ENCSR701YIC | rank correlation of gene counts 0.995 and 0.976 | |
 | RNA-seq, single reads | ENCSR619DQO | rank correlation of gene counts 0.992 | |
 | PRO-cap | ENCSR046BCI, ENCSR100LIJ, ENCSR799DGV, ENCSR935RNW | correlation of the starts at each base 0.91 to 0.98, chromosome 1 | |
@@ -444,6 +444,8 @@ ENCODE's own for the same experiment. All numbers, jobs and files are in `docs/R
 - **Peaks:** what we lack are ENCODE's weak ones. We keep a false discovery rate of 1 %, ENCODE keeps weaker peaks that its replicates agree on. Of the strongest fifth for H3K27ac we have all, of the weakest 6 %.
 - **Deep ATAC-seq:** we call 1.6 to 1.8 times as many peaks as ENCODE. The additional ones are weaker; in the experiment with two replicates each is there in both.
 - **eCLIP:** our tracks have signal at small RNA genes, mostly U1, that ENCODE's lack. ENCODE probably removes these reads as repeats; that was not tested.
+- **eCLIP copies:** RBFOX2 (ENCSR987FTF) was run again when copies began to be compared by both ends of the fragment: 31 crosslinks more among 6 million, chromosome 1 unchanged.
+- **A weak library shows itself:** H3K36me3 in testis (ENCSR561MYM), marked by ENCODE for a missing control and low depth, has no peak in 94 million fragments. ENCODE's own file has 828 peaks with 0.04 % of its reads.
 - **RNA-seq:** ENCODE calls ENCSR701YIC unstranded. Its reads are stranded: 5 to 6 % lie on the strand of the gene, where half would be expected.
 - **Not compared:** the coverage tracks of ATAC-seq, ChIP-seq and RNA-seq.
 - **Cannot be run yet:** old DNase-seq and ChIP-seq with reads under 30 bases, since bwa-mem3 reports nothing that short, and reads of 30 to 39 bases lose those with two errors. At ENCODE this concerns 180 experiments with reads under
