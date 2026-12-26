@@ -37,6 +37,8 @@ BOUND, READ_THROUGH = (
     0.3,
 )  # share of molecules from binding sites, and of these the share that does not stop there
 
+CAGE_LINKERS = ("ACACAGCAG", "TCGTATGCCGTCTTCTGCTTG")
+
 Block = tuple[int, int]  # 0-based start and end on the forward strand
 
 
@@ -220,11 +222,18 @@ def cage(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tup
     return [(text[:50], "")], added
 
 
+def cage_linker(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
+    """The older CAGE of ENCODE: a barcode and the place where an enzyme binds, 26 or 27 bases of the RNA, a second linker."""
+    added = rng.random() < CAP_G
+    text = ("G" if added else "") + bases(genome, rna, 50, True)
+    return [((CAGE_LINKERS[0] + text[: rng.choice((26, 27, 27, 27))] + CAGE_LINKERS[1])[:51], "")], added
+
+
 def rampage(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
-    """Read 1: six bases of the library, then the RNA. Read 2: a random primer of 15 bases, then the other end."""
+    """Read 1: a barcode of six bases and GGG, then the RNA. Read 2: a random primer of 15 bases, then the other end."""
     added = rng.random() < CAP_G
     text = ("G" if added else "") + bases(genome, rna, rng.randint(180, 400), True)
-    return [(anything(rng, 3) + "GGG" + text[:80], anything(rng, 15) + reverse(text)[:70])], added
+    return [(anything(rng, 6) + "GGG" + text[:80], anything(rng, 15) + reverse(text)[:70])], added
 
 
 def procap(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
@@ -304,6 +313,7 @@ LIBRARIES: dict[str, Library] = {
     "eclip_input": eclip_input,
     "seclip": seclip,
     "seclip_input": seclip_input,
+    "cage_linker": cage_linker,
 }
 
 
@@ -425,7 +435,7 @@ def main() -> None:
                     )
         (args.outdir / f"{sample}.summary.tsv").write_text("".join(f"{k}\t{v}\n" for k, v in summary.items()))
     rows = [
-        "sample\tassay\tcontrol\ttrim1\ttrim2\tumi\treads1\treads2",
+        "sample\tassay\tcontrol\ttrim1\ttrim2\tumi\treads1\treads2\tadapter1",
         "cage\tcage\t\t\t\t\tcage_L1_R1.fastq.gz\t",
         "cage\tcage\t\t\t\t\tcage_L2_R1.fastq.gz\t",
         "rampage\trampage\t\t\t\t\trampage_L1_R1.fastq.gz\trampage_L1_R2.fastq.gz",
@@ -438,6 +448,7 @@ def main() -> None:
         "seclip\teclip\tseclip_input\t\t\tread1-10\tseclip_L1_R1.fastq.gz\t",
         "seclip_input\teclip_input\t\t\t\tread1-10\tseclip_input_L1_R1.fastq.gz\t",
         "seclip_input\teclip_input\t\t\t\tread1-10\tseclip_input_L2_R1.fastq.gz\t",
+        f"cage_linker\tcage\t\t9\t\t\tcage_linker_L1_R1.fastq.gz\t\t{CAGE_LINKERS[1]}",
     ]
     (args.outdir / "samples.tsv").write_text("\n".join(rows) + "\n")
     print(f"{len(genes)} genes, {sum(len(gene.starts) for gene in genes)} places where they start")

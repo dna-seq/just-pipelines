@@ -171,7 +171,7 @@ def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
         for strand in ("plus", "minus"):
             kept = off(read_track(folder / f"{sample}.unique.{strand}.no_cap_g.tsv"), truth["unique", strand])
             expect(f"unique.{strand}: with the extra G left in {kept:.2f} would be off", kept > 0.5)
-    elif truth_name in ("cage", "rampage"):
+    elif truth_name in ("cage", "rampage", "cage_linker"):
         problems.append(f"{sample}: no tracks with the extra G left in")
 
     halves = sorted(folder.glob(f"{sample}.unique.*.half?.tsv"))
@@ -225,6 +225,7 @@ def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
     else:
         wanted = "0.0" if truth_name == "seclip_input" else "NA"
         expect(f"share with a barcode of the sample is {wanted}", row["sample_barcode"] == wanted)
+    expect("no linker is left on the reads", row["linker_left"] == "0")
     copies = 1 - summary["rnas"] / summary["reads"]
     between("copies found by their UMI", float(row["umi_copies"]) - copies, -0.005, 0.005)
     return problems

@@ -1,0 +1,135 @@
+{
+ "assay_term_name": "CAGE",
+ "biosample_ontology": {
+  "term_name": "K562"
+ },
+ "accession": "ENCSR000CJN",
+ "status": "released",
+ "lab": {
+  "title": "Piero Carninci, RIKEN"
+ },
+ "possible_controls": [
+  {
+   "accession": "ENCSR000CPH",
+   "@id": "/experiments/ENCSR000CPH/"
+  }
+ ],
+ "assay_title": "CAGE",
+ "replicates": [
+  {
+   "technical_replicate_number": 1,
+   "library": {
+    "documents": [
+     "/documents/32aa35d9-b945-49e3-b9bc-4b3755e29c6e/"
+    ],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    },
+    "fragmentation_methods": [
+     "see document"
+    ],
+    "strand_specificity": "forward",
+    "@id": "/libraries/ENCLB555AFH/"
+   },
+   "biological_replicate_number": 2
+  },
+  {
+   "technical_replicate_number": 1,
+   "library": {
+    "documents": [
+     "/documents/32aa35d9-b945-49e3-b9bc-4b3755e29c6e/"
+    ],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    },
+    "fragmentation_methods": [
+     "see document"
+    ],
+    "strand_specificity": "forward",
+    "@id": "/libraries/ENCLB555AHN/"
+   },
+   "biological_replicate_number": 1
+  }
+ ],
+ "biosample_summary": "Homo sapiens K562",
+ "@id": "/experiments/ENCSR000CJN/",
+ "@type": [
+  "Experiment",
+  "Dataset",
+  "Item"
+ ],
+ "files": [
+  {
+   "accession": "ENCFF000UNU",
+   "read_count": 24668377,
+   "file_format": "fastq",
+   "no_file_available": false,
+   "md5sum": "9c048e5938ae18420e6490473c99a822",
+   "file_size": 777280654,
+   "platform": {
+    "term_name": "Illumina Genome Analyzer IIx"
+   },
+   "read_length": 36,
+   "run_type": "single-ended",
+   "flowcell_details": [],
+   "output_type": "reads",
+   "controlled_by": [
+    "/files/ENCFF000HFY/",
+    "/files/ENCFF000HFH/"
+   ],
+   "replicate": {
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB555AFH/",
+    "biological_replicate_number": 2
+   },
+   "status": "released",
+   "@id": "/files/ENCFF000UNU/",
+   "biological_replicates": [
+    2
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2012/02/10/8da23f91-43aa-42e8-ab82-2f75ab2bbafa/ENCFF000UNU.fastq.gz"
+   }
+  },
+  {
+   "accession": "ENCFF000UNX",
+   "read_count": 20810452,
+   "file_format": "fastq",
+   "no_file_available": false,
+   "md5sum": "9fa5e69c3d4cc16e3cac828e5e750f20",
+   "file_size": 708978532,
+   "platform": {
+    "term_name": "Illumina Genome Analyzer IIx"
+   },
+   "read_length": 36,
+   "run_type": "single-ended",
+   "flowcell_details": [],
+   "output_type": "reads",
+   "controlled_by": [
+    "/files/ENCFF000HFG/",
+    "/files/ENCFF000HFF/"
+   ],
+   "replicate": {
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB555AHN/",
+    "biological_replicate_number": 1
+   },
+   "status": "released",
+   "@id": "/files/ENCFF000UNX/",
+   "biological_replicates": [
+    1
+   ],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2012/02/10/697c4cca-d7ed-43bb-90ec-eb855cbc172a/ENCFF000UNX.fastq.gz"
+   }
+  }
+ ]
+}

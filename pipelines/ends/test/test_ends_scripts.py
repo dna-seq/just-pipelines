@@ -11,6 +11,7 @@ import pair_ends
 import polars as pl
 import pytest
 import sample_barcode
+import start_bases
 
 #         0123456789012345678901234567890
 CONTIG = "TTTGACCATCAAAAAAAAAAGTTCATGCTTT"
@@ -214,6 +215,7 @@ def align(folder: Path, umi: str, reads2: str) -> str:
     root = Path(__file__).parents[3]
     for script in (
         "pipelines/ends/scripts/ends_align.sh",
+        "pipelines/ends/scripts/start_bases.py",
         "modules/scripts/rna_align.sh",
         "modules/scripts/step.sh",
     ):
@@ -413,3 +415,57 @@ def test_the_share_of_a_sample_is_that_of_all_its_lanes(tmp_path, monkeypatch) -
     (tmp_path / "qc/a.1.filter.tsv").write_text("barcode\tGATATCGA\nreads\t100\ncut\t30\ntoo short\t0\n")
     (tmp_path / "qc/a.2.filter.tsv").write_text("barcode\t-\nreads\t200\ncut\t0\ntoo short\t0\n")
     assert ends_numbers.barcode_cut("a") == 0.1
+
+
+def rnas(front: str, number: int = 2_000, cap: float = 0.9, barcode: int = 0) -> list[bytes]:
+    """Reads of RNAs that start anywhere, most with an extra G, behind these bases of the library."""
+    rng = random.Random(5)
+    reads = []
+    for _ in range(number):
+        text = "".join(rng.choices("ACGT", k=barcode)) + front + "G" * (rng.random() < cap)
+        reads.append((text + "".join(rng.choices("ACGT", k=40))).encode())
+    return reads
+
+
+@pytest.mark.parametrize(
+    ("reads", "cut", "found"),
+    [
+        (
+            rnas("ACACAGCAG"),
+            0,
+            ("ACACAGCAG", 9),
+        ),  # CAGE of ENCODE; the G of the cap behind it is not the linker
+        (rnas("ACACAGCAG"), 9, ("", 0)),
+        (rnas("GGG", barcode=6), 6, ("GGG", 3)),  # RAMPAGE, if only the barcode is cut
+        (rnas("GGG", barcode=6), 0, ("......GGG", 9)),
+        (rnas("GGG", barcode=6), 9, ("", 0)),
+        (rnas(""), 0, ("", 0)),
+        (rnas("", cap=1), 0, ("", 0)),
+        (rnas("ACACAGCAG", 900), 0, ("", 0)),  # too few to tell
+        ([b"TGCATACTCCCGAGTGCGCGGTGGGGAAGCC"] * 2_000, 0, ("", 0)),  # one RNA
+        ([], 0, ("", 0)),
+    ],
+)
+def test_a_linker_that_is_left_is_seen(reads: list[bytes], cut: int, found: tuple[str, int]) -> None:
+    assert start_bases.left_over(reads, cut, True)[:2] == found
+
+
+def test_the_warning_names_the_column_and_the_number(tmp_path) -> None:
+    text = b"".join(b"@r\n%b\n+\n%b\n" % (read, b"I" * len(read)) for read in rnas("GGG", barcode=6))
+    command = [sys.executable, start_bases.__file__, "trim1=2", "6", "yes", tmp_path / "L1.start1.tsv"]
+    said = subprocess.run(command, input=text, capture_output=True, check=True).stdout.decode()
+    assert said.startswith("WARNING") and "go on with GGG after" in said
+    assert "set the column trim1 to 5" in said  # 4 of the 6 bases before are a random barcode
+    assert (tmp_path / "L1.start1.tsv").read_text() == "trim1\tGGG\t3\n"
+
+
+def test_the_longest_linker_of_all_lanes_is_in_the_table(tmp_path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "lanes").mkdir()
+    (tmp_path / "qc").mkdir()
+    (tmp_path / "lanes/a.tsv").write_text("fastq\ta.1\tx.fq\t-\nfastq\ta.2\ty.fq\t-\n")
+    assert ends_numbers.linker_left("a") is None
+    (tmp_path / "qc/a.1.start1.tsv").write_text("trim1\t-\t0\n")
+    assert ends_numbers.linker_left("a") == 0
+    (tmp_path / "qc/a.2.start1.tsv").write_text("trim1\tGGG\t3\n")
+    assert ends_numbers.linker_left("a") == 3

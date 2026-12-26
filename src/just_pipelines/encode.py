@@ -47,6 +47,11 @@ PROCAP_COLUMNS = {
     "adapter1": "TGGAATTCTCGGGTGCCAAGG",
     "adapter2": "GATCGTCGGACTGTAGAACTCTGAACG",
 }
+# CAGE of these two laboratories, all that ENCODE has: a barcode of three bases, CAGCAG where the enzyme EcoP15I binds, and
+# after 27 bases of the RNA the second linker (https://pmc.ncbi.nlm.nih.gov/articles/PMC4094367/). The metadata does not say so; it
+# was measured in the first reads of all CAGE files that ENCODE had in December 2026.
+CAGE_LABS = {"Piero Carninci, RIKEN", "Susan Celniker, LBNL"}
+CAGE_COLUMNS = {"trim1": "9", "adapter1": "TCGTATGCCGTCTTCTGCTTG"}
 # assay_term_name of ENCODE: our pipeline, and the columns that follow from the assay alone
 ASSAYS: dict[str, tuple[str, dict[str, str]]] = {
     "ATAC-seq": ("chromatin", {"assay": "atac"}),
@@ -287,6 +292,19 @@ def _columns(
             )
         if not capped:
             tell("by its metadata not a library of RNA with a cap, so its ends need not be starts")
+    if kind == "cage":
+        single = all(file["run_type"] == "single-ended" for file in files)
+        if single and (experiment.get("lab") or {}).get("title") in CAGE_LABS:
+            columns |= CAGE_COLUMNS
+            tell(
+                "`trim1` is 9 and `adapter1` the linker behind the RNA, as measured in the reads of ENCODE's CAGE files, not by "
+                "ENCODE's metadata"
+            )
+        else:
+            tell(
+                "ENCODE's metadata does not say if a linker is left on the reads. Look at them: do most begin with the same bases "
+                "(`trim1`), and do they run into an adapter (`adapter1`)?"
+            )
     if pipeline == "rna":
         strands = {library.get("strand_specificity") for library in libraries}
         strand = strands.pop() if len(strands) == 1 else None

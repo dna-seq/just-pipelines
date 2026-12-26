@@ -34,7 +34,7 @@ choices = ["auto", "read1", "read2"]
 default = "auto"
 
 [columns.trim1]
-description = "bases of the library, not of the RNA, at the start of read 1, for example a barcode; auto: 6 for rampage, else 0"
+description = "bases of the library, not of the RNA, at the start of read 1, for example a barcode; auto: 9 for rampage, else 0"
 default = "auto"
 
 [columns.trim2]

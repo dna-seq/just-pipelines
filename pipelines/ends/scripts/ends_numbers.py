@@ -3,7 +3,8 @@
 ends_numbers.py GENES_GTF OUT_TSV OUT_MULTIQC SAMPLE...
 
 Reads qc/SAMPLE.Log.final.out, qc/SAMPLE.ends.tsv, qc/SAMPLE.duplicate-metrics.tsv and coverage/SAMPLE.tsv.gz, and for
-single eCLIP reads the numbers of sample_barcode.py, qc/LANE.filter.tsv of each lane in lanes/SAMPLE.tsv.
+single eCLIP reads the numbers of sample_barcode.py, qc/LANE.filter.tsv of each lane in lanes/SAMPLE.tsv. What start_bases.py
+found is in qc/LANE.start1.tsv and qc/LANE.start2.tsv.
 """
 
 import csv
@@ -18,6 +19,7 @@ NEAR = 50  # bases
 
 COLUMNS = {
     "reads": "read pairs or single reads after trimming",
+    "linker_left": "bases that most reads still have in common at their start, after what was cut: a linker, by its look. Must be 0. Otherwise the starts are at wrong bases; logs/SAMPLE.align.log says what to set in the sample sheet",
     "sample_barcode": "share of single eCLIP reads, before trimming, that ran into a barcode of the sample, which was cut off. 0: no barcode found",
     "unique": "share of them with one place in the genome",
     "several_places": "share of them with 2 to 20 places",
@@ -120,10 +122,19 @@ def places(ends: pl.DataFrame, starts: pl.DataFrame) -> dict[str, float | None]:
     }
 
 
+def lanes_of(sample: str) -> list[str]:
+    return [line.split("\t")[1] for line in Path(f"lanes/{sample}.tsv").read_text().splitlines()]
+
+
+def linker_left(sample: str) -> int | None:
+    """The longest linker that start_bases.py saw in a lane, or nothing if it did not look."""
+    files = [Path(f"qc/{lane}.start{read}.tsv") for lane in lanes_of(sample) for read in (1, 2)]
+    return max((int(file.read_text().split("\t")[2]) for file in files if file.is_file()), default=None)
+
+
 def barcode_cut(sample: str) -> float | None:
     """Share of the reads of all lanes from which the barcode of the sample was cut, or nothing if it was not looked for."""
-    lanes = [line.split("\t")[1] for line in Path(f"lanes/{sample}.tsv").read_text().splitlines()]
-    files = [file for lane in lanes if (file := Path(f"qc/{lane}.filter.tsv")).is_file()]
+    files = [file for lane in lanes_of(sample) if (file := Path(f"qc/{lane}.filter.tsv")).is_file()]
     tables = [dict(line.split("\t") for line in file.read_text().splitlines()) for file in files]
     return share(sum(int(table["cut"]) for table in tables), sum(int(table["reads"]) for table in tables))
 
@@ -140,6 +151,7 @@ def numbers(sample: str, starts: pl.DataFrame, genes: pl.DataFrame) -> dict[str,
     )  # fmt: skip
     return {
         "reads": int(star["Number of input reads"]),
+        "linker_left": linker_left(sample),
         "sample_barcode": barcode_cut(sample),
         "unique": star["Uniquely mapped reads %"],
         "several_places": star["% of reads mapped to multiple loci"],

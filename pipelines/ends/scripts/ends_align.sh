@@ -5,14 +5,15 @@ set -euo pipefail
 assay=$1 trim1=$2 trim2=$3 umi=$4 adapter1=$5 adapter2=$6
 shift 6
 
-# ENCODE cuts these bases from RAMPAGE reads: a barcode and the end of the adapter from read 1, the random primer
-# from read 2.
-if [[ $trim1 == auto ]]; then if [[ $assay == rampage ]]; then trim1=6; else trim1=0; fi; fi
+# RAMPAGE: read 1 begins with a barcode of 6 bases and the GGG of the primer at which reverse transcription switches the
+# template, read 2 with a random primer of 15 bases (https://www.encodeproject.org/documents/28a9fcd3-1a6a-4c88-9e30-bd4e43afce42/).
+# ENCODE cuts 6 and 15 and lets the aligner leave out the GGG; here the first base of the read is the start.
+if [[ $trim1 == auto ]]; then if [[ $assay == rampage ]]; then trim1=9; else trim1=0; fi; fi
 if [[ $trim2 == auto ]]; then if [[ $assay == rampage ]]; then trim2=15; else trim2=0; fi; fi
 for number in "$trim1" "$trim2"; do
     [[ $number =~ ^[0-9]+$ ]] || { echo "trim1 and trim2 must be a number of bases, not $number" >&2; exit 1; }
 done
-cut=() trim=()
+cut=() trim=() random1=0 random2=0
 while IFS=$'\t' read -r _ lane _; do rm -f "$(dirname "$8")/$lane.filter.tsv"; done < "$2" # of an earlier run
 if [[ $umi != - ]]; then export MATE_TAGS=yes; fi # count_ends.py compares the ends of fragments
 # Always both: fasterp cuts read 2 like read 1 if nothing is said about it.
@@ -23,7 +24,8 @@ if [[ $umi != - && $umi != name ]]; then # it goes to the name of the read
     place=${BASH_REMATCH[1]} size=${BASH_REMATCH[2]}
     # For both reads the name gets the two parts with "_" between them. Of single reads fasterp would take one part only
     # and say nothing.
-    if [[ $place != read1 ]]; then export NEEDS_PAIRS="umi $umi"; fi
+    if [[ $place != read1 ]]; then export NEEDS_PAIRS="umi $umi" random2=$size; fi
+    if [[ $place != read2 ]]; then random1=$size; fi
     # In a short fragment each read runs into the random bases of the other one, which are not an adapter.
     export PAIR_FILTER=pair_ends.py
     cut+=(--umi --umi_loc "${place/both/per_read}" --umi_len "$size")
@@ -55,4 +57,25 @@ else # ENCODE's limits for RAMPAGE and CAGE
 fi
 export CUT_OPTIONS=${cut[*]} TRIM_OPTIONS=${trim[*]} ALIGN_OPTIONS=${align[*]}
 echo "$assay: cut ${CUT_OPTIONS:-nothing}; adapters ${TRIM_OPTIONS:-found from the reads}; rustar-aligner $ALIGN_OPTIONS"
+
+# Look at the first reads of each file, as they are, for a linker that nobody told us of.
+first_reads() { # 1 or 2, the read of the pair; then kind, file, second file or reference
+    local options=() flags=(-F 0x980) fastq=$3
+    if [[ $2 == fastq ]]; then
+        if [[ $1 == 2 ]]; then fastq=$4; fi
+        if [[ $fastq != - ]]; then { zcat -f "$fastq" 2> /dev/null || true; } | head -n 800000; fi
+        return
+    fi
+    if [[ $4 != - ]]; then options=(--reference "$4"); fi
+    if [[ $1 == 2 ]]; then flags=(-f 0x80 -F 0x900); fi
+    samtools head -n 400000 "${options[@]}" "$3" | samtools fastq -n "${flags[@]}" - 2> /dev/null
+}
+if [[ $assay == cage || $assay == rampage ]]; then cap=yes; else cap=no; fi
+checks=$(dirname "$8")
+while IFS=$'\t' read -r kind lane file other; do
+    first_reads 1 "$kind" "$file" "$other" | python3 "$(dirname "$0")/start_bases.py" \
+        "trim1=$trim1" "$(( random1 + trim1 ))" "$cap" "$checks/$lane.start1.tsv"
+    first_reads 2 "$kind" "$file" "$other" | python3 "$(dirname "$0")/start_bases.py" \
+        "trim2=$trim2" "$(( random2 + trim2 ))" no "$checks/$lane.start2.tsv"
+done < "$2"
 exec bash "$(dirname "$0")/rna_align.sh" "$@"

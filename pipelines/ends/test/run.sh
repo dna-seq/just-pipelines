@@ -27,6 +27,7 @@ check() { # RUN_DIR SAMPLE...; first the tracks as text, and wrong ones: with th
     done
     : > "$folder/decoy.tsv"
     while IFS=$'\t' read -r sample assay; do
+        [[ $sample != linker_uncut ]] || continue # its reads do not align, which is the point
         file=$run/aligned/$sample.cram
         printf '%s\t%s\n' "$sample" "$(image rna samtools view -c -T "$ref" "$file" EBV)" >> "$folder/decoy.tsv"
         if [[ $sample == *both* ]]; then # what the barcode of one read alone would give
@@ -70,7 +71,8 @@ if [[ $stage == first ]]; then
         --references "$work/references" --set allow_no_input=true
     "${jp[@]}" init ends "$work/first" --samples "$data/samples.tsv" --genome "$genome" --references "$work/references"
     "${jp[@]}" run "$work/first" "$@"
-    check "$work/first" cage rampage procap procap_both procap_umi eclip eclip_input seclip seclip_input
+    check "$work/first" cage rampage procap procap_both procap_umi eclip eclip_input seclip seclip_input \
+        cage_linker
     exit
 fi
 
@@ -84,11 +86,13 @@ image tools samtools import -0 "$data/procap_umi_L1_R1.fastq.gz" -o "$data/proca
 image tools samtools import -1 "$data/eclip_L1_R1.fastq.gz" -2 "$data/eclip_L1_R2.fastq.gz" -o "$data/eclip.bam"
 cp "$work/first/aligned/eclip_input.cram" "$data/"
 image tools samtools import -0 "$data/seclip_L1_R1.fastq.gz" -o "$data/seclip.bam"
+image tools samtools import -0 "$data/cage_linker_L1_R1.fastq.gz" -o "$data/cage_linker.bam"
 image tools samtools view -b -T "$ref" -o "$data/cage.bam" "$data/cage.cram"
 {
     printf 'sample\tassay\ttrim1\ttrim2\tumi\talignment\tcontrol\n'
     printf 'cage_cram\tcage\t\t\t\tcage.cram\n'
     printf 'cage_bam\tcage\t\t\t\tcage.bam\n'
+    printf 'linker_uncut\tcage\t\t\t\tcage_linker.bam\n' # nobody says that a linker is there
     printf 'rampage_cram\trampage\t0\t0\t\trampage.cram\n'
     printf 'procap_bam\tprocap\t7\t\t\tprocap.bam\n'
     printf 'both_bam\tprocap\t7\t3\tboth-6\tprocap_both.bam\n'
@@ -100,6 +104,9 @@ image tools samtools view -b -T "$ref" -o "$data/cage.bam" "$data/cage.cram"
 } > "$data/inputs.tsv"
 "${jp[@]}" init ends "$work/inputs" --samples "$data/inputs.tsv" --genome "$genome" --references "$work/references"
 "${jp[@]}" run "$work/inputs" "$@"
+grep -h 'WARNING.*ACACAGCAG.*trim1 to 9' "$work/inputs/logs/linker_uncut.align.log"
+[[ $(awk -F'\t' 'NR == 1 { for (i = 1; i <= NF; i++) if ($i == "linker_left") at = i } $1 == "linker_uncut" { print $at }' \
+    "$work/inputs/results/quality.tsv") == 9 ]]
 check "$work/inputs" cage_cram:cage cage_bam:cage rampage_cram:rampage procap_bam:procap \
     both_bam:procap_both both_cram:procap_both umi_bam:procap_umi \
     eclip_bam:eclip seclip_bam:seclip input_cram:eclip_input

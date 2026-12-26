@@ -267,6 +267,23 @@ def test_procap_of_another_laboratory(portal: dict) -> None:
     assert any("trim1" in line for line in said)
 
 
+def test_cage_has_linkers_on_both_sides(tmp_path: Path) -> None:
+    runs, said = encode.find_runs("ENCSR000CJN")
+    assert any("`trim1` is 9" in line for line in said)
+    samples = sheet_of(runs, tmp_path, "ends")
+    assert set(samples) == {"ENCSR000CJN_rep1", "ENCSR000CJN_rep2"}
+    for (row,) in samples.values():
+        assert (row.extra["assay"], row.extra["trim1"], row.extra["umi"]) == ("cage", "9", "-")
+        assert row.extra["adapter1"] == "TCGTATGCCGTCTTCTGCTTG"
+
+
+def test_cage_of_another_laboratory(portal: dict) -> None:
+    portal["ENCSR000CJN"]["lab"]["title"] = "Somebody Else"
+    runs, said = encode.find_runs("ENCSR000CJN")
+    assert not any(run.columns.get("trim1") or run.columns.get("adapter1") for run in runs)
+    assert any("begin with the same bases" in line for line in said)
+
+
 def test_rna(tmp_path: Path) -> None:
     runs, said = encode.find_runs("ENCSR527JGN")
     assert (len(runs), sum(file.size for run in runs for file in run.files)) == (11, 42_270_070_309)
