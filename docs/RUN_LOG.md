@@ -256,6 +256,10 @@ same command repeated. The reads of the repaired file were compared, sorted, wit
 |---|---|---|---|---|---|---|---|---|
 | ENCSR100LIJ, Caco-2 | 7041625, 19 min, 18 GB | 1 | 27.3 M | 19.9 M | 17.8 % | 56.8 % | 86.7 % | 1.0 % |
 | | | 2 | 33.5 M | 23.7 M | 19.9 % | 56.1 % | 86.7 % | 1.5 % |
+| ENCSR046BCI, A673 | 7041624, 30 min, 22 GB | 1 | 44.8 M | 26.4 M | 32.5 % | 55.7 % | 88.0 % | 0.2 % |
+| | | 2 | 37.1 M | 11.9 M | 39.5 % | 54.2 % | 89.5 % | 9.8 % |
+| ENCSR935RNW, Calu3 | 7041627, 18 min, 19 GB | 1 | 27.2 M | 20.1 M | 17.8 % | 57.2 % | 86.5 % | 0.4 % |
+| | | 2 | 36.9 M | 26.8 M | 18.8 % | 55.7 % | 86.7 % | 0.1 % |
 
 Beside ENCODE's tracks of unique reads, chromosome 1, by `scripts/compare_ends.py`; correlation over all bases with a count in one of the two:
 
@@ -263,8 +267,16 @@ Beside ENCODE's tracks of unique reads, chromosome 1, by `scripts/compare_ends.p
 |---|---|---|---|---|
 | ENCSR100LIJ | 1 | 0.960, 0.981 | 0.31 | 96 |
 | | 2 | 0.954, 0.982 | 0.37 | 97 |
+| ENCSR046BCI | 1 | 0.943, 0.976 | 0.37 | 98 |
+| | 2 | 0.909, 0.983 | 0.54 | 98 |
+| ENCSR935RNW | 1 | 0.961, 0.979 | 0.30 | 97 |
+| | 2 | 0.957, 0.974 | 0.30 | 97 |
 
 ENCODE has two or three sets of tracks for each replicate. For ENCSR100LIJ the sets of 2022 and 2025 are nearly the same and give the same correlations.
+
+ENCSR935RNW has two sets that give the same correlations. For ENCSR046BCI the newest set, of 2025, is the one in the last column; the sets of 2022 hold only 41 to 66 % as many starts as ours, but on the same bases.
+
+**Replicate 2 of ENCSR046BCI is weaker:** only 49.5 % of its read pairs align at one place, against 86.2 % in replicate 1, and 38.6 % do not align at all. More of it is ribosomal, 9.8 % against 0.2 %, and its trimmed reads are longer. Why the 38.6 % do not align was not found out. Its starts still agree with ENCODE's.
 
 **Weak experiments (R23), not possible:** ENCODE does not open the reads of these histone experiments to the public: ENCSR372OTD, ENCSR492PXH, ENCSR559CSJ and ENCSR588WOD.
 
