@@ -405,7 +405,7 @@ The base qualities of all nine CAGE files are on the old scale (64 instead of 33
 - In ENCFF000SHL all of the first 400,000 reads were thrown away: the sequencer wrote N behind the 35th base, in the linker, and that is too many N for `fasterp`. After cutting the linker first they would stay.
 - The four other TF ChIP-seq experiments have reads of 36 bases. They wait too, since two errors in such a read are enough to lose it. Their job was cancelled before it began.
 
-## 2026-12-26 — `dna` on the last seven UK genomes, as they finish: plausible, no truth set
+## 2026-12-26 — `dna` on the last seven UK genomes: plausible, no truth set; one has shorter reads and fewer insertions and deletions
 
 Commit `f59c57a`, reads of the Personal Genome Project UK, 16 cores each. All steps ran without a stop where nothing else is said. The last four columns are for chromosome 20.
 
@@ -417,6 +417,22 @@ Commit `f59c57a`, reads of the Personal Genome Project UK, 16 cores each. All st
 | uk0C72FF, ERR1726429 | 7037027, 7 h 50 min, 113 GB | 29.8 | 99.6 % | 1.00, 0.95; XY | 16,447 | 82,882 | 18,676 | 2.08 | 1.68 |
 | uk1097F9, ERR1726430 | 7037031, 6 h 57 min, 114 GB | 37.4 | 99.5 % | 1.01, 1.02; XY | 17,725 | 85,357 | 19,612 | 2.05 | 1.81 |
 | uk85AA3B, ERR1726432 | 7037032, 6 h 55 min, 114 GB | 36.2 | 99.3 % | 1.96, 0.00; XX | 17,872 | 83,448 | 19,188 | 2.05 | 1.51 |
+| uk4CA868, ERR1762066, **reads of 100 bases** | 7037033, 5 h 58 min, 114 GB | 40.3 | 99.9 % | 1.01, 0.92; XY | 11,076 | 84,149 | 14,920 | 2.10 | 1.65 |
+
+**uk4CA868 must not be compared with the others in insertions, deletions and structural variants.** Its single bases are normal, but it has about a fifth fewer insertions and deletions and a third fewer structural variants. It is another kind of library: reads of 100 bases instead of 150, fragments of 315 instead of 420 to 440.
+Insertions and deletions on chromosome 20, by the run of equal bases that they lie in:
+
+| Run of equal bases | uk4CA868 | uk0C72FF | uk1097F9 |
+|---|---|---|---|
+| 1 to 3 | 7,729 | 8,316 | 8,741 |
+| 4 to 7 | 1,305 | 1,402 | 1,430 |
+| 8 to 11 | 1,788 | 1,761 | 1,891 |
+| 12 or more | 3,224 | 4,894 | 5,283 |
+| Places with two different alleles beside the reference, all runs | 781 | 2,127 | 2,084 |
+
+- Most of the loss is in runs of 12 or more, which a short read spans less often. No reads with insertions or deletions went missing: at places with one changed copy, half of the reads show the change (0.50), as in the other two.
+- The library also covers regions rich in G and C less: 0.74 of the mean where 60 to 79 % of the bases are G or C, the others 0.99 and 1.01. Whether the short reads or the making of the library cost more was not separated.
+- The first idea, that long insertions are lost more than short ones, was wrong: every length is down by 24 to 30 %.
 
 uk481F67 has 23 % more single bases on chromosome 20 than uk174659. People with African ancestry have about that many more, but the ancestry of this person was not looked up.
 
