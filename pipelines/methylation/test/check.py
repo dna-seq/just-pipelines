@@ -3,6 +3,8 @@
 import argparse
 import csv
 import gzip
+import hashlib
+import json
 import sys
 from collections import defaultdict
 from dataclasses import dataclass
@@ -67,6 +69,26 @@ def check(sample: str, run: Path, truth: list[dict[str, str]], summary: dict[str
     places = {(row["contig"], int(row["position"])): row for row in truth}
     expect("calls that are not a CpG of the reference", len(set(calls) - set(places)), 0, 0)
     expect("calls in spike-ins", sum(contig in ("lambda", "pUC19") for contig, _ in calls), 0, 0)
+
+    about = json.loads((run / "results" / f"{sample}.CpG.json").read_text())
+    table_file = run / "results" / about["file"]["name"]
+    same = hashlib.sha256(table_file.read_bytes()).hexdigest() == about["file"]["sha256"]
+    expect("the description belongs to the table", same, 1, 1)
+    expect(
+        "CpGs with reads in the description",
+        about["positions"]["with_reads"],
+        *[sum(c != "MT" for c, _ in calls)] * 2,
+    )
+    rule = about["reads"]["duplicates"]
+    expect(
+        "the description says what happened to duplicates",
+        (rule == "left out") == (expected.duplicates is not None),
+        1,
+        1,
+    )
+    ends = sorted(value for value in about["reads"]["bases_not_counted"].values() if value)
+    in_summary = sorted(int(v) for v in summary["masked_bases"].split(", ") if v and int(v))
+    expect("masked bases as in the summary", ends == in_summary, 1, 1)
 
     left_out: dict[tuple[str, int], int] = {}
     with gzip.open(run / "results" / f"{sample}.CpG.left_out.tsv.gz", "rt") as stream:

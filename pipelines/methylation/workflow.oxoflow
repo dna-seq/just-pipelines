@@ -42,6 +42,21 @@ memory = "32G"
 time_limit = "12h"
 
 [[rules]]
+name = "describe"
+description = "A small file beside the calls that says what was counted: reference, strands, masked read ends, duplicates, variants"
+target = true
+input = { bed = "results/{sample}.CpG.bedmethyl.gz", counts = "qc/{sample}.cpgs.tsv", conversion = "qc/{sample}.methylsieve.summary.tsv" }
+output = { json = "results/{sample}.CpG.json" }
+log = "logs/{sample}.describe.log"
+env_group = "tools"
+shell = "python3 scripts/describe_calls.py {sample} {meta.library} {config.genome} {config.reference} {config.max_variant_fraction} {config.skip_unconverted} {config.control_contigs} {input.bed} qc {output.json} 2>&1 | tee {log}"
+
+[rules.resources]
+threads = 1
+memory = "2G"
+time_limit = "1h"
+
+[[rules]]
 name = "report"
 description = "Conversion, bias and coverage of all samples in one table and one quality report (MultiQC)"
 target = true

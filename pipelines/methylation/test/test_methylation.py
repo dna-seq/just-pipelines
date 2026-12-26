@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import count_cpgs
+import describe_calls
 import methylation_report
 
 CONVERSION = ["sample", "scope", "CpH_conv_rate", "CpG_meth_rate", "frac_unconverted"]
@@ -64,3 +65,34 @@ def test_cpgs_are_counted_across_line_breaks(tmp_path, monkeypatch, capsys) -> N
     monkeypatch.setattr(sys, "argv", ["", str(tmp_path / "ref.fa")])
     count_cpgs.main()
     assert capsys.readouterr().out == "1\t3\n2\t0\n"
+
+
+def test_description_of_the_calls(tmp_path) -> None:
+    write(
+        tmp_path / "a.cpgs.tsv",
+        [{"cpgs_in_genome": 9, "cpgs_covered": 5, "positions_left_out_as_variants": 2}],
+    )
+    ends = dict(zip(MASKS, (0, 3, "", ""), strict=True))
+    write(tmp_path / "a.methylsieve.summary.tsv", [{"scope": "MT"} | ends, {"scope": "genome"} | ends])
+    (tmp_path / "sources.json").write_text('{"assembly": "A1", "sources": []}')
+    (tmp_path / "ref.dict").write_text(
+        "@HD\tVN:1.0\n@SQ\tSN:1\tLN:50\tM5:abc\tUR:ref.fa\n@SQ\tSN:lambda\tLN:7\tM5:d\n"
+    )
+    calls = tmp_path / "a.CpG.bedmethyl.gz"
+    calls.write_bytes(b"x")
+    common = ("g", tmp_path, "0.25", "true", "lambda,pUC19", calls, tmp_path)
+    about = describe_calls.describe("a", "emseq", *common)
+    assert about["reference"]["sequences"]["1"] == {"length": 50, "md5": "abc"}
+    assert about["positions"]["sequences_left_out"] == ["lambda"]
+    assert about["reads"]["bases_not_counted"]["start_of_read_2"] == 3
+    assert (about["reads"]["duplicates"], about["variants"]["left_out"]) == ("left out", 2)
+    assert "cannot be told apart" in describe_calls.describe("a", "rrbs", *common)["reads"]["duplicates"]
+
+
+def test_the_description_names_the_limits_that_the_calls_use() -> None:
+    script = Path(describe_calls.__file__).with_name("methylation_calls.sh").read_text()
+    assert f"--minOppositeDepth {describe_calls.MIN_OPPOSITE_DEPTH} " in script
+    commands = [line for line in script.splitlines() if line.startswith("MethylDackel")]
+    assert commands and not any(
+        f" {option} " in line for line in commands for option in ("-q", "-p", "--keepDupes")
+    )
