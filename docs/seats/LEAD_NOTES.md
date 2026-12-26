@@ -1,13 +1,13 @@
 # Lead notes
 
-As of 2026-12-26, 13:00 CET.
+As of 2026-12-26, 16:45 CET.
 
 ## Where things stand
 
-- **Plan:** `docs/ROADMAP.md`. **Decisions:** `docs/DECISIONS.md`, D9 to D17 are of 25 December. **Results:** `docs/VALIDATION.md`; its first table is also in
+- **Plan:** `docs/ROADMAP.md`. **Decisions:** `docs/DECISIONS.md`, D9 to D17 are of 25 December, D18 to D20 of 26 December. **Results:** `docs/VALIDATION.md`; its first table is also in
   the README and changes with every result (D14).
 - **Seven pipelines on `main`:** `dna` (pairs and single reads), `rna`, `methylation`, `chromatin` (ATAC, DNase, ChIP, CUT&RUN, CUT&Tag, STARR), `nanopore`,
-  `contacts` (Hi-C, Micro-C), `ends` (CAGE, RAMPAGE, PRO-cap, eCLIP). All have a result on real data except CUT&RUN, CUT&Tag, CAGE and RAMPAGE.
+  `contacts` (Hi-C, Micro-C), `ends` (CAGE, RAMPAGE, PRO-cap, eCLIP). All have a result on real data except CUT&RUN and CUT&Tag.
 - **The loop** (D7) is a scheduled prompt of this session, every two hours (started again 02:20 on 26 December). It ends with the session: a new holder
   starts it again with `CronCreate`; the prompt text is in the last handoff under `.git/seats/handoffs/lead/delivered/`.
 - **Subagents** run on Opus 5.6 (D13), each in a worktree of its own from a brief that begins with `.cache/briefs/RULES.md` (not in git; its kit path is old,
@@ -25,10 +25,11 @@ As of 2026-12-26, 13:00 CET.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
 3. **Fragment length of single ChIP reads** landed (`96c3f68`); H3K36me3 in testis is weak all the same. **Old CAGE tracks of ENCODE hold almost no reads** (six of nine libraries looked at); KronGenome's
    builder was asked which of its stores use them.
-4. **Short reads** (`.worktrees/short-reads`, rebased and reviewed, not landed): lands when the six jobs `jp-short-all-*` have passed (`.cache/validation/combined/`). Then tell the runner, who holds ten weak experiments
-   for it. My decisions: old run folders align again after `init`; only experiments with reads under 30 bases are worth repeating (36 bases: more reads, no better peaks); the threshold of the peaks stays, so
-   FOXP2 and other shallow samples get almost none; 1.3 % wrong places at 20 bases are accepted. **Subagent running:** the speed test of bwa-mem4 and minibwa (`aligners-report.md`), for the
-   record only (D20); then one table in `#just-pipelines > genomics`. CAGE and RAMPAGE linkers are landed (`33da3a7`), runs R24.
+4. **Short reads landed** (`d9446d6`): under 40 bases a lower limit for bwa-mem3, adapter columns, old quality scale. The runner has ten weak experiments for it and reports the first linker DNase-seq before the
+   rest. Decided: only reads under 30 bases are worth repeating; the threshold of peaks stays, so shallow samples such as FOXP2 get almost none; old run folders of `dna` and `chromatin` align again
+   after `init`. CAGE and RAMPAGE linkers are landed (`33da3a7`), runs R24.
+4b. **Speed test of bwa-mem4 and minibwa**, for the record only (D20): jobs `jp-aligner-speed6248` and `jp-aligner-speed8360` wait for cores. Report in `.cache/briefs/aligners-report.md`, or write it from
+   `.cache/validation/aligners/` if the subagent is gone. Then one table in `#just-pipelines > genomics` (Anton was promised it), and delete the big index folders `idx4` and `idxm` there.
 4a. **Small things left by the CAGE work:** a few simulated `multi` tracks of `ends` lie just over their 2 % limit when the random numbers change (more RNAs, or a wider limit with a reason); one of 34 read 1 files of paired eCLIP
    still holds a sample barcode (ENCFF603RJN), the others were not surveyed.
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
@@ -41,11 +42,13 @@ As of 2026-12-26, 13:00 CET.
 9. **oxo-flow issues 1717 to 1721** (D10): read the answers. New, to be reported: a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is
    kept (small workflows in `.cache/briefs/robust-report.md`).
 10. **Asked of Anton, open:** which chat should be public, and for whom.
-11. **Not started:** Clair3 v2 for the insertions and deletions of `nanopore` (0.93); CUT&RUN, CUT&Tag, CAGE and RAMPAGE on real data; the small file that describes a methylation
+11. **Not started:** Clair3 v2 for the insertions and deletions of `nanopore` (0.93); CUT&RUN and CUT&Tag on real data; the small file that describes a methylation
     result and the pattern of single molecules (entropy-age); typer and polars in old scripts.
 
 ## Things that cost time
 
+- `git merge --ff-only` is refused when the runner pushed in between. Check that `main` equals `origin/main` and holds the change before telling anyone a commit (a wrong one was named on 26 December).
+- A fix goes through the simulated test before it lands: it caught a wrong first fix of TPM.
 - The names of the group's large graphics cards never go into this public repository or a public channel (Anton, 26 December). Our jobs never go there.
 
 - A cause is recorded only after it was reproduced in a tiny workflow (the "changed limit" was wrong; it was the path of the image).
