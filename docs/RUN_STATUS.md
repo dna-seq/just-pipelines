@@ -1,12 +1,12 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 15:25 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 15:44 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| last three weak CAGE experiments: ENCSR000CKM, ENCSR000CLE, ENCSR000CLF | 7043205, runs; the reads are there | R24, `ends` at `33da3a7`; `fetch` fills in the linkers, `linker_left` must be 0 |
+| the other 58 human CAGE experiments of the list, five batches | downloads 7043307, 7043309, 7043311, 7043313, 7043315; each is followed by its run, 7043308 to 7043316 | R24, `ends` at `33da3a7`; `linker_left` must be 0 |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, all three run | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
 | five dogs | 7041777 to 7041781, all five run | `dna` at `25e41d2`, on the reference of the dog; no truth set |
@@ -30,6 +30,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | comparison | why `dna` is behind Google's challenge entry | not our steps and not the version: the released DeepVariant misses as much on Google's own alignment |
 | R21 | all seven pipelines and `reference` killed again and again, with the fixes | passed at `f59c57a`; `nanopore` repairs a damaged file at the first repeat since `25e41d2` |
 | R22 | `ends` on eCLIP of SRSF1 again, ENCSR321PWZ | finished at `9990624`: 98 % of ENCODE's places, before 90 to 92 % |
+| R24 | `ends` on the last three weak CAGE experiments, linkers by `fetch` | finished at `33da3a7`: no linker left, 65 to 79 % of the reads in one place; the replicates of ENCSR000CKM disagree |
 | R23 | `ends` on five weak CAGE experiments | finished at `9990624`: four are not weak, ENCODE had aligned under 1 % of most; one library of ENCSR000CKI is really poor |
 | R23 | `chromatin` on three weak ATAC-seq experiments | finished at `9990624`: low depth as ENCODE says, but 98 to 99 % of its strict peaks; worth using |
 | R23 | `chromatin` on weak histone ChIP-seq, H3K36me3 in testis, ENCSR561MYM | finished at `9990624`: no peak, also with the right length of the fragments; not worth using |
@@ -85,7 +86,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-The other 58 human CAGE experiments of R24, then its 155 RAMPAGE experiments, when the first three are right. The comparison of the second trio with its truth sets. Then the other 22 of Genom Austria, if PGA6 looks right, and more of the Personal Genome Project UK.
+The 155 RAMPAGE experiments of R24, after the CAGE. The comparison of the second trio with its truth sets. Then the other 22 of Genom Austria, if PGA6 looks right, and more of the Personal Genome Project UK.
 
 ## Waits on
 

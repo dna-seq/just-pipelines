@@ -2,6 +2,24 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — CAGE by `fetch` alone (R24): the first three experiments, no linker is left
+
+`ends` at `33da3a7`, which fills in the linkers by itself. Job 7043205, 14 min, 9 GB. These are the last three of the eight CAGE experiments that ENCODE marks as weak.
+
+| Experiment, replicate | Reads | `linker_left` | In one place: ENCODE | In one place: ours | Starts counted | Near known starts | Rank correlation with the other replicate |
+|---|---|---|---|---|---|---|---|
+| ENCSR000CKM, epithelium of the placenta, 1 | 11.8 M | 0 | 0.4 % | 78.0 % | 10.7 M | 83.6 % | 0.39 |
+| the same, 2 | 2.1 M | 0 | 15.6 % | 65.5 % | 1.6 M | 84.0 % | |
+| ENCSR000CLE, stem cell of fat, 1 | 13.4 M | 0 | 0.4 % | 77.4 % | 12.1 M | 79.9 % | 0.75 |
+| the same, 2 | 22.5 M | 0 | 0.3 % | 73.7 % | 19.5 M | 83.6 % | |
+| ENCSR000CLF, stem cell of the bone marrow, 1 | 14.2 M | 0 | 0.5 % | 78.7 % | 13.0 M | 87.7 % | 0.59 |
+| the same, 2 | 7.7 M | 0 | 10.2 % | 76.0 % | 6.8 M | 89.1 % | |
+
+- **The new step works:** the sheet of `fetch` has the same linkers that were put in by hand for the first five, and `linker_left` is 0 everywhere. ENCODE's tracks of these libraries are nearly empty.
+- **The two replicates of ENCSR000CKM do not agree well, and the depth is not the reason.** The correlation is for windows of 100 bases on chromosome 1. Counted for this pair alone it is 0.28. When replicate 1 is thinned to the size of replicate 2, it still agrees with the rest of itself at 0.70.
+  So the two libraries differ, by the donor, the cells or the quality; which of them is right cannot be said from here. Use replicate 2 with care.
+- ENCSR000CLF has a milder form of this: 0.50 for the pair alone, 0.86 by the depth. For ENCSR000CLE it is 0.60 and 0.89. No barcode marks the copies, so what the depth allows is rather lower than these numbers.
+
 ## 2026-12-26 — `ends` on SRSF1 again (R22): the short fragments are back, 98 % of ENCODE's places
 
 ENCSR321PWZ, single reads, at `9990624`, job 7042003, 44 min, 26 GB. The step found the barcode `GATATCGA` by itself and cut the second adapter; the sheet names no adapter. Each replicate has its own input now, ENCSR961NOR replicate 1 and 2.
