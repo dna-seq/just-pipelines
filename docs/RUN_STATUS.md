@@ -8,8 +8,8 @@ Kept by the runner. As of 2026-12-26 13:46 CET, the clock of the scheduler.
 |---|---|---|
 | UK genomes, five of the last seven | 7037027, 7037030 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, wait for cores | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
-| weak experiments of ENCODE, first five of each kind | downloads 7041666 (DNase-seq), 7041668 (TF ChIP-seq); runs 7042032 (CAGE), 7042033 (ATAC-seq), 7042010 (histone ChIP-seq), wait for cores | R23, `ends` and `chromatin` at `9990624`; CAGE with its linkers cut, by `trim1` and `adapter1` |
-| eCLIP of SRSF1 (ENCSR321PWZ) and RBFOX2 (ENCSR987FTF) again | 7042003, 7042004, wait for cores | R22, `ends` at `9990624`: the second adapter of single reads is cut, copies are compared by both ends |
+| weak experiments of ENCODE, first five of each kind | download 7041666 (DNase-seq); runs 7042034 (TF ChIP-seq), 7042032 (CAGE), 7042033 (ATAC-seq), 7042010 (histone ChIP-seq), wait for cores | R23, `ends` and `chromatin` at `9990624`; CAGE with its linkers cut, by `trim1` and `adapter1` |
+| eCLIP of SRSF1 (ENCSR321PWZ) and RBFOX2 (ENCSR987FTF) again | 7042003 runs, 7042004 waits for cores | R22, `ends` at `9990624`: the second adapter of single reads is cut, copies are compared by both ends |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
 | five dogs | 7041777 to 7041781, wait for cores | `dna` at `25e41d2`, on the reference of the dog; no truth set |
 | three cats | 7041782 to 7041784, wait for cores | the same, on the reference of the cat; no truth set |
