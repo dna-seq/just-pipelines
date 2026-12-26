@@ -1,15 +1,14 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 14:21 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 14:29 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | UK genomes, three of the last seven | 7037031 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
-| second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, wait for cores | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
-| weak experiments of ENCODE, first five of each kind | runs 7042032 (CAGE), 7042033 (ATAC-seq), 7042010 (histone ChIP-seq), all three run | R23, `ends` and `chromatin` at `9990624`; CAGE with its linkers cut, by `trim1` and `adapter1` |
-| eCLIP of SRSF1 (ENCSR321PWZ) again | 7042003, runs | R22, `ends` at `9990624`: the second adapter of single reads is cut |
+| second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 runs, 7041775 and 7041776 wait for cores | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
+| weak experiments of ENCODE, first five of each kind | runs 7042032 (CAGE), 7042033 (ATAC-seq), both run | R23, `ends` and `chromatin` at `9990624`; CAGE with its linkers cut, by `trim1` and `adapter1` |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
 | five dogs | 7041777 and 7041778 run, 7041779 to 7041781 wait for cores | `dna` at `25e41d2`, on the reference of the dog; no truth set |
 | three cats | 7041782 to 7041784, wait for cores | the same, on the reference of the cat; no truth set |
@@ -24,13 +23,15 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R20 | `chromatin` on all five ATAC-seq experiments, ENCSR487QSB, ENCSR628PLS, ENCSR814RGG, ENCSR325NFE and ENCSR410DWV | finished at `bffb1ba`: 95 %, 93 %, 90 %, 96 % and 99 % of ENCODE's default peaks |
 | R20 | `ends` on eCLIP of HNRNPA1, U2AF1, HNRNPC and NCBP2, ENCSR154HRN, ENCSR862QCH, ENCSR249ROI and ENCSR484LTQ | finished at `bffb1ba`: 96 to 98 % of the places of ENCODE's crosslinks |
 | R20 | `chromatin` on all four ChIP-seq experiments: H3K27ac, H3K4me3 and twice H3K4me1 | finished at `bffb1ba`: 95 to 99 % of our peaks are ENCODE's; we lack its weak ones |
-| R20 | `ends` on eCLIP of SRSF1, ENCSR321PWZ, single reads | finished twice at `bffb1ba`, but short fragments are lost: 90 to 92 % of ENCODE's places, 93 to 95 % with a longer adapter; again after the mending |
+| R20 | `ends` on eCLIP of SRSF1, ENCSR321PWZ, single reads | finished twice at `bffb1ba`, but short fragments are lost: 90 to 92 % of ENCODE's places, 93 to 95 % with a longer adapter; mended in R22 |
 | R20 | `rna` on total RNA with pairs, ENCSR701YIC | finished at `bffb1ba`: agrees with ENCODE; the library is stranded, though ENCODE says it is not |
 | R20 | `rna` on total RNA with single reads, ENCSR619DQO | finished at `bffb1ba`: the counts agree with ENCODE's; TPM was wrong for short transcripts, again at `8fc10ab`: 96.7 % of the genes within a factor of 2 |
 | R20 | `rna` on polyA RNA with pairs, ENCSR527JGN | finished at `bffb1ba`: agrees with ENCODE, rank correlation of the counts 0.995 |
 | R20 | barcodes of the four PRO-cap experiments | 6 bases in both reads, all four |
 | comparison | why `dna` is behind Google's challenge entry | not our steps and not the version: the released DeepVariant misses as much on Google's own alignment |
 | R21 | all seven pipelines and `reference` killed again and again, with the fixes | passed at `f59c57a`; `nanopore` repairs a damaged file at the first repeat since `25e41d2` |
+| R22 | `ends` on eCLIP of SRSF1 again, ENCSR321PWZ | finished at `9990624`: 98 % of ENCODE's places, before 90 to 92 % |
+| R23 | `chromatin` on weak histone ChIP-seq, H3K36me3 in testis, ENCSR561MYM | finished at `9990624`: no peak, ENCODE has 828 with 0.04 % of its reads; not worth using |
 | R22 | `ends` on eCLIP of RBFOX2 again, ENCSR987FTF | finished at `9990624`: 31 of 6 million crosslinks more, nothing else changed |
 | R22 | `ends` on PRO-cap, all four: ENCSR100LIJ, ENCSR046BCI, ENCSR799DGV and ENCSR935RNW | finished at `25e41d2`: correlation with ENCODE's starts 0.91 to 0.98, base by base |
 | R11 | `dna` on the UK genomes uk174659, uk481F67, uk33D02F and uk0C72FF | finished at `f59c57a`; plausible, no truth set |

@@ -13,10 +13,9 @@ First seated 2026-12-25. State as of 26 December, 14:10 CET. Finished runs are i
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
 - **PRO-cap (R22)**: all four done and logged, the lead has the folders.
 - **R23, weak ENCODE experiments**, first five of each kind, `data/encode-weak/KIND`, `first.tsv` there has ENCODE's complaints. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
-  Run with the checkout `run-eclip2`: CAGE 7042032 (`samples.ends.linkers.tsv`: `trim1` 9 and `adapter1`), ATAC 7042033, histone 7042010 (only ENCSR561MYM; six others are closed), folders `.cache/runs/2026-12-26-weak-KIND`.
-  Report for each whether our quality numbers show the weakness.
-- **SRSF1 again** (R22; RBFOX2 is done and logged): 7042003, checkout `run-eclip2` (`9990624`), folder `.cache/runs/2026-12-26-eclip-ENCSR321PWZ-cut`, sheet `data/encode/eclip.ENCSR321PWZ.inputs.tsv`, replicate 1 with input 1 and 2 with input 2, `adapter1` empty.
-  At the end: `sbatch .cache/runs/compare-encode-eclip.sbatch ENCSR321PWZ RUN_DIR ENCSR961NOR_rep1 -`; before: 90 to 92 % of ENCODE's places. Report it to the lead together with RBFOX2.
+  Run with the checkout `run-eclip2`: CAGE 7042032 (`samples.ends.linkers.tsv`: `trim1` 9 and `adapter1`), ATAC 7042033, histone done and logged (no peak), folders `.cache/runs/2026-12-26-weak-KIND`.
+  Report for each whether our quality numbers show the weakness. ATAC-seq and CAGE get a part each in the log entry of R23.
+- **SRSF1 and RBFOX2 again (R22)**: done and logged. The folder for KronGenome is `.cache/runs/2026-12-26-eclip-ENCSR321PWZ-cut`.
 - Kit v0.8.17 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 
 ## Waits for the lead, then to do

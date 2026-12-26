@@ -2,6 +2,47 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — `ends` on SRSF1 again (R22): the short fragments are back, 98 % of ENCODE's places
+
+ENCSR321PWZ, single reads, at `9990624`, job 7042003, 44 min, 26 GB. The step found the barcode `GATATCGA` by itself and cut the second adapter; the sheet names no adapter. Each replicate has its own input now, ENCSR961NOR replicate 1 and 2.
+Compared on chromosome 1 with ENCODE's alignments, job 7042285:
+
+| Replicate, strand | ENCODE's places that we have: first run | Longer adapter in the sheet | Now | Places with the same count, now | Correlation of the counts, now |
+|---|---|---|---|---|---|
+| 1, plus | 90.2 % | 93.2 % | 97.8 % | 92.0 % | 0.86 |
+| 1, minus | 90.4 % | 93.3 % | 97.9 % | 92.1 % | 0.77 |
+| 2, plus | 91.7 % | 94.5 % | 97.9 % | 92.6 % | 0.81 |
+| 2, minus | 91.8 % | 94.6 % | 97.8 % | 92.9 % | 0.60 |
+
+- We count 18.5 and 15.4 million crosslinks, before 17.0 and 14.5 million. That puts SRSF1 level with the other eCLIP experiments, which have 96 to 98 % of ENCODE's places.
+- The places agree to the base: moved by one base, the correlation falls to 0.37 or less.
+- Why the counts of replicate 2, minus strand, correlate with only 0.60 was not looked at. For U2AF1 such a low value came from small RNA genes. No motif was counted.
+
+## 2026-12-26 — weak experiments of ENCODE (R23), as they finish: do our quality numbers show the weakness?
+
+At `9990624`, 16 cores for each run. The experiments are the first five of each kind in KronGenome's list of those that ENCODE itself marks as weak.
+
+### Histone ChIP-seq: one experiment, H3K36me3 in testis, ENCSR561MYM
+
+Six others of this kind are closed. Job 7042010, 25 min, 35 GB. One replicate with single reads of 76 bases, control ENCSR215WNN.
+
+| | H3K36me3 | Control |
+|---|---|---|
+| Fragments kept | 93.6 M | 57.4 M |
+| Duplicates | 7.3 % | 6.7 % |
+| Enrichment at gene starts | 1.02 | 1.12 |
+| RSC | 0.75 | 0.79 |
+| Broad peaks | 0 | |
+| Fragments of chromosome 1 in bodies of protein-coding genes | 55.7 % | 52.4 % |
+| The same intervals moved by 5 million bases | 50.3 % | 50.0 % |
+
+- **Our numbers show the weakness: no peak at all.** It is not a fault of the step: ENCODE's own default file has 828 peaks with 0.04 % of its reads in them, and its NSC is 1.004.
+- **ENCODE's complaint does not name the real problem.** It says that the control is missing and the depth is low. The depth is fine here: we use all six files of reads, more than twice the fragments of ENCODE's newest alignment (41.0 M), and still find no peak. So the antibody most likely enriched very little.
+- A trace of the mark is there. This mark lies in the bodies of active genes, and the odds of a fragment to lie in a gene are 1.14 times those of the control. That is too little to use the track as a signal for single genes.
+- **NSC is missing just where it would warn.** `signal_quality.py` leaves it empty when the lowest correlation of the two strands is zero or less. That is so for both libraries here.
+  It also estimates the length of the fragments as 66 bases, less than a read; ENCODE estimates 200. That estimate was not looked at further.
+- Our peaks were not compared with ENCODE's one by one, since we have none.
+
 ## 2026-12-26 — `ends` on RBFOX2 again (R22): comparing copies by both ends changes almost nothing
 
 ENCSR987FTF, replicate 1, with its input ENCSR799EKA, at `9990624`, job 7042004, 16 min, 20 GB. The first run was at `b91d488`, its numbers are in [VALIDATION.md](VALIDATION.md).
