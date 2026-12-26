@@ -1,18 +1,18 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 13:05 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 13:25 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
 - **UK genomes** (`dna`, 16 cores, limit 10 h, one job for each folder, never a second one on it):
   uk0C72FF 7037027, uk481F67 7037029, uk33D02F 7037030, uk1097F9 7037031, uk85AA3B 7037032, uk4CA868 7037033, all running, checkout `run-kill-2` (`f59c57a`), folders `.cache/runs/2026-12-26-uk...`.
   Check each with `.cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node), a row in the log entry "the last seven UK genomes"; uk174659 is in it. Anton has the time of uk740176 (topic genomics), the promise is kept.
-- **Twelve more genomes**, submitted 12:25, the same checkout, folders `.cache/runs/2026-12-26-NAME`, limit 10 h: HG005 7041446, HG006 7041448, HG007 7041450 (each after its download 7041445, 7041447, 7041449 by `fetch-google.sbatch` into `data/trio2`);
-  PGA6 7041451 (sheet without sex; its BAM looks like XX); dogs COL006_WGS, COL008_WGS, COL102_WGS, Dalmatian01, E419 7041452 to 7041456; cats 5165_Toothless, FcatDNA1, SAMD00621764 7041457 to 7041459.
+- **Twelve more genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h. PGA6 7041451 runs with the checkout `run-kill-2` (sheet without sex; its BAM looks like XX).
+  With the checkout `run-genomes` (`25e41d2`, faster DeepVariant): HG005 7041774, HG006 7041775, HG007 7041776 (each after its download 7041445, 7041447, 7041449 into `data/trio2`);
+  dogs COL006_WGS, COL008_WGS, COL102_WGS, Dalmatian01, E419 7041777 to 7041781; cats 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
-  When the lead says that the combined test of `dna` passed: cancel those genomes that have not begun and submit them again with a new checkout of main (DeepVariant 8 % faster, damaged files made again at the first repeat). Running ones stay.
-- **PRO-cap (R20)**: ENCSR046BCI 7041624, ENCSR100LIJ 7041625, ENCSR799DGV 7041626, ENCSR935RNW 7041627, checkout `run-procap` (`25e41d2`), folders `.cache/runs/2026-12-26-procap-*`, sheets `data/encode/procap.*.tsv`, limit 3 h, a repeat goes on.
-  At the end: `quality.tsv` (`near_starts`, `right_strand` near 0.49 and 0.85), `scripts/compare_ends.py` with ENCODE's tracks (`data/encode/procap-tracks`, `files.tsv`; two or three sets for each replicate), the log, one `info:` to the lead with the folders.
+- **PRO-cap (R22)**, ENCSR100LIJ is done and logged: ENCSR046BCI 7041624, ENCSR799DGV 7041626, ENCSR935RNW 7041627, checkout `run-procap` (`25e41d2`), folders `.cache/runs/2026-12-26-procap-*`, sheets `data/encode/procap.*.tsv`, limit 3 h, a repeat goes on.
+  At the end: `quality.tsv` (`near_starts`, `right_strand` near 0.49 and 0.85), `.cache/runs/compare-procap.sh EXPERIMENT RUN_DIR` (seconds, login node), a row each in both tables of the log entry, then one `info:` to the lead with all four folders.
 - **R23, weak ENCODE experiments**: downloads 7041664 to 7041668 into `data/encode-weak/KIND`, first five of each kind, `data/encode-weak/first.tsv` with ENCODE's complaints. `fetch` writes the sheets. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
   Four of the first five histone ones have no public reads (ENCSR372OTD, ENCSR492PXH, ENCSR559CSJ, ENCSR588WOD). Then `chromatin` for ATAC, DNase and ChIP, `ends` for CAGE; report for each whether our quality numbers show the weakness.
 - **Kill test of `nanopore`** with the new repair: 7041651, `25e41d2`; the first repeat must pass now.

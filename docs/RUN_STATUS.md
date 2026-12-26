@@ -1,19 +1,19 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 13:05 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 13:25 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | UK genomes, six of the last seven | 7037027, 7037029 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
-| second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | downloads 7041445, 7041447, 7041449, then `dna` 7041446, 7041448, 7041450 | `dna` at `f59c57a`, 16 cores each; has a truth set |
-| ENCODE PRO-cap for KronGenome: ENCSR046BCI, ENCSR100LIJ, ENCSR799DGV, ENCSR935RNW | 7041624 to 7041627 | R22, `ends` at `25e41d2` with `umi` = `both-6` |
+| second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | downloads 7041445, 7041447, 7041449, then `dna` 7041774 to 7041776 | `dna` at `25e41d2`, 16 cores each; has a truth set |
+| ENCODE PRO-cap for KronGenome: ENCSR046BCI, ENCSR799DGV, ENCSR935RNW | 7041624, 7041626, 7041627 | R22, `ends` at `25e41d2` with `umi` = `both-6` |
 | 25 weak experiments of ENCODE | 7041664 to 7041668 | R23, only the downloads so far, after those of the second trio |
 | kill test of `nanopore` | 7041651 | `25e41d2`, a damaged file must be made again at the first repeat |
-| R17, PGA6 of Genom Austria | 7041451, runs | the same, from the BAM file, aligned again; no truth set |
-| five dogs | 7041452 to 7041456, wait for cores | the same, on the reference of the dog; no truth set |
-| three cats | 7041457 to 7041459, wait for cores | the same, on the reference of the cat; no truth set |
+| R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
+| five dogs | 7041777 to 7041781, wait for cores | `dna` at `25e41d2`, on the reference of the dog; no truth set |
+| three cats | 7041782 to 7041784, wait for cores | the same, on the reference of the cat; no truth set |
 
 ## Done
 
@@ -32,6 +32,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R20 | barcodes of the four PRO-cap experiments | 6 bases in both reads, all four |
 | comparison | why `dna` is behind Google's challenge entry | not our steps and not the version: the released DeepVariant misses as much on Google's own alignment |
 | R21 | all seven pipelines and `reference` killed again and again, with the fixes | passed at `f59c57a`, but `nanopore` repairs a damaged file only at the second repeat |
+| R22 | `ends` on PRO-cap, ENCSR100LIJ | finished at `25e41d2`: correlation with ENCODE's starts 0.95 to 0.98 on every base |
 | R11 | `dna` on the UK genome uk174659 | finished at `f59c57a`; plausible, no truth set |
 | R11 | `dna` on the third and fourth UK genomes, uk740176 and uk2E2AAE | finished at `7f8cd93`; plausible, no truth set; 6 h 27 min and 8 h 36 min with 16 cores |
 | R11 | `dna` on the second UK genome, uk2DF242 | finished at `7f8cd93`; plausible, no truth set |

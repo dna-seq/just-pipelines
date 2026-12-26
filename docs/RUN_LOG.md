@@ -248,6 +248,26 @@ same command repeated. The reads of the repaired file were compared, sorted, wit
 - For `contacts`, the undisturbed reads are those that the first round was compared with. Read names, flags, positions, sequences and qualities were compared, not the tags.
 - Not tested: `fetch`, steps as jobs of their own, damage that keeps the size of a file, and a damaged file that no later step reads.
 
+## 2026-12-26 — ENCODE PRO-cap for KronGenome (R22), as they finish: the starts lie on the same bases as ENCODE's
+
+`ends` at `25e41d2`, `umi` = `both-6`, adapters TGGAATTCTCGGGTGCCAAGG and GATCGTCGGACTGTAGAACTCTGAACG, 16 cores for each experiment.
+
+| Experiment | Job, time, memory | Replicate | Reads | Starts counted | Copies by the barcode | Near known starts | On the right strand | Ribosomal |
+|---|---|---|---|---|---|---|---|---|
+| ENCSR100LIJ, Caco-2 | 7041625, 19 min, 18 GB | 1 | 27.3 M | 19.9 M | 17.8 % | 56.8 % | 86.7 % | 1.0 % |
+| | | 2 | 33.5 M | 23.7 M | 19.9 % | 56.1 % | 86.7 % | 1.5 % |
+
+Beside ENCODE's tracks of unique reads, chromosome 1, by `scripts/compare_ends.py`; correlation over all bases with a count in one of the two:
+
+| Experiment | Replicate | Plus, minus strand | Highest when our starts are moved by 1 or 2 bases | Our starts for 100 of ENCODE's |
+|---|---|---|---|---|
+| ENCSR100LIJ | 1 | 0.960, 0.981 | 0.31 | 96 |
+| | 2 | 0.954, 0.982 | 0.37 | 97 |
+
+ENCODE has two or three sets of tracks for each replicate. For ENCSR100LIJ the sets of 2022 and 2025 are nearly the same and give the same correlations.
+
+**Weak experiments (R23), not possible:** ENCODE does not open the reads of these histone experiments to the public: ENCSR372OTD, ENCSR492PXH, ENCSR559CSJ and ENCSR588WOD.
+
 ## 2026-12-26 — `dna` on the last seven UK genomes, as they finish: plausible, no truth set
 
 Commit `f59c57a`, reads of the Personal Genome Project UK, 16 cores each. All steps ran without a stop where nothing else is said. The last four columns are for chromosome 20.
