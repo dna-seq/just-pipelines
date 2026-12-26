@@ -1,13 +1,12 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 07:35 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 08:25 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
-- **UK genomes** (`dna`, 16 cores, limit 10 h, one job for each folder, never a second one on it): uk2E2AAE 7034266 and uk740176 7034267, checkout `run-uk1` (`7f8cd93`), folders `.cache/runs/2026-12-25-uk...`;
-  uk0C72FF 7037027, uk174659 7037028, uk481F67 7037029, uk33D02F 7037030 run, uk1097F9 7037031, uk85AA3B 7037032, uk4CA868 7037033 wait, checkout `run-kill-2` (`f59c57a`), folders `.cache/runs/2026-12-26-uk...`.
-  Check each as in the log entry of uk2DF242: sex, copies (`qc/*.copies.json`), depth, `bcftools stats` on chromosome 20. **Tell Anton the measured time of the first one** (promised, topic genomics).
-- **R20, the last RNA-seq**: ENCSR527JGN 7037218, two replicates, pairs. ENCODE's gene tables are here: replicate 1 `data/encode/rna/ENCFF694UYC.tsv`, replicate 2 `ENCFF113DKW.tsv` (annotation V24).
+- **UK genomes** (`dna`, 16 cores, limit 10 h, one job for each folder, never a second one on it): uk2E2AAE 7034266, checkout `run-uk1` (`7f8cd93`), folder `.cache/runs/2026-12-25-uk...`;
+  uk0C72FF 7037027, uk174659 7037028, uk481F67 7037029, uk33D02F 7037030, uk1097F9 7037031, uk85AA3B 7037032 run, uk4CA868 7037033 waits, checkout `run-kill-2` (`f59c57a`), folders `.cache/runs/2026-12-26-uk...`.
+  Check each as in the log entry of uk2DF242: sex, copies (`qc/*.copies.json`), depth, `bcftools stats` on chromosome 20. Anton has the time of uk740176 (topic genomics), the promise is kept.
 
 ## Waits for the lead, then to do
 

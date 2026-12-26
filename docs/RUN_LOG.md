@@ -39,7 +39,7 @@ Our common peaks of both replicates beside ENCODE's, chromosomes 1 to 22 and X, 
 - For H3K4me1 our peaks are broad and ENCODE's narrow, so several of theirs can lie in one of ours, and the level of chance is high. This mark lies beside the gene starts and not on them, so its low enrichment there is no fault.
 - The coverage tracks were written, not compared with those of ENCODE.
 
-## 2026-12-26 — ENCODE experiments for KronGenome (R20): RNA-seq, as they finish. With single reads the counts are right and TPM is not
+## 2026-12-26 — ENCODE experiments for KronGenome (R20): RNA-seq, all three finished. With single reads the counts are right and TPM is not
 
 `rna` at `bffb1ba`, 16 cores for each experiment.
 
@@ -48,8 +48,10 @@ Our common peaks of both replicates beside ENCODE's, chromosomes 1 to 22 and X, 
 | ENCSR619DQO, total RNA, single reads | ureter, one replicate | 7037142, 18 min, 23 GB | 47.4 M | 87.4 % | 49.7 % | 52.2 % | 0.1 % | 48.6 %, 49.3 % | reverse, 2.1 % forward | 21,691 |
 | ENCSR701YIC, total RNA, pairs | motor neurons, replicate 1 | 7037219, 55 min, 56 GB | 52.4 M | 93.4 % | 37.5 % | 16.7 % | 0.1 % | 35.9 %, 58.8 % | measured: reverse, 5.7 % forward | 19,131 |
 | | replicate 2 | the same | 43.1 M | 93.9 % | 38.6 % | 16.5 % | 0.1 % | 36.8 %, 58.5 % | measured: reverse, 4.7 % forward | 17,858 |
+| ENCSR527JGN, polyA RNA, pairs | BLaER1 cells, 168 hours of treatment, replicate 1 | 7037218, 1 h 55 min, 42 GB | 157.4 M | 92.3 % | 88.1 % | 43.2 % | 1.2 % | 89.4 %, 9.3 % | reverse, 0.9 % forward | 19,264 |
+| | replicate 2 | the same | 187.6 M | 93.5 % | 89.4 % | 35.4 % | 1.0 % | 90.1 %, 8.8 % | reverse, 1.0 % forward | 20,530 |
 
-Half of the bases lie in introns, as is usual for total RNA. With single reads, copies are judged by their start alone, so the share of duplicates is too high.
+In the two experiments on total RNA half of the bases or more lie in introns, as is usual; in the polyA RNA 9 %. With single reads, copies are judged by their start alone, so the share of duplicates is too high.
 
 Beside ENCODE's gene table (ENCFF392DSX, RSEM), 19,855 protein coding genes that both annotations have, TPM scaled again over these genes. SEQC sample A, an unrelated RNA, shows how much agreement means nothing:
 
@@ -65,6 +67,16 @@ The same for the two replicates of ENCSR701YIC (ENCFF180GWL and ENCFF429KBV):
 | ours, replicates 1 and 2 | 0.976, 0.976 | 90.7 %, 91.6 % | 69.2 %, 70.8 % |
 | SEQC A | 0.834, 0.833 | 47.7 %, 47.4 % | 17.2 %, 16.9 % |
 
+And for the two replicates of ENCSR527JGN (ENCFF694UYC and ENCFF113DKW, annotation V24), 19,611 genes:
+
+| Against ENCSR527JGN of ENCODE | Rank correlation of the counts | Expressed genes within a factor of 2 in TPM | Within a factor of 1.25 |
+|---|---|---|---|
+| ours, replicates 1 and 2 | 0.995, 0.995 | 97.7 %, 98.1 % | 82.7 %, 84.2 % |
+| SEQC A | 0.789, 0.797 | 40.1 %, 41.6 % | 14.7 %, 15.0 % |
+
+- The largest differences of ENCSR527JGN are of two kinds. Overlapping or nearly equal genes get the reads of each other, such as EIF3CL (44 reads against 6,160). Other genes have the same reads but a higher TPM with us, such as GNAI3 (15,072 reads against 15,747, TPM 68 against 6.4):
+  our newer annotation has shorter transcripts for them, and salmon gives most reads to those (GNAI3: 2,000 to 3,000 bases). It was not looked up which transcripts ENCODE's table used.
+
 - **ENCSR701YIC is stranded, although ENCODE calls it `unstranded`.** Only 5 to 6 % of its reads lie on the strand of the gene; without strands it would be half. So `auto` was the right setting in the sheet.
   Among the largest differences are genes where ENCODE counts hundreds of reads and we none, such as ENSG00000251158 (1,241 against 0). That fits reads of a gene on the other strand, which ENCODE could not tell apart; it was not checked gene by gene.
 - H4C12, a histone gene, has 4,899 reads with us and 19 at ENCODE in replicate 1. Why was not looked at.
@@ -73,7 +85,7 @@ The same for the two replicates of ENCSR701YIC (ENCFF180GWL and ENCFF429KBV):
   A transcript shorter than that gets an effective length of some 10 bases, and a few hundred reads on it become thousands of TPM. 71 % of all TPM of this sample lies on transcripts with an effective length under 60 bases, and the typical gene is 28 % too low in return.
 - TPM calculated again from salmon's reads per transcript, as a test of this: with the whole length instead of the effective one, 97.4 % of the genes are within a factor of 2, 79.1 % within 1.25, and EEF2 has 2,571. Without transcripts under 300 bases: 96.1 %, 64.2 % and 2,076.
 - Paired reads are not touched by this: there the length is measured. In SEQC A, 3 % of TPM lies on transcripts with an effective length under 100 bases, here 82 %.
-- The gene counts and the coverage tracks do not use this length. The tracks were not compared with ENCODE's.
+- The gene counts and the coverage tracks do not use this length. The tracks of all three experiments were not compared with ENCODE's.
 
 ## 2026-12-26 — ENCODE experiments for KronGenome (R20): eCLIP, as they finish
 
@@ -235,6 +247,23 @@ same command repeated. The reads of the repaired file were compared, sorted, wit
 - The size of a CRAM file differs from run to run, here by up to 4 %, so it says nothing about the reads.
 - For `contacts`, the undisturbed reads are those that the first round was compared with. Read names, flags, positions, sequences and qualities were compared, not the tags.
 - Not tested: `fetch`, steps as jobs of their own, damage that keeps the size of a file, and a damaged file that no later step reads.
+
+## 2026-12-26 — `dna` on the third UK genome, uk740176: finished and plausible, no truth set
+
+Commit `7f8cd93`, reads ERR1726427 of the Personal Genome Project UK. Job 7034267, 6 h 27 min without a stop, 16 cores, 114 GB of memory at most.
+
+| | uk740176 | uk2DF242 | uk35C650 |
+|---|---|---|---|
+| Single bases on chromosome 20 | 88,212 | 84,999 | 82,726 |
+| Insertions and deletions on chromosome 20 | 19,926 | 19,439 | 18,595 |
+| Transitions per transversion | 2.06 | 2.08 | 2.10 |
+| Two different alleles per two equal ones | 1.76 | 1.77 | 1.65 |
+| Structural variants, whole genome | 17,544 | 17,404 | 16,008 |
+
+Mean depth 34.7, 99.4 % of the reads aligned; 1.98 copies of X and 0.00 of Y, as the sheet says XX. The calls were not compared with those that the project itself published.
+
+**Time with 16 cores:** alignment 1 h 6 min, structural variants 27 min, DeepVariant 4 h 48 min. That is 103 core hours. The first two genomes took 135 and 146 with 32 cores, each with one stop by the time limit,
+which costs the part that was being worked on. So 16 cores for each genome use the processors at least as well as 32.
 
 ## 2026-12-26 — `dna` on the second UK genome, uk2DF242: finished and plausible, no truth set
 
