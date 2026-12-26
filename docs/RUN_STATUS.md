@@ -1,14 +1,14 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 20:33 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 20:42 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | downloads 7044600 to 7044603 (572 GB), then the arrays 7044604 to 7044607 | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken |
-| the first five of 155 RAMPAGE experiments, ten libraries | 7045240, waits for a free place | R24, `ends` at `c362a20`; the reads are complete, checksums right, and begin as RAMPAGE reads must |
-| second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | HG006 failed on a slow node and runs again as 7044982; HG005 and HG007 are finished, their comparisons with the truth set: HG005 on chromosome 20 is done, F1 0.9979 for single bases and 0.9965 for insertions and deletions; the whole of HG005, 7045103, runs; HG007, 7045238 and 7045239, waits | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
+| the first five of 155 RAMPAGE experiments, ten libraries | 7045240, runs | R24, `ends` at `c362a20`; the reads are complete, checksums right, and begin as RAMPAGE reads must |
+| second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | HG006 failed on a slow node and runs again as 7044982; HG005 and HG007 are finished, their comparisons with the truth set: HG005 on chromosome 20 is done, F1 0.9979 for single bases and 0.9965 for insertions and deletions; the whole of HG005, 7045103, runs; HG007 on chromosome 20 is done, F1 0.9974 and 0.9940; the whole of HG007, 7045238, runs | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
 | two dogs, Dalmatian01 and E419 | 7041780 and 7041781, both run; three are finished | `dna` at `25e41d2`, on the reference of the dog; no truth set |
 | three cats | 7041782 to 7041784, all three run | the same, on the reference of the cat; no truth set |
@@ -93,7 +93,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | `nanopore` | 2026-12-25 02:26 | there |
 | `chromatin` | 2026-12-25 02:56 | there, built by R4 at `9c01ee3` |
 | `methylation` | 2026-12-25 03:01 | there, built by R3 at `9c01ee3` |
-| `dorado` | | missing; its recipe lacks the SHA-256 of the download |
+| `dorado` | 2026-12-26 20:30 | there, built by the lead in job 7045102; its recipe is on `main` since `74736ca`. The runner has not tried it |
 
 That `tools`, `rna` and `nanopore` match the present recipes was the note at adoption (`docs/next-steps.md`, now gone). The runner has not checked it.
 
