@@ -1,13 +1,14 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 00:48 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 01:18 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | UK genomes | 7034266 to 7034285 | `dna` on the other ten; on `compute` up to three at once with 16 cores each, on `test` one after another with 32 |
-| Why `dna` is behind Google's older entry | 7034938, 7034939 | the challenge reads aligned without our trimming, chromosome 20 |
+| Why `dna` is behind Google's older entry | 7034938, 7034939; 7035793, 7035794 | chromosome 20 of the challenge genome, without trimming, and without the small model |
+| mako against `samtools sort` | 7035792 | the time for chromosomes 1 and 2 |
 
 ## Done
 
