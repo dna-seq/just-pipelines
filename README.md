@@ -115,7 +115,8 @@ uv run just-pipelines fetch ENCSR863PSM ENCSR154HRN --dir data/encode --dry-run
 
 - The files come from ENCODE itself, not from EBI: in paired eCLIP the random barcode is in the names of the reads, and the public archives replace these names.
 - There is one sheet for each pipeline, such as `samples.chromatin.tsv` or `samples.ends.tsv`. Each biological replicate is a sample, `ENCSR863PSM_rep1`; technical replicates are lanes of it.
-- The columns of the pipeline are filled in as far as ENCODE's metadata decides them: assay, target, group, narrow or broad peaks, strandedness, enzyme, place of the random barcode. For PRO-cap and CAGE, barcodes and linkers come from what we [measured in the reads](pipelines/ends/README.md#linkers-that-are-left). A library that ENCODE calls unstranded is left to the reads, because one was not. Cells,
+- The columns of the pipeline are filled in as far as ENCODE's metadata decides them: assay, target, group, narrow or broad peaks, strandedness, enzyme, place of the random barcode. For PRO-cap and CAGE, barcodes and linkers come from what we [measured in the reads](pipelines/ends/README.md#linkers-that-are-left). A library that ENCODE calls unstranded is left to the reads, because one was not. Old DNase-seq of two laboratories gets its
+  [linker](pipelines/chromatin/README.md#short-reads) as `adapter1`, as measured in the reads. Cells,
   treatment, target and laboratory go into [notes](#notes-about-a-sample).
 - For ChIP-seq and eCLIP the control experiments are fetched too, and `control` names the one that ENCODE gives for each replicate. For other assays, such as RNA-seq after a knockdown, `fetch` only names them.
 - If ENCODE names **several controls** for a sample of ChIP-seq, they become lanes of one control sample, because [ENCODE's pipeline pools them too](pipelines/chromatin/README.md#several-controls). Inputs of eCLIP are never pooled: the
@@ -241,7 +242,8 @@ project. The samples, commands and limits behind each number are in [docs/VALIDA
 | Structural variants, mitochondria, X and Y | `dna` | nothing yet | [ran on HG002; one X and one Y found](docs/VALIDATION.md#numbers-of-x-and-y-hg002) | ✅ | 🟡 |
 | Phasing, repeats, methylation of long reads | `nanopore` | nothing yet | ran on chromosome 20 of HG002 | ✅ | 🟡 |
 | Small variants from **single reads** | `dna` | the simulated truth | 99.1 % of single bases found, against 100 % with pairs | ✅ | ⬜ |
-| CUT&RUN, CUT&Tag, ChIP-seq of transcription factors | `chromatin` | | | ✅ | ⬜ |
+| **Transcription factors**, ChIP-seq | `chromatin` | ENCODE, CTCF in K562 | [**95 to 99 %** of ENCODE's peaks found in each replicate](docs/VALIDATION.md#chromatin-results-on-short-reads) | ✅ | ✅ |
+| CUT&RUN, CUT&Tag | `chromatin` | | | ✅ | ⬜ |
 
 ✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet
 

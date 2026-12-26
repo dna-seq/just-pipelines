@@ -7,7 +7,7 @@
 #   single reads  the read itself, with its strand
 #   copies        how many times it was sequenced, that is 1 plus its PCR duplicates
 # MIN_MAPQ is meant for reads of 30 bases or more. Shorter ones cannot reach it, because the mapping quality grows with the
-# difference in score to the second best place: from 22 bases on 10 is enough, below that one best place, that is 1.
+# difference in score to the second best place: from 21 bases on 10 is enough, below that one best place, that is 1.
 #
 # Left out: mitochondria, low mapping quality, improper pairs, secondary and supplementary alignments, reads
 # that failed the machine's own check, and everything that touches the blacklist.
@@ -66,7 +66,7 @@ reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v m
         return length_
     }
     function limit(bases,    short) {
-        short = bases < 22 ? 1 : 10
+        short = bases < 21 ? 1 : 10
         return bases < 30 && short < min_mapq ? short : min_mapq
     }
     function sure() { return $5 >= min_mapq || $5 >= limit(read_length($6)) }
@@ -79,7 +79,7 @@ reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v m
     { nuclear++; duplicates += has(1024) }
     !paired {
         if (!sure()) { low_mapq++; next }
-        length_ = reference_length($6); bases += length_; used++
+        length_ = reference_length($6); bases += length_; used++; by_limit[limit(length_)]++
         start = $4 - 1; end = start + length_
         if (has(16)) { end -= tn5; print $3, start, end, "-", end - 1, has(1024) }
         else { start += tn5; print $3, start, end, "+", start, has(1024) }
@@ -92,7 +92,7 @@ reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v m
         if (!($1 in waiting)) { waiting[$1] = here; next }
         mate = waiting[$1]; delete waiting[$1]
         if (here < 0 || mate < 0) { low_mapq += 2; next }
-        bases += length_; used++
+        bases += length_; used++; by_limit[limit(length_)]++
         start = (has(16) ? mate : here) + tn5
         end = (has(16) ? here : mate) - tn5
         if (start < end) print $3, start, end, ".", 0, has(1024); else improper += 2
@@ -109,7 +109,9 @@ reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v m
         print "nuclear_improper_pair", improper + 0 > counts
         print "paired_and_single_reads_mixed", other_kind + 0 > counts
         print "read_length", used ? int(bases / used + 0.5) : 0 > counts
-        print "mapping_quality_limit", used ? limit(int(bases / used + 0.5)) : min_mapq > counts
+        lowest = min_mapq  # that at least 1 % of the reads needed
+        for (some in by_limit) if (some + 0 < lowest && by_limit[some] >= used / 100) lowest = some + 0
+        print "mapping_quality_limit", lowest > counts
     }' \
     | by_position "${same_place[@]}" \
     | awk -F'\t' -v OFS='\t' -v paired="$paired" '

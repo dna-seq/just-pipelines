@@ -158,12 +158,31 @@ sample have **less than 40 bases after trimming** (the median of the first 25,00
 | | From 40 bases on | Shorter |
 |---|---|---|
 | Lowest score (`-T`) | 30 | the length less 10, that is two wrong bases, but at least 20 |
-| Seed (`-k`) | 19 | 12. A longer seed overlooks places that fit almost as well, and the mapping quality is then too good |
+| Seed (`-k`) | 19 | 12. A longer seed overlooks places that fit almost as well, and the mapping quality is then too good. Below 22 bases it stays 19, or too few reads would be left |
 
-**Mapping quality.** It grows with the difference to the second best place, so short reads cannot reach 30. `min_mapq` holds for reads of 30 bases or more. From 22 to 29 bases 10 is enough, and
-below 22 bases it is 1, that is one place that is better than all others. If `min_mapq` is lower than that, it holds for all.
+**Mapping quality.** It grows with the difference to the second best place, so short reads cannot reach 30. `min_mapq` holds for reads of 30 bases or more. From 21 to 29 bases 10 is enough, and
+below 21 bases it is 1, that is one place that is better than all others. If `min_mapq` is lower than that, it holds for all.
 
-MEASURED
+**Measured** on 100,000 simulated reads of each length from the whole human genome, with 0.1 % of the bases changed by variants and 0.9 % by errors, and on 50,000 reads with their bases shuffled, which belong nowhere (December 2026).
+Beside it bwa 0.7.19 `aln`, with the settings and the lowest mapping quality of ENCODE: its [pipeline for ChIP-seq](https://github.com/ENCODE-DCC/chip-seq-pipeline2/blob/26eeda81a0540dc793fc69b0c390d232ca7ca50a/src/encode_task_bwa.py) asks for 30 (today it takes bowtie2 if nothing else is chosen; that was not tried), that for
+[DNase-seq](https://github.com/ENCODE-DCC/dnase-seq-pipeline/blob/581ee2cd9a79c255ae9d082ac8f5a0caf237b5be/wdl/subworkflows/align_fastq_with_bwa.wdl) for 10.
+
+| Bases | Found and right: before | now | bwa aln | Wrong place, of those kept: now | bwa aln | Shuffled reads kept: now | bwa aln |
+|---|---|---|---|---|---|---|---|
+| 20 | 0 | 58.3 % | 61.3 % | 1.32 % | 0.86 % | 1.8 % | 21.0 % |
+| 21 | 0 | 57.6 % | 67.4 % | 0.72 % | 0.57 % | 0.6 % | 29.4 % |
+| 25 | 0 | 60.8 % | 67.0 % | 0.22 % | 0.01 % | 0.2 % | 4.4 % |
+| 28 | 0 | 69.7 % | 71.0 % | 0.22 % | 0.00 % | 0.2 % | 0.5 % |
+| 32 | 57.7 % | 70.7 % | 73.4 % | 0.04 % | 0.00 % | 0.00 % | 0.04 % |
+| 36 | 73.5 % | 75.9 % | 75.4 % | 0.03 % | 0.00 % | 0.00 % | 0.01 % |
+| 50 | 82.3 % | 82.3 % | 84.3 % | 0.03 % | 0.00 % | 0.00 % | 0.00 % |
+
+bwa aln: mapping quality of 10 or more for 20 and 21 bases, as for DNase-seq, 30 for the others, as for ChIP-seq.
+
+- **Fewer than bwa aln finds below 30 bases, but far fewer foreign reads get a place.** bwa aln allows two wrong bases in 20, and then a fifth to a third of the shuffled reads fit somewhere. No second aligner was added: it would need its own index for every genome.
+- **On real reads** of 25 bases (FOXP2, ENCSR000BGB) we keep 51.6 % of the reads and ENCODE 53.6 %. We have 90 % of the reads that ENCODE keeps, 0.09 % of them at another place. Limits of 10, 15 and 20 gave equally good peaks, 30 worse ones.
+- **The seed for 20 and 21 bases** was chosen on real reads too: with 19 instead of 12, DNase-seq with a linker (ENCSR000EJX) has 21 % more fragments, and of the strongest 125,000 peaks 84.6 instead of 82.4 % are ENCODE's.
+- More results: [short reads of ENCODE](../../docs/VALIDATION.md#chromatin-results-on-short-reads).
 
 **Longer reads do not change.** Samples with reads of 50 bases or more give the same alignments as before, unless trimming leaves less than 40 of them.
 
@@ -268,10 +287,12 @@ bases. `test/check.py` compares with numbers that it works out itself:
   compared with the truth.
 
 - **DNase-seq**, added in December 2026 and run with the whole test: two replicates of pairs and one sample of single reads, all of 36 bases. All 61 open places were found without a
-  false peak, and nothing on the decoy. The raw tracks of the pairs differ from the simulated cuts by 0.02 %, those of the single reads by 1.2 %, because some short reads
-  find no place. Counter-check: with the shift of ATAC-seq the same test fails for all three.
+  false peak, and nothing on the decoy. The raw tracks of the pairs differ from the simulated cuts by 0.02 %, those of the single reads by 0.12 %. Counter-check: with the shift of ATAC-seq the same test fails for all three.
 
-- **Copies of DNase-seq** (December 2026): the track with copies differs from the simulated cuts with their copies by 0.02 % for pairs and 1.6 % for single reads, the one without by 0.02 % and 1.2 %. Counter-check: exchanged,
+- **Short, old reads** (December 2026): DNase-seq with 25 bases, and with 20 or 21 bases, a linker and N behind them; both with base qualities on the old scale, the first with one name for all reads. All 61 open places were found in both without a
+  false peak, 100 % of the cuts in the first and 91 % in the second, whose reads must fit without a wrong base. Before the change 7 % of the reads of 25 bases aligned and none with the linker. Without `adapter1` all reads with the linker are lost, and the log warns.
+  Alignments of pairs of 75 bases and of single reads of 50 bases, on one and two lanes, from FASTQ and BAM files, simulated and real, did not change.
+- **Copies of DNase-seq** (December 2026): the track with copies differs from the simulated cuts with their copies by 0.02 % for pairs and 0.16 % for single reads, the one without by 0.02 % and 0.12 %. Counter-check: exchanged,
   they differ by 12 % or more.
 - **Smoothed cuts** (December 2026): for ATAC-seq and DNase-seq every base agrees with the cuts of the run spread by the test itself, and the sum is 150 times the cuts. Counter-check: a window of 100 bases, one that
   begins at the cut, and cuts that were not spread differ by 33 % or more. On a real ATAC-seq sample with 100 million fragments, chromosome 20 also agrees with the pileup of MACS3.
@@ -293,5 +314,5 @@ well peaks are found in real data. For that, see the results on [ATAC-seq of GM1
 The script of the raw tracks also ran on its own on one real ATAC-seq sample with 26 million fragments: under a minute, 13 GB of memory, and as many
 cuts as twice the fragments. With the smoothed track, a sample of 100 million fragments took 4 minutes on 8 cores and just fitted into 32 GB; one of 185 million took 70 GB. The step asks for 48 GB.
 
-Not tested: STARR-seq with single reads, of mammals, with several PCR reactions per sample, or with a library that is too small; DNase-seq with reads longer than 36 bases, replicates of single DNase-seq reads, DNase-seq of other species; raw tracks of real ChIP-seq, CUT&RUN and CUT&Tag; a control of ATAC-seq or CUT&Tag in `tracks.tsv`; alignment of single-end reads, making fragments from CRAM (`fragments.sh`), reuse and realignment of BAM
-and CRAM files, ChIP-seq on real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control, several real controls as lanes of one.
+Not tested: STARR-seq with single reads, of mammals, with several PCR reactions per sample, or with a library that is too small; DNase-seq with reads longer than 36 bases, replicates of single DNase-seq reads, DNase-seq of other species; pairs under 36 bases; reads of 26 to 35 bases on real data; an adapter in the sheet for pairs; raw tracks of real ChIP-seq, CUT&RUN and CUT&Tag; a control of ATAC-seq or CUT&Tag in `tracks.tsv`; reuse and realignment of BAM
+and CRAM files on real data, CUT&RUN (handled exactly like paired ChIP-seq), CUT&Tag with a control, several real controls as lanes of one.

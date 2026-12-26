@@ -29,7 +29,8 @@ human sample, compared with a result from outside this project where one exists.
 | Structural variants, mitochondria, X and Y | `dna` | nothing yet | [ran on HG002; one X and one Y found](#numbers-of-x-and-y-hg002) | ✅ | 🟡 |
 | Phasing, repeats, methylation of long reads | `nanopore` | nothing yet | ran on chromosome 20 of HG002 | ✅ | 🟡 |
 | Small variants from **single reads** | `dna` | the simulated truth | 99.1 % of single bases found, against 100 % with pairs | ✅ | ⬜ |
-| CUT&RUN, CUT&Tag, ChIP-seq of transcription factors | `chromatin` | | | ✅ | ⬜ |
+| **Transcription factors**, ChIP-seq | `chromatin` | ENCODE, CTCF in K562 | [**95 to 99 %** of ENCODE's peaks found in each replicate](#chromatin-results-on-short-reads) | ✅ | ✅ |
+| CUT&RUN, CUT&Tag | `chromatin` | | | ✅ | ⬜ |
 
 ✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet
 
@@ -449,8 +450,7 @@ ENCODE's own for the same experiment. All numbers, jobs and files are in `docs/R
   The first run had taken 66 bases as the length of the fragments, a fault of ours that is mended; with 200 bases there is no peak either (job 7043069).
 - **RNA-seq:** ENCODE calls ENCSR701YIC unstranded. Its reads are stranded: 5 to 6 % lie on the strand of the gene, where half would be expected.
 - **Not compared:** the coverage tracks of ATAC-seq, ChIP-seq and RNA-seq.
-- **Cannot be run yet:** old DNase-seq and ChIP-seq with reads under 30 bases, since bwa-mem3 reports nothing that short, and reads of 30 to 39 bases lose those with two errors. At ENCODE this concerns 180 experiments with reads under
-  30 bases and 4,761 with 30 to 39. It is being mended.
+- **Old reads under 40 bases** could not be run then, or only with losses. Now they can: [results](#chromatin-results-on-short-reads).
 
 **TPM of single reads was wrong and is mended.** Single reads do not show how long the fragments are. salmon assumes 250 bases, so transcripts shorter than that got an effective length of
 a few bases and a TPM far too high. The tables now calculate TPM of single reads from salmon's reads with an effective length of at least half the transcript. Counts and tracks were right
@@ -475,6 +475,26 @@ simulation has no transcript under 520 bases, so nothing with a known truth show
 
 Replicates of one cell type agree best with each other in CAGE (rank correlation 0.77 to 0.79 in windows of 100 bases on chromosome 1, other cell types 0.44 to 0.75). Our CAGE starts could not be compared with
 ENCODE's tracks, which rest on too few reads. That ENCODE left linkers on the reads is the likely reason, not a proven one.
+
+## `chromatin`: results on short reads
+
+Three experiments of ENCODE from the raw reads, 2026-12-26, human reference from Ensembl 116. Why the limits are as they are, with simulated reads: [README of `chromatin`](../pipelines/chromatin/README.md#short-reads).
+
+| Experiment | Reads | Aligned before | Aligned now | Different fragments, ENCODE's in brackets |
+|---|---|---|---|---|
+| FOXP2 in SK-N-MC, ENCSR000BGB | 25 bases | none | 78.8 %, 91.0 % | 8.61 and 8.52 million (8.95 and 8.78) |
+| DNase-seq of HPDE6-E6E7, ENCSR000EJX | 20 or 21 bases and a linker | 0.8 % of the first million | 95.3 % | 88.3 million |
+| CTCF in K562, ENCSR000DWE | 36 bases | 89.8 %, 63.7 % | 95.8 %, 65.4 % | 13.2 and 5.6 million |
+
+- **DNase-seq with a linker agrees as well as clean reads.** 138,817 peaks. ENCODE has 77.8 % of them in its larger set (ENCFF283RCF, chance 3.4 %), and we have 87.7 % of that set and 97.3 % of the smaller one (ENCFF062RTM). For
+  K562 with clean reads of 36 bases these were [86.7 and 95.0 %](#chromatin-results-on-dnase-seq-of-k562). ENCODE itself aligned
+  these reads with their linker in 2017 and found 88 peaks; in 2020 it cut them to 20 bases.
+- **FOXP2: the reads are right, but we call almost no peaks**, 3 and 46, where ENCODE has 9,497. 94 % of our places are in ENCODE's alignments, and at ENCODE's peaks our fragments are 18 and 19 times as dense as 100 kb beside them. But the input is 9 times as dense there too, and it has only
+  4.5 million reads; ENCODE's own check calls it "extremely low". MACS3 finds as little in ENCODE's own alignments: 7 and 82 peaks. ENCODE's peaks come from another program, SPP, which keeps weak places that the replicates agree on. So such a sample needs a second look, whatever its reads.
+- **36 bases were not the problem.** CTCF has fewer peaks than before, 44,645 instead of 48,563 in replicate 1, because the threshold of MACS3 moved. Of the strongest 36,000 ENCODE has 94.0 % (before 94.2 %), of the strongest 20,000 99.5 % both times.
+  About a third of the reads of replicate 1 are adapters joined to each other; they are left out before the alignment, as before.
+
+Not tested: pairs under 36 bases, reads of 26 to 35 bases on real data, other species, and the tracks beside those of ENCODE.
 
 ## `chromatin`: results on STARR-seq of fly cells
 

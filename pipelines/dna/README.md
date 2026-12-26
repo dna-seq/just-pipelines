@@ -12,6 +12,9 @@ variants.
 | `aligned/SAMPLE.cram` | Alignments, with duplicates marked |
 | `qc/SAMPLE.copies.json` | Mitochondrial copies per cell, number of X and Y chromosomes |
 
+The sample sheet can have two more columns, `adapter1` and `adapter2`: what read 1 and read 2 run into in short fragments. Without them it is found from the reads. Reads under 40 bases are aligned with
+[other limits](../chromatin/README.md#short-reads); how good the variants from such reads are was not tested.
+
 ## Settings
 
 | Name | Default | Meaning |

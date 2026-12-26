@@ -4,6 +4,18 @@ Newest first.
 
 ## Unreleased
 
+- **Short and old reads.** `chromatin` and `dna`: reads under 30 bases now align. Before, bwa-mem3 reported none of them, and nothing said so. Samples with reads under 40 bases get their own limits for the score, the seed and, in `chromatin`, the
+  mapping quality ([how and why](../pipelines/chromatin/README.md#short-reads)). Of FOXP2 (ENCSR000BGB, 25 bases) 79 and 91 % of the reads align, of old DNase-seq with a linker (ENCSR000EJX) 95 %; before none did. **Run samples with reads under 30 bases again.**
+  Reads of 30 to 39 bases gain little: of CTCF in K562 (36 bases) 96 instead of 90 % and 65 instead of 64 % align, and lists of peaks of equal length agree with ENCODE as well as before. Reads of 50 bases or more give the same alignments.
+
+- `chromatin` and `dna`: new columns `adapter1` and `adapter2`, as in `ends`. `fetch` fills in the linker of old DNase-seq for the two laboratories that used it. A run folder that is renewed with `init` aligns again, because the command of the step changed.
+
+- **Old base qualities** (Illumina until about 2011, 64 added instead of 33) are recognised in the reads and converted, in all pipelines that trim short reads. Before, all of them were 31 too high, so bad reads were kept. Files on today's scale give the same output, byte for byte.
+
+- Single reads that all have one name, as in some old files, are accepted. `init` took them for pairs.
+
+- The log of the alignment warns if most reads are lost in trimming or do not align. `quality.tsv` of `chromatin` has a new column `aligned`.
+
 - `fetch`: CAGE of ENCODE gets `trim1` = 9 and the `adapter1` of its linkers, as measured in the reads of all 210 files. Before, both stayed empty without a word, and every start would have been nine bases off or the read lost. Four old
   experiments, whose reads run against the RNA, cannot be used by `ends`; `fetch` leaves them out and says so.
 

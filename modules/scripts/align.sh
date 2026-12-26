@@ -87,11 +87,12 @@ lane_length() { # line of LANES
 # bwa-mem3 reports nothing with a score below 30, that is no read under 30 bases, and none of 36 with two wrong bases. Reads
 # of less than 40 bases get a lower limit: two wrong bases (each costs 5), but never less than 20 bases that fit, because
 # less fits somewhere in a large genome by chance. The seed is shorter too: with 19 bases, places that fit almost as well are
-# overlooked, and the mapping quality is then too good. How this was measured: pipelines/chromatin/README.md.
+# overlooked, and the mapping quality is then too good. Not under 22 bases: nearly every such read has places that fit almost
+# as well, and too few would be left. How this was measured: pipelines/chromatin/README.md.
 length=$(while IFS= read -r line; do lane_length "$line" < /dev/null; done < "$lanes" | sort -n | sed -n 1p)
 short_reads=()
 if (( length < 40 )) && [[ $library != contacts ]]; then
-    short_reads=(-k 12 -T "$(( length > 30 ? length - 10 : 20 ))")
+    short_reads=(-k "$(( length < 22 ? 19 : 12 ))" -T "$(( length > 30 ? length - 10 : 20 ))")
     echo "$sample: short reads, $length bases after trimming; bwa-mem3 with ${short_reads[*]}"
 fi
 
