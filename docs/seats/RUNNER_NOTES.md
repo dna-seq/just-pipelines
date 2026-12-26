@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 13:55 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 14:00 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -13,7 +13,7 @@ First seated 2026-12-25. State as of 26 December, 13:55 CET. Finished runs are i
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
 - **PRO-cap (R22)**: all four done and logged, the lead has the folders.
 - **R23, weak ENCODE experiments**, first five of each kind, `data/encode-weak/KIND`, `first.tsv` there has ENCODE's complaints. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
-  Run with the checkout `run-eclip2`: CAGE 7042032 (`samples.ends.linkers.tsv`: `trim1` 9 and `adapter1`), ATAC 7042033, TF ChIP 7042097 (`samples.chromatin.36.tsv`, without FOXP2 ENCSR000BGB), histone 7042010 (only ENCSR561MYM; six others are closed), folders `.cache/runs/2026-12-26-weak-KIND`.
+  Run with the checkout `run-eclip2`: CAGE 7042032 (`samples.ends.linkers.tsv`: `trim1` 9 and `adapter1`), ATAC 7042033, histone 7042010 (only ENCSR561MYM; six others are closed), folders `.cache/runs/2026-12-26-weak-KIND`.
   Report for each whether our quality numbers show the weakness.
 - **TPM of single reads**: compared and logged, finished (7041841).
 - **SRSF1 and RBFOX2 again** (R22): 7042003 and 7042004, checkout `run-eclip2` (`9990624`), folders `.cache/runs/2026-12-26-eclip-ENCSR321PWZ-cut` and `...-eclip-RBFOX2`; SRSF1 with the sheet `data/encode/eclip.ENCSR321PWZ.inputs.tsv`, replicate 1 with input 1 and 2 with input 2, `adapter1` empty.
@@ -22,7 +22,7 @@ First seated 2026-12-25. State as of 26 December, 13:55 CET. Finished runs are i
 
 ## Waits for the lead, then to do
 
-- **DNase-seq (all five) and FOXP2**: downloaded, not run. Reads of 20 to 25 bases cannot align (`-T 30` of bwa-mem3), and four DNase experiments carry the linker `TCGTATGCC`. The log entry of R22 has the test. Look at the first reads of every old experiment before a run: linker, length, scale of the qualities.
+- **DNase-seq and TF ChIP-seq, all five of each**: downloaded, not run (7042097 cancelled before its start). The lead builds a lower score limit for short reads, columns for adapters and the old quality scale in `chromatin`; until it is on `main`, start no weak experiment with reads under 40 bases. Four DNase experiments carry the linker `TCGTATGCCGTCTTCTGCTTG`. The test is in the log entry of R22. Look at the first reads of every old experiment before a run: linker, length, scale of the qualities.
 - **Aligners**: the lead's subagent compares bwa-mem4 and minibwa with bwa-mem3 and answers Anton (topic genomics). My own test was cancelled.
 - The two SRSF1 folders of 26 December without `-cut` are not for KronGenome.
 

@@ -309,6 +309,7 @@ The base qualities of all nine CAGE files are on the old scale (64 instead of 33
 
 - `fasterp` does not find this linker by itself: 0 of 400,000 reads were cut in ENCFF000SRP and in the CAGE file ENCFF000TZA. The sheet of `chromatin` has no column for an adapter.
 - In ENCFF000SHL all of the first 400,000 reads were thrown away: the sequencer wrote N behind the 35th base, in the linker, and that is too many N for `fasterp`. After cutting the linker first they would stay.
+- The four other TF ChIP-seq experiments have reads of 36 bases. They wait too, since two errors in such a read are enough to lose it. Their job was cancelled before it began.
 
 ## 2026-12-26 — `dna` on the last seven UK genomes, as they finish: plausible, no truth set
 
