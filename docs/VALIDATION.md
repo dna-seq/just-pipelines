@@ -714,6 +714,9 @@ GM12878, K562, urinary bladder, cerebellum and diencephalon, two replicates each
 - **Nine of ten libraries are good.** In all ten, no linker is left and more reads lie in one place than at ENCODE: 82 to 94 % beside 78 to 87 %. ENCODE counts before trimming and we after it, so the alignment is not the only reason.
 - **Replicate 1 of the cerebellum also holds stomach; do not use it.** It has as much signal at the gene NEUROD1 as replicate 2, but also a strong signal at the stomach genes TFF2, GKN1 and LIPF, where replicate 2 has none.
 - **ENCODE's own tracks show the same.** Its files of replicate 1 (ENCFF984CPA, ENCFF596GKR) have signal at all three stomach genes, its files of replicate 2 (ENCFF456RQJ, ENCFF238GKV) have none. So the mixture is in the reads, not from our steps. How large the part of the stomach is was not measured.
+- **Three more libraries hold stomach** (2026-12-27, batches 2 and 3, commit `0a7cd53`): replicate 1 of the frontal cortex (ENCSR000AGM), the skin (ENCSR000AGU) and the temporal lobe (ENCSR000AGX). All four share one barcode and one flowcell; libraries with only one
+  of the two have no stomach. The temporal lobe was predicted from this before its result. ENCODE's own tracks of the three show the same signal at the three genes, 2,200 to 4,700 per million, as in replicate 2 of its stomach (ENCSR000AGW, 3,500 to 5,400).
+- **Three other libraries hold muscle**, perhaps cut out with the organ: replicate 2 of the metanephros (ENCSR000AGO), the skin and the thyroid gland (ENCSR000AGY).
 - In tissues only 50 to 69 % of the starts lie near known starts, in the two cell lines 92 to 94 %. Why was not looked into.
 
 ## `ends`: results on eCLIP of RBFOX2
