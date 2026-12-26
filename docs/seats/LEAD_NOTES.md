@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-26, 16:45 CET.
+As of 2026-12-26, 18:20 CET.
 
 ## Where things stand
 
@@ -8,8 +8,8 @@ As of 2026-12-26, 16:45 CET.
   the README and changes with every result (D14).
 - **Seven pipelines on `main`:** `dna` (pairs and single reads), `rna`, `methylation`, `chromatin` (ATAC, DNase, ChIP, CUT&RUN, CUT&Tag, STARR), `nanopore`,
   `contacts` (Hi-C, Micro-C), `ends` (CAGE, RAMPAGE, PRO-cap, eCLIP). All have a result on real data except CUT&RUN and CUT&Tag.
-- **The loop** (D7) is a scheduled prompt of this session, every two hours (started again 02:20 on 26 December). It ends with the session: a new holder
-  starts it again with `CronCreate`; the prompt text is in the last handoff under `.git/seats/handoffs/lead/delivered/`.
+- **The loop** (D7) is a scheduled prompt of this session, every two hours. It lives through a clear but not through a new session: look with `CronList` first, else
+  start it again with `CronCreate`; the prompt text is in the last handoff under `.git/seats/handoffs/lead/delivered/`.
 - **Subagents** run on Opus 5.6 (D13), each in a worktree of its own from a brief that begins with `.cache/briefs/RULES.md` (not in git; its kit path is old,
   the kit is now under `seats/0.8.14`). I rebase the branch, run the tests, add the row to the joint table and push.
 - **Duties given by the kit on 25 December:** ownership questions, and a daily check that every plan item has an owner and a date (done once, 25 December).
@@ -30,8 +30,9 @@ As of 2026-12-26, 16:45 CET.
    after `init`. CAGE and RAMPAGE linkers are landed (`33da3a7`), runs R24.
 4b. **Speed test of bwa-mem4 and minibwa**, for the record only (D20): jobs `jp-aligner-speed6248` and `jp-aligner-speed8360` wait for cores. The subagent is stopped (it kept the session from a
    reset), so read the logs in `.cache/validation/aligners/logs` and `scripts/speed.sbatch` there and write the table yourself. Then one table in `#just-pipelines > genomics` (Anton was promised it), and delete the big index folders `idx4` and `idxm` there.
-4a. **Small things left by the CAGE work:** a few simulated `multi` tracks of `ends` lie just over their 2 % limit when the random numbers change (more RNAs, or a wider limit with a reason); one of 34 read 1 files of paired eCLIP
-   still holds a sample barcode (ENCFF603RJN), the others were not surveyed.
+4a. **Left by the CAGE work:** one of 34 read 1 files of paired eCLIP still holds a sample barcode (ENCFF603RJN), the others were not surveyed. The limit of the `multi` tracks in the simulated test is mended (`SEED=N` gives other
+   random numbers). 49 CAGE experiments are in `docs/VALIDATION.md` and KronGenome's builder was told on 26 December; add batch 2 (twelve experiments) when it ends, then 155 RAMPAGE.
+4c. **`fetch` warns** when an old sheet lacks a linker (`c80f101`).
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
    24 inputs with 1.6 billion reads shared by 304 samples, not known to fit; `init` could refuse `both-N` on single reads.
 6. **Worktrees:** `.worktrees/loop` is an old branch of mine, not looked at since 25 December. The big test folders below `.cache/validation/` (`short-reads` 28 GB, `cage-fetch` 11 GB) can go when nobody needs their runs.
