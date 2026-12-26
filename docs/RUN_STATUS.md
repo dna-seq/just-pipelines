@@ -9,6 +9,7 @@ Kept by the runner. As of 2026-12-26 01:19 CET, the clock of the scheduler.
 | UK genomes | 7034266 to 7034285 | `dna` on the other ten; on `compute` up to three at once with 16 cores each, on `test` one after another with 32 |
 | Why `dna` is behind Google's older entry | 7034938, 7034939; 7035793, 7035794; 7035800, 7035801 | chromosome 20 of the challenge genome: without trimming; without the small model; with Google's own alignment |
 | mako against `samtools sort` | 7035792 | the time for chromosomes 1 and 2 |
+| DeepVariant without re-alignment | 7035878, 7035879 | chromosome 20 of the challenge genome, reads of 150 bases |
 
 ## Done
 
