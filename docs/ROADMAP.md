@@ -46,12 +46,6 @@ measured, see VALIDATION.md. Left: `dna` on a male cat with the new border, and 
 
 **State:** unattended · **Owner:** lead
 
-## RM10 — the image `dorado`
-
-**State:** done on 2026-12-26 · **Owner:** lead
-
-The recipe has the SHA-256 of its download, the image builds, and Dorado 2.2.0 starts in it. Basecalling itself is not tested: it needs POD5 files and a GPU.
-
 ## RM11 — `--engine docker`
 
 **State:** unattended · **Owner:** lead

@@ -4,6 +4,12 @@ Newest first.
 
 ## Unreleased
 
+- `methylation` writes `results/SAMPLE.CpG.json` beside each table of calls: the reference with the MD5 of every sequence, strands, masked read ends, and the rules for duplicates and variants. Old run folders get it with `init` and `run`, without aligning again.
+
+- **Slow computers:** the sorter `mako` now waits 30 minutes without progress, not one, before it stops a run. When one program of a stream fails, the log gives the exit codes of all of them. The warning about lost reads names low base qualities when they are the reason.
+
+- The image `dorado` can be built: its recipe has the checksum of the download. Basecalling itself is not tested.
+
 - **Short and old reads.** `chromatin` and `dna`: reads under 30 bases now align. Before, bwa-mem3 reported none of them, and nothing said so. Samples with reads under 40 bases get their own limits for the score, the seed and, in `chromatin`, the
   mapping quality ([how and why](../pipelines/chromatin/README.md#short-reads)). Of FOXP2 (ENCSR000BGB, 25 bases) 79 and 91 % of the reads align, of old DNase-seq with a linker (ENCSR000EJX) 95 %; before none did. **Run samples with reads under 30 bases again.**
   Reads of 30 to 39 bases gain little: of CTCF in K562 (36 bases) 96 instead of 90 % and 65 instead of 64 % align, and lists of peaks of equal length agree with ENCODE as well as before. Reads of 50 bases or more give the same alignments.
