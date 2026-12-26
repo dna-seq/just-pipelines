@@ -332,6 +332,7 @@ Commit `f59c57a`, reads of the Personal Genome Project UK, 16 cores each. All st
 | uk174659, ERR1726431 | 7037028, 6 h 30 min, 86 GB | 34.3 | 99.4 % | 1.01, 1.01; XY | 17,629 | 83,634 | 19,127 | 2.06 | 1.89 |
 | uk481F67, ERR1726433 | 7037029, 6 h 59 min, 107 GB | 29.1 | 99.3 % | 1.00, 0.98; XY | 17,922 | 103,267 | 22,379 | 2.08 | 1.70 |
 | uk33D02F, ERR1726428 | 7037030, 6 h 35 min, 112 GB | 30.2 | 99.7 % | 1.99, 0.00; XX | 17,018 | 87,465 | 19,220 | 2.07 | 1.64 |
+| uk0C72FF, ERR1726429 | 7037027, 7 h 50 min, 113 GB | 29.8 | 99.6 % | 1.00, 0.95; XY | 16,447 | 82,882 | 18,676 | 2.08 | 1.68 |
 
 uk481F67 has 23 % more single bases on chromosome 20 than uk174659. People with African ancestry have about that many more, but the ancestry of this person was not looked up.
 
