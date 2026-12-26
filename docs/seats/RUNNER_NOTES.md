@@ -1,13 +1,13 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 14:10 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 16:30 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
 - **UK genomes**: all finished and logged. uk4CA868 has reads of 100 bases, the others 150. Check a finished genome with `bash .cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node).
 - **Twelve more genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h. PGA6 7041451 runs with the checkout `run-kill-2` (sheet without sex; its BAM looks like XX).
   With the checkout `run-genomes` (`25e41d2`, faster DeepVariant): HG005 7041774, HG006 7041775, HG007 7041776 (reads in `data/trio2`, all six checksums right);
-  dogs COL006_WGS and COL008_WGS (both run), COL102_WGS, Dalmatian01, E419 7041777 to 7041781; cats 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
+  dogs COL006_WGS, COL008_WGS, COL102_WGS, Dalmatian01, E419 7041777 to 7041781 (all run); cats wait for cores: 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
 - **PRO-cap (R22)**: all four done and logged, the lead has the folders.
 - **R23, weak ENCODE experiments**, first five of each kind, `data/encode-weak/KIND`, `first.tsv` there has ENCODE's complaints. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
@@ -18,10 +18,11 @@ First seated 2026-12-25. State as of 26 December, 14:10 CET. Finished runs are i
 - **SRSF1 and RBFOX2 again (R22)**: done and logged. The folder for KronGenome is `.cache/runs/2026-12-26-eclip-ENCSR321PWZ-cut`.
 - Kit v0.8.17 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 
-## Waits for the lead, then to do
-
 - **Weak DNase-seq and TF ChIP-seq (R23)**: run with the checkout `run-short-reads` (`d9446d6`), one run for each experiment, sheets by `fetch-split.sbatch` (`samples.EXPERIMENT.tsv`), folders `.cache/runs/2026-12-26-weak-DNase-EXPERIMENT` and `-TF-`. Jobs 7043616 to 7043620 (DNase) and 7043621 to 7043625 (TF).
   Look at the column `aligned` in `quality.tsv` (under 0.5 the align log warns). FOXP2 (ENCSR000BGB) will have almost no peaks, its input is too shallow. Report the first DNase experiment with a linker to the lead before the rest of KronGenome's 45. `chromatin` takes the folder `references`, `ends` and `rna` take `references-rna`.
+
+## Decided, nothing to do
+
 - **Aligners**: decided by Anton on 26 December, we stay with bwa-mem3; the lead only posts a short table of speed. Nothing for me.
 - The two SRSF1 folders of 26 December without `-cut` are not for KronGenome.
 
@@ -31,6 +32,7 @@ The lead has the tracks of all finished ENCODE runs.
 
 - Peaks: `.cache/runs/compare-encode-peaks.sh EXPERIMENT RUN_DIR` (login node, seconds); `.cache/runs/peaks-by-strength.py OURS THEIRS` shows whether the missing ones are weak, and with the two swapped whether our additional ones are.
 - eCLIP: `sbatch compare-encode-eclip.sbatch EXPERIMENT RUN_DIR CONTROL MOTIF|-`; places we share of ENCODE's = (ours + theirs - all) / theirs, from the three "bases" numbers.
+- CAGE: ENCODE's share of reads in one place for the 58 is in `data/encode-cage/encode-shares.tsv` (11 to 74 %, none nearly empty). Replicates: chromosome 1 of each `*.unique.*.bw` by `bigtools bigwigtobedgraph` (image `chromatin`) into one folder, then `uv run --script .cache/runs/cage-replicates.py FOLDER`; `cage-depth-alone.py` tells depth from a real difference, its pairs are written in the file.
 - RNA: `uv run --script .cache/runs/compare-encode-rna.py RUN_DIR SAMPLE ENCODE_TABLE .cache/runs/2026-12-25-seqc A`; the last two are the unrelated control. ENCODE's field for the strand can be wrong: measure it.
 - When reads are missing: `.cache/validation/eclip-srsf1` traces ENCODE's reads through our run (`trace.sbatch`, `classify.py`, `tails.py`).
 
