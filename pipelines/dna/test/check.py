@@ -36,8 +36,16 @@ def structural_variants_in_report(results: Path, sample: str) -> str:
     return next((row[header.index("state")] for row in rows if row[0] == sample), "nothing")
 
 
+def library_warning_in_report(results: Path, sample: str) -> bool:
+    """Whether the quality report has the row that says what is unusual about the library."""
+    table = results / "results" / "quality_report_data" / "multiqc_library_warnings_table.txt"
+    return any(line.split("\t")[0] == sample for line in table.read_text().splitlines()[1:])
+
+
 def check(sample: str, results: Path, truth: list[dict[str, str]]) -> list[str]:
-    problems = []
+    problems = (
+        [] if library_warning_in_report(results, sample) else ["no row about the library in the report"]
+    )
     calls = read_vcf(results / "results" / f"{sample}.vcf.gz")
     passed = {key: f for key, f in calls.items() if f["FILTER"] in ("PASS", ".")}
     expected = set()

@@ -23,6 +23,20 @@ The sample sheet can have two more columns, `adapter1` and `adapter2`: what read
 | `deepvariant_jemalloc` | yes | A faster memory allocator for the first stage of DeepVariant. The calls are the same. `no` switches it off |
 | `mito_caller` | pileup | `pileup` is our own caller. `mutect2` uses GATK instead, to compare |
 
+## Is the library good enough?
+
+The quality report has a table "What is unusual about the library". It says "nothing unusual" or names what to look at:
+
+| Sign | Limit | What it can mean |
+|---|---|---|
+| Mean depth | under 15 | Variants on one of two copies are missed |
+| Reads that align | under 90 % | DNA of bacteria or of another species |
+| Reads lost where A and T are frequent (`at_dropout`) | 5 or more | More insertions and deletions are missed. HG007 with 8.6 missed 2.0 % of them, HG005 with 1.9 missed 0.7 % |
+| Reads lost where G and C are frequent (`gc_dropout`) | 3 or more | Variants there may be missed; not measured |
+| Reads joined from two places | 2 % or more | False translocations and small inversions. One dog with 3.7 % had thousands |
+
+The limits come from 27 libraries ([how they were chosen](../../docs/VALIDATION.md#dna-small-variants)). A warning does not prove that calls are wrong.
+
 ## How it works
 
 ```mermaid

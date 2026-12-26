@@ -144,7 +144,11 @@ expand_inputs = [
 output = ["results/quality_report.html"]
 log = "logs/report.log"
 env_group = "tools"
-shell = "multiqc --force --no-version-check --filename quality_report --outdir results qc 2>&1 | tee {log}"
+shell = """
+{ python3 scripts/library_warnings.py qc qc/library_warnings_mqc.json $(tail -n +2 samples.tsv | cut -f1)
+multiqc --force --no-version-check --filename quality_report --outdir results qc
+} 2>&1 | tee {log}
+"""
 
 [rules.resources]
 threads = 2

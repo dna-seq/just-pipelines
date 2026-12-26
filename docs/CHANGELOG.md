@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `dna`: the quality report says what is unusual about a library, such as few reads in DNA rich in A and T, a low depth, or reads joined from two places ([limits](../pipelines/dna/README.md#is-the-library-good-enough)). Results do not change.
+
 - `methylation` writes `results/SAMPLE.CpG.json` beside each table of calls: the reference with the MD5 of every sequence, strands, masked read ends, and the rules for duplicates and variants. Results made before do not have it.
 
 - **Slow computers:** the sorter `mako` now waits 30 minutes without progress, not one, before it stops a run. When one program of a stream fails, the log gives the exit codes of all of them. The warning about lost reads names low base qualities when they are the reason.

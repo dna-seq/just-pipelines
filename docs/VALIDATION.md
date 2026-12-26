@@ -12,7 +12,7 @@ human sample, compared with a result from outside this project where one exists.
 
 | What you get | Pipeline | Checked against | Result | Simulated | Real data |
 |---|---|---|---|:-:|:-:|
-| **Small variants**, short reads | `dna` | Genome in a Bottle, three people (HG002, HG003, HG004) | [**F1 0.997** single bases, **0.997 to 0.998** insertions and deletions; 0.15 % of the child's variants do not fit the parents](#dna-small-variants) | ✅ | ✅ |
+| **Small variants**, short reads | `dna` | Genome in a Bottle, five people of two families | [**F1 0.994 to 0.997** single bases, **0.987 to 0.998** insertions and deletions, the lowest from an uneven library; 0.15 % of the child's variants do not fit the parents](#dna-small-variants) | ✅ | ✅ |
 | **Small variants**, the same reads as other pipelines | `dna` | precisionFDA Truth Challenge V2, HG002 at 35x | [**fifth of six:** F1 0.9964 and 0.9957, behind DRAGEN, Sentieon, Roche and Google's entry of 2020, ahead of GATK](#dna-beside-other-pipelines-on-the-same-reads) | ✅ | 🟡 |
 | **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions](#nanopore-hg002-chromosome-20) | ✅ | ✅ |
 | **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](#rna-results-on-seqc) | ✅ | ✅ |
@@ -77,6 +77,22 @@ small variants at `9e6da17`. About 5 hours on 40 cores.
 
 The sex was found rightly from the reads: one X and one Y for the father (0.98 and 0.97 copies), two X for the mother (1.89). So the result of HG002 holds
 for two more people at a lower depth. All three are one family, and DeepVariant was trained on some of their data.
+
+**A second family, HG005 and HG007.** Google's public reads without PCR, 151 bases, both at a depth of 27.4. Pipeline at commit `25e41d2`, 2026-12-26, chromosomes 1 to 22, the same truth set and comparison. HG006 still runs.
+
+| Person | Reads lost where A and T are frequent | Variants | In the truth | Missed | False | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|---|
+| HG005, son | 1.9 % | Single bases | 3,275,631 | 22,155 | 5,078 | 0.9932 | 0.9984 | 0.9958 |
+| HG005, son | 1.9 % | Insertions and deletions | 416,776 | 2,884 | 998 | 0.9931 | 0.9977 | 0.9954 |
+| HG007, mother | 8.6 % | Single bases | 3,284,462 | 32,078 | 7,573 | 0.9902 | 0.9977 | 0.9939 |
+| HG007, mother | 8.6 % | Insertions and deletions | 430,326 | 8,540 | 2,265 | 0.9802 | 0.9948 | 0.9874 |
+
+- **HG007 misses three times as many insertions and deletions, because its library has few reads where the DNA is rich in A and T.** Where a quarter of the bases are G or C, it has half of its mean depth, HG005 has 0.95 of it.
+  At insertions and deletions that we missed in HG007 the depth is 5 in the middle, at those that we found 26 (sample of chromosome 4).
+- **Chromosome 20 alone hides this:** there HG007 reaches 0.9940 for insertions and deletions.
+- Both are below the first family, which has a higher depth and reads of 250 bases. Which of the two matters more was not measured.
+- **The quality report now warns of such libraries.** At its limits it is silent for 21 of 27 libraries of people, dogs and cats. It names HG006 and HG007, two dogs with few reads in DNA rich in A and T, one of which also has 3.7 % of its
+  reads joined from two places, a dog with a depth of 7.9, and uk4CA868, which has few reads in DNA rich in G and C. The limits were set on these same genomes. HG006 was not yet compared with its truth set when they were set, so it is the first real test.
 
 **Do the child's variants fit the parents?** A check without a truth set, on chromosomes 1 to 22 in the regions that all three trust (2026-12-25).
 A person without a record at a place counts as having the reference there.
@@ -193,6 +209,8 @@ large differences would show a fault.
 - **The border of the cat is new, and measured by us.** In the male FcatDNA1 (ERR14064517) the depth on X is 58 on average from 6.7 million bases to 7,092,000, and 22 from there to 7.4 million. The female 5165_Toothless has 41 on both sides.
   The border lies just behind the gene SHROOM2, as in the dog. Beside it, at 7,093,000 to 7,093,100, about 75 reads of the male break off at one base and none of the female: the place where X and Y part. Two limits: it is one male,
   and from 6.8 million bases to the border he has more than two copies. Until now X of male cats was called with two copies.
+- **All five dogs are finished, four of them plausible** (the others: COL008_WGS, COL102_WGS, Dalmatian01, E419). E419 has a depth of only 7.9, and 23 % of its reads are not from the dog, probably from bacteria. Do not take its count of variants as typical.
+- **COL102_WGS has thousands of false structural variants.** 3.7 % of its reads are joined from two places, in the other dogs at most 1.0 %. It has 2,654 small inversions and 3,821 translocations; COL006_WGS and COL008_WGS have at most 114 and 69. The quality report now warns of such a library.
 - Not known: how many single calls are wrong. DeepVariant and the filter for structural variants were made for human genomes.
 
 ## `methylation`
@@ -688,6 +706,15 @@ Compared with ENCODE's signal of unique reads as for PRO-cap, on chromosome 1. E
 - **With only 6 bases cut from RAMPAGE**, the default before, our pipeline counted 11.2 instead of 24.6 million ends, and the correlation was 0.32 and 0.23. The new warning names the `GGG`.
 - **The base qualities of these CAGE files are on the old scale** (64 instead of 33), so they are 31 too high in our files, and reads of low quality were not left out. The same holds for 203 of ENCODE's 210 CAGE files.
 - **Not measured:** other chromosomes and cells, reads of 51 bases, the fly, the tracks with several places. The reads are the same as ENCODE's, so this tests our processing, not the assay.
+
+## `ends`: the first five RAMPAGE experiments, and one library with two tissues
+
+GM12878, K562, urinary bladder, cerebellum and diencephalon, two replicates each (ENCSR000AEI, ENCSR000AER, ENCSR000AGJ, ENCSR000AGK, ENCSR000AGL). Pipeline at commit `c362a20`, 2026-12-26; all numbers are in the [run log](RUN_LOG.md).
+
+- **Nine of ten libraries are good.** In all ten, no linker is left and more reads lie in one place than at ENCODE: 82 to 94 % beside 78 to 87 %. ENCODE counts before trimming and we after it, so the alignment is not the only reason.
+- **Replicate 1 of the cerebellum also holds stomach; do not use it.** It has as much signal at the gene NEUROD1 as replicate 2, but also a strong signal at the stomach genes TFF2, GKN1 and LIPF, where replicate 2 has none.
+- **ENCODE's own tracks show the same.** Its files of replicate 1 (ENCFF984CPA, ENCFF596GKR) have signal at all three stomach genes, its files of replicate 2 (ENCFF456RQJ, ENCFF238GKV) have none. So the mixture is in the reads, not from our steps. How large the part of the stomach is was not measured.
+- In tissues only 50 to 69 % of the starts lie near known starts, in the two cell lines 92 to 94 %. Why was not looked into.
 
 ## `ends`: results on eCLIP of RBFOX2
 
