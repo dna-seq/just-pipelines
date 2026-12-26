@@ -20,10 +20,11 @@ As of 2026-12-26, 13:00 CET.
    HG005 to HG007, PGA6 of Genom Austria, five dogs, three cats. If PGA6 is right: the other 22 Austrians, then more UK genomes. The trio has a truth set: write its accuracy
    into `docs/VALIDATION.md`.
 2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). 16 of its 21 benchmark
-   experiments are handed over in `#kron-fm > tracks from raw reads`. Left: four PRO-cap (runner, `umi` = `both-6`), SRSF1 after the second adapter is cut. Next in its list of
+   experiments are handed over in `#kron-fm > tracks from raw reads`. Left: four PRO-cap (runner, `umi` = `both-6`), SRSF1 (repeat by the runner). Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
-3. **Subagent running:** `.worktrees/seclip`, the second adapter of single-read eCLIP; report `.cache/briefs/seclip-report.md`. Then: rebase, tests, land, the runner repeats SRSF1.
+3. **Second adapter of single-read eCLIP** landed (`a542b14`); the runner repeats SRSF1 and RBFOX2. Then the row of SRSF1 in `docs/VALIDATION.md`, and tell KronGenome's builder that
+   its tracks can be used. `.worktrees/seclip` stays until the tests `jp-landed-rna` and `jp-landed-ends` have ended (`.cache/validation/combined/`).
 4. **Subagent running:** bwa-mem4 and minibwa beside our bwa-mem3 (Anton asked in `#just-pipelines > genomics`); report `.cache/briefs/aligners-report.md`. When it ends: answer
    there with one table, write it into `docs/VALIDATION.md`, switch only if the variants are as good. TPM of single reads is mended on `main` (`0c172b6`); the runner compares again.
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
