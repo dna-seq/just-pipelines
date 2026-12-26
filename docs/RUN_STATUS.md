@@ -1,12 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 15:44 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 16:24 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| the other 58 human CAGE experiments of the list, five batches | downloads 7043307, 7043309, 7043311, 7043313, 7043315; each is followed by its run, 7043308 to 7043316 | R24, `ends` at `33da3a7`; `linker_left` must be 0 |
+| weak DNase-seq and TF ChIP-seq, five experiments each | sheets 7043604 and 7043610, then the runs 7043616 to 7043620 and 7043621 to 7043625 | R23, `chromatin` at `d9446d6`, the first with the way for short reads; one run for each experiment |
+| the other 58 human CAGE experiments of the list, five batches | 7043308, 7043310, 7043312, 7043314 and 7043316; the reads are complete | R24, `ends` at `33da3a7`; `linker_left` must be 0 |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, all three run | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
 | five dogs | 7041777 to 7041781, all five run | `dna` at `25e41d2`, on the reference of the dog; no truth set |
@@ -90,4 +91,4 @@ The 155 RAMPAGE experiments of R24, after the CAGE. The comparison of the second
 
 ## Waits on
 
-The lead, who is building it: a way for short reads in `chromatin`. Reads under 30 bases cannot align, and with 30 to 39 two errors are enough to lose one. Until then the five weak DNase-seq and the five weak TF ChIP-seq experiments wait; their reads are downloaded.
+Nobody at the moment.

@@ -20,7 +20,8 @@ First seated 2026-12-25. State as of 26 December, 14:10 CET. Finished runs are i
 
 ## Waits for the lead, then to do
 
-- **DNase-seq and TF ChIP-seq, all five of each**: downloaded, not run (7042097 cancelled before its start). The lead builds a lower score limit for short reads, columns for adapters and the old quality scale in `chromatin`; until it is on `main`, start no weak experiment with reads under 40 bases. Four DNase experiments carry the linker `TCGTATGCCGTCTTCTGCTTG`. The test is in the log entry of R22. Look at the first reads of every old experiment before a run: linker, length, scale of the qualities.
+- **Weak DNase-seq and TF ChIP-seq (R23)**: run with the checkout `run-short-reads` (`d9446d6`), one run for each experiment, sheets by `fetch-split.sbatch` (`samples.EXPERIMENT.tsv`), folders `.cache/runs/2026-12-26-weak-DNase-EXPERIMENT` and `-TF-`. Jobs 7043616 to 7043620 (DNase) and 7043621 to 7043625 (TF).
+  Look at the column `aligned` in `quality.tsv` (under 0.5 the align log warns). FOXP2 (ENCSR000BGB) will have almost no peaks, its input is too shallow. Report the first DNase experiment with a linker to the lead before the rest of KronGenome's 45. `chromatin` takes the folder `references`, `ends` and `rna` take `references-rna`.
 - **Aligners**: decided by Anton on 26 December, we stay with bwa-mem3; the lead only posts a short table of speed. Nothing for me.
 - The two SRSF1 folders of 26 December without `-cut` are not for KronGenome.
 
