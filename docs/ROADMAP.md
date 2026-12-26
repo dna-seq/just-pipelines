@@ -109,10 +109,11 @@ DeepVariant is trained on humans, so the calls of dogs and cats have an unknown 
 
 D5. The profiles of human, mouse, dog and cat already take their genes from Ensembl 116, or GENCODE with the same ids. Left:
 
-- The mitochondria of dog and cat come from NCBI. ENA should have the original records, U96639.2 and U20753.1: take them if the sequence is the same.
+- The mitochondria of dog and cat and the Epstein-Barr virus come from NCBI. **ENA has the same sequences**, compared base by base on 2026-12-26: U96639.2, U20753.1 and
+  AJ507799.2, from `https://www.ebi.ac.uk/ena/browser/api/fasta/RECORD`; the name to replace is then such as `ENA|U20753|U20753.1`. Not switched yet: a new address makes `init` refuse
+  every reference that is already built, and the human index takes hours. Switch when a profile changes its sequences or genes anyway.
 - `human-t2t` and `dog-canfam4` use RefSeq genes, so their results have no Ensembl ids. Look for an annotation with Ensembl ids; if there is none,
   add a column with them.
-- The Epstein-Barr virus in the human reference comes from NCBI. ENA should have the record AJ507799.2; its server did not answer on 2026-12-25.
 
 Done on 2026-12-25: the human sequence and genes come from Ensembl 116. The parts that NCBI's file masks are masked in the profile.
 
