@@ -248,22 +248,31 @@ same command repeated. The reads of the repaired file were compared, sorted, wit
 - For `contacts`, the undisturbed reads are those that the first round was compared with. Read names, flags, positions, sequences and qualities were compared, not the tags.
 - Not tested: `fetch`, steps as jobs of their own, damage that keeps the size of a file, and a damaged file that no later step reads.
 
-## 2026-12-26 — `dna` on the third UK genome, uk740176: finished and plausible, no truth set
+## 2026-12-26 — `dna` on the third and fourth UK genomes, uk740176 and uk2E2AAE: finished and plausible, no truth set
 
-Commit `7f8cd93`, reads ERR1726427 of the Personal Genome Project UK. Job 7034267, 6 h 27 min without a stop, 16 cores, 114 GB of memory at most.
+Commit `7f8cd93`, reads ERR1726427 (uk740176) and ERR1726425 (uk2E2AAE) of the Personal Genome Project UK. Jobs 7034267, 6 h 27 min, and 7034266, 8 h 36 min, both without a stop; 16 cores, 114 GB of memory at most.
 
-| | uk740176 | uk2DF242 | uk35C650 |
-|---|---|---|---|
-| Single bases on chromosome 20 | 88,212 | 84,999 | 82,726 |
-| Insertions and deletions on chromosome 20 | 19,926 | 19,439 | 18,595 |
-| Transitions per transversion | 2.06 | 2.08 | 2.10 |
-| Two different alleles per two equal ones | 1.76 | 1.77 | 1.65 |
-| Structural variants, whole genome | 17,544 | 17,404 | 16,008 |
+| | uk740176 | uk2E2AAE | uk2DF242 | uk35C650 |
+|---|---|---|---|---|
+| Mean depth | 34.7 | 45.6 | 33.5 | 31.0 |
+| Single bases on chromosome 20 | 88,212 | 80,807 | 84,999 | 82,726 |
+| Insertions and deletions on chromosome 20 | 19,926 | 18,513 | 19,439 | 18,595 |
+| Transitions per transversion | 2.06 | 2.08 | 2.08 | 2.10 |
+| Two different alleles per two equal ones | 1.76 | 1.54 | 1.77 | 1.65 |
+| Structural variants, whole genome | 17,544 | 19,563 | 17,404 | 16,008 |
 
-Mean depth 34.7, 99.4 % of the reads aligned; 1.98 copies of X and 0.00 of Y, as the sheet says XX. The calls were not compared with those that the project itself published.
+99.4 and 99.3 % of the reads are aligned; both have 1.98 copies of X and 0.00 of Y, as the sheet says XX. uk2E2AAE has the fewest single bases on chromosome 20 although it was read deepest, and fewer places with two different alleles. That was not looked into;
+one chromosome differs much between people. The calls were not compared with those that the project itself published.
 
-**Time with 16 cores:** alignment 1 h 6 min, structural variants 27 min, DeepVariant 4 h 48 min. That is 103 core hours. The first two genomes took 135 and 146 with 32 cores, each with one stop by the time limit,
-which costs the part that was being worked on. So 16 cores for each genome use the processors at least as well as 32.
+| Time with 16 cores | uk740176 | uk2E2AAE |
+|---|---|---|
+| Alignment | 1 h 6 min | 1 h 36 min |
+| Structural variants | 27 min | 35 min |
+| DeepVariant | 4 h 48 min | 6 h 14 min |
+| All | 6 h 27 min, 103 core hours | 8 h 36 min, 138 core hours |
+
+The time grows with the depth: 3.0 core hours for each unit of depth in both. The first two genomes took 135 and 146 core hours with 32 cores, or 4.4 for each unit of depth, each with one stop by the time limit, which costs the part that was being worked on.
+So 16 cores for each genome use the processors at least as well as 32. The limit of 10 hours is enough up to a depth of about 53.
 
 ## 2026-12-26 — `dna` on the second UK genome, uk2DF242: finished and plausible, no truth set
 

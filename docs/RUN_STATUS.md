@@ -1,13 +1,12 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 08:25 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 09:25 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| UK genome uk2E2AAE | 7034266 | `dna` at `7f8cd93` |
-| UK genomes, the other seven | 7037027 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
+| UK genomes, the last seven | 7037027 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
 
 ## Done
 
@@ -26,7 +25,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R20 | barcodes of the four PRO-cap experiments | 6 bases in both reads, all four |
 | comparison | why `dna` is behind Google's challenge entry | not our steps and not the version: the released DeepVariant misses as much on Google's own alignment |
 | R21 | all seven pipelines and `reference` killed again and again, with the fixes | passed at `f59c57a`, but `nanopore` repairs a damaged file only at the second repeat |
-| R11 | `dna` on the third UK genome, uk740176 | finished at `7f8cd93`; plausible, no truth set; 6 h 27 min with 16 cores |
+| R11 | `dna` on the third and fourth UK genomes, uk740176 and uk2E2AAE | finished at `7f8cd93`; plausible, no truth set; 6 h 27 min and 8 h 36 min with 16 cores |
 | R11 | `dna` on the second UK genome, uk2DF242 | finished at `7f8cd93`; plausible, no truth set |
 | fast mode | DeepVariant 1.10 with one small graphics card | same calls on chromosome 20; the whole genome hung and was cancelled |
 | after R14 | simulated test of `contacts` at main | passed at `d42a37a` |
