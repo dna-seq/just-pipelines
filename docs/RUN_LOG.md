@@ -2,9 +2,9 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-26 — weak DNase-seq of ENCODE (R23): four of the first five experiments, three worth using, one only for its strong peaks
+## 2026-12-26 — weak DNase-seq of ENCODE (R23): the first five experiments, three worth using, two only for their strong peaks
 
-`chromatin` at `d9446d6`, the first runs with the way for short reads. The last of the first five DNase experiments, ENCSR000EJR, follows here. ENCODE's complaint about each is in brackets.
+`chromatin` at `d9446d6`, the first runs with the way for short reads. These are the first five DNase experiments; the other 40 follow. ENCODE's complaint about each is in brackets.
 
 ### ENCSR000EIP, Ishikawa (extremely low SPOT score)
 
@@ -66,6 +66,19 @@ Job 7043620, 21 min, 16 cores, 46 GB. One replicate, the linker cut by `adapter1
 - **Worth using.** The low enrichment and the low share of fragments in peaks show the weakness, as for ENCSR000EIP.
 - **The result is repeatable:** the lead's earlier run of the same reads ([VALIDATION.md](VALIDATION.md#chromatin-results-on-short-reads)) gave the same shares, and the same 138,817 peaks on the chromosomes that are compared.
 - One of ENCODE's sets, ENCFF274XBY, has only 88 peaks: ENCODE aligned these reads with their linker in 2017. Do not compare with it.
+
+### ENCSR000EJR, HEK293T (extremely low SPOT score)
+
+Job 7043619, 40 min, 16 cores, 59 GB. One replicate, two files with reads of 36 and 50 bases, cut to 20 or 21 by `adapter1`.
+
+- 155.2 M different fragments, **85.1 % aligned**, 15.7 % duplicates, 177,843 peaks with 13.3 % of the fragments; enrichment at gene starts 6.4.
+- We have 93.1 % of ENCODE's strict peaks (ENCFF285OXK, by chance 5.0 %) and 84.3 % of its larger set (ENCFF680DCW, by chance 4.8 %).
+- **Worth using only for the strong peaks.** By strength, in five equal groups, ENCODE has 100.0 %, 92.7 %, 45.3 %, 12.8 % and 4.1 % of our peaks in the larger set (by chance 2 to 5 %).
+  The strongest two fifths, about 71,000 peaks, have 12.9 or more in column 9.
+- **Why fewer reads align: one unreadable base.** Of the file with 36 bases 4.7 % do not align, of the other, ENCFF000SQB, 18.9 %. In seven neighbouring tiles of its flow cell (2202 to 2208 of lane 8) base 8 is `N` in every read that does not align,
+  and almost no read of these tiles does align. These are 30.3 M reads, 10 % of the whole sample. Reads of 20 or 21 bases need 19 bases in a row that fit, and an `N` at base 8 leaves at most 13.
+  ENCODE's program, bwa `aln`, places 99.9 % of the reads in its unfiltered files, so it does not lose them there.
+- The lost reads come from whole tiles, not from certain places of the genome, so they cost depth and should not shift the peaks. That was not tested.
 
 ## 2026-12-26 — `dna` on dogs (R11): two of five are finished and plausible, no truth set
 
