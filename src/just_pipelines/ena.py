@@ -272,8 +272,9 @@ def _sheet_rows(runs: list[Run], folder: Path) -> list[dict[str, str]]:
     return rows
 
 
-def _merged(sheet: Path, runs: list[Run], folder: Path) -> tuple[str, list[str]] | None:
-    """The text of an existing sheet with the runs that it lacks, and these runs. Its own rows stay as they are.
+def _merged(sheet: Path, runs: list[Run], folder: Path) -> tuple[str, list[str], list[str]] | None:
+    """The text of an existing sheet with the runs that it lacks, these runs, and what its own rows leave empty although
+    we know a value, such as a linker. Its own rows stay as they are.
     None if this is not safe: a row that is not about files of these runs, or a sheet of another form."""
     text = sheet.read_text()
     lines = [line for line in text.splitlines() if line.strip() and not line.startswith("#")]
@@ -293,6 +294,7 @@ def _merged(sheet: Path, runs: list[Run], folder: Path) -> tuple[str, list[str]]
     final = sample_names(runs)
     there: set[tuple[str, str]] = set()
     own: dict[str, dict[str, str]] = {}  # what the user wrote for each sample, without the files
+    empty: dict[str, None] = {}
     for cells in table[1:]:
         row = dict(zip(header, cells, strict=False))
         about = [
@@ -305,12 +307,15 @@ def _merged(sheet: Path, runs: list[Run], folder: Path) -> tuple[str, list[str]]
             return None
         key = possible.pop()
         there.add(key)
+        for column, value in new_rows[key].items():
+            if value and column not in READS and not (row.get(column) or "").strip():
+                empty[f"{row['sample']}: {column} = {value}"] = None
         mine = {column: row.get(column, "") for column in header if column not in READS}
         if own.setdefault(key[1], mine) != mine:
             return None  # the runs of a sample were told apart
     missing = [key for key in new_rows if key not in there]
     if not missing:
-        return text, []
+        return text, [], list(empty)
     if any(set(new_rows[key]) - set(header) for key in missing):
         return None
     taken = {row["sample"]: sample for sample, row in own.items()}
@@ -327,9 +332,8 @@ def _merged(sheet: Path, runs: list[Run], folder: Path) -> tuple[str, list[str]]
             row["control"] = final[control]
         row |= own.get(sample, {})
         added.append("\t".join(row.get(column, "") for column in header) + "\n")
-    return text + ("" if text.endswith("\n") else "\n") + "".join(added), list(
-        dict.fromkeys(accession for accession, _ in missing)
-    )
+    text += ("" if text.endswith("\n") else "\n") + "".join(added)
+    return text, list(dict.fromkeys(accession for accession, _ in missing)), list(empty)
 
 
 def _write_sheet(sheet: Path, runs: list[Run], folder: Path, tell: Callable[[str], None]) -> Path:
@@ -338,10 +342,15 @@ def _write_sheet(sheet: Path, runs: list[Run], folder: Path, tell: Callable[[str
     while sheet.exists():
         merged = _merged(sheet, runs, folder)
         if merged is not None:
-            text, added = merged
+            text, added, empty = merged
             if added:
                 tell(f"{sheet}: added {', '.join(added)}; the other rows stay as they were")
                 sheet.write_text(text)
+            if empty:
+                tell(
+                    f"WARNING: {sheet} was there before and lacks what is known now: {'; '.join(empty)}. Fill it in, "
+                    "or move the sheet away and run `fetch` again for a new one"
+                )
             return sheet
         number += 1
         sheet = first.with_name(f"{first.stem}.{number}.tsv")

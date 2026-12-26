@@ -2,6 +2,7 @@ import hashlib
 import json
 import threading
 import urllib.error
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -157,6 +158,22 @@ def test_what_the_user_filled_in_stays(tmp_path: Path) -> None:
     added = "Rex\tXY\tERR3/ERR3_1.fastq.gz\tERR3/ERR3_2.fastq.gz\t\tblood\n"
     assert sheet.read_text() == filled + added
     assert len(told) == 1 and "added ERR3" in told[0]
+
+
+def test_an_old_sheet_without_the_linker_is_named(tmp_path: Path) -> None:
+    (sheet,) = ena.write_sheets(_dogs(1, 2), tmp_path)
+    before, told = sheet.read_text(), []
+    now = [replace(run, columns={**run.columns, "adapter1": "TCGTATGCC"}) for run in _dogs(1, 2)]
+    assert ena.write_sheets(now, tmp_path, told.append) == [sheet]
+    assert sheet.read_text() == before
+    assert len(told) == 1 and told[0].startswith("WARNING")
+    assert "dog1: adapter1 = TCGTATGCC; dog0: adapter1 = TCGTATGCC" in told[0]
+    # An empty cell is the same as no column; another value is the user's decision.
+    lines = before.splitlines()
+    sheet.write_text(f"{lines[0]}\tadapter1\n{lines[1]}\t\n{lines[2]}\tAAAA\n")
+    told.clear()
+    ena.write_sheets(now, tmp_path, told.append)
+    assert len(told) == 1 and "dog1: adapter1" in told[0] and "dog0" not in told[0]
 
 
 def test_a_name_that_the_user_gave_to_another_sample_is_not_used(tmp_path: Path) -> None:
