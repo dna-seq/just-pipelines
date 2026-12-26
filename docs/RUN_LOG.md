@@ -2,6 +2,26 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — `dna` on PGA6 of Genom Austria (R17): finished and plausible, but its depth is only 17.5, no truth set
+
+Job 7041451, commit `f59c57a`, 16 cores, 7 h 49 min, 114 GB of memory, 46 GB on disk. The input is a BAM file on another reference (b37 with decoy), 602 million reads of 151 bases, aligned again on `human`. All steps ran without a stop.
+
+| | PGA6 |
+|---|---|
+| Copies among the reads | **23.8 %** (the short look before said 22 %) |
+| Mean depth | **17.5**; 38 % of the bases have 20 or more |
+| Aligned | 99.3 % |
+| Copies of X and Y | 1.93 and 0.01; XX, the sheet names no sex |
+| Reads lost where A and T are frequent (`at_dropout`) | 1.4 %, normal |
+| Structural variants, whole genome | 12,450 |
+| Chromosome 20: single bases, insertions and deletions | 87,893 and 16,804 |
+| Chromosome 20: transitions per transversion; two different alleles per two equal ones | 2.10; 1.92 |
+
+- **Starting from a BAM file on another reference works.** The numbers of single bases and their kinds are like those of the UK genomes.
+- **The depth is low because of the library, not our steps:** the reads would give about 31, but almost a quarter are copies, and others are left out for low quality of the bases or of the alignment.
+- It has fewer insertions and deletions (UK genomes with reads of 150 bases: 18,676 to 22,379) and structural variants (16,447 to 17,922). Half the depth is a likely reason, but it was not tested. Do not compare these counts with the deeper genomes.
+- The qualities of the bases were changed by GATK before, and the original ones are not in the file. What this does to the calls is not known.
+
 ## 2026-12-26 — `dna` on HG005 and HG007 against the truth set: HG005 is good, HG007 misses more because its library has few reads where the DNA is rich in A and T
 
 Commit `25e41d2`, 16 cores each, Google's public reads without PCR at a depth of about 30, 151 bases. Compared with the truth set 4.2.1 of Genome in a Bottle, whole genome without X and Y. HG006, the third of this family, still runs (7044982); how well the child fits its parents follows after it.
