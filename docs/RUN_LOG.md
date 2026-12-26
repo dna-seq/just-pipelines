@@ -2,6 +2,33 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — weak DNase-seq of ENCODE (R23): the first experiment with a linker, worth using
+
+`chromatin` at `d9446d6`, the first run with the way for short reads. The other four DNase experiments follow here. ENCODE's complaint about each is in brackets.
+
+### ENCSR000EIP, Ishikawa (extremely low SPOT score)
+
+Job 7043616, 42 min, 16 cores, 75 GB. One replicate, two files with single reads of 36 and 50 bases. The linker was cut by `adapter1` in the sheet, which leaves 21 bases of a read.
+
+| | ENCSR000EIP | K562, good library, ENCSR000EOT |
+|---|---|---|
+| Aligned | 94.9 % | |
+| Different fragments | 167.0 M (ENCODE 160.8 M) | 14.4 M |
+| Duplicates | 16.0 % | 28.0 % |
+| Enrichment at gene starts | 6.6 | 14.7 |
+| Fragments in peaks | 15.5 % | 32.5 % |
+| Peaks | 173,827 | 76,786 |
+
+| ENCODE's peaks | Ours that ENCODE has (by chance) | ENCODE's that we have (by chance) |
+|---|---|---|
+| ENCFF227PZR, strict, 122,082 | 56.8 % (3.6 %) | **96.9 %** (5.4 %) |
+| ENCFF772TBG, 170,464 | 73.4 % (4.8 %) | **88.1 %** (5.3 %) |
+| ENCFF855FJP, the largest, 231,279 | 72.6 % (6.4 %) | 65.3 % (5.6 %) |
+
+- **The way for short reads and linkers works.** The agreement is that of clean reads: for K562 with 36 bases we have 95.0 % and 86.7 % of ENCODE's strict and larger set.
+- **Our numbers show the weakness:** the enrichment at gene starts and the fragments in peaks are about half of those of K562.
+- **It is worth using.** More than ten times as many fragments make up for the weak enrichment, and the peaks agree. The signal beside the peaks is higher than in a good library, so do not compare heights between the two without a correction.
+
 ## 2026-12-26 — `dna` on dogs (R11): two of five are finished and plausible, no truth set
 
 Commit `25e41d2`, the reference of the dog, 16 cores. The other three follow here. Variants are those of chromosome 1 that pass; structural variants are of the whole genome.
