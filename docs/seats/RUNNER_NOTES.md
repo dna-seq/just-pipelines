@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 23:56 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 27 December, 00:10 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -15,8 +15,8 @@ The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`: one no
 - **R25, the male cat again with the border between X and Y** (`3e9ec81` or later): when FcatDNA1 has finished, from its CRAM file, steps in `docs/RUNS.md`. SAMD00621764: look at its sex first. Low priority.
 - **R24, RAMPAGE** (155): the first five are logged. The other 150 in batches 2 to 16, checkout `run-rampage-rest` (`0a7cd53`), job ids in `.cache/runs/rampage-jobs.tsv` (batch, download, run), lists `data/encode-rampage/batchN.txt`, runs `.cache/runs/2026-12-26-RAMPAGE-bN`. A run that hits 3 h goes on when submitted again.
   For each batch: `quality.tsv` (`linker_left` must be 0), ENCODE's shares in `data/encode-rampage/encode-shares.tsv`, replicates: `bigtools bigwigtobedgraph --chrom 1` of `*.unique.*.bw` into one folder, then `cage-replicates.py`.
-  After a download: `check-rampage-reads.sh BATCH`; batches 2 to 6 are checked. After a run: `rampage-batch.sh BATCH` (quality, ENCODE's share, replicates, genes of wrong organs), output kept as `batch-check.txt` in the run folder; `rampage-barcodes.sh BATCH...` for barcode and lane. Batch 2 is logged. Batch 3: is there stomach in ENCSR000AGX, replicate 1, as expected?
-  Where replicates disagree (under about 0.6), look at marker genes of tissues, as for ENCSR000AGK, whose replicate 1 also holds stomach. Batch 3 has the stomach ENCSR000AGW: estimate from it how much stomach is in AGK.
+  After a download: `check-rampage-reads.sh BATCH`; batches 2 to 6 are checked. After a run: `rampage-batch.sh BATCH` (quality, ENCODE's share, replicates, genes of wrong organs), output kept as `batch-check.txt` in the run folder; `rampage-barcodes.sh BATCH...` for barcode and lane. Batches 2 and 3 are logged. Stomach is in every library with barcode AGCCTA on flowcell D2H2TACXX (four so far): look for more in the later batches.
+  Where replicates disagree (under about 0.6), look at marker genes of tissues, as for ENCSR000AGK, whose replicate 1 also holds stomach. How much stomach is in AGK cannot be told well, the two stomachs of ENCSR000AGW differ too much.
 - **R23, weak ENCODE experiments** (priority 2 of the list), checkout `run-short-reads` (`d9446d6`), `data/encode-weak/KIND`, ENCODE's complaints in `first.tsv` there. Histone, CAGE, ATAC-seq and the first five each of DNase-seq and TF ChIP-seq are done and logged.
   - The other 40 DNase-seq (the lead said yes; list `data/encode-weak/dnase-40.txt`): downloads 7044600 to 7044603, arrays 7044604 to 7044607 (`dnase-partN.txt`, folders `data/encode-weak/DNase-40-N`), checkout `run-weak-dnase` (`92477cf`), at most six at once.
     Parts 1 and 2 are downloaded and checked. Since 23:30 the downloads and the arrays may use `test` too, limit 3 h (longest so far 54 min); keep the 120 GB, one run used 89.

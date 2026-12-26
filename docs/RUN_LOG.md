@@ -2,6 +2,45 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — RAMPAGE batch 3 (R24), 17 libraries: stomach in the temporal lobe too, as expected
+
+Job 7045969, `ends` at `0a7cd53`, 10 experiments, 1 h 42 min, 22 GB of memory. `linker_left` is 0 in all. Each library has more reads in one place than at ENCODE, except replicate 1 of the umbilical cord, which is level with it (87.7 and 87.9 %).
+
+| Library | Tissue or cells | Ends counted | In one place: ours | ENCODE's | Within 50 bases of an annotated start | Ribosomal | Copies | Replicates agree |
+|---|---|---|---|---|---|---|---|---|
+| ENCSR000AGV, replicate 1 | spinal cord | 23.5 M | 93.0 % | 84.9 % | 69 % | 4.7 % | 76 % | 0.68 |
+| ENCSR000AGV, replicate 2 | spinal cord | 29.1 M | 92.8 % | 85.1 % | 55 % | 15.6 % | 76 % | 0.68 |
+| ENCSR000AGW, replicate 1 | stomach | 38.2 M | 93.7 % | 91.1 % | 57 % | 4.7 % | 70 % | 0.75 |
+| ENCSR000AGW, replicate 2 | stomach | 37.1 M | 93.6 % | 91.8 % | 40 % | 11.2 % | 64 % | 0.75 |
+| ENCSR000AGX, replicate 1 | temporal lobe | 33.8 M | 94.4 % | 85.4 % | 72 % | 2.8 % | 86 % | 0.47 |
+| ENCSR000AGX, replicate 2 | temporal lobe | 19.4 M | 93.1 % | 80.3 % | 57 % | 8.9 % | 85 % | 0.47 |
+| ENCSR000AGY, replicate 1 | thyroid gland | 25.4 M | 91.4 % | 89.2 % | 68 % | 4.8 % | 72 % | 0.57 |
+| ENCSR000AGY, replicate 2 | thyroid gland | 25.2 M | 92.8 % | 91.5 % | 67 % | 14.7 % | 77 % | 0.57 |
+| ENCSR000AGZ, replicate 1 | tongue | 23.1 M | 93.0 % | 89.8 % | 84 % | 4.2 % | 83 % | 0.51 |
+| ENCSR000AGZ, replicate 2 | tongue | 19.7 M | 89.7 % | 88.2 % | 50 % | 16.2 % | 87 % | 0.51 |
+| ENCSR000AHA, replicate 1 | umbilical cord | 24.0 M | 87.7 % | 87.9 % | 46 % | 4.1 % | 83 % | 0.37 |
+| ENCSR000AHA, replicate 2 | umbilical cord | 18.8 M | 92.1 % | 88.9 % | 63 % | 4.7 % | 91 % | 0.37 |
+| ENCSR000AHB, replicate 1 | uterus | 44.5 M | 93.7 % | 89.9 % | 61 % | 3.8 % | 95 % | 0.26 |
+| ENCSR000AHB, replicate 2 | uterus | 38.3 M | 94.6 % | 91.1 % | 61 % | 11.5 % | 96 % | 0.26 |
+| ENCSR000AHC, replicate 1 | camera-type eye | 44.6 M | 90.2 % | 86.1 % | 40 % | 2.6 % | 90 % |  |
+| ENCSR002MPN, replicate 1 | LHCN-M2 | 32.4 M | 94.1 % | 90.1 % | 88 % | 0.8 % | 98 % |  |
+| ENCSR004UBM, replicate 1 | upper lobe of left lung | 48.6 M | 93.0 % | 87.1 % | 46 % | 15.7 % | 88 % |  |
+
+**Do not use replicate 1 of the temporal lobe, ENCSR000AGX: it also holds stomach.** This was written down before its result, from its barcode `AGCCTA` and its flowcell D2H2TACXX. Signal per million counted ends:
+
+| Gene of the stomach | Temporal lobe 1 | Temporal lobe 2 | Stomach 1 (ENCSR000AGW) | Stomach 2 (ENCSR000AGW) |
+|---|---|---|---|---|
+| TFF2 | **3,230** | under 20 | 11,345 | 2,129 |
+| GKN1 | **2,869** | under 20 | 7,725 | 2,811 |
+| LIPF | **2,679** | under 20 | 4,130 | 2,555 |
+
+- Over the whole of chromosome 1 it is more like the stomach (0.57) than like its own replicate 2 (0.47).
+- **The barcode and the flowcell together are the sign, neither alone.** The other three libraries that we have from its lane have other barcodes and no stomach. Tongue 1, umbilical cord 1 and the eye have `AGCCTA` on other flowcells and no stomach. So in batches 1 to 3 all four libraries with both hold stomach: cerebellum, frontal cortex, skin and temporal lobe, always replicate 1.
+- **Replicate 2 of the temporal lobe can be used:** 19.4 M ends, none of the three genes, and genes of the brain (NEUROD1, SNAP25, GFAP).
+- **How much stomach is in them cannot be told well from these three genes.** Beside stomach 1, the cerebellum has 21 to 38 % of the signal and the temporal lobe 28 to 65 %; beside stomach 2, they have 61 to 112 % and 102 to 152 %. The two stomachs differ too much from each other. It is probably a large part, not a trace.
+- **Muscle in replicate 2 of the thyroid gland** (ENCSR000AGY; CKM 4,042 and ACTA1 1,846, in replicate 1 105 and 61). As in batch 2, muscle cut out beside the organ would explain it, and so would a mix-up.
+- Five of the seven experiments with two replicates agree badly (under 0.6): temporal lobe, thyroid gland, tongue, umbilical cord and uterus. The uterus (0.26) and the umbilical cord (0.37) are the worst, and the genes looked at show no wrong organ in them. The reason is not known.
+
 ## 2026-12-26 — RAMPAGE batch 2 (R24), 18 libraries of tissues: stomach in two more libraries, always the same barcode on the same flowcell
 
 Job 7045967, `ends` at `0a7cd53`, 9 experiments, 1 h 34 min, 21 GB of memory. The first runs with the changed steps of the lead. `linker_left` is 0 in all, and each library has more reads in one place than at ENCODE.
@@ -37,8 +76,8 @@ Job 7045967, `ends` at `0a7cd53`, 9 experiments, 1 h 34 min, 21 GB of memory. Th
 
 - **What the three share is the barcode `AGCCTA` and the flowcell D2H2TACXX,** in three different lanes, 3, 6 and 4. The nine other libraries of these lanes have other barcodes and no stomach. The four libraries with `AGCCTA` on other flowcells (K562, metanephros, lung, parietal lobe) have none either.
 - So the stomach probably came in before the sequencing, with what was used for this barcode in that round of work. How is not known.
-- **Expected before its result:** the temporal lobe, ENCSR000AGX, replicate 1, has the same barcode and the same flowcell (lane 5). It should hold stomach too. It is in batch 3, which still runs.
-- **KronGenome uses replicate 1 of the frontal cortex, the skin and the temporal lobe.** Replicate 2 of each has none of these genes (the temporal lobe is not known yet), but in the frontal cortex it has only 5.0 M ends.
+- **Expected before its result:** the temporal lobe, ENCSR000AGX, replicate 1, has the same barcode and the same flowcell (lane 5). It should hold stomach too. **It does**, see batch 3.
+- **KronGenome uses replicate 1 of the frontal cortex, the skin and the temporal lobe.** Replicate 2 of each has none of these genes, but in the frontal cortex it has only 5.0 M ends.
 - **Muscle in two replicates 2:** the metanephros (ENCSR000AGO; ACTA1 1,855, in its replicate 1 under 20) and the skin (2,404). Muscle beside the organ, cut out with it, would explain this as well as a mix-up; nothing decides between them. KronGenome uses replicate 2 of the metanephros.
 - Six of the nine experiments have replicates that agree badly (under 0.6) or less well than with another tissue. Mixed tissue explains some; the others, such as the lung (0.43) and the parietal lobe (0.43), show no gene of a wrong organ. Donors of different ages and many copies are possible reasons, not tested.
 
@@ -74,7 +113,7 @@ Job 7045240, `ends` at `c362a20`, 16 cores, ten libraries in 62 min, 37 GB of me
 | LIPF | stomach | **1,556** | 0 | 0 and 1 | 0 |
 
   - The other five tissue samples of the same run have almost nothing at these stomach genes, so our steps are not the cause; the two cell lines were not looked at. The lead found the same in ENCODE's own files: replicate 1 has signal at all three stomach genes, replicate 2 has none. The two files that KronGenome uses are from replicate 2.
-  - The file has only one barcode, so the two tissues cannot be separated. How large the part of the stomach is was not measured; the stomach of the same laboratory, ENCSR000AGW, is in batch 3.
+  - The file has only one barcode, so the two tissues cannot be separated. How large the part of the stomach is could not be measured well, see batch 3.
   - Replicate 2 shows none of this and can be used.
 - **None of ENCODE's RAMPAGE tracks is nearly empty:** over all 225 libraries of the 155 experiments, its share in one place is 55 to 94 %, the median 90 %. The lowest is the liver ENCSR285LDX.
 - **Tissues have fewer starts at annotated genes than cell lines,** 50 to 69 % beside 92 to 94 %, and more ribosomal RNA. Whether these are real unknown starts or RNA that was broken was not looked into.
