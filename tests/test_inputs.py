@@ -347,3 +347,9 @@ def test_pairs_in_one_file_are_not_taken_for_single_reads(tmp_path: Path) -> Non
     (tmp_path / "pairs.fq").write_bytes(gzip.compress((tmp_path / "pairs.fq").read_bytes()))
     with pytest.raises(SheetError, match=r"pairs\.fq holds pairs"):
         read_sheet(sheet, load_pipeline("dna"))
+
+
+def test_single_reads_may_all_have_one_name(tmp_path: Path) -> None:
+    sheet = _dna_sheet(tmp_path, "A\ts.fq\t\n")
+    (tmp_path / "s.fq").write_text("@0:0:0:0\nAC\n+\nFF\n" * 3)
+    assert read_sheet(sheet, load_pipeline("dna"))["A"][0].kind == "single"

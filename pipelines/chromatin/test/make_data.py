@@ -1,7 +1,8 @@
 """Make a tiny genome with genes, and reads of ATAC-seq, DNase-seq, ChIP-seq, CUT&Tag and STARR-seq with peaks at known places.
 
 ATAC-seq, and the inputs of ChIP-seq, are on two lanes, with the copies of a fragment on either of them.
-Samples: two ATAC replicates, two DNase replicates of pairs and one of single reads, all of 36 bases, two ChIP replicates with input, a broad mark, a single-end ChIP with its own
+Samples: two ATAC replicates, two DNase replicates of pairs and one of single reads, all of 36 bases, two of single DNase reads as they
+were in 2010, with base qualities on the scale of that time: 25 bases with one name for all reads, and 20 or 21 bases with a linker and N behind them; two ChIP replicates with input, a broad mark, a single-end ChIP with its own
 input, CUT&Tag without control, two STARR-seq replicates (RNA) with the DNA of their library. Traps: mitochondrial reads, PCR duplicates, adapters in short fragments,
 a repeat, a blacklisted region, regions that are high in the input too, peaks in only one replicate.
 """
@@ -20,6 +21,9 @@ IN_INPUT_TOO = [("2", 502_000, 504_000), ("2", 522_000, 524_000), ("2", 542_000,
 DOMAINS = [("2", 400_000, 430_000), ("2", 600_000, 612_000)]
 HOT_CUT = ("X", 50_000)  # many fragments begin or end at exactly this cut
 ADAPTERS = {"tn5": "CTGTCTCTTATACACATCTCCGAGCCCACGAGAC", "truseq": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCA"}
+# Single reads of DNase-seq, with the bases of DNA in each. The oldest protocol leaves 20 or 21 and then a linker.
+SINGLE_DNASE = {"dnase_single": 36, "dnase_25": 25, "dnase_linker": 20}
+LINKER = "TCGTATGCCGTCTTCTGCTTG"
 BACKGROUND = 40_000
 LANES = ("atac_1", "input", "single_input")
 # Free text in the sample sheet, treatment and age. Signs that a shell or a table could take for something else.
@@ -119,6 +123,17 @@ def read_pair(
     return pair
 
 
+def with_linker(rng: random.Random, fragment: str) -> str:
+    """50 bases: DNA, linker, and what the machine wrote behind the 35th base: mostly N."""
+    read = (fragment[: 20 + rng.randrange(2)] + LINKER + "A" * 50)[:50]
+    return read[:35] + "".join(base if rng.random() < 0.3 else "N" for base in read[35:])
+
+
+def old_qualities(rng: random.Random, read: str) -> str:
+    """Values of 2 to 40, written with 64 added as Illumina did until 2011."""
+    return "".join("B" if base == "N" else chr(64 + rng.randrange(28, 41)) for base in read)
+
+
 def first_cut(fragment: Fragment, turned: bool) -> tuple[str, int, str]:
     """The first base of the first read of a fragment, and its strand."""
     contig, start, end = fragment
@@ -171,7 +186,7 @@ def main() -> None:
         samples[name] = background(rng, BACKGROUND, tn5) + opened(known["open"]) + hot
         samples[name] += within(rng, [BLACKLIST], 0.5, tn5)
     samples["atac_1"] += opened(known["one_replicate"])
-    for name in ("dnase_1", "dnase_2", "dnase_single"):
+    for name in ("dnase_1", "dnase_2", *SINGLE_DNASE):
         samples[name] = background(rng, BACKGROUND, dnase) + opened(known["open"], dnase)
         samples[name] += [dnase(rng, *HOT_CUT) for _ in range(150)] + within(rng, [BLACKLIST], 0.5, dnase)
     samples["dnase_1"] += opened(known["one_replicate"], dnase)
@@ -191,8 +206,8 @@ def main() -> None:
 
     for name, fragments in samples.items():
         transposase = name.startswith(("atac", "tag"))
-        single = name.startswith("single") or name == "dnase_single"
-        length = 36 if name.startswith("dnase") else 50 if single else 75
+        single = name.startswith("single") or name in SINGLE_DNASE
+        length = SINGLE_DNASE.get(name, 36) if name.startswith("dnase") else 50 if single else 75
         unique = list(dict.fromkeys(fragments))
         move = 4 if transposase else 0
         lost = (BLACKLIST, REPEAT, ("Y", 40_000, 43_000))
@@ -207,7 +222,7 @@ def main() -> None:
         copied = rng.sample(molecules, len(molecules) // (3 if name.startswith("starr") else 7))  # duplicates
         molecules += copied
         with gzip.open(out / "truth" / f"{name}.bed.gz", "wt") as truth:
-            if name == "dnase_single":  # one read shows one cut; the strand tells which end of the read it is
+            if name in SINGLE_DNASE:  # one read shows one cut; the strand tells which end of the read it is
                 cuts = Counter(first_cut(m, turned[m]) for m in molecules if m[0] in SIZES and m[0] != "MT")
                 for (contig, at, strand), copies in sorted(cuts.items()):
                     read = (contig, at, at + length) if strand == "+" else (contig, at + 1 - length, at + 1)
@@ -222,12 +237,19 @@ def main() -> None:
         adapter = ADAPTERS["tn5" if transposase else "truseq"]
         pairs = []
         for number, fragment in enumerate(molecules):
-            first, second = read_pair(rng, genome, fragment, turned[fragment], length, adapter)
+            bases = 21 if name == "dnase_linker" else length
+            first, second = read_pair(rng, genome, fragment, turned[fragment], bases, adapter)
             pairs.append((f"SIM:1:{name}:1:{1101 + number % 78}:{number % 30000}:{number}", first, second))
         half = len(pairs) // 2
         lanes = {f"{name}_L1": pairs[:half], f"{name}_L2": pairs[half:]} if name in LANES else {name: pairs}
         for file, part in lanes.items():
-            if single:
+            if name in ("dnase_25", "dnase_linker"):
+                with gzip.open(out / f"{file}.fastq.gz", "wt", compresslevel=1) as fastq:
+                    for n, r, _ in part:
+                        read = with_linker(rng, r) if name == "dnase_linker" else r
+                        title = "0:0:0:0" if name == "dnase_25" else f"{n} 1:N:0:ACGT"
+                        fastq.write(f"@{title}\n{read}\n+\n{old_qualities(rng, read)}\n")
+            elif single:
                 with gzip.open(out / f"{file}.fastq.gz", "wt", compresslevel=1) as fastq:
                     fastq.writelines(f"@{n} 1:N:0:ACGT\n{r}\n+\n{'I' * len(r)}\n" for n, r, _ in part)
             else:
@@ -242,7 +264,9 @@ def main() -> None:
         table.writelines(f"domain\t{c}\t{s}\t{e}\t0\n" for c, s, e in DOMAINS)
         table.writelines(f"in_input_too\t{c}\t{s}\t{e}\t0\n" for c, s, e in IN_INPUT_TOO)
 
-    sheet = ["sample\tassay\ttarget\tgroup\tcontrol\tpeaks\treads1\treads2\tnote_treatment\tnote_age"]
+    sheet = [
+        "sample\tassay\ttarget\tgroup\tcontrol\tpeaks\treads1\treads2\tnote_treatment\tnote_age\tadapter1"
+    ]
     for lane in ("L1", "L2"):
         sheet.append(f"atac_1\tatac\t\tcells\t\t\tatac_1_{lane}_R1.fastq.gz\tatac_1_{lane}_R2.fastq.gz\t\t")
         sheet.append(f"input\tcontrol\t\t\t\t\tinput_{lane}_R1.fastq.gz\tinput_{lane}_R2.fastq.gz\t\t")
@@ -263,6 +287,9 @@ def main() -> None:
         sheet.append(f"{name}\t{design}\t{name}_R1.fastq.gz\t{name}_R2.fastq.gz\t{notes}")
     sheet.append("single\tchip\tTF\tother\tsingle_input\t\tsingle.fastq.gz\t\t\t")
     sheet.append("dnase_single\tdnase\t\tsingle\t\t\tdnase_single.fastq.gz\t\t\t")
+    sheet.append("dnase_25\tdnase\t\told\t\t\tdnase_25.fastq.gz\t\t\t")
+    sheet = [sheet[0], *(f"{line}\t" for line in sheet[1:])]
+    sheet.append(f"dnase_linker\tdnase\t\tlinker\t\t\tdnase_linker.fastq.gz\t\t\t\t{LINKER}")
     (out / "first.tsv").write_text("\n".join(sheet) + "\n")
 
 

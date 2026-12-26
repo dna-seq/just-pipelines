@@ -13,13 +13,16 @@ from collections import Counter, defaultdict
 from itertools import accumulate
 from pathlib import Path
 
-from make_data import NOTES, SIZES
+from make_data import NOTES, SINGLE_DNASE, SIZES
 from synthetic import results_on_decoy
 
 # Where the left and the right ends of fragments pile up at the cut that many share. The transposase copies 9
 # bases and both ends are moved to the middle one. DNase I cuts between two bases, and nothing is moved.
 HOT_CUT = {"atac": ("X", 50_004, 50_004), "dnase": ("X", 50_000, 49_999)}
 BY_CUT = ("atac", "dnase")
+# A read of 20 or 21 bases with a wrong one is left out, and the simulation changes 11 % of the reads.
+LEAST_FOUND = {"dnase_linker": 0.85}
+QUALITY_LIMIT = {"dnase_25": 10, "dnase_linker": 1}  # for reads of this length; 30 for the others
 Region = tuple[str, int, int]
 Fragment = tuple[str, int, int, str]  # with the strand of a single read, or "." for a pair
 
@@ -159,7 +162,7 @@ class Check:
             good = sum(
                 (f[0], int(f[1])) in left if f[5] == "+" else (f[0], int(f[2])) in right for f in found
             )
-        elif name == "dnase_single":  # its cut, at the exact base and on the right strand
+        elif name in SINGLE_DNASE:  # its cut, at the exact base and on the right strand
             good = len(
                 {(f[0], int(f[1]) if f[5] == "+" else int(f[2]) - 1, f[5]) for f in found}
                 & {(f[0], f[1], f[3]) for f in truth}
@@ -167,7 +170,8 @@ class Check:
         else:
             good = len({(f[0], int(f[1]), int(f[2]), f[5]) for f in found} & set(truth))
         recall, precision = good / len(truth), good / len(found)
-        self.expect(recall > 0.95 and precision > 0.96, f"{name}: fragments {recall=:.3f} {precision=:.3f}")
+        enough = LEAST_FOUND.get(name, 0.95)
+        self.expect(recall > enough and precision > 0.96, f"{name}: fragments {recall=:.3f} {precision=:.3f}")
         with_mitochondria = name.startswith(("atac", "tag", "dnase"))
         row = self.quality[name]
         different = len(truth) / self.truth[name].sequenced
@@ -180,7 +184,7 @@ class Check:
         self.close(f"{name}: duplicates", float(row["duplicates"]), 1 - different, 0.02)
         self.close(f"{name}: NRF", float(row["nrf"]), different, 0.02)
         # Of single reads that begin at the same base of the same strand only one is kept, so nothing piles up.
-        if name.startswith(BY_CUT) and name != "dnase_single":
+        if name.startswith(BY_CUT) and name not in SINGLE_DNASE:
             contig, *expected = HOT_CUT[name.split("_")[0]]
             left = Counter(int(f[1]) for f in found if f[0] == contig)
             right = Counter(int(f[2]) - 1 for f in found if f[0] == contig)
@@ -199,7 +203,7 @@ class Check:
         self.close(f"{name}: TSS enrichment", float(row["tss_enrichment"]), expected, 0.12 * expected)
         if truth.dnase:
             self.expect(not row["rsc"], f"{name}: a strand correlation is reported")
-            single = name == "dnase_single"
+            single = name in SINGLE_DNASE
             self.expect((not row["fragment_length"]) == single, f"{name}: length {row['fragment_length']}")
         if name.startswith("single"):
             self.close(f"{name}: fragment length", float(row["fragment_length"]), 260, 20)
@@ -241,7 +245,8 @@ class Check:
         for row in rows:
             region = (row["contig"], int(row["start"]), int(row["end"]))
             for sample in samples:
-                if sample.startswith("single"):  # its reads are widened by an estimated length
+                # The reads of the first are widened by an estimated length; the second has fewer, see LEAST_FOUND.
+                if sample.startswith("single") or sample in LEAST_FOUND:
                     continue
                 expected = len(self.truth[sample].inside(region))
                 away = abs(int(row[sample]) - expected)
@@ -301,14 +306,14 @@ class Check:
         total = sum(map(sum, track.values()))
         off = difference(track, counted(places, copies))
         self.expect(off == 0, f"{name}: raw track differs from the fragments by {off}")
-        size = sum(copies) * (2 if cut and name != "dnase_single" else 1)
+        size = sum(copies) * (2 if cut and name not in SINGLE_DNASE else 1)
         if cut:
             self.expect(total == size, f"{name}: {total} cuts of {len(found)} fragments")
         wanted = {
             "file": f"{name}.raw.bw",
             "counted": "cuts" if cut else "fragments",
             "library_size": str(size),
-            "several_places": "left out (mapping quality below 30)",
+            "several_places": f"left out (mapping quality below {QUALITY_LIMIT.get(name, 30)})",
         }
         self.expect(wanted.items() <= row.items(), f"{name}: tracks.tsv has {row}, expected {wanted}")
         self.expect(
@@ -333,7 +338,8 @@ class Check:
             sequenced = self.truth[name].copies
             true = counted(simulated, sequenced if dnase else None)
             share = difference(track, true) / sum(map(sum, true.values()))
-            self.expect(share < 0.08, f"{name}: {share:.3f} of the raw track differs from the truth")
+            most = 1.2 - LEAST_FOUND[name] if name in LEAST_FOUND else 0.08
+            self.expect(share < most, f"{name}: {share:.3f} of the raw track differs from the truth")
             compared = f"{share:.4f} differs from the truth"
             if dnase:  # the same comparison must notice the shift of ATAC-seq, and copies that are missing
                 once, true_once = read(f"{name}.raw.once.bw"), counted(simulated)
@@ -346,7 +352,7 @@ class Check:
                     ("without copies, from the truth with", once, true),
                 ):
                     away = difference(one, other) / sum(map(sum, other.values()))
-                    good = away < 0.08 if what == "without copies" else away > 0.1
+                    good = away < most if what == "without copies" else away > 0.1
                     self.expect(good, f"{name}: {what}: {away:.3f} differs")
                     compared += f", {away:.4f} {what}"
                 shifted = difference(track, counted(moved(simulated, 4), sequenced)) / sum(
@@ -481,7 +487,7 @@ def main() -> None:
         check.peaks("results/peaks/atac_2.narrowPeak", "open")
         check.peaks("results/consensus/atac.narrow.cells.narrowPeak", "open")
         check.peaks("results/peaks/dnase_1.narrowPeak", "open", ("one_replicate",))
-        for name in ("dnase_2", "dnase_single"):
+        for name in ("dnase_2", *SINGLE_DNASE):
             check.peaks(f"results/peaks/{name}.narrowPeak", "open")
         check.peaks("results/consensus/dnase.narrow.cells.narrowPeak", "open")
         for name in ("tf_1", "tf_2", "single", "tag"):

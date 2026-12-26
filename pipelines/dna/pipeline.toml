@@ -11,3 +11,9 @@ tools = { build = "tools", version = "0.1.0" }
 deepvariant = { build = "deepvariant", version = "0.1.0" }  # DeepVariant 1.10.0
 # Only downloaded if mito_caller = "mutect2"
 gatk = { image = "docker.io/broadinstitute/gatk@sha256:7da5cf586e1c463f0c72908f9ac7dec8c29e37912c82d6e7b3c250f27fcb3891", version = "4.7.0.0" }
+
+[columns.adapter1]
+description = "adapter that read 1 runs into; found from the reads if left out"
+
+[columns.adapter2]
+description = "the same for read 2"

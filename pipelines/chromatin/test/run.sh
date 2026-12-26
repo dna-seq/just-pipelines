@@ -2,7 +2,7 @@
 # Run the chromatin pipeline on simulated ATAC-seq, DNase-seq, ChIP-seq, CUT&Tag and STARR-seq samples and compare with the truth.
 #   pipelines/chromatin/test/run.sh WORK_DIR [first|inputs] [options for just-pipelines run]
 #
-# first   fifteen samples from FASTQ files, pairs and single reads
+# first   seventeen samples from FASTQ files, pairs and single reads
 # inputs  some of them again from BAM and CRAM files: alignments that are reused, and reads that are aligned
 #         again. Needs a finished `first`.
 set -euo pipefail
@@ -60,6 +60,23 @@ if [[ $stage == first ]]; then
         diff <(tools samtools view -H "$work/first/aligned/$name.cram" | grep '^@RG' | grep -o 'SM:[^[:space:]]*' | sort | uniq -c | awk '{ print $1, $2 }') \
             <(echo "2 SM:$name")
     done
+    # Reads of 2010: the qualities are converted, equal names are replaced, and short reads get their own limits.
+    log=$work/first/logs/dnase_25.align.log
+    for said in 'base qualities on the old scale' 'all reads have the same name' 'short reads, 25 bases after trimming; bwa-mem3 with -k 12 -T 20'; do
+        grep -q "$said" "$log" || { echo "the log does not say: $said"; exit 1; }
+    done
+    if grep -l 'old scale\|same name,\|short reads\|WARNING' "$work"/first/logs/{atac,tf,starr,tag,mark,input,single}*.align.log; then
+        echo "a rule for old or short reads was used for other reads"; exit 1
+    fi
+    tools samtools view -T "$work/references/synthetic/ref.fa" "$work/first/aligned/dnase_25.cram" | cut -f11 | head -n 1000 > "$work/qualities.txt" || true
+    if LC_ALL=C grep -q '[K-~]' "$work/qualities.txt"; then echo "qualities of dnase_25 are above 41"; exit 1; fi
+    # Without its adapter, all reads of the other old sample are thrown away for their N, and the log says so.
+    printf 'fastq\tlost\t%s\t-\n' "$data/dnase_linker.fastq.gz" > "$work/lost.tsv"
+    mkdir -p "$work/lost"
+    tools bash modules/scripts/align.sh lost "$work/lost.tsv" "$work/references/synthetic/ref.fa" 4 "$work/tmp" "$work/lost/lost.cram" "$work/lost/lost" \
+        > "$work/lost/log.txt" 2>&1 || true
+    grep 'WARNING: lost: only 0 % of the reads are left after trimming.*99 % with too many N' "$work/lost/log.txt" \
+        || { cat "$work/lost/log.txt"; echo "no warning about the lost reads"; exit 1; }
     mkdir -p "$work/first/coverage_test"
     for pair in atac_1:atac.narrow dnase_1:dnase.narrow dnase_single:dnase.narrow tf_1:chip.TF.narrow starr_1:starr.narrow; do
         table=$work/first/coverage_test/${pair%%:*}

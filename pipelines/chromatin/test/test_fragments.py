@@ -171,7 +171,17 @@ def test_share_of_cuts_counts_ends_not_fragments() -> None:
     ("assay", "paired", "shown"), [("dnase", 0, None), ("dnase", 1, 90), ("chip", 0, 90)]
 )
 def test_report_claims_nothing_that_single_dnase_reads_do_not_show(assay, paired, shown) -> None:
-    names = ("fragments", "mitochondrial", "mapped", "nuclear_duplicates", "nuclear", "nrf", "pbc1", "pbc2")
+    names = (
+        "fragments",
+        "reads",
+        "mitochondrial",
+        "mapped",
+        "nuclear_duplicates",
+        "nuclear",
+        "nrf",
+        "pbc1",
+        "pbc2",
+    )
     strands = {"fragment_length": 90, "rsc": 1.2}
     signal = dict.fromkeys(names, 1) | {
         "assay": assay,

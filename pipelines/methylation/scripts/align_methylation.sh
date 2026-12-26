@@ -39,15 +39,18 @@ trim() { # lane; options of fasterp for the input
 trim_rrbs() { # lane reads_1 reads_2 (or -)
     local out=$WORK/$1 options=(--rrbs --cores "$helpers" --dont_gzip --basename reads --output_dir "$WORK/$1")
     mkdir -p "$out"
-    if [[ $3 == - ]]; then
-        trim_galore "${options[@]}" "$2" < /dev/null 2> "$reports/$1.trim_galore.log" >&2
+    local first second=-
+    first=$(present_scale "$2" "$WORK/$1.scale1.fq") || return 1
+    if [[ $3 != - ]]; then second=$(present_scale "$3" "$WORK/$1.scale2.fq") || return 1; fi
+    if [[ $second == - ]]; then
+        trim_galore "${options[@]}" "$first" < /dev/null 2> "$reports/$1.trim_galore.log" >&2
         cat "$out/reads_trimmed.fq"
     else
-        trim_galore "${options[@]}" --paired "$2" "$3" < /dev/null 2> "$reports/$1.trim_galore.log" >&2
+        trim_galore "${options[@]}" --paired "$first" "$second" < /dev/null 2> "$reports/$1.trim_galore.log" >&2
         paste <(paste - - - - < "$out/reads_val_1.fq") <(paste - - - - < "$out/reads_val_2.fq") | tr '\t' '\n'
     fi
     for report in "$out"/*_trimming_report.*; do cp "$report" "$reports/$1.$(basename "$report")"; done
-    rm -rf "$out"
+    rm -rf "$out" "$WORK/$1".scale?.fq
 }
 
 reads() { # kind lane file second_file: pairs one after the other, or single reads

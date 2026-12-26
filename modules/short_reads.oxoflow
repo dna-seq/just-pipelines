@@ -1,5 +1,5 @@
 # Short reads, paired or single-end, or an existing alignment, to one sorted CRAM per sample with duplicates marked.
-# Gives aligned/{sample}.cram and .crai. Needs the index bwa_mem3.
+# Gives aligned/{sample}.cram and .crai. Needs the index bwa_mem3, and the columns adapter1 and adapter2 in pipeline.toml.
 
 [workflow]
 name = "short_reads"
@@ -14,7 +14,7 @@ output = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" 
 log = "logs/{sample}.align.log"
 benchmark = "benchmarks/{sample}.align.json"
 env_group = "tools"
-shell = "mkdir -p qc && bash scripts/align.sh {sample} {input.lanes} {config.reference}/ref.fa {threads} {config.tmp} {output.cram} qc/{sample} 2>&1 | tee {log}"
+shell = "mkdir -p qc && bash scripts/align.sh {sample} {input.lanes} {config.reference}/ref.fa {threads} {config.tmp} {output.cram} qc/{sample} fragments {meta.adapter1} {meta.adapter2} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 40

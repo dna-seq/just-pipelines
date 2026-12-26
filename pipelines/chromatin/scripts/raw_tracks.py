@@ -96,6 +96,9 @@ def main() -> None:
     sheet = pl.read_csv("samples.tsv", separator="\t", infer_schema=False, quote_char=None)
     counts = read_counts(Path(f"qc/{args.sample}.reads.tsv"))
     fragments = scan_fragments(Path(f"fragments/{args.sample}.bed.gz"))
+    limit = counts.get(
+        "mapping_quality_limit", args.min_mapq
+    )  # lower for short reads; not in old run folders
     counted, ends, length = "fragments", 1, None
     if args.assay in CUT_ASSAYS:
         counted, ends = "cuts", 2 if counts["paired"] else 1
@@ -127,7 +130,7 @@ def main() -> None:
                 "counted": f"smoothed {counted}" if smoothed else counted,
                 "strand": "both",
                 "places": "unique",
-                "several_places": f"left out (mapping quality below {args.min_mapq})",
+                "several_places": f"left out (mapping quality below {limit})",
                 "duplicates": in_words,
                 "library_size": size,
                 "assay": args.assay,

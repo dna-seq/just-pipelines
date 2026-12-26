@@ -57,6 +57,13 @@ CAGE_LABS = {"Piero Carninci, RIKEN", "Susan Celniker, LBNL"}
 CAGE_BACKWARDS = {"ENCSR000CIN", "ENCSR000CIO", "ENCSR000CIP", "ENCSR000CIQ"}
 CAGE_CUT = "ENCSR000CIR"
 CAGE_COLUMNS = {"trim1": "9", "adapter1": "TCGTATGCCGTCTTCTGCTTG"}
+# The older protocol of DNase-seq (doi.org/10.1101/pdb.prot5384) leaves 20 or 21 bases of DNA and then this linker. ENCODE's metadata does
+# not say so. Of the 137 files with reads of 36 to 100 bases that these two laboratories had there in December 2026,
+# 135 have it in 94 % of their reads or more, one in 84 % and one not at all.
+DNASE_LINKER = "TCGTATGCCGTCTTCTGCTTG"
+DNASE_LINKER_LABS = {"Gregory Crawford, Duke", "Ross Hardison, PennState"}
+DNASE_LINKER_FROM = 22  # bases of a read: shorter ones are DNA only
+SHORT = 40  # bases of a read: such old files can hold a linker
 # assay_term_name of ENCODE: our pipeline, and the columns that follow from the assay alone
 ASSAYS: dict[str, tuple[str, dict[str, str]]] = {
     "ATAC-seq": ("chromatin", {"assay": "atac"}),
@@ -251,6 +258,26 @@ def _peaks(experiment: Record) -> str | None:
     return "broad" if "broad histone mark" in kinds else None
 
 
+def _linker(experiment: Record, files: list[Record], libraries: list[Record], tell: Tell) -> dict[str, str]:
+    """What stands behind the DNA in single reads of DNase-seq."""
+    lengths = [file.get("read_length") or 0 for file in files]
+    if any(file["run_type"] != "single-ended" for file in files) or max(lengths) < DNASE_LINKER_FROM:
+        return {}
+    if (experiment.get("lab") or {}).get("title") in DNASE_LINKER_LABS:
+        tell(
+            f"`adapter1` is {DNASE_LINKER}: reads of this laboratory have 20 or 21 bases of DNA and then this linker, "
+            "as measured in its files, not by ENCODE's metadata"
+        )
+        return {"adapter1": DNASE_LINKER}
+    # None of the files that we looked at whose library has adapters at ENCODE holds the linker.
+    if min(lengths) < SHORT and not all(library.get("adapters") for library in libraries):
+        tell(
+            f"short reads of DNase-seq can end in a linker, which ENCODE's metadata does not say. If most reads have "
+            f"{DNASE_LINKER[:10]} behind 20 or 21 bases, fill in `adapter1` with {DNASE_LINKER}"
+        )
+    return {}
+
+
 def _columns(
     experiment: Record, control: bool, group: str, files: list[Record], libraries: list[Record], tell: Tell
 ) -> tuple[str, dict[str, str]]:
@@ -283,6 +310,8 @@ def _columns(
         columns["peaks"] = _peaks(experiment) or ""
         if not columns["peaks"]:
             tell("ENCODE does not say if the peaks are narrow or broad; `peaks` is empty, which means narrow")
+    if kind == "dnase":
+        columns |= _linker(experiment, files, libraries, tell)
     if kind == "procap":
         capped = all("capped RNA enrichment" in (x.get("construction_method") or []) for x in libraries)
         paired = all(file["run_type"] == "paired-ended" for file in files)

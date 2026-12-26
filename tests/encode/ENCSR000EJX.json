@@ -1,0 +1,120 @@
+{
+ "@id": "/experiments/ENCSR000EJX/",
+ "@type": [
+  "Experiment",
+  "Dataset",
+  "Item"
+ ],
+ "accession": "ENCSR000EJX",
+ "status": "released",
+ "assay_term_name": "DNase-seq",
+ "assay_title": "DNase-seq",
+ "biosample_summary": "Homo sapiens HPDE6-E6E7",
+ "possible_controls": [],
+ "biosample_ontology": {
+  "term_name": "HPDE6-E6E7"
+ },
+ "lab": {
+  "title": "Gregory Crawford, Duke"
+ },
+ "replicates": [
+  {
+   "biological_replicate_number": 1,
+   "technical_replicate_number": 2,
+   "library": {
+    "@id": "/libraries/ENCLB231FUF/",
+    "documents": [
+     "/documents/6878f54f-b81e-4064-a6ae-f78c76ed7f85/"
+    ],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    },
+    "fragmentation_methods": [
+     "see document"
+    ]
+   }
+  },
+  {
+   "biological_replicate_number": 1,
+   "technical_replicate_number": 1,
+   "library": {
+    "@id": "/libraries/ENCLB862PMN/",
+    "documents": [
+     "/documents/6878f54f-b81e-4064-a6ae-f78c76ed7f85/"
+    ],
+    "biosample": {
+     "donor": {
+      "organism": {
+       "scientific_name": "Homo sapiens"
+      }
+     }
+    },
+    "fragmentation_methods": [
+     "see document"
+    ]
+   }
+  }
+ ],
+ "files": [
+  {
+   "@id": "/files/ENCFF000SRM/",
+   "accession": "ENCFF000SRM",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "single-ended",
+   "no_file_available": false,
+   "md5sum": "9b0545fff46bbc6cfa15f1576f192a2a",
+   "file_size": 1499628976,
+   "read_count": 68806475,
+   "read_length": 36,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2011/01/11/882fd975-d2cb-4d43-a348-d54cab34ad44/ENCFF000SRM.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina Genome Analyzer"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 1,
+    "library": "/libraries/ENCLB862PMN/"
+   },
+   "biological_replicates": [
+    1
+   ]
+  },
+  {
+   "@id": "/files/ENCFF000SRP/",
+   "accession": "ENCFF000SRP",
+   "status": "released",
+   "file_format": "fastq",
+   "output_type": "reads",
+   "run_type": "single-ended",
+   "no_file_available": false,
+   "md5sum": "79187935b057e79bdae825a31c313187",
+   "file_size": 1689401473,
+   "read_count": 77376470,
+   "read_length": 36,
+   "flowcell_details": [],
+   "cloud_metadata": {
+    "url": "https://encode-public.s3.amazonaws.com/2011/01/11/9e16cd82-2822-42b8-be8e-49846d24d410/ENCFF000SRP.fastq.gz"
+   },
+   "platform": {
+    "term_name": "Illumina Genome Analyzer"
+   },
+   "replicate": {
+    "biological_replicate_number": 1,
+    "technical_replicate_number": 2,
+    "library": "/libraries/ENCLB231FUF/"
+   },
+   "biological_replicates": [
+    1
+   ]
+  }
+ ]
+}

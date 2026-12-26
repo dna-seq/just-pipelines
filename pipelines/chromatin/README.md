@@ -24,6 +24,7 @@ reused. Besides the [usual columns](../../README.md#sample-sheet):
 | `target` | What the antibody binds; not for `dnase` and `starr`. Samples of one assay and target share one table of counts. |
 | `group` | Samples with the same assay, target and group are biological replicates. |
 | `peaks` | `narrow` (default) for open chromatin, transcription factors, H3K4me3 and H3K27ac; `broad` for H3K27me3, H3K9me3 and H3K36me3. `dnase` and `starr` are always narrow. |
+| `adapter1`, `adapter2` | What read 1 and read 2 run into in short fragments. Without them it is found from the reads, but not always: [look at old, short reads](#short-reads). |
 | `note_...` | Anything else about the sample, such as `note_treatment`; see [notes](../../README.md#notes-about-a-sample). |
 
 ```text
@@ -98,7 +99,7 @@ different fragment once, without mitochondria, low mapping quality, blacklist an
   Several samples can share one. Single reads of a control get the average length of the samples it belongs to, so that both tracks compare.
 - **Library size** is the number of fragments, or of cuts for ATAC-seq and DNase-seq, that the track counts, with the copies if the track has them: divide by it and multiply by a million for a signal per million.
 - `strand` is always `both`.
-- **Reads that fit several places are left out**, so `places` is always `unique` and `several_places` says `left out (mapping quality below 30)`. The aligner gives each read
+- **Reads that fit several places are left out**, so `places` is always `unique` and `several_places` says `left out (mapping quality below 30)`, or 10 or 1 for [short reads](#short-reads). The aligner gives each read
   one place and a mapping quality, which is 0 if another place is just as good and low if one is almost as good. Below `min_mapq` the read does not count
   anywhere. Of a pair both reads must reach it; a read in a repeat can reach it because its mate lies in a place that is sure.
 - Contigs have the names of our reference. `ucsc_names.tsv` translates chromosomes and mitochondria (`1` to `chr1`, `MT` to `chrM`) and
@@ -109,7 +110,7 @@ different fragment once, without mitochondria, low mapping quality, blacklist an
 ## Steps
 
 1. **Align** with [modules/short_reads](../../modules/short_reads.oxoflow): trim (FASTQ files; reads restored from BAM or CRAM are not trimmed again), align, mark duplicates, sort, in one stream.
-2. **Fragments.** Kept are proper pairs or single reads with a mapping quality of 30 or more (`min_mapq`), each different
+2. **Fragments.** Kept are proper pairs or single reads with a mapping quality of 30 or more (`min_mapq`; less for [reads under 30 bases](#short-reads)), each different
    fragment once. Left out are mitochondria and what touches the blacklist of the genome; dog and cat have none, which is fine.
    Everything after this step reads only this small file.
 3. **Quality**: library complexity (NRF, PBC1, PBC2), fragment sizes, enrichment at gene starts, strand correlation of single reads (RSC).
@@ -148,6 +149,33 @@ different fragment once, without mitochondria, low mapping quality, blacklist an
   are first made as long as the average fragment.
 - **Genome size** for the statistics: all known nuclear bases of the reference without the blacklist. There is no table of species.
 - **Duplicates** are left out for CUT&RUN and CUT&Tag too. For very narrow targets this can cost some signal.
+
+### Short reads
+
+Reads of 20 to 36 bases were usual until about 2012, and much of ENCODE is made of them. bwa-mem3 reports nothing with a score below 30, so by itself it aligns no read under 30 bases. If the reads of a
+sample have **less than 40 bases after trimming** (the median of the first 25,000; of several lanes the shortest counts), they are aligned with other limits, and the log of the alignment says so:
+
+| | From 40 bases on | Shorter |
+|---|---|---|
+| Lowest score (`-T`) | 30 | the length less 10, that is two wrong bases, but at least 20 |
+| Seed (`-k`) | 19 | 12. A longer seed overlooks places that fit almost as well, and the mapping quality is then too good |
+
+**Mapping quality.** It grows with the difference to the second best place, so short reads cannot reach 30. `min_mapq` holds for reads of 30 bases or more. From 22 to 29 bases 10 is enough, and
+below 22 bases it is 1, that is one place that is better than all others. If `min_mapq` is lower than that, it holds for all.
+
+MEASURED
+
+**Longer reads do not change.** Samples with reads of 50 bases or more give the same alignments as before, unless trimming leaves less than 40 of them.
+
+**Old DNase-seq can hold a linker.** In the oldest protocol an enzyme leaves 20 or 21 bases of DNA, and then the read runs into the linker `TCGTATGCCGTCTTCTGCTTG`. It is not found by itself, and then hardly any read aligns: name it
+in `adapter1`. `just-pipelines fetch` does this for the two laboratories of ENCODE that used the protocol: we looked into all their 137 files with reads of 36 bases or more, and 136 have the linker. For other short reads of DNase-seq it prints a `NOTE`
+if ENCODE names no adapter. The adapters that ENCODE does name are not filled in: in some files read 1 runs into the one that is listed for read 2. They are found from the reads.
+Of an adapter in the sheet the first 12 bases are looked for, and then reads are not thrown away for unread bases (N) behind the DNA.
+
+**The log warns** if less than half of the reads are left after trimming, or if less than half of those align. The column `aligned` of `quality.tsv` has the share.
+
+**Old base qualities.** Until about 2011 Illumina wrote them on another scale (64 added instead of 33). All pipelines for short reads find this out from the reads and convert them, and the log says so.
+ENCODE's metadata does not name the scale. **One name for all reads**, as in some old files, is no problem either: each read gets a number.
 
 ### Duplicates of DNase-seq
 

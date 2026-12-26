@@ -9,6 +9,7 @@ NO_STRAND_CORRELATION = ("atac", "dnase", "starr")  # it is made for reads on bo
 COLUMNS = {
     "assay": "Assay",
     "fragments": "Different fragments or single reads that all later steps use",
+    "aligned": "Share of the reads that align, of those left after trimming. Below 0.5 the log of the alignment has a warning",
     "mitochondrial": "Share of the mapped reads that are mitochondrial",
     "duplicates": "Share of the nuclear reads that are duplicates. For STARR-seq these are also several RNA molecules of one plasmid, "
     "so there is no limit for it, nor for the three below",
@@ -34,6 +35,7 @@ def one_row(signal: dict, peaks: dict[str, str]) -> dict:
     row = {
         "assay": signal["assay"],
         "fragments": signal["fragments"],
+        "aligned": signal["mapped"] / max(1, signal["reads"]),
         "mitochondrial": signal["mitochondrial"] / max(1, signal["mapped"]),
         "duplicates": signal["nuclear_duplicates"] / max(1, signal["nuclear"]),
         **{name: signal[name] for name in ("nrf", "pbc1", "pbc2")},

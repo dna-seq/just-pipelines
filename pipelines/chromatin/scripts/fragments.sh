@@ -6,6 +6,9 @@
 #   pairs         the fragment from end to end, strand "."
 #   single reads  the read itself, with its strand
 #   copies        how many times it was sequenced, that is 1 plus its PCR duplicates
+# MIN_MAPQ is meant for reads of 30 bases or more. Shorter ones cannot reach it, because the mapping quality grows with the
+# difference in score to the second best place: from 22 bases on 10 is enough, below that one best place, that is 1.
+#
 # Left out: mitochondria, low mapping quality, improper pairs, secondary and supplementary alignments, reads
 # that failed the machine's own check, and everything that touches the blacklist.
 #
@@ -54,6 +57,19 @@ reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v m
         }
         return length_
     }
+    function read_length(cigar,    n, length_) {
+        while (match(cigar, /^[0-9]+/)) {
+            n = substr(cigar, 1, RLENGTH) + 0
+            if (index("MIS=X", substr(cigar, RLENGTH + 1, 1))) length_ += n
+            cigar = substr(cigar, RLENGTH + 2)
+        }
+        return length_
+    }
+    function limit(bases,    short) {
+        short = bases < 22 ? 1 : 10
+        return bases < 30 && short < min_mapq ? short : min_mapq
+    }
+    function sure() { return $5 >= min_mapq || $5 >= limit(read_length($6)) }
     { total++ }
     has(1) != paired { other_kind++; next }
     has(4) || has(512) { next }
@@ -62,7 +78,7 @@ reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v m
     !($3 in chromosome) { decoy++; next }  # such as a virus: only there to catch its reads
     { nuclear++; duplicates += has(1024) }
     !paired {
-        if ($5 < min_mapq) { low_mapq++; next }
+        if (!sure()) { low_mapq++; next }
         length_ = reference_length($6); bases += length_; used++
         start = $4 - 1; end = start + length_
         if (has(16)) { end -= tn5; print $3, start, end, "-", end - 1, has(1024) }
@@ -72,7 +88,7 @@ reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v m
     !has(2) { improper++; next }
     {   # the outer end of this read; -1 if the read is not good enough
         length_ = reference_length($6)
-        here = $5 < min_mapq ? -1 : has(16) ? $4 - 1 + length_ : $4 - 1
+        here = !sure() ? -1 : has(16) ? $4 - 1 + length_ : $4 - 1
         if (!($1 in waiting)) { waiting[$1] = here; next }
         mate = waiting[$1]; delete waiting[$1]
         if (here < 0 || mate < 0) { low_mapq += 2; next }
@@ -93,6 +109,7 @@ reads -F 0x900 | awk -F'\t' -v OFS='\t' -v paired="$paired" -v mito="$mito" -v m
         print "nuclear_improper_pair", improper + 0 > counts
         print "paired_and_single_reads_mixed", other_kind + 0 > counts
         print "read_length", used ? int(bases / used + 0.5) : 0 > counts
+        print "mapping_quality_limit", used ? limit(int(bases / used + 0.5)) : min_mapq > counts
     }' \
     | by_position "${same_place[@]}" \
     | awk -F'\t' -v OFS='\t' -v paired="$paired" '

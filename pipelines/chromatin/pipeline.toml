@@ -35,3 +35,9 @@ description = "narrow (open chromatin, transcription factors, H3K4me3, H3K27ac) 
 choices = ["narrow", "broad"]
 default = "narrow"
 not_with = { assay = ["dnase", "starr"] }
+
+[columns.adapter1]
+description = "adapter that read 1 runs into; found from the reads if left out"
+
+[columns.adapter2]
+description = "the same for read 2"

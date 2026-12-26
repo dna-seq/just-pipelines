@@ -247,6 +247,36 @@ def test_a_barcode_that_the_metadata_does_not_place(portal: dict, accession: str
     assert any("where the random barcode is" in line for line in said)
 
 
+def test_linker_of_old_dnase(tmp_path: Path) -> None:
+    runs, said = encode.find_runs("ENCSR000EJX")
+    assert any("`adapter1` is TCGTATGCCGTCTTCTGCTTG" in line for line in said)
+    rows = sheet_of(runs, tmp_path, "chromatin")["ENCSR000EJX_rep1"]
+    assert [row.extra["adapter1"] for row in rows] == ["TCGTATGCCGTCTTCTGCTTG"] * 2
+
+
+@pytest.mark.parametrize(
+    ("laboratory", "length", "adapters", "filled", "noted"),
+    [
+        ("Gregory Crawford, Duke", 20, [], False, False),  # DNA only
+        ("Somebody Else", 36, [], False, True),
+        ("Somebody Else", 36, [{"type": "read1 3' adapter", "sequence": "GATCGGAAGAGC"}], False, False),
+        ("Somebody Else", 50, [], False, False),
+    ],
+)
+def test_linker_only_where_it_is_known(
+    portal: dict, laboratory: str, length: int, adapters: list, filled: bool, noted: bool
+) -> None:
+    experiment = portal["ENCSR000EJX"]
+    experiment["lab"]["title"] = laboratory
+    for file in experiment["files"]:
+        file["read_length"] = length
+    for replicate in experiment["replicates"]:
+        replicate["library"]["adapters"] = adapters
+    runs, said = encode.find_runs("ENCSR000EJX")
+    assert all(bool(run.columns.get("adapter1")) == filled for run in runs)
+    assert any("can end in a linker" in line for line in said) == noted
+
+
 def test_procap(tmp_path: Path) -> None:
     runs, said = encode.find_runs("ENCSR046BCI")
     assert (len(runs), sum(file.size for run in runs for file in run.files)) == (4, 39_139_971_768)

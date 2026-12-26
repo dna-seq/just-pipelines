@@ -152,15 +152,17 @@ def _locate(row: Row, folder: Path) -> None:
 
 
 def _holds_pairs(file: Path) -> bool:
-    """Do the first two reads of a FASTQ file have the same name? Then it holds pairs, mate after mate."""
+    """Do the first two reads of a FASTQ file have the same name, and the third another? Then it holds pairs, mate after mate.
+
+    Some old files of single reads have one name for all reads."""
     with file.open("rb") as stream:
         zipped = stream.read(2) == b"\x1f\x8b"
     with gzip.open(file, "rb") if zipped else file.open("rb") as stream:
-        names = [line.split() for line, _ in zip(stream, range(5))][::4]
+        names = [line.split() for line, _ in zip(stream, range(9))][::4]
     if len(names) < 2 or not all(names):
         return False
-    first, second = (re.sub(rb"/[12]$", b"", name[0]) for name in names)
-    return first == second
+    first, second, *third = (re.sub(rb"/[12]$", b"", name[0]) for name in names)
+    return first == second and third != [first]
 
 
 def _check_layout(name: str, rows: list[Row]) -> None:
