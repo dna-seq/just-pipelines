@@ -2,6 +2,20 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — `dna` on dogs (R11): the first of five is finished and plausible, no truth set
+
+Commit `25e41d2`, the reference of the dog, 16 cores. The other four follow here. Variants are those of chromosome 1 that pass; structural variants are of the whole genome.
+
+| Dog, reads | Job, time, memory | Mean depth | Aligned | Copies of X and Y | Single bases | Insertions and deletions | Transitions per transversion | Two different alleles per two equal ones | Structural variants |
+|---|---|---|---|---|---|---|---|---|---|
+| COL006_WGS, SRR5190663 | 7041777, 4 h 23 min, 105 GB | 22.3 | 99.8 % | 2.05, 0.01; XX | 185,914 | 65,379 | 2.06 | 0.68 | 38,164 |
+
+- Of the time, the alignment took 24 min and the small variants 3 h 33 min.
+- **There are more than twice as many structural variants as in a human genome, and most of the surplus has a known size.** 13,302 of the 27,008 deletions have 150 to 249 bases; uk1097F9 has 402 of that size among 8,857.
+  That is the length of SINEC, a short mobile element of the dog that is known to be present in some dogs and missing in others. That these deletions are SINEC was not checked in the sequence.
+- 69 % of the structural variants are on both copies, in uk1097F9 39 %. That goes with the low 0.68 of the small variants: this dog has fewer places with two different alleles than a person, as expected for a breed.
+- DeepVariant and the filter for structural variants were made for human genomes. Nothing here tells how many calls are wrong.
+
 ## 2026-12-26 — the other 58 CAGE experiments (R24): four batches of five, no linker is left
 
 `ends` at `33da3a7`, linkers by `fetch`, 16 cores for each batch. Batch 2 follows here when it ends.
