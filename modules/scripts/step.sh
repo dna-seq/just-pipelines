@@ -30,6 +30,17 @@ fi
 # shellcheck disable=SC2034
 DUPBLASTER_OPTIONS=(--sequencing-duplicate-detection off)
 
+# mako takes a long pause of the program before it for a deadlock and stops, by default after one minute. On a busy or slow
+# computer the aligner can need longer for one batch of reads. It stops after six times this many seconds.
+# shellcheck disable=SC2034
+SORT_OPTIONS=(--deadlock-timeout 300)
+
+# When one program of a stream stops, the others complain about a broken or empty stream, which hides the cause.
+trap 'codes="${PIPESTATUS[*]}"; if [[ $codes == *" "* ]]; then
+    echo "$(basename "$0" .sh): line $LINENO: a stream of programs failed. Their exit codes, in order: $codes. Not the cause: 0, and 141, a program" \
+        "whose reader was gone. Look at the logs of the others in the folder qc." >&2; fi' ERR
+set -o errtrace  # also in functions
+
 mkdir -p "$2"
 # A step that was killed outright leaves its folder behind. Each folder names the computer and the process it belongs
 # to; one of this computer whose process is gone is removed here. Folders of other computers are left alone.

@@ -108,7 +108,7 @@ finish() {
         return
     fi
     dupblaster "${DUPBLASTER_OPTIONS[@]}" --metrics-prefix "$qc" --sample "$sample" --tmp-dir "$WORK" -o - 2> "$qc.dupblaster.log" \
-        | mako -i /dev/stdin -o /dev/stdout --order coordinate --compression-level 0 \
+        | mako "${SORT_OPTIONS[@]}" -i /dev/stdin -o /dev/stdout --order coordinate --compression-level 0 \
             --memory-per-thread false --max-memory "$(( MEMORY_GB / 5 + 1 ))G" \
             --threads "$(( THREADS < 16 ? THREADS : 16 ))" --tmp-dir "$WORK" 2> "$qc.mako.log" \
         | samtools view -C -T "$reference" -@ "$(( THREADS < 8 ? THREADS : 8 ))" \
@@ -130,10 +130,14 @@ warn_of_losses() {
         done
     done < "$lanes"
     if (( 2 * reads[passed_filter] < all )); then
+        local advice="Look at the reads: if a linker or adapter stands behind the DNA, name it in \`adapter1\`."
+        if (( 2 * reads[low_quality] > all - reads[passed_filter] )); then
+            advice="Most of them have low base qualities, as in many files from before 2010. An adapter is not the reason. Take another library or control if there is one."
+        fi
         echo "WARNING: $sample: only $(percent "${reads[passed_filter]}" "$all") of the reads are left after trimming." \
             "Thrown away: $(percent $(( reads[too_short] + reads[adapter_dimer] )) "$all") shorter than 15 bases without their adapter," \
             "$(percent "${reads[too_many_N]}" "$all") with too many N, $(percent "${reads[low_quality]}" "$all") of low quality." \
-            "Look at the reads: if a linker or adapter stands behind the DNA, name it in \`adapter1\`."
+            "$advice"
         return
     fi
     if [[ $library == contacts ]]; then return; fi

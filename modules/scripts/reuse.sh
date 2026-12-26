@@ -32,7 +32,7 @@ marked=$(set +o pipefail; samtools view -T "$reference" -@ "$helpers" -f 1024 "$
 sorted=$(grep -c '^@HD.*SO:coordinate' "$WORK/header.sam" || true)
 
 order() {
-    mako -i /dev/stdin -o /dev/stdout --order coordinate --compression-level 0 \
+    mako "${SORT_OPTIONS[@]}" -i /dev/stdin -o /dev/stdout --order coordinate --compression-level 0 \
         --memory-per-thread false --max-memory "$(( MEMORY_GB / 5 + 1 ))G" \
         --threads "$THREADS" --tmp-dir "$WORK" 2> "$qc.mako.log"
 }

@@ -17,8 +17,7 @@ RUN set -eu; \
     apt-get -o APT::Sandbox::User=root install -y -qq --no-install-recommends curl ca-certificates >/dev/null; \
     curl -fsSL --retry 3 -o /dorado.tar.gz \
         https://cdn.oxfordnanoportal.com/software/analysis/dorado-2.2.0-linux-x64.tar.gz; \
-    : "TODO: the checksum is not known yet, so this recipe does not build. Fill it in from a download"; \
-    echo "SHA256_TO_FILL  /dorado.tar.gz" | sha256sum -c -; \
+    echo "c2376701a48bc6227a9cb5ad1d0b9ada60b5f3c8760a657066131fdf0d9545c4  /dorado.tar.gz" | sha256sum -c -; \
     mkdir /opt/dorado; \
     tar --no-same-owner --strip-components=1 -xzf /dorado.tar.gz -C /opt/dorado; \
     rm /dorado.tar.gz

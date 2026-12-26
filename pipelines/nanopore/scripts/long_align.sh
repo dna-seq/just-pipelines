@@ -22,7 +22,7 @@ group="@RG\\tID:$sample\\tSM:$sample\\tPL:${machines[$platform]}${models:+\\tDS:
 
 sort_to_cram() { # SAM or BAM on standard input
     samtools view -u -@ 2 - \
-        | mako -i /dev/stdin -o /dev/stdout --order coordinate --compression-level 0 \
+        | mako "${SORT_OPTIONS[@]}" -i /dev/stdin -o /dev/stdout --order coordinate --compression-level 0 \
             --memory-per-thread false --max-memory "$(( MEMORY_GB / 5 + 1 ))G" \
             --threads "$(( THREADS < 16 ? THREADS : 16 ))" --tmp-dir "$WORK" 2> "$qc.mako.log" \
         | samtools view -C -T "$reference" -@ "$helpers" --write-index -o "$cram##idx##$cram.crai" -

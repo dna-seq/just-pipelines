@@ -31,7 +31,7 @@ for copy in plain rotated; do
             -R "@RG\\tID:$sample\\tSM:$sample\\tLB:$sample\\tPL:ILLUMINA" "$copies/$copy.fa" "$WORK/reads.fq" \
             2> "$output.$copy.bwa-mem3.log" \
             | mark_duplicates "$copy" \
-            | mako -i /dev/stdin -o "$output.$copy.bam" --order coordinate --threads 2 --tmp-dir "$WORK" \
+            | mako "${SORT_OPTIONS[@]}" -i /dev/stdin -o "$output.$copy.bam" --order coordinate --threads 2 --tmp-dir "$WORK" \
                 2> "$output.$copy.mako.log"
         samtools index "$output.$copy.bam"
     ) &

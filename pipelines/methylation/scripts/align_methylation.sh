@@ -108,7 +108,7 @@ grouped \
         "$reference/meth/ref" - 2> "$qc.bwa-mem3.log" \
     | methylsieve "${sieve[@]}" -i - -o - 2> "$qc.methylsieve.log" \
     | duplicates \
-    | mako -i /dev/stdin -o /dev/stdout --order coordinate --compression-level 0 \
+    | mako "${SORT_OPTIONS[@]}" -i /dev/stdin -o /dev/stdout --order coordinate --compression-level 0 \
         --memory-per-thread false --max-memory "$(( MEMORY_GB / 5 + 1 ))G" \
         --threads "$(( THREADS < 16 ? THREADS : 16 ))" --tmp-dir "$WORK" 2> "$qc.mako.log" \
     | samtools view -C -T "$reference/ref.fa" -@ "$helpers" --write-index -o "$cram##idx##$cram.crai" -
