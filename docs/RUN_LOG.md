@@ -2,6 +2,47 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — RAMPAGE batches 4 and 5 (R24), 30 libraries: good, no wrong organ; replicates with almost only copies agree badly
+
+Jobs 7045971 and 7045973, `ends` at `0a7cd53`, 11 and 10 experiments, 1 h 42 min and 1 h 29 min, 22 GB of memory each. `linker_left` is 0 in all, and each library has more reads in one place than at ENCODE.
+
+| Library | Tissue or cells | Ends counted | In one place: ours | ENCODE's | Within 50 bases of an annotated start | Ribosomal | Copies | Replicates agree |
+|---|---|---|---|---|---|---|---|---|
+| ENCSR007RIV, replicate 1 | SK-MEL-5 | 29.3 M | 87.1 % | 83.1 % | 87 % | 3.6 % | 80 % | 0.81 |
+| ENCSR007RIV, replicate 2 | SK-MEL-5 | 30.5 M | 81.0 % | 77.6 % | 83 % | 7.3 % | 84 % | 0.81 |
+| ENCSR022PAU, replicate 1 | HT1080 | 21.9 M | 95.1 % | 90.7 % | 91 % | 1.1 % | 82 % | 0.76 |
+| ENCSR022PAU, replicate 2 | HT1080 | 39.6 M | 94.1 % | 89.8 % | 89 % | 3.2 % | 89 % | 0.76 |
+| ENCSR022VBF, replicate 1 | H7 | 40.6 M | 95.4 % | 91.4 % | 89 % | 0.4 % | 93 % |  |
+| ENCSR024MNP, replicate 1 | gastrocnemius medialis | 38.4 M | 97.0 % | 92.9 % | 70 % | 15.4 % | 87 % |  |
+| ENCSR026WQO, replicate 1 | suprapubic skin | 41.5 M | 94.3 % | 90.6 % | 60 % | 7.5 % | 97 % |  |
+| ENCSR028GEI, replicate 1 | gastroesophageal sphincter | 40.7 M | 96.7 % | 91.7 % | 79 % | 3.4 % | 88 % |  |
+| ENCSR030CKH, replicate 1 | lower leg skin | 37.3 M | 94.2 % | 91.1 % | 50 % | 2.3 % | 80 % |  |
+| ENCSR035MAJ, replicate 1 | sigmoid colon | 43.9 M | 93.5 % | 84.1 % | 57 % | 4.1 % | 86 % |  |
+| ENCSR053ZMS, replicate 1 | subcutaneous adipose tissue | 43.0 M | 95.3 % | 91.9 % | 67 % | 4.4 % | 89 % |  |
+| ENCSR054RIR, replicate 1 | SK-MEL-5 | 30.4 M | 94.7 % | 88.7 % | 86 % | 3.8 % | 86 % | 0.74 |
+| ENCSR054RIR, replicate 2 | SK-MEL-5 | 31.4 M | 94.5 % | 89.5 % | 77 % | 12.3 % | 89 % | 0.74 |
+| ENCSR069LRO, replicate 1 | thyroid gland | 55.1 M | 97.3 % | 92.6 % | 63 % | 12.5 % | 79 % |  |
+| ENCSR080XAB, replicate 1 | A375 | 29.5 M | 91.7 % | 86.9 % | 78 % | 2.8 % | 96 % | 0.27 |
+| ENCSR080XAB, replicate 2 | A375 | 24.8 M | 90.8 % | 86.1 % | 69 % | 10.6 % | 99 % | 0.27 |
+| ENCSR081NTK, replicate 1 | stomach | 50.6 M | 90.3 % | 83.2 % | 51 % | 6.1 % | 93 % |  |
+| ENCSR093UPQ, replicate 1 | NCI-H460 | 23.8 M | 95.1 % | 89.8 % | 89 % | 1.7 % | 89 % | 0.68 |
+| ENCSR093UPQ, replicate 2 | NCI-H460 | 32.6 M | 95.2 % | 90.0 % | 85 % | 6.1 % | 83 % | 0.68 |
+| ENCSR099FOD, replicate 1 | upper lobe of left lung | 50.3 M | 93.5 % | 88.5 % | 39 % | 7.5 % | 87 % |  |
+| ENCSR100NLN, replicate 1 | kidney epithelial cell | 26.7 M | 96.5 % | 92.9 % | 79 % | 2.5 % | 79 % | 0.79 |
+| ENCSR100NLN, replicate 2 | kidney epithelial cell | 32.1 M | 96.5 % | 92.8 % | 77 % | 8.5 % | 84 % | 0.79 |
+| ENCSR102OEK, replicate 1 | esophagus squamous epithelium | 35.9 M | 92.9 % | 89.6 % | 75 % | 2.2 % | 71 % |  |
+| ENCSR104PJD, replicate 1 | RPMI7951 | 33.3 M | 97.1 % | 93.0 % | 92 % | 0.4 % | 97 % | 0.47 |
+| ENCSR104PJD, replicate 2 | RPMI7951 | 25.4 M | 96.0 % | 90.0 % | 86 % | 4.1 % | 98 % | 0.47 |
+| ENCSR108KHH, replicate 1 | SJSA1 | 12.1 M | 94.8 % | 76.7 % | 84 % | 0.9 % | 83 % | 0.53 |
+| ENCSR108KHH, replicate 2 | SJSA1 | 11.6 M | 94.4 % | 77.1 % | 83 % | 4.5 % | 90 % | 0.53 |
+| ENCSR161GPD, replicate 1 | esophagus squamous epithelium | 40.7 M | 95.5 % | 92.2 % | 73 % | 3.5 % | 77 % |  |
+| ENCSR166TEB, replicate 1 | hair follicular keratinocyte | 26.4 M | 94.2 % | 90.8 % | 90 % | 1.3 % | 95 % | 0.46 |
+| ENCSR166TEB, replicate 2 | hair follicular keratinocyte | 25.1 M | 90.6 % | 81.8 % | 84 % | 4.9 % | 98 % | 0.46 |
+
+- **No library shows a gene of a wrong organ in a large amount,** and none comes from the flowcell D2H2TACXX, on which four libraries of batches 1 to 3 hold stomach. No library of batch 6 comes from it either (barcodes read from the first 100,000 reads). The skin of the lower leg (ENCSR030CKH) has a trace of the thyroid gene TG, 206 per million counted ends; the thyroid gland has 30,567.
+- **SK-MEL-5 was measured in two experiments, and they agree with each other (0.77 and 0.79) as well as their own replicates do (0.81 and 0.74).**
+- **Four of the nine experiments with two replicates agree badly (under 0.6).** In three of them 95 to 99 % of the reads are copies: A375 (0.27), RPMI7951 (0.47) and the keratinocytes (0.46). The fourth, SJSA1 (0.53), has only 12 M ends in each. In the five that agree well, 79 to 89 % are copies. So few different molecules are a likely reason, but this was not tested, and such a library can still show the strong starts.
+
 ## 2026-12-27 — RAMPAGE batch 3 (R24), 17 libraries: stomach in the temporal lobe too, as expected
 
 Job 7045969, `ends` at `0a7cd53`, 10 experiments, 1 h 42 min, 22 GB of memory. `linker_left` is 0 in all. Each library has more reads in one place than at ENCODE, except replicate 1 of the umbilical cord, which is level with it (87.7 and 87.9 %).
