@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 03:51 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 03:59 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,10 +8,11 @@ Kept by the runner. As of 2026-12-26 03:51 CET, the clock of the scheduler.
 |---|---|---|
 | UK genomes, two that run already | 7034266, 7034267 | `dna` at `7f8cd93` |
 | UK genomes, the other seven | 7037027 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
-| Reads of the 21 ENCODE experiments of R20 | 7036381 to 7036386 | 423 GB with the 9 controls, from ENCODE; then ATAC-seq, PRO-cap, eCLIP, RNA-seq and ChIP-seq in this order |
+| Reads of the 21 ENCODE experiments of R20 | 7036385 | the last two files, both for ChIP-seq; all others are here and checked |
 | ENCODE ATAC-seq for KronGenome: ENCSR487QSB, ENCSR628PLS, ENCSR325NFE, ENCSR814RGG, ENCSR410DWV | 7036738 to 7036741, 7037068 | R20, `chromatin` at `bffb1ba`, one job each |
 | ENCODE eCLIP for KronGenome: HNRNPA1, HNRNPC, NCBP2, U2AF1, SRSF1 (ENCSR154HRN, ENCSR249ROI, ENCSR484LTQ, ENCSR862QCH, ENCSR321PWZ) | 7037137 to 7037141 | R20, `ends` at `bffb1ba`, one job each with the input as control |
-| ENCODE total RNA-seq for KronGenome: ENCSR619DQO | 7037142 | R20, `rna` at `bffb1ba` |
+| ENCODE RNA-seq for KronGenome: ENCSR619DQO, ENCSR527JGN, ENCSR701YIC | 7037142, 7037218, 7037219 | R20, `rna` at `bffb1ba`; for ENCSR701YIC the strandedness is measured from the reads |
+| ENCODE ChIP-seq of histone marks for KronGenome: ENCSR754DRC, ENCSR962OTG, ENCSR682BFG, ENCSR863PSM | 7037214 to 7037217 | R20, `chromatin` at `bffb1ba`, each with its control; the last two begin when their reads are here |
 | Barcodes of two PRO-cap experiments, ENCSR799DGV and ENCSR935RNW | 7037143, 7037144 | a look at the first bases before the runs, which wait for a barcode over both reads |
 
 ## Done
