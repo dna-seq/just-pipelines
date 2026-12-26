@@ -23,6 +23,10 @@ As of 2026-12-26, 20:35 CET.
    experiments are all handed over, in `#kron-fm > tracks from raw reads`. Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
+2b. **One file for KronGenome's builder, to be handed over on 27 December at 08:53 CET** (Anton, 26 December: all wrong tracks and all new tracks in one file, in 12 hours, as the builder is out of quota). It is
+   `.cache/kron-handoff/tracks-for-krongenome.md` in the main clone, made by `make.py` there from `text.md`, the run folders and `docs/RUN_LOG.md`. Before sending: take in what finished overnight (RAMPAGE, DNase-seq; give each a
+   verdict in `V` or `JUDGED`), build it again, read it, then `hand.sh --as lead FILE kron-fm/dna-builder --into` the clone of kron-fm. A one-time timer of this session does it; if the session is gone, do it by hand.
+   New in it: nine of the builder's DNase-seq files are from ENCODE's processing of 2017 and hold about 1 % of the reads; ENCODE's files of 2020 are good.
 3. **Fragment length of single ChIP reads** landed (`96c3f68`); H3K36me3 in testis is weak all the same. **Old CAGE tracks of ENCODE hold almost no reads** (six of nine libraries looked at); KronGenome's
    builder was asked which of its stores use them.
 4. **Short reads landed** (`d9446d6`): under 40 bases a lower limit for bwa-mem3, adapter columns, old quality scale. The runner has ten weak experiments for it and reports the first linker DNase-seq before the
