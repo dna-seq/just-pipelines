@@ -44,7 +44,7 @@ here on purpose.
 | [`chromatin`](pipelines/chromatin) | ATAC-seq, DNase-seq, ChIP-seq, CUT&RUN, CUT&Tag, STARR-seq | Peaks, coverage tracks, counts | works on simulated data; ATAC-seq, DNase-seq and STARR-seq (fly) checked on real data |
 | [`nanopore`](pipelines/nanopore) | Oxford Nanopore or PacBio HiFi whole genomes | Variants, phasing, methylation, repeats | works on simulated data; small variants measured on one chromosome |
 | [`contacts`](pipelines/contacts) | Hi-C and Micro-C: FASTQ, BAM, CRAM | Pairs of contacts, contact maps (`.mcool`, `.hic`) | works on simulated data; Hi-C checked on real data |
-| [`ends`](pipelines/ends) | CAGE, RAMPAGE, PRO-cap, eCLIP: FASTQ, BAM, CRAM | Raw counts of RNA starts or crosslinks on every base, per strand | works on simulated data; PRO-cap and eCLIP checked on real data |
+| [`ends`](pipelines/ends) | CAGE, RAMPAGE, PRO-cap, eCLIP: FASTQ, BAM, CRAM | Raw counts of RNA starts or crosslinks on every base, per strand | works on simulated data; PRO-cap, CAGE, RAMPAGE and eCLIP checked on real data |
 
 `just-pipelines list` shows them with their settings.
 
@@ -115,7 +115,7 @@ uv run just-pipelines fetch ENCSR863PSM ENCSR154HRN --dir data/encode --dry-run
 
 - The files come from ENCODE itself, not from EBI: in paired eCLIP the random barcode is in the names of the reads, and the public archives replace these names.
 - There is one sheet for each pipeline, such as `samples.chromatin.tsv` or `samples.ends.tsv`. Each biological replicate is a sample, `ENCSR863PSM_rep1`; technical replicates are lanes of it.
-- The columns of the pipeline are filled in as far as ENCODE's metadata decides them: assay, target, group, narrow or broad peaks, strandedness, enzyme, place of the random barcode. A library that ENCODE calls unstranded is left to the reads, because one was not. Cells,
+- The columns of the pipeline are filled in as far as ENCODE's metadata decides them: assay, target, group, narrow or broad peaks, strandedness, enzyme, place of the random barcode. For PRO-cap and CAGE, barcodes and linkers come from what we [measured in the reads](pipelines/ends/README.md#linkers-that-are-left). A library that ENCODE calls unstranded is left to the reads, because one was not. Cells,
   treatment, target and laboratory go into [notes](#notes-about-a-sample).
 - For ChIP-seq and eCLIP the control experiments are fetched too, and `control` names the one that ENCODE gives for each replicate. For other assays, such as RNA-seq after a knockdown, `fetch` only names them.
 - If ENCODE names **several controls** for a sample of ChIP-seq, they become lanes of one control sample, because [ENCODE's pipeline pools them too](pipelines/chromatin/README.md#several-controls). Inputs of eCLIP are never pooled: the
@@ -234,14 +234,13 @@ project. The samples, commands and limits behind each number are in [docs/VALIDA
 | **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](docs/VALIDATION.md#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
 | **Contact maps**, Hi-C | `contacts` | 4DN, GM12878 | [**correlation 0.98** at 1 Mb with 4DN's map of the same reads](docs/VALIDATION.md#contacts-results-on-hi-c-of-gm12878) | ✅ | ✅ |
 | **5' ends of RNA**, PRO-cap | `ends` | ENCODE, K562 and four more cell lines | [**correlation 0.91 to 0.98** per base with ENCODE's tracks of the same reads](docs/VALIDATION.md#ends-results-on-pro-cap-of-k562) | ✅ | ✅ |
+| **5' ends of RNA**, CAGE and RAMPAGE | `ends` | ENCODE, K562 | [**correlation 0.87 to 0.97** per base with ENCODE's tracks of the same reads](docs/VALIDATION.md#ends-results-on-cage-and-rampage-of-k562) | ✅ | ✅ |
 | **Crosslinks of a protein to RNA**, eCLIP | `ends` | ENCODE, RBFOX2 in HepG2 | [**96 to 99 %** of ENCODE's crosslinks at the same base; the known motif is 30 times more often exactly there than in the input](docs/VALIDATION.md#ends-results-on-eclip-of-rbfox2) | ✅ | ✅ |
 | **Enhancer activity**, STARR-seq | `chromatin` | published fly data | [activity **correlates 0.88 to 0.90**; under half of the published peaks found](docs/VALIDATION.md#chromatin-results-on-starr-seq-of-fly-cells) | ✅ | 🟡 |
 | **Signal tracks** per base, RNA-seq | `rna` | the reads themselves, SEQC | sums over one chromosome agree for two samples; stranded libraries not run | ✅ | 🟡 |
 | Structural variants, mitochondria, X and Y | `dna` | nothing yet | [ran on HG002; one X and one Y found](docs/VALIDATION.md#numbers-of-x-and-y-hg002) | ✅ | 🟡 |
 | Phasing, repeats, methylation of long reads | `nanopore` | nothing yet | ran on chromosome 20 of HG002 | ✅ | 🟡 |
 | Small variants from **single reads** | `dna` | the simulated truth | 99.1 % of single bases found, against 100 % with pairs | ✅ | ⬜ |
-| 5' ends of RNA, CAGE | `ends` | nothing outside yet | [ran on nine libraries; replicates agree](docs/VALIDATION.md#21-experiments-of-encode-from-the-raw-reads) | ✅ | 🟡 |
-| 5' ends of RNA, RAMPAGE | `ends` | | | ✅ | ⬜ |
 | CUT&RUN, CUT&Tag, ChIP-seq of transcription factors | `chromatin` | | | ✅ | ⬜ |
 
 ✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet

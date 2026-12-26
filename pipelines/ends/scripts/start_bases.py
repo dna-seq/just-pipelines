@@ -20,8 +20,8 @@ LOOK_AT = 200_000  # reads
 ENOUGH = 1_000  # reads; fewer do not tell
 WINDOW = 25  # bases after those that are cut
 FIXED = 0.8  # share of the reads with the same base
-FEWEST = 3  # fixed places that make a linker
-LESS = 0.02  # by which the share of a G of the cap is below that of the linker
+FEWEST = 3  # fixed places in a row that make a linker
+LESS = 0.02  # by which the share of a G of the cap is below that of the G before it
 SAME_RNA = 20  # with so many the reads are pieces of one RNA
 
 
@@ -38,14 +38,15 @@ def left_over(reads: Iterable[bytes], cut: int, cap: bool) -> tuple[str, int, fl
         return "", 0, 0.0
     best = [(place.most_common(1) or [(0, 0)])[0] for place in places]
     fixed = {at: count / number for at, (_, count) in enumerate(best) if count >= FIXED * number}
-    if not FEWEST <= len(fixed) < SAME_RNA:
+    # Lone fixed places are chance, as in a library with few RNAs: a linker has some in a row, and ends with two at least.
+    rows = [at for at in fixed if all(at + more in fixed for more in range(FEWEST))]
+    if not rows or len(fixed) >= SAME_RNA:
         return "", 0, 0.0
-    end = max(fixed)
-    # A last G that fewer reads have than all the others is that of the cap. It stays, for count_ends.py takes it off.
-    others = min(share for at, share in fixed.items() if at != end)
-    if cap and best[end][0] == ord("G") and len(fixed) > FEWEST and fixed[end] < others - LESS:
-        del fixed[end]
-        end = max(fixed)
+    end = max(at for at in fixed if at - 1 in fixed)
+    # A last G after another one that more reads have is that of the cap. It stays, for count_ends.py takes it off.
+    if cap and best[end][0] == best[end - 1][0] == ord("G") and fixed[end] < fixed[end - 1] - LESS:
+        end -= 1
+    fixed = {at: share for at, share in fixed.items() if at <= end}
     text = "".join(chr(best[at][0]) if at in fixed else "." for at in range(end + 1))
     return text, end + 1, min(fixed.values())
 

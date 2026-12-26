@@ -284,6 +284,14 @@ def test_cage_of_another_laboratory(portal: dict) -> None:
     assert any("begin with the same bases" in line for line in said)
 
 
+@pytest.mark.parametrize(("accession", "text"), [("ENCSR000CIO", "against the RNA"), ("ENCSR000CIR", "gone")])
+def test_old_cage_is_built_in_another_way(portal: dict, accession: str, text: str) -> None:
+    portal[accession] = portal["ENCSR000CJN"] | {"accession": accession}
+    runs, said = encode.find_runs(accession)
+    assert not any(run.columns.get("trim1") or run.columns.get("adapter1") for run in runs)
+    assert any(text in line for line in said)
+
+
 def test_rna(tmp_path: Path) -> None:
     runs, said = encode.find_runs("ENCSR527JGN")
     assert (len(runs), sum(file.size for run in runs for file in run.files)) == (11, 42_270_070_309)

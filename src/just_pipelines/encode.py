@@ -51,6 +51,11 @@ PROCAP_COLUMNS = {
 # after 27 bases of the RNA the second linker (https://pmc.ncbi.nlm.nih.gov/articles/PMC4094367/). The metadata does not say so; it
 # was measured in the first reads of all CAGE files that ENCODE had in December 2026.
 CAGE_LABS = {"Piero Carninci, RIKEN", "Susan Celniker, LBNL"}
+# Five old ones are built in another way. In four the read begins with a barcode of three bases and then the far end of the 27
+# bases, against the direction of the RNA, and reaches the start of the RNA only before CTGCTG: of the reads near an annotated
+# start 5 to 8 % were on its strand, of four other files 93 to 95 %. In the fifth ENCODE's file has no linkers any more.
+CAGE_BACKWARDS = {"ENCSR000CIN", "ENCSR000CIO", "ENCSR000CIP", "ENCSR000CIQ"}
+CAGE_CUT = "ENCSR000CIR"
 CAGE_COLUMNS = {"trim1": "9", "adapter1": "TCGTATGCCGTCTTCTGCTTG"}
 # assay_term_name of ENCODE: our pipeline, and the columns that follow from the assay alone
 ASSAYS: dict[str, tuple[str, dict[str, str]]] = {
@@ -294,7 +299,14 @@ def _columns(
             tell("by its metadata not a library of RNA with a cap, so its ends need not be starts")
     if kind == "cage":
         single = all(file["run_type"] == "single-ended" for file in files)
-        if single and (experiment.get("lab") or {}).get("title") in CAGE_LABS:
+        if experiment["accession"] in CAGE_BACKWARDS:
+            tell(
+                "its reads run against the RNA and do not begin at its start, unlike in the other CAGE of ENCODE, so `ends` would "
+                "count wrong bases on the wrong strand. Leave it out"
+            )
+        elif experiment["accession"] == CAGE_CUT:
+            tell("its linkers are gone from the reads already, so `trim1` and `adapter1` are empty")
+        elif single and (experiment.get("lab") or {}).get("title") in CAGE_LABS:
             columns |= CAGE_COLUMNS
             tell(
                 "`trim1` is 9 and `adapter1` the linker behind the RNA, as measured in the reads of ENCODE's CAGE files, not by "

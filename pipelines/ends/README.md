@@ -20,7 +20,7 @@ paired and single reads. Besides the [usual columns](../../README.md#sample-shee
 | `assay` | `cage`, `rampage`, `procap`, `eclip`, or `eclip_input` for the size-matched input of an eCLIP sample. Needed |
 | `control` | eCLIP: the sample that is its size-matched input. Needed, see [below](#eclip) |
 | `target` | eCLIP: the protein, for example `RBFOX2`. Only for the tables |
-| `trim1`, `trim2` | Bases at the start of read 1 and read 2 that belong to the library, not to the RNA. `auto` (default): 6 and 15 for RAMPAGE, otherwise 0. **Look at your reads**: a barcode that stays puts every start at the wrong base or leaves the read out |
+| `trim1`, `trim2` | Bases at the start of read 1 and read 2 that belong to the library, not to the RNA. `auto` (default): 9 and 15 for RAMPAGE, otherwise 0. **Look at your reads**: a barcode that stays puts every start at the wrong base or leaves the read out. `ends` [warns](#linkers-that-are-left) if it sees one |
 | `umi` | A random barcode before the RNA, as read and length: `read1-6`. `both-6`: 6 bases at the start of each read of a pair, together one barcode of 12; only for pairs. It is cut off before `trim1` and `trim2` count. `name`: it is in the names of the reads already. Needed for eCLIP |
 | `start_read` | `read1` or `read2`, the read that begins at the 5' end of the RNA. `auto` (default): see below |
 | `adapter1`, `adapter2` | What read 1 and read 2 run into in short fragments, a barcode of the other read included. Without them it is found from the reads; for eCLIP they are those of the protocol, and in single reads a barcode of the sample before the adapter is [found from the reads](#eclip). An `adapter1` that you give is used alone |
@@ -43,7 +43,7 @@ eCLIP has [its own section](#eclip).
 |---|---|---|---|
 | Read that begins at the start of the RNA | read 1, or the only read | read 1 | read 2 of pairs, or the only read |
 | Direction of that read | that of the RNA | that of the RNA | that of the RNA |
-| Bases cut first (`auto`) | none | 6 of read 1, 15 of read 2 | none |
+| Bases cut first (`auto`) | none | 9 of read 1, 15 of read 2 | none |
 | Extra G at the cap | taken off | taken off | there is none |
 | Introns | up to the limit of the aligner | the same | up to 1000 bases, and 1000 between the reads |
 | Bases that may differ from the genome | 4 % of the read or pair | the same | 1 |
@@ -51,7 +51,7 @@ eCLIP has [its own section](#eclip).
 Where this comes from:
 
 - **RAMPAGE.** ENCODE's [alignment script](https://github.com/ENCODE-DCC/long-rna-seq-pipeline/blob/master/dnanexus/rampage/rampage-align-pe/resources/usr/bin/rampage_align_star.sh)
-  cuts 6 and 15 bases and allows 4 % of differences; its [signal script](https://github.com/ENCODE-DCC/long-rna-seq-pipeline/blob/master/dnanexus/rampage/rampage-signals/resources/usr/bin/rampage_signal.sh)
+  cuts 6 and 15 bases and allows 4 % of differences. We cut 9 of read 1, [see below](#linkers-that-are-left); its [signal script](https://github.com/ENCODE-DCC/long-rna-seq-pipeline/blob/master/dnanexus/rampage/rampage-signals/resources/usr/bin/rampage_signal.sh)
   counts the 5' end of read 1 on its own strand. ENCODE treats CAGE with the [same pipeline](https://www.encodeproject.org/pipelines/ENCPL122WIM/).
 - **CAGE.** FANTOM5 counts the 5' end of each alignment with a mapping quality of 20 or more ([Lizio 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4310165/)).
 - **PRO-cap.** The [description of ENCODE's processing](https://www.encodeproject.org/documents/76e480aa-3883-4aaf-a75f-4a95eab81ac2/)
@@ -60,6 +60,37 @@ Where this comes from:
   If the adapters of a library are the other way round, set `start_read` to `read1`.
 
 `near_starts` and `right_strand` in `quality.tsv` show whether the right read is counted. In a real PRO-cap library they are 0.49 and 0.85 with read 2, and 0.05 and 0.12 with read 1.
+
+## Linkers that are left
+
+**CAGE.** In the older protocol of RIKEN ([Takahashi 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC4094367/)) a read is: a barcode of three bases, `CAGCAG`, where the enzyme EcoP15I binds, 27 bases of the RNA, and a second linker, `TCGTATGCCGTCTTCTGCTTG`.
+ENCODE's metadata does not say so. We looked at the first 200,000 reads of all 210 CAGE files that ENCODE had in December 2026:
+
+| Laboratory, length of the reads | Files | Barcode and `CAGCAG` before the RNA | Second linker in the read |
+|---|---|---|---|
+| Piero Carninci, RIKEN, 51 bases | 60 | all | in 40 to 98 % of the reads, mostly after 26 to 28 bases |
+| Piero Carninci, RIKEN, 26 to 38 bases | 79 | 74 | only where two linkers were joined with little or no RNA between them |
+| Susan Celniker, LBNL, fly, 36 or 38 bases | 71 | all | the same |
+
+So `just-pipelines fetch` writes `trim1` = `9` and this `adapter1` for both laboratories. For your own CAGE of this kind, do the same. Newer protocols without this enzyme have other linkers.
+
+The five other files are the only ones of five old experiments:
+
+- **ENCSR000CIN, ENCSR000CIO, ENCSR000CIP and ENCSR000CIQ cannot be used here.** Their reads run against the RNA: a barcode of three bases, the far end of the 27 bases, and the start of the RNA only at the end, before `CTGCTG`. Of 200,000 reads each, 5 to 8 % of those near an
+  annotated start were on its strand, against 93 to 95 % in the four other files that we tried. `fetch` says so and leaves the columns empty.
+- **ENCSR000CIR** has 26 bases of RNA and no linkers any more, so nothing has to be cut. It has hardly any extra G (0.3 %, against 17 to 70 % in three others). Probably the first base was cut too; then starts without an extra G are one base too far inside.
+
+**RAMPAGE.** Read 1 begins with a barcode of 6 bases and then `GGG`, the end of the primer at which reverse transcription switches from the RNA to the primer ([ENCODE's drawing of the library](https://www.encodeproject.org/documents/28a9fcd3-1a6a-4c88-9e30-bd4e43afce42/)).
+The first 100,000 reads of all 251 RAMPAGE pairs of ENCODE begin like this, and the 15 bases of read 2 fit too. ENCODE cuts only the 6 and lets the aligner leave out the rest. Here the first base of the read is the start, so all 9 have to go. In real data
+with only 6 cut, 55 % of the ends were not counted, and the correlation with ENCODE fell from 0.91 and 0.97 to 0.32 and 0.23. **Before December 2026 `auto` was 6: run RAMPAGE samples again.**
+
+**The warning.** Before it aligns, `ends` looks at the first 200,000 reads of each file (`start_bases.py`). RNAs start at many places, so after the cut their reads have different bases at each place, except for the G of the cap. If at least three places in a row,
+among the first 25, have the same base in 80 % of the reads, the log says `WARNING`, names the bases, and says what to put into `trim1` or `trim2`. The number of bases is also in the column `linker_left` of `quality.tsv`, which must be 0.
+
+- **No false alarm** in the first reads of any file of ENCODE that we tried with the right bases cut: 210 of CAGE, 251 pairs of RAMPAGE, 104 files of PRO-cap and 124 of eCLIP, a part of what there is.
+- **It misses some.** Without a cut it named the linker in 201 of the 205 CAGE files with `CAGCAG`. In the four others up to half of the reads have other bases there, mostly linkers without RNA. In three it named only the first 3 or 4 of the 9 bases, so look at the reads
+  and do not just take the number. It cannot see a linker of one or two bases, one that fewer reads have, and random bases.
+- In one of 34 files of read 1 of paired eCLIP it found a barcode of 7 bases, `ACAAGTT` (ENCFF603RJN), although ENCODE usually cuts it. The other files were not looked at.
 
 ## eCLIP
 
@@ -180,7 +211,7 @@ bases of its linker in `trim1`. PRO-seq and GRO-seq do not read the start of the
   genome profile; the human one has none, so their reads stay unaligned.
 - `aligned/SAMPLE.cram` in the run folder has all alignments, `coverage/SAMPLE.tsv.gz` the counts as text.
 
-Columns of `quality.tsv` to look at first: `unique`, `near_starts` (5' ends within 50 bases of an annotated start), `right_strand` and `ribosomal`; for eCLIP `umi_copies` and `gene_strand` (crosslinks in genes that lie on the strand of the gene). The report explains all of them.
+Columns of `quality.tsv` to look at first: `linker_left`, which must be 0, `unique`, `near_starts` (5' ends within 50 bases of an annotated start), `right_strand` and `ribosomal`; for eCLIP `umi_copies` and `gene_strand` (crosslinks in genes that lie on the strand of the gene). The report explains all of them.
 `unique`, `several_places` and `duplicates` count reads on decoys too, all other numbers do not.
 
 ## Steps and tools
@@ -201,7 +232,7 @@ Settings, changed with `--set`: `max_clip` (3), `allow_no_input` (false) and `ra
 ## What is tested
 
 `test/run.sh WORK_DIR` simulates 76 genes on both strands with 867 known starts: sharp and broad promoters, an intron 40 bases after a start, starts one base before an exon, two genes with a
-second copy, ribosomal RNA, starts at random places, sequencing errors and a decoy. The reads are CAGE on two lanes (as are the inputs of eCLIP) and RAMPAGE, both with an extra G on 60 % of the reads, paired PRO-cap with a
+second copy, ribosomal RNA, starts at random places, sequencing errors and a decoy. The reads are CAGE on two lanes (as are the inputs of eCLIP), CAGE with linkers on both sides of 26 or 27 bases of RNA, and RAMPAGE, all with an extra G on 60 % of the reads, paired PRO-cap with a
 barcode and adapters, paired PRO-cap with six random bases in both reads, and single PRO-cap reads with a UMI and one to four copies, 60,000 RNAs each. It passed on a cluster in December 2026, from FASTQ, BAM and CRAM:
 
 - **Exact base and strand:** compared with the RNAs put in, 0.1 to 0.3 % are missing or at another base in the tracks with one place, and at most 1.4 % in those with several.
@@ -210,6 +241,8 @@ barcode and adapters, paired PRO-cap with six random bases in both reads, and si
 - **UMIs:** the copies found agree with the truth within 0.1 % of the reads, 0.3 % with a barcode in both reads. The simulated UMIs have no errors.
 - **A barcode in both reads:** half of the RNAs come with two more molecules of the same start and length, one with the same six bases in read 1, one with the same in read 2. The library bases after the barcode are cut with `trim1` and `trim2`.
   0.2 % of the RNAs are missing or at another base in the tracks with one place, at most 1.6 % in those with several. With the barcode of one read alone, 26 % would be off. Without the second cut of pairs 8 % of the molecules would be lost.
+
+- **A linker that nobody cut** in a BAM file is named in the log, with the right `trim1`, and is in `quality.tsv`; all other samples have 0 there.
 
 **eCLIP** in the same test: 54 crosslinked bases in exons and introns on both strands, two of the genes with a second copy. 60 % of the cDNAs come from these sites, and 30 % of those do not stop there. Pairs, with a barcode of the sample
 or, for the input, without one but some adapters twice; single reads; a size-matched input for each, with background only; one to four copies of each molecule.
@@ -224,6 +257,9 @@ Starts whose extra G cannot be seen, because the genome has a G there as well, a
 
 **Real data:** two PRO-cap libraries of K562 cells from ENCODE put the starts on the same bases as ENCODE's own tracks, with a correlation of 0.95 to 0.98 on
 chromosome 1 and about 0 after a move by one base in one of them, 0.16 at most in the other: [results](../../docs/VALIDATION.md#ends-results-on-pro-cap-of-k562).
+
+**CAGE and RAMPAGE:** K562 cells from ENCODE, two replicates of CAGE with 36 bases and one of RAMPAGE. The starts are at the same bases as in ENCODE's tracks, with a correlation of 0.87 to 0.97 on chromosome 1. The rest is mostly explained by the three bases of
+the linker that ENCODE does not cut: [results](../../docs/VALIDATION.md#ends-results-on-cage-and-rampage-of-k562).
 
 **Real single reads:** a million reads of each replicate of SRSF1 (ENCSR321PWZ) and of the two files of its input. The barcode `GATATCGA` was found in both replicates, none in the input.
 
@@ -240,5 +276,5 @@ chromosome 1 and about 0 after a move by one base in one of them, 0.16 at most i
 **Real eCLIP:** RBFOX2 in HepG2 cells and its input, from ENCODE. The crosslinks lie exactly on the two Gs of its motif GCAUG, on the first one 30 times more often than those of the input. 96 to 99 % of ENCODE's crosslinks are at the same
 base here. The `unique` tracks also have high stacks of reads at genes of small RNAs, which ENCODE removes: [results](../../docs/VALIDATION.md#ends-results-on-eclip-of-rbfox2).
 
-Not tested: iCLIP and irCLIP; the tracks of a whole single-end eCLIP experiment with the barcode cut; other barcodes than `GATATCGA` on real reads, beyond that they are found; single reads of eCLIP as a real BAM or CRAM file; eCLIP samples with a 10-base random barcode on real data; CAGE and RAMPAGE on real data, so neither the share of extra Gs nor the cut of 6 and 15 bases; paired PRO-cap that starts with read 1; `both-6` on real data beyond the first 20 million pairs of one library, and its tracks against ENCODE's; `both-6` with other assays; single PRO-cap reads on real data;
+Not tested: iCLIP and irCLIP; the tracks of a whole single-end eCLIP experiment with the barcode cut; other barcodes than `GATATCGA` on real reads, beyond that they are found; single reads of eCLIP as a real BAM or CRAM file; eCLIP samples with a 10-base random barcode on real data; CAGE with 51 bases beyond 200,000 reads of one file, CAGE of the fly beyond its first bases, and newer CAGE protocols; paired PRO-cap that starts with read 1; `both-6` on real data beyond the first 20 million pairs of one library, and its tracks against ENCODE's; `both-6` with other assays; single PRO-cap reads on real data;
 the tracks with several places on real data; related assays; other species than human; Docker and Podman.

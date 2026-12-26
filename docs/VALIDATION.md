@@ -22,14 +22,13 @@ human sample, compared with a result from outside this project where one exists.
 | **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
 | **Contact maps**, Hi-C | `contacts` | 4DN, GM12878 | [**correlation 0.98** at 1 Mb with 4DN's map of the same reads](#contacts-results-on-hi-c-of-gm12878) | ✅ | ✅ |
 | **5' ends of RNA**, PRO-cap | `ends` | ENCODE, K562 and four more cell lines | [**correlation 0.91 to 0.98** per base with ENCODE's tracks of the same reads](#ends-results-on-pro-cap-of-k562) | ✅ | ✅ |
+| **5' ends of RNA**, CAGE and RAMPAGE | `ends` | ENCODE, K562 | [**correlation 0.87 to 0.97** per base with ENCODE's tracks of the same reads](#ends-results-on-cage-and-rampage-of-k562); most of the rest is a linker that ENCODE leaves | ✅ | ✅ |
 | **Crosslinks of a protein to RNA**, eCLIP | `ends` | ENCODE, RBFOX2 in HepG2 | [**96 to 99 %** of ENCODE's crosslinks at the same base; the known motif is 30 times more often exactly there than in the input](#ends-results-on-eclip-of-rbfox2) | ✅ | ✅ |
 | **Enhancer activity**, STARR-seq | `chromatin` | published fly data | [activity **correlates 0.88 to 0.90**; under half of the published peaks found](#chromatin-results-on-starr-seq-of-fly-cells) | ✅ | 🟡 |
 | **Signal tracks** per base, RNA-seq | `rna` | the reads themselves, SEQC | sums over one chromosome agree for two samples; stranded libraries not run | ✅ | 🟡 |
 | Structural variants, mitochondria, X and Y | `dna` | nothing yet | [ran on HG002; one X and one Y found](#numbers-of-x-and-y-hg002) | ✅ | 🟡 |
 | Phasing, repeats, methylation of long reads | `nanopore` | nothing yet | ran on chromosome 20 of HG002 | ✅ | 🟡 |
 | Small variants from **single reads** | `dna` | the simulated truth | 99.1 % of single bases found, against 100 % with pairs | ✅ | ⬜ |
-| 5' ends of RNA, CAGE | `ends` | nothing outside yet | [ran on nine libraries; replicates agree](#21-experiments-of-encode-from-the-raw-reads) | ✅ | 🟡 |
-| 5' ends of RNA, RAMPAGE | `ends` | | | ✅ | ⬜ |
 | CUT&RUN, CUT&Tag, ChIP-seq of transcription factors | `chromatin` | | | ✅ | ⬜ |
 
 ✅ passed or compared with an outside result · 🟡 ran on real data, comparison partial or missing · ⬜ not yet
@@ -592,7 +591,39 @@ scripts/compare_ends.py ours.txt theirs.txt
 - **3 to 5 % fewer ends than ENCODE.** We leave out reads of low quality and starts with more than three bases that do not fit; ENCODE names no such filters. We did not measure how much each of them
   explains.
 - **ENCSR114HGS hardly shows starts of genes:** 4 % of its ends lie near one, against 49 % in the library with a cap. This fits its description. For a signal of starts, ENCSR261KBX is the better choice.
-- **Not measured:** other chromosomes, the tracks with several places, CAGE, RAMPAGE and other cells.
+- **Not measured:** other chromosomes, the tracks with several places and other cells.
+
+## `ends`: results on CAGE and RAMPAGE of K562
+
+2026-12-26, human reference from Ensembl 116, 16 cores, 8 to 10 minutes.
+
+- **CAGE**, ENCSR000CJN, both replicates (ENCFF000UNX, ENCFF000UNU), 36 bases. `just-pipelines fetch` set `trim1` = 9 and `adapter1`.
+- **RAMPAGE**, ENCSR000AER, replicate 1 (ENCFF001RET, ENCFF001RES), with the default cut of 9 and 15 bases.
+
+Compared with ENCODE's signal of unique reads as for PRO-cap, on chromosome 1. ENCODE's numbers are per million reads, so only the correlation says something:
+
+| Library | Strand | Correlation per base | Highest after a move by one or two bases |
+|---|---|---|---|
+| CAGE, replicate 1 | plus | 0.865 | 0.22 |
+| | minus | 0.932 | 0.13 |
+| CAGE, replicate 2 | plus | 0.891 | 0.14 |
+| | minus | 0.957 | 0.10 |
+| RAMPAGE, replicate 1 | plus | 0.905 | 0.07 |
+| | minus | 0.971 | 0.31 |
+
+| Library | Reads or pairs after trimming | One place | 2 to 20 places | Ends counted | Extra G taken off | Within 50 bases of an annotated start | On the right strand there | Ribosomal |
+|---|---|---|---|---|---|---|---|---|
+| CAGE, replicate 1 | 20,496,737 | 73.2 % | 17.5 % | 17,635,445 | 52.9 % | 74.2 % | 93.6 % | 0.1 % |
+| CAGE, replicate 2 | 24,250,309 | 73.7 % | 16.7 % | 20,627,576 | 56.6 % | 77.2 % | 93.2 % | 0.1 % |
+| RAMPAGE, replicate 1 | 25,206,220 | 87.8 % | 10.2 % | 24,588,187 | 65.7 % | 93.9 % | 93.5 % | 0.0 % |
+
+- **Where the two differ, ENCODE's starts lie 1 to 3 bases before ours.** ENCODE's pipeline cuts 6 bases. The last three of the linker, `CAG` or `GGG`, stay on the reads, and the aligner leaves them out only where they do not fit the genome. Where they do fit, as before a start with a G in front, the start
+  is counted too early.
+- **We tried this:** with 6 bases cut and the first aligned base counted, our reads give 0.975 and 0.989 for CAGE (replicate 1) and 0.995 and 0.999 for RAMPAGE. So the reads lie at the same places, and what is left is how the start is read. We take the whole linker off.
+- **27 bases are enough to align:** 90 to 91 % of the CAGE reads find a place, 17 % several.
+- **With only 6 bases cut from RAMPAGE**, the default before, our pipeline counted 11.2 instead of 24.6 million ends, and the correlation was 0.32 and 0.23. The new warning names the `GGG`.
+- **The base qualities of these CAGE files are on the old scale** (64 instead of 33), so they are 31 too high in our files, and reads of low quality were not left out. The same holds for 203 of ENCODE's 210 CAGE files.
+- **Not measured:** other chromosomes and cells, reads of 51 bases, the fly, the tracks with several places. The reads are the same as ENCODE's, so this tests our processing, not the assay.
 
 ## `ends`: results on eCLIP of RBFOX2
 

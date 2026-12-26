@@ -4,6 +4,13 @@ Newest first.
 
 ## Unreleased
 
+- `fetch`: CAGE of ENCODE gets `trim1` = 9 and the `adapter1` of its linkers, as measured in the reads of all 210 files. Before, both stayed empty without a word, and every start would have been nine bases off or the read lost. Four old
+  experiments, whose reads run against the RNA, cannot be used by `ends`; a `NOTE` says so.
+
+- `ends`: RAMPAGE reads lose 9 bases at the start of read 1, not 6: behind the barcode stands `GGG` of a primer. With 6, starts were at wrong bases or not counted. **Run RAMPAGE samples again.**
+
+- `ends` looks for linkers that are left at the start of the reads. The log then says `WARNING` and which column to set; `quality.tsv` has the new column `linker_left`, which must be 0.
+
 - `chromatin`: the fragment length of single reads is no longer taken from the shoulder of the false peak at the read length. Two controls with reads of 50 bases got 62 bases, a weak library with reads of 76 bases got 66, and its peaks were
   called with that. Without a clear peak it is 200 bases now. RSC takes its background at a distance of 1,500 bases, as ENCODE's program does. NSC is gone from the quality table: it was empty for controls and weak libraries, and its
   numbers could not be compared with ENCODE's limit. RSC is given for single reads only,

@@ -230,10 +230,11 @@ def cage_linker(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[l
 
 
 def rampage(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
-    """Read 1: a barcode of six bases and GGG, then the RNA. Read 2: a random primer of 15 bases, then the other end."""
+    """Read 1: a barcode of six bases (one of 64) and GGG, then the RNA. Read 2: a random primer of 15 bases, then the
+    other end."""
     added = rng.random() < CAP_G
     text = ("G" if added else "") + bases(genome, rna, rng.randint(180, 400), True)
-    return [(anything(rng, 6) + "GGG" + text[:80], anything(rng, 15) + reverse(text)[:70])], added
+    return [(anything(rng, 3) * 2 + "GGG" + text[:77], anything(rng, 15) + reverse(text)[:70])], added
 
 
 def procap(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[list[tuple[str, str]], bool]:
