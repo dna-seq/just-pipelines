@@ -68,5 +68,6 @@ First seated 2026-12-25. State as of 22:50 CET that day.
 
 ## Kept
 
+- The tests before a push: `.cache/runs/tests-in-parts.sh`, four parts side by side, all files that pytest collects (those in `pipelines/*/test` too).
 - When a result changes a row of the table in the README, tell the lead, who keeps it.
 - The kit retired nothing here. The watcher `jobs` misses the start of a job that is over within about 2 minutes, never its end.
