@@ -17,6 +17,7 @@ variants.
 | Name | Default | Meaning |
 |---|---|---|
 | `mito_min_fraction` | 0.02 | Report mitochondrial variants found in at least this share of the reads. Below 0.05 they get the filter `low_fraction` |
+| `deepvariant_jemalloc` | yes | A faster memory allocator for the first stage of DeepVariant. The calls are the same. `no` switches it off |
 | `mito_caller` | pileup | `pileup` is our own caller. `mutect2` uses GATK instead, to compare |
 
 ## How it works
@@ -115,7 +116,7 @@ counts these sites in the column "Sites without a call". Most are errors of the 
 | Alignment | [bwa-mem3](https://github.com/fg-labs/bwa-mem3) | Successor of bwa-mem2, meant to give the same alignments faster |
 | Duplicates | [dupblaster](https://github.com/fulcrumgenomics/dupblaster) | Works inside the stream. DeepVariant hardly needs it, but the other callers do |
 | Sorting | [mako](https://github.com/fg-labs/mako) | Fast sorting in Rust |
-| Small variants | [DeepVariant](https://github.com/google/deepvariant) | Best open caller in an [independent comparison](https://doi.org/10.1186/s13059-026-04048-4); official container |
+| Small variants | [DeepVariant](https://github.com/google/deepvariant) | Best open caller in an [independent comparison](https://doi.org/10.1186/s13059-026-04048-4); Google's container with the memory allocator jemalloc added |
 | Mitochondria | our own caller on [bcftools](https://github.com/samtools/bcftools) read counts | See above |
 | Structural variants | [dysgu](https://github.com/kcleal/dysgu) | Among the best open callers for short reads that are still maintained |
 | Quality | [riker](https://github.com/fulcrumgenomics/riker), [MultiQC](https://github.com/MultiQC/MultiQC) | All metrics in one pass; one report |

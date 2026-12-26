@@ -8,6 +8,7 @@ version = "0.1.0"
 
 # Settings. Change them with `just-pipelines init --set NAME=VALUE`.
 [config]
+deepvariant_jemalloc = "yes" # yes or no: a faster memory allocator for DeepVariant; the calls are the same
 mito_caller = "pileup"       # pileup: our own caller. mutect2: GATK, older and slower, to compare
 mito_min_fraction = 0.02     # report mitochondrial variants from this share of the reads; below 0.05 marked low_fraction
 
@@ -41,7 +42,7 @@ output = { vcf = "deepvariant/{sample}.vcf.gz", gvcf = "deepvariant/{sample}.g.v
 log = "logs/{sample}.small_variants.log"
 benchmark = "benchmarks/{sample}.small_variants.json"
 env_group = "deepvariant"
-shell = "bash scripts/small_variants.sh {sample} {input.cram} {config.reference} {input.copies} {config.haploid_contigs} {config.par_bed} {threads} {config.tmp} {output.vcf} {output.gvcf} WGS 2>&1 | tee {log}"
+shell = "bash scripts/small_variants.sh {sample} {input.cram} {config.reference} {input.copies} {config.haploid_contigs} {config.par_bed} {threads} {config.tmp} {output.vcf} {output.gvcf} WGS {config.deepvariant_jemalloc} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 40

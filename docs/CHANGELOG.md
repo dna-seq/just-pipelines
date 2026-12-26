@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- `dna` and `nanopore`: DeepVariant uses the memory allocator jemalloc in its first stage. On chromosome 20 of HG003 (8 cores, two runs each in turns on one node) the step took 1,052 and 1,093 s instead of 1,141 and 1,201 s,
+  8 % less, and the VCF and g.VCF have the same lines. `--set deepvariant_jemalloc=no` switches it off. The image is now our own, `containers/deepvariant`: Google's image with one package added, as Google plans it for version 1.11.
+  **It has to be built or published before the next run.** A run folder that is renewed with `init` runs DeepVariant again, because its image is another one. A whole genome and real long reads were not timed.
+
 - A result that was cut short after its step had finished is made again when `run` is repeated once. `run` now compares the sizes of all results with those that oxo-flow noted, names the damaged files and lets their
   steps run again. Before, `nanopore` needed two repeats, because the untagged alignment, a temporary file, was gone. And in every pipeline a damaged result of more than 64 MiB, such as the alignment of a
   real genome, was not made again at all: only the steps that read it ran again, on the damaged file.

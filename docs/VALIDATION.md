@@ -146,13 +146,23 @@ Accuracy by `scripts/validate_variants.py` against the truth set of Genome in a 
 | small model decides everything | 457 | −25 % | 107 more single bases and 64 more insertions or deletions missed |
 
 "The same" means that VCF and g.VCF have the same lines below the header, by checksum. What we take from it: the BAM copy is on `main`, and
-`test/run.sh` of `dna` and `nanopore` passed with it on simulated data (all stages, 2026-12-26). jemalloc has to go into the image first. Re-alignment stays on: with reads of 150 bases it matters much more than
+`test/run.sh` of `dna` and `nanopore` passed with it on simulated data (all stages, 2026-12-26). Re-alignment stays on: with reads of 150 bases it matters much more than
 with the 250 bases of this table. On chromosome 20 of the challenge reads of HG003 (150 bases), DeepVariant 1.10.0 missed 68 insertions or deletions
 and called 23 false ones with re-alignment, and 101 and 37 without; single bases 322 missed and 44 false with it, 338 and 61 without (the runner's
 test of 2026-12-26, details in `docs/RUN_LOG.md`). The small model's limits stay as Google set them. Not measured: a whole genome, long reads,
 the BAM copy with reads of 150 bases, and
 a graphics card for the second stage (the runner measured 209 s for chromosome 20 with one small card, see `docs/RUN_LOG.md`). The scripts and logs are
 in `.cache/validation/faster-dv/` of the clone that ran them, not in git.
+
+jemalloc is in our image `containers/deepvariant` now, loaded for the first stage only. The step `small_variants` of `dna` on the same reads, 8 cores, two runs each in turns on one node (2026-12-26):
+
+| BAM copy in all runs | First run | Second run | Its first stage |
+|---|---|---|---|
+| without jemalloc | 1,141 s | 1,201 s | 852 and 905 s |
+| with jemalloc | 1,052 s | 1,093 s | 758 and 793 s |
+
+That is 8 % less for the step. All four VCF files have the same lines, and so have the g.VCF files; Google's unchanged image gives them too. All took 12 GB of memory. Compared with the runs of the table above, which used 16
+processes and other nodes, 3 of 221,314 lines differ in the last digit of a likelihood or quality. Reads of 150 bases, long reads and a whole genome were not compared.
 
 Where the first stage spends its time in the default run: re-aligning reads about 43 %, finding candidates 28 %, reading the CRAM 17 %, drawing the
 pictures 6 %. What exists elsewhere, read but not run by us on 2026-12-26: Google's branch for 1.11 has jemalloc in its image;

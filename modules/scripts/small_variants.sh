@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Call small variants on the nuclear chromosomes with DeepVariant.
-#   small_variants.sh SAMPLE CRAM REFERENCE_DIR COPIES_JSON HAPLOID_CONTIGS PAR_BED THREADS TMP VCF GVCF MODEL [SHARE]
+#   small_variants.sh SAMPLE CRAM REFERENCE_DIR COPIES_JSON HAPLOID_CONTIGS PAR_BED THREADS TMP VCF GVCF MODEL JEMALLOC [SHARE]
 # MODEL is the name of a model of DeepVariant, for example WGS, ONT_R104 or PACBIO.
+# JEMALLOC is yes or no: the memory allocator of the first stage. Our image reads this variable (containers/deepvariant).
 # SHARE below 1 calls from a random share of the reads, always the same ones. They are chosen by name, so the number
 # of threads does not matter, as it does for the option downsample_fraction of DeepVariant.
 #
 # A whole genome takes hours, so whole chromosomes are called in up to about ten parts. Finished parts wait in
 # VCF.parts, and a step that was stopped goes on after the last one. They are deleted when all are joined.
 source "$(dirname "$0")/step.sh" "$7" "$8"
-sample=$1 cram=$2 reference=$3 copies=$4 haploid=$5 par=$6 vcf=$9 gvcf=${10} model=${11} share=${12:-1}
+sample=$1 cram=$2 reference=$3 copies=$4 haploid=$5 par=$6 vcf=$9 gvcf=${10} model=${11} share=${13:-1}
+export JEMALLOC=${12}
+[[ $JEMALLOC == yes || $JEMALLOC == no ]] || { echo "deepvariant_jemalloc must be yes or no" >&2; exit 1; }
 
 options=()
 if [[ $haploid != - ]] && grep -q '"sex_chromosomes": "XY"' "$copies"; then

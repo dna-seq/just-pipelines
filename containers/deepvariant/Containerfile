@@ -1,0 +1,29 @@
+# The image `deepvariant`: Google's official image of DeepVariant with one addition, the memory allocator jemalloc.
+# How to build it: containers/README.md.
+#
+# The first stage of DeepVariant, make_examples, spends much of its time asking for memory. With jemalloc it is faster and
+# the calls are the same (docs/VALIDATION.md). Google does it in this way on its branch r1.11, which is not released: the
+# package of Ubuntu 22.04, loaded only for make_examples. When that version is out, this image is no longer needed.
+#
+# JEMALLOC=no in the environment switches it off.
+
+# google/deepvariant:1.10.0
+FROM docker.io/google/deepvariant@sha256:962e5a83b1d76aae6990625d47102785f791603f2138aa1fa9aa4fb6a2eecbe6
+ADD --checksum=sha256:144eaa64b9da0319760c407ebe330b46d9d03ef9952fc067d48221cc9832e45c \
+    https://snapshot.ubuntu.com/ubuntu/20260101T000000Z/pool/universe/j/jemalloc/libjemalloc2_5.2.1-4ubuntu1_amd64.deb \
+    /tmp/jemalloc.deb
+RUN set -eu; \
+    dpkg -i /tmp/jemalloc.deb; \
+    rm /tmp/jemalloc.deb; \
+    cd /opt/deepvariant/bin; \
+    [ "$(head -n 1 make_examples)" = '#!/bin/bash' ]; \
+    sed -i '1a [[ ${JEMALLOC:-yes} == no ]] || export LD_PRELOAD=libjemalloc.so.2' make_examples; \
+    cat make_examples
+
+# A library that cannot be loaded is only a warning, so look whether it is there.
+RUN set -eu; \
+    LD_PRELOAD=libjemalloc.so.2 grep -q libjemalloc /proc/self/maps; \
+    /opt/deepvariant/bin/run_deepvariant --version; \
+    /opt/deepvariant/bin/make_examples --helpshort 2>&1 | grep -q examples; \
+    samtools --version | head -n 1; \
+    bcftools --version | head -n 1

@@ -10,6 +10,7 @@ version = "0.1.0"
 min_read_quality = 10                   # leave out reads with a lower mean quality
 min_read_length = 500                   # and shorter reads
 small_variants_max_depth = 55           # above this depth, small variants are called from a random share of the reads; 0: always all
+deepvariant_jemalloc = "yes"            # yes or no: a faster memory allocator for DeepVariant; the calls are the same
 mito_min_fraction = 0.05                # report mitochondrial variants from this share of the reads
 repeats = "yes"                         # yes or no: measure short tandem repeats
 basecall_model = "sup"                  # raw signal only: sup is the most accurate model, hac is faster
@@ -101,7 +102,7 @@ env_group = "deepvariant"
 shell = """
 if [[ {meta.platform} == ont ]]; then model=ONT_R104; else model=PACBIO; fi
 { python3 scripts/read_share.py {input.depth} {config.reference}/nuclear.bed {config.small_variants_max_depth} {output.share}
-bash scripts/small_variants.sh {sample} {input.cram} {config.reference} {input.copies} {config.haploid_contigs} {config.par_bed} {threads} {config.tmp} {output.vcf} {output.gvcf} $model $(tail -n 1 {output.share} | cut -f 3)
+bash scripts/small_variants.sh {sample} {input.cram} {config.reference} {input.copies} {config.haploid_contigs} {config.par_bed} {threads} {config.tmp} {output.vcf} {output.gvcf} $model {config.deepvariant_jemalloc} $(tail -n 1 {output.share} | cut -f 3)
 } 2>&1 | tee {log}
 """
 
