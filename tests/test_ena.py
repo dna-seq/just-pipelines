@@ -278,6 +278,35 @@ def test_finished_segments_are_not_fetched_again(
     assert server.asked == (["bytes=0-499999"] if listed else [f"bytes=1000000-{len(DATA) - 1}"])
 
 
+def test_a_stop_before_the_first_segment_is_complete(
+    server: Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Killed after bytes of a later segment arrived: the file is long, but has a hole before them."""
+    monkeypatch.setattr(downloads, "SEGMENT", 500_000)
+    target = tmp_path / "x.fastq.gz"
+    part = downloads.Part(remote(server).url, len(DATA), target)
+
+    def killed(number: int, *_: object) -> None:
+        with part.path.open("r+b") as out:
+            out.seek(1_000_000)
+            out.write(DATA[1_000_000:1_100_000])
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(part, "load", killed)
+    with pytest.raises(KeyboardInterrupt):
+        part.load_all(1, 0)
+    again = downloads.Part(remote(server).url, len(DATA), target)
+    assert part.path.stat().st_size == 1_100_000 and again.missing_bytes == len(DATA)
+    downloads.download(remote(server).url, len(DATA), MD5, target, pause=0)
+    assert target.read_bytes() == DATA
+    assert sum(b - a + 1 for a, b in (map(int, r[6:].split("-")) for r in server.asked if r)) == len(DATA)
+
+
+def test_a_list_without_its_file_counts_for_nothing(server: Server, tmp_path: Path) -> None:
+    (tmp_path / "x.fastq.gz.part.json").write_text("[0]")
+    assert downloads.Part(remote(server).url, len(DATA), tmp_path / "x.fastq.gz").missing_bytes == len(DATA)
+
+
 def test_wrong_checksum(server: Server, tmp_path: Path) -> None:
     server.broken = 1
     assert ena.download(remote(server), tmp_path, pause=0)

@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- Downloads (`fetch` and `reference`): a download that was killed before its first piece of 16 MB was complete could count as complete up to its last byte, holes included. The checksum noticed it at the end,
+  and the whole file was fetched again. The list of finished pieces is now written before the first byte.
+
 - `ends` takes a random barcode that is split over both reads of a pair: `umi` = `both-6` cuts 6 bases off each read and uses all 12 as the barcode. The PRO-cap reads of ENCODE's ENCSR100LIJ need it; ENCODE's metadata does not mention
   the barcode. Single reads with this value are refused. Passed on simulated data. In the first 20 million pairs of that library, 6 bases alone would have lost 38 % of the molecules at the 20 strongest starts.
 

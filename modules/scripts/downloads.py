@@ -68,7 +68,7 @@ class Part:
         self.lock = threading.Lock()
         self.done: set[int] = set()
         have = self.path.stat().st_size if self.path.is_file() else 0
-        if self.list.is_file():
+        if self.list.is_file() and self.path.is_file():
             self.done = set(json.loads(self.list.read_text()))
         elif size and 0 < have <= size:  # written from the start to the end, by one connection
             self.done = set(range(have // SEGMENT)) | ({0} if have == size <= SEGMENT else set())
@@ -114,9 +114,12 @@ class Part:
                     time.sleep(pause * max(failures, 0.1))
         with self.lock:
             self.done.add(number)
-            new = self.list.with_name(self.list.name + ".new")
-            new.write_text(json.dumps(sorted(self.done)))
-            new.replace(self.list)
+            self.write_list()
+
+    def write_list(self) -> None:
+        new = self.list.with_name(self.list.name + ".new")
+        new.write_text(json.dumps(sorted(self.done)))
+        new.replace(self.list)
 
     def load_whole(self, pause: float) -> None:
         """For a server without ranges: every try begins at the start."""
@@ -140,10 +143,13 @@ class Part:
             time.sleep(pause * attempt)
 
     def load_all(self, connections: int, pause: float) -> None:
-        self.path.touch()
         if self.size is None:
+            self.path.touch()
             self.load_whole(pause)
             return
+        # Before the first byte: segments arrive in any order, and a file without a list counts as written from the start.
+        self.write_list()
+        self.path.touch()
         stop = threading.Event()
         try:
             with ThreadPoolExecutor(max_workers=connections) as pool:
