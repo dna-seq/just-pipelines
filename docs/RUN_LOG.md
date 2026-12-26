@@ -2,63 +2,121 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-26 — the other 58 CAGE experiments (R24): batches 1 and 3 of five, no linker is left
+## 2026-12-26 — the other 58 CAGE experiments (R24): four batches of five, no linker is left
 
-`ends` at `33da3a7`, linkers by `fetch`, 16 cores for each batch. Batch 1, job 7043308: 12 experiments, 21 libraries, 1 h 47 min, 20 GB. Batch 3, job 7043312: 12 experiments, 20 libraries, 1 h 31 min, 19 GB. The other three batches follow here when they end.
+`ends` at `33da3a7`, linkers by `fetch`, 16 cores for each batch. Batch 2 follows here when it ends.
+
+| Batch | Job | Experiments | Libraries | Time | Memory |
+|---|---|---|---|---|---|
+| 1 | 7043308 | 12 | 21 | 1 h 47 min | 20 GB |
+| 3 | 7043312 | 12 | 20 | 1 h 31 min | 19 GB |
+| 4 | 7043314 | 11 | 20 | 1 h 51 min | 20 GB |
+| 5 | 7043316 | 11 | 21 | 1 h 53 min | 19 GB |
+
+- **`linker_left` is 0 in all 82 libraries, and in each of them more reads have one place than at ENCODE.** The gain is largest where ENCODE has 12 to 32 %: ours are 66 to 86 % there, without the weak ENCSR000CIZ.
+- The replicates agree at 0.72 to 0.95. The correlation is for windows of 100 bases on chromosome 1, counted over all libraries of the batch.
+  The lowest is the melanocytes, ENCSR000CKY: 98 % of the reads of replicate 2 begin where another read begins, more than in any other library.
+- **Six libraries are weak, all of them the only library of their experiment.** For each there is a better experiment on the same cells and the same fraction, except for the nucleolus:
+
+| Weak experiment | Cells and fraction | Reads that begin with the G of the cap | In one place: ours | Rank correlation with the better experiment | Replicates of the better one | Better experiment |
+|---|---|---|---|---|---|---|
+| ENCSR000CIR | GM12878, cytosol | 0.2 % | 45.0 % | 0.20 and 0.19 | 0.83 | ENCSR000CJZ |
+| ENCSR000CIZ | keratinocyte, cytosol | 9.3 % | 34.8 % | 0.54 and 0.52 | 0.81 | ENCSR000CJQ |
+| ENCSR000CJA | keratinocyte, nuclei | 11.2 % | 53.2 % | 0.61 and 0.58 | 0.87 | ENCSR000CJR |
+| ENCSR000CIW | HepG2, cytosol | 18.0 % | 69.7 % | 0.46 and 0.47 | 0.83 | ENCSR000CJK |
+| ENCSR000CIT | GM12878, nucleolus | 18.4 % | 54.9 % | 0.46 and 0.45 | 0.83 | none; compared with the cytosol, ENCSR000CJZ |
+| ENCSR000CIV | umbilical vein, cytosol | 25.4 % | 54.9 % | 0.57 and 0.59 | 0.90 | ENCSR000CJF |
+
+  These correlations are counted over 23 libraries together, so they differ a little from those in the long table.
+  Each fits its own kind of cells best or nearly so, which speaks against exchanged samples. Most other libraries have 40 to 71 % with the G of the cap. The length of the reads is not the reason: most good libraries have 36 bases too.
+- **ENCSR000CIR is not worth using.** `fetch` found no linker, and that is right: the uploaded reads have 26 bases, though ENCODE's record says 36, so the linker was cut before the upload, and probably the G of the cap with it.
+  The starts are not shifted by this: compared with ENCSR000CJZ they fit best without a shift. 44 % of its aligned reads are left out for an unclear start; why was not looked at.
+- ENCSR000CKO, nuclei of umbilical vein, fits only the other experiment on such nuclei, ENCSR000CJG (0.54 and 0.57). Its share of the cap's G is normal, 44 %.
 
 | Experiment, cells, replicate | Reads | `linker_left` | In one place: ENCODE | In one place: ours | Starts counted | Near known starts | Rank correlation with the other replicate |
 |---|---|---|---|---|---|---|---|
 | ENCSR000CIL, K562, 1 | 24.5 M | 0 | 66.2 % | 74.0 % | 21.3 M | 80.8 % | 0.88 |
 | ENCSR000CIL, K562, 2 | 19.3 M | 0 | 63.3 % | 73.4 % | 16.2 M | 82.0 % |  |
-| ENCSR000CIW, HepG2, 1 | 18.7 M | 0 | 52.5 % | 69.7 % | 14.7 M | 59.8 % | one library |
-| ENCSR000CJC, H1, 2 | 24.2 M | 0 | 67.3 % | 75.8 % | 20.8 M | 79.5 % | one library |
-| ENCSR000CJH, HeLa-S3, 1 | 19.8 M | 0 | 68.6 % | 77.1 % | 17.1 M | 80.6 % | 0.87 |
-| ENCSR000CJH, HeLa-S3, 2 | 22.7 M | 0 | 68.6 % | 78.1 % | 19.5 M | 83.2 % |  |
-| ENCSR000CJM, HepG2, 1 | 26.2 M | 0 | 63.7 % | 74.4 % | 22.9 M | 60.8 % | 0.93 |
-| ENCSR000CJM, HepG2, 2 | 26.8 M | 0 | 68.2 % | 77.0 % | 23.9 M | 62.1 % |  |
-| ENCSR000CJR, keratinocyte, 3 | 26.4 M | 0 | 68.3 % | 78.0 % | 23.3 M | 48.1 % | 0.90 |
-| ENCSR000CJR, keratinocyte, 4 | 26.0 M | 0 | 68.0 % | 77.7 % | 22.6 M | 58.3 % |  |
-| ENCSR000CJX, BJ, 1 | 15.6 M | 0 | 73.4 % | 81.2 % | 13.8 M | 76.7 % | 0.84 |
-| ENCSR000CJX, BJ, 2 | 14.1 M | 0 | 59.9 % | 74.2 % | 11.5 M | 74.8 % |  |
-| ENCSR000CKC, A549, 3 | 70.7 M | 0 | 17.1 % | 81.6 % | 65.8 M | 69.0 % | 0.88 |
-| ENCSR000CKC, A549, 4 | 71.9 M | 0 | 28.7 % | 82.7 % | 66.2 M | 61.7 % |  |
-| ENCSR000CKO, endothelial cell of umbilical vein, 1 | 28.7 M | 0 | 60.3 % | 77.5 % | 22.6 M | 62.0 % | one library |
-| ENCSR000CKT, IMR-90, 1 | 45.1 M | 0 | 26.9 % | 78.8 % | 39.7 M | 74.1 % | 0.91 |
-| ENCSR000CKT, IMR-90, 2 | 45.1 M | 0 | 32.5 % | 66.2 % | 33.1 M | 69.8 % |  |
-| ENCSR000CKY, melanocyte of skin, 1 | 20.7 M | 0 | 21.2 % | 85.5 % | 19.5 M | 86.0 % | 0.72 |
-| ENCSR000CKY, melanocyte of skin, 2 | 73.2 M | 0 | 13.5 % | 79.0 % | 64.7 M | 78.6 % |  |
-| ENCSR000CLD, skeletal muscle satellite cell, 1 | 59.3 M | 0 | 20.9 % | 81.6 % | 55.2 M | 88.4 % | 0.89 |
-| ENCSR000CLD, skeletal muscle satellite cell, 2 | 65.5 M | 0 | 19.7 % | 79.5 % | 60.0 M | 88.6 % |  |
 | ENCSR000CIR, GM12878, 1 | 22.2 M | 0 | 36.7 % | 45.0 % | 7.6 M | 68.8 % | one library |
+| ENCSR000CIT, GM12878, 1 | 31.9 M | 0 | 42.0 % | 54.9 % | 25.6 M | 39.3 % | one library |
+| ENCSR000CIV, endothelial cell of umbilical vein, 1 | 13.2 M | 0 | 42.9 % | 54.9 % | 10.9 M | 59.1 % | one library |
+| ENCSR000CIW, HepG2, 1 | 18.7 M | 0 | 52.5 % | 69.7 % | 14.7 M | 59.8 % | one library |
 | ENCSR000CIZ, keratinocyte, 1 | 21.7 M | 0 | 21.8 % | 34.8 % | 16.8 M | 46.3 % | one library |
+| ENCSR000CJA, keratinocyte, 1 | 28.3 M | 0 | 41.2 % | 53.2 % | 23.6 M | 29.1 % | one library |
+| ENCSR000CJB, H1, 1 | 24.5 M | 0 | 67.0 % | 75.0 % | 21.0 M | 76.0 % | 0.89 |
+| ENCSR000CJB, H1, 2 | 22.8 M | 0 | 67.0 % | 75.2 % | 19.7 M | 72.5 % |  |
+| ENCSR000CJC, H1, 2 | 24.2 M | 0 | 67.3 % | 75.8 % | 20.8 M | 79.5 % | one library |
 | ENCSR000CJE, endothelial cell of umbilical vein, 1 | 25.7 M | 0 | 70.0 % | 77.8 % | 22.3 M | 79.1 % | 0.88 |
 | ENCSR000CJE, endothelial cell of umbilical vein, 2 | 27.0 M | 0 | 64.3 % | 76.7 % | 22.6 M | 76.0 % |  |
+| ENCSR000CJF, endothelial cell of umbilical vein, 3 | 25.4 M | 0 | 64.6 % | 73.4 % | 22.5 M | 63.8 % | 0.93 |
+| ENCSR000CJF, endothelial cell of umbilical vein, 4 | 26.5 M | 0 | 64.4 % | 73.6 % | 23.6 M | 58.0 % |  |
+| ENCSR000CJG, endothelial cell of umbilical vein, 3 | 26.6 M | 0 | 65.4 % | 75.4 % | 22.8 M | 35.5 % | 0.91 |
+| ENCSR000CJG, endothelial cell of umbilical vein, 4 | 25.3 M | 0 | 68.2 % | 77.2 % | 22.2 M | 41.4 % |  |
+| ENCSR000CJH, HeLa-S3, 1 | 19.8 M | 0 | 68.6 % | 77.1 % | 17.1 M | 80.6 % | 0.87 |
+| ENCSR000CJH, HeLa-S3, 2 | 22.7 M | 0 | 68.6 % | 78.1 % | 19.5 M | 83.2 % |  |
 | ENCSR000CJJ, HeLa-S3, 1 | 25.8 M | 0 | 65.5 % | 76.3 % | 21.9 M | 78.4 % | 0.88 |
 | ENCSR000CJJ, HeLa-S3, 2 | 22.4 M | 0 | 60.5 % | 75.3 % | 18.2 M | 76.6 % |  |
+| ENCSR000CJK, HepG2, 1 | 19.8 M | 0 | 70.8 % | 80.3 % | 17.3 M | 79.2 % | 0.87 |
+| ENCSR000CJK, HepG2, 2 | 22.8 M | 0 | 66.9 % | 77.2 % | 19.8 M | 74.4 % |  |
+| ENCSR000CJL, HepG2, 1 | 21.2 M | 0 | 71.5 % | 80.6 % | 18.6 M | 61.9 % | 0.89 |
+| ENCSR000CJL, HepG2, 2 | 23.2 M | 0 | 72.4 % | 80.8 % | 20.5 M | 68.5 % |  |
+| ENCSR000CJM, HepG2, 1 | 26.2 M | 0 | 63.7 % | 74.4 % | 22.9 M | 60.8 % | 0.93 |
+| ENCSR000CJM, HepG2, 2 | 26.8 M | 0 | 68.2 % | 77.0 % | 23.9 M | 62.1 % |  |
 | ENCSR000CJO, MCF-7, 1 | 27.7 M | 0 | 62.9 % | 71.5 % | 24.0 M | 62.5 % | 0.76 |
 | ENCSR000CJO, MCF-7, 2 | 9.9 M | 0 | 69.0 % | 76.4 % | 8.7 M | 75.6 % |  |
+| ENCSR000CJP, keratinocyte, 1 | 24.4 M | 0 | 67.7 % | 77.1 % | 21.1 M | 81.7 % | 0.86 |
+| ENCSR000CJP, keratinocyte, 2 | 23.9 M | 0 | 69.3 % | 77.6 % | 21.0 M | 79.8 % |  |
+| ENCSR000CJQ, keratinocyte, 3 | 26.4 M | 0 | 64.3 % | 73.5 % | 23.4 M | 63.6 % | 0.85 |
+| ENCSR000CJQ, keratinocyte, 4 | 15.2 M | 0 | 37.4 % | 61.5 % | 10.4 M | 70.8 % |  |
+| ENCSR000CJR, keratinocyte, 3 | 26.4 M | 0 | 68.3 % | 78.0 % | 23.3 M | 48.1 % | 0.90 |
+| ENCSR000CJR, keratinocyte, 4 | 26.0 M | 0 | 68.0 % | 77.7 % | 22.6 M | 58.3 % |  |
 | ENCSR000CJU, SK-N-SH, 1 | 15.1 M | 0 | 71.9 % | 79.3 % | 13.4 M | 71.3 % | 0.84 |
 | ENCSR000CJU, SK-N-SH, 2 | 13.3 M | 0 | 74.2 % | 80.4 % | 12.0 M | 73.9 % |  |
+| ENCSR000CJV, A549, 1 | 15.9 M | 0 | 72.5 % | 78.6 % | 14.4 M | 73.1 % | 0.82 |
+| ENCSR000CJV, A549, 2 | 10.5 M | 0 | 69.5 % | 77.0 % | 9.2 M | 72.7 % |  |
+| ENCSR000CJW, AG04450, 1 | 20.6 M | 0 | 73.3 % | 81.4 % | 18.3 M | 75.9 % | 0.87 |
+| ENCSR000CJW, AG04450, 2 | 16.9 M | 0 | 73.3 % | 81.0 % | 15.2 M | 75.8 % |  |
+| ENCSR000CJX, BJ, 1 | 15.6 M | 0 | 73.4 % | 81.2 % | 13.8 M | 76.7 % | 0.84 |
+| ENCSR000CJX, BJ, 2 | 14.1 M | 0 | 59.9 % | 74.2 % | 11.5 M | 74.8 % |  |
 | ENCSR000CJZ, GM12878, 1 | 23.1 M | 0 | 67.1 % | 76.8 % | 19.6 M | 79.9 % | 0.86 |
 | ENCSR000CJZ, GM12878, 2 | 22.9 M | 0 | 69.3 % | 78.0 % | 20.1 M | 79.3 % |  |
+| ENCSR000CKA, GM12878, 1 | 21.4 M | 0 | 65.0 % | 75.4 % | 18.0 M | 71.6 % | 0.89 |
+| ENCSR000CKA, GM12878, 2 | 23.8 M | 0 | 66.7 % | 76.1 % | 20.3 M | 73.1 % |  |
+| ENCSR000CKB, A549, 3 | 55.6 M | 0 | 23.7 % | 80.5 % | 52.0 M | 79.4 % | 0.91 |
+| ENCSR000CKB, A549, 4 | 75.9 M | 0 | 24.9 % | 82.1 % | 71.1 M | 85.3 % |  |
+| ENCSR000CKC, A549, 3 | 70.7 M | 0 | 17.1 % | 81.6 % | 65.8 M | 69.0 % | 0.88 |
+| ENCSR000CKC, A549, 4 | 71.9 M | 0 | 28.7 % | 82.7 % | 66.2 M | 61.7 % |  |
 | ENCSR000CKE, hematopoietic multipotent progenitor cell, 1 | 69.4 M | 0 | 24.3 % | 77.5 % | 64.2 M | 78.6 % | one library |
+| ENCSR000CKK, osteoblast, 1 | 57.9 M | 0 | 22.5 % | 75.9 % | 49.1 M | 87.5 % | 0.85 |
+| ENCSR000CKK, osteoblast, 2 | 54.8 M | 0 | 21.9 % | 75.0 % | 46.5 M | 88.7 % |  |
+| ENCSR000CKN, vein endothelial cell, 1 | 31.1 M | 0 | 19.9 % | 82.7 % | 29.2 M | 86.6 % | 0.85 |
+| ENCSR000CKN, vein endothelial cell, 2 | 20.4 M | 0 | 21.2 % | 83.0 % | 19.2 M | 89.6 % |  |
+| ENCSR000CKO, endothelial cell of umbilical vein, 1 | 28.7 M | 0 | 60.3 % | 77.5 % | 22.6 M | 62.0 % | one library |
 | ENCSR000CKQ, subcutaneous preadipocyte, 1 | 52.6 M | 0 | 17.3 % | 83.2 % | 49.9 M | 86.1 % | 0.81 |
 | ENCSR000CKQ, subcutaneous preadipocyte, 2 | 13.8 M | 0 | 17.7 % | 81.5 % | 13.1 M | 86.6 % |  |
+| ENCSR000CKR, IMR-90, 1 | 44.1 M | 0 | 27.9 % | 78.6 % | 39.0 M | 74.0 % | 0.94 |
+| ENCSR000CKR, IMR-90, 2 | 45.2 M | 0 | 37.5 % | 73.0 % | 37.2 M | 73.5 % |  |
+| ENCSR000CKS, IMR-90, 1 | 44.2 M | 0 | 26.5 % | 83.7 % | 39.7 M | 60.6 % | 0.93 |
+| ENCSR000CKS, IMR-90, 2 | 53.7 M | 0 | 22.6 % | 83.6 % | 48.0 M | 66.5 % |  |
+| ENCSR000CKT, IMR-90, 1 | 45.1 M | 0 | 26.9 % | 78.8 % | 39.7 M | 74.1 % | 0.91 |
+| ENCSR000CKT, IMR-90, 2 | 45.1 M | 0 | 32.5 % | 66.2 % | 33.1 M | 69.8 % |  |
 | ENCSR000CKV, MCF-7, 3 | 43.0 M | 0 | 23.3 % | 82.1 % | 39.1 M | 53.8 % | 0.90 |
 | ENCSR000CKV, MCF-7, 4 | 21.5 M | 0 | 28.6 % | 78.1 % | 18.5 M | 53.5 % |  |
+| ENCSR000CKW, CD14-positive monocyte, 1 | 46.6 M | 0 | 21.4 % | 77.9 % | 41.0 M | 76.4 % | 0.91 |
+| ENCSR000CKW, CD14-positive monocyte, 2 | 46.4 M | 0 | 26.4 % | 77.5 % | 40.8 M | 76.6 % |  |
+| ENCSR000CKX, fibroblast of dermis, 1 | 68.8 M | 0 | 18.4 % | 80.8 % | 62.5 M | 87.8 % | 0.83 |
+| ENCSR000CKX, fibroblast of dermis, 2 | 48.7 M | 0 | 26.0 % | 75.7 % | 41.4 M | 89.2 % |  |
+| ENCSR000CKY, melanocyte of skin, 1 | 20.7 M | 0 | 21.2 % | 85.5 % | 19.5 M | 86.0 % | 0.72 |
+| ENCSR000CKY, melanocyte of skin, 2 | 73.2 M | 0 | 13.5 % | 79.0 % | 64.7 M | 78.6 % |  |
 | ENCSR000CLA, SK-N-SH, 3 | 48.4 M | 0 | 20.5 % | 79.2 % | 44.7 M | 78.6 % | 0.94 |
 | ENCSR000CLA, SK-N-SH, 4 | 61.4 M | 0 | 23.1 % | 79.8 % | 57.5 M | 78.6 % |  |
+| ENCSR000CLB, SK-N-SH, 3 | 74.6 M | 0 | 12.1 % | 85.7 % | 69.6 M | 65.4 % | 0.94 |
+| ENCSR000CLB, SK-N-SH, 4 | 62.3 M | 0 | 23.7 % | 85.1 % | 58.0 M | 61.4 % |  |
+| ENCSR000CLC, SK-N-SH, 3 | 74.3 M | 0 | 16.5 % | 80.1 % | 70.2 M | 74.7 % | 0.95 |
+| ENCSR000CLC, SK-N-SH, 4 | 62.2 M | 0 | 21.2 % | 80.0 % | 58.5 M | 75.4 % |  |
+| ENCSR000CLD, skeletal muscle satellite cell, 1 | 59.3 M | 0 | 20.9 % | 81.6 % | 55.2 M | 88.4 % | 0.89 |
+| ENCSR000CLD, skeletal muscle satellite cell, 2 | 65.5 M | 0 | 19.7 % | 79.5 % | 60.0 M | 88.6 % |  |
 | ENCSR000CLH, HeLa-S3, 1 | 28.0 M | 0 | 53.1 % | 73.1 % | 19.5 M | 70.2 % | one library |
-
-- **`linker_left` is 0 in all 41 libraries, and in each of them more reads have one place than at ENCODE.** The gain is largest where ENCODE has 13 to 33 %: ours are 66 to 86 % there, except in the weak ENCSR000CIZ.
-- The correlation is for windows of 100 bases on chromosome 1, counted over all libraries of the batch. The replicates agree at 0.72 to 0.94.
-  The lowest is the melanocytes, ENCSR000CKY: 98 % of the reads of replicate 2 begin where another read begins, more than in any other library.
-- **ENCSR000CIW, HepG2 cytosol, one library, is probably weaker than most:** only 18 % of its reads begin with the G of the cap, and its best correlation in the batch is 0.41, with HepG2 cells as a whole (ENCSR000CJM). There is no second library of the same fraction in these two batches, so the fraction may explain a part of it.
-- ENCSR000CKO, umbilical vein, also fits no other library well (0.35 at best in its batch, 0.44 with the same cells in ENCSR000CJE). It is the RNA of the nuclei, so a difference is expected; its share of the cap's G is normal (44 %).
-- **ENCSR000CIR is a poor library, not worth using.** `fetch` found no linker, and that is right: the uploaded reads have 26 bases, though ENCODE's record says 36, so the linker was cut before the upload.
-  44 % of its aligned reads are left out for an unclear start; why was not looked at. Almost no read begins with the extra G of the cap (0.2 %, the good libraries have 40 to 67 %), so that G was probably cut with the linker.
-  The starts are not shifted by this: compared with ENCSR000CJZ, the same cells and the same fraction, they fit best without a shift. But the correlation with ENCSR000CJZ is only 0.16, and the replicates of ENCSR000CJZ have 0.86.
-- **ENCSR000CIZ, keratinocytes, is weak too:** 52 % of its reads fit several places, 6 % are ribosomal, only 46 % of the starts are near known ones, and 9 % of the reads begin with the G of the cap. Its linkers were found and cut.
 
 ## 2026-12-26 — CAGE by `fetch` alone (R24): the first three experiments, no linker is left
 
