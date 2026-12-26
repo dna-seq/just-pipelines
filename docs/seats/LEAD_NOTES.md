@@ -19,14 +19,15 @@ As of 2026-12-26, 13:00 CET.
 1. **Many genomes** (D18, D19; Anton: no go needed, no fight for the small gap to Google's entry). The runner has seven UK genomes running and twelve more queued: the trio
    HG005 to HG007, PGA6 of Genom Austria, five dogs, three cats. If PGA6 is right: the other 22 Austrians, then more UK genomes. The trio has a truth set: write its accuracy
    into `docs/VALIDATION.md`.
-2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). 16 of its 21 benchmark
-   experiments are handed over in `#kron-fm > tracks from raw reads`. Left: four PRO-cap (runner, `umi` = `both-6`), SRSF1 (repeat by the runner). Next in its list of
+2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). its 21 benchmark
+   experiments are in the hand-over in `#kron-fm > tracks from raw reads`. 20 are handed over; left: SRSF1 (repeat by the runner). Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
 3. **Second adapter of single-read eCLIP** landed (`9990624`); the runner repeats SRSF1 and RBFOX2. Then the row of SRSF1 in `docs/VALIDATION.md`, and tell KronGenome's builder that
    its tracks can be used. `.worktrees/seclip` stays until the tests `jp-landed-rna` and `jp-landed-ends` have ended (`.cache/validation/combined/`).
-4. **Subagent running:** bwa-mem4 and minibwa beside our bwa-mem3 (Anton asked in `#just-pipelines > genomics`); report `.cache/briefs/aligners-report.md`. When it ends: answer
-   there with one table, write it into `docs/VALIDATION.md`, switch only if the variants are as good. TPM of single reads is mended on `main` (`0c172b6`); the runner compares again.
+4. **Subagents running, 26 December 14:00:** (a) `.worktrees/short-reads`: reads under 40 bases in `chromatin`, adapter columns, old quality scale (report `short-reads-report.md`); 180
+   experiments of ENCODE under 30 bases, 4,761 with 30 to 39. (b) `.worktrees/cage-fetch`: linkers of old CAGE files in `fetch` and a warning in `ends` (`cage-fetch-report.md`). (c) the
+   short speed test of bwa-mem4 and minibwa (`aligners-report.md`), for the record only: bwa-mem3 stays (D20). When (c) ends: one table in `#just-pipelines > genomics`. All in `.cache/briefs/`.
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
    24 inputs with 1.6 billion reads shared by 304 samples, not known to fit; `init` could refuse `both-N` on single reads.
 6. **After the merge of 26 December not repeated:** RBFOX2 eCLIP with the new comparison of copies (counts may change slightly).

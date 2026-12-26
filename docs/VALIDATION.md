@@ -21,7 +21,7 @@ human sample, compared with a result from outside this project where one exists.
 | **Histone marks**, ChIP-seq | `chromatin` | ENCODE, four experiments, two cell types | [**95 to 99 %** of our peaks are in ENCODE's default set; 64 to 93 % of ENCODE's found, its weak ones are missing](#21-experiments-of-encode-from-the-raw-reads) | ✅ | ✅ |
 | **Open chromatin**, DNase-seq | `chromatin` | ENCODE, K562 | [**83 to 87 %** of ENCODE's peaks found; 96 % of cuts at the same base](#chromatin-results-on-dnase-seq-of-k562) | ✅ | ✅ |
 | **Contact maps**, Hi-C | `contacts` | 4DN, GM12878 | [**correlation 0.98** at 1 Mb with 4DN's map of the same reads](#contacts-results-on-hi-c-of-gm12878) | ✅ | ✅ |
-| **5' ends of RNA**, PRO-cap | `ends` | ENCODE, K562 | [**correlation 0.95 to 0.98** per base with ENCODE's tracks of the same reads](#ends-results-on-pro-cap-of-k562) | ✅ | ✅ |
+| **5' ends of RNA**, PRO-cap | `ends` | ENCODE, K562 and four more cell lines | [**correlation 0.91 to 0.98** per base with ENCODE's tracks of the same reads](#ends-results-on-pro-cap-of-k562) | ✅ | ✅ |
 | **Crosslinks of a protein to RNA**, eCLIP | `ends` | ENCODE, RBFOX2 in HepG2 | [**96 to 99 %** of ENCODE's crosslinks at the same base; the known motif is 30 times more often exactly there than in the input](#ends-results-on-eclip-of-rbfox2) | ✅ | ✅ |
 | **Enhancer activity**, STARR-seq | `chromatin` | published fly data | [activity **correlates 0.88 to 0.90**; under half of the published peaks found](#chromatin-results-on-starr-seq-of-fly-cells) | ✅ | 🟡 |
 | **Signal tracks** per base, RNA-seq | `rna` | the reads themselves, SEQC | sums over one chromosome agree for two samples; stranded libraries not run | ✅ | 🟡 |
@@ -437,13 +437,17 @@ ENCODE's own for the same experiment. All numbers, jobs and files are in `docs/R
 | eCLIP, single reads | ENCSR321PWZ | **90 to 92 %**: a second adapter was not cut, being mended | |
 | RNA-seq, pairs | ENCSR527JGN, ENCSR701YIC | rank correlation of gene counts 0.995 and 0.976 | |
 | RNA-seq, single reads | ENCSR619DQO | rank correlation of gene counts 0.992 | |
-| PRO-cap | ENCSR046BCI, ENCSR100LIJ, ENCSR799DGV, ENCSR935RNW | not run yet | |
+| PRO-cap | ENCSR046BCI, ENCSR100LIJ, ENCSR799DGV, ENCSR935RNW | correlation of the starts at each base 0.91 to 0.98, chromosome 1 | |
 
+- **PRO-cap** (commit `25e41d2`): moved by one or two bases, our starts correlate with ENCODE's by 0.54 at most, so they lie on the same bases. The barcode of six bases in each read is not in ENCODE's metadata. In replicate 2 of
+  ENCSR046BCI 39 % of the read pairs do not align; the reason is not known, and its starts still agree.
 - **Peaks:** what we lack are ENCODE's weak ones. We keep a false discovery rate of 1 %, ENCODE keeps weaker peaks that its replicates agree on. Of the strongest fifth for H3K27ac we have all, of the weakest 6 %.
 - **Deep ATAC-seq:** we call 1.6 to 1.8 times as many peaks as ENCODE. The additional ones are weaker; in the experiment with two replicates each is there in both.
 - **eCLIP:** our tracks have signal at small RNA genes, mostly U1, that ENCODE's lack. ENCODE probably removes these reads as repeats; that was not tested.
 - **RNA-seq:** ENCODE calls ENCSR701YIC unstranded. Its reads are stranded: 5 to 6 % lie on the strand of the gene, where half would be expected.
 - **Not compared:** the coverage tracks of ATAC-seq, ChIP-seq and RNA-seq.
+- **Cannot be run yet:** old DNase-seq and ChIP-seq with reads under 30 bases, since bwa-mem3 reports nothing that short, and reads of 30 to 39 bases lose those with two errors. At ENCODE this concerns 180 experiments with reads under
+  30 bases and 4,761 with 30 to 39. It is being mended.
 
 **TPM of single reads was wrong and is mended.** Single reads do not show how long the fragments are. salmon assumes 250 bases, so transcripts shorter than that got an effective length of
 a few bases and a TPM far too high. The tables now calculate TPM of single reads from salmon's reads with an effective length of at least half the transcript. Counts and tracks were right

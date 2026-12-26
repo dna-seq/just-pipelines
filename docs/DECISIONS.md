@@ -112,3 +112,9 @@ fixed share of cores, and a question before each batch.
 antonkulaga in the chat: "It can also happen that google made a mistake in its reporting. I think we should not fight for a very small number as we have to process a
 lot of genomes for validation now". The search for the cause ends with what was measured: no step of ours explains it. The processors go to many genomes: the second trio
 of Genome in a Bottle, Genom Austria, dogs, cats and more people of the Personal Genome Project UK. Rejected: more single tests on the challenge genome.
+
+## D20 — bwa-mem3 stays the aligner of short reads (2026-12-26)
+
+antonkulaga asked how bwa-mem4 and minibwa compare, and then in the chat: "maybe then we stick to bwa-mem3 then?" So bwa-mem3 stays. In a UK genome alignment takes about one
+of seven hours, so a faster aligner saves little. A short test of speed and memory on our processors still ends, for the record; the planned run of whole genomes with both was
+cancelled. Rejected: bwa-mem4 (its authors report 6 to 15 % on AMD servers) and minibwa (other alignments, so the variants would have to be checked again).
