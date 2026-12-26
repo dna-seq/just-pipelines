@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 13:42 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 13:46 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -11,10 +11,10 @@ First seated 2026-12-25. State as of 26 December, 13:42 CET. Finished runs are i
   With the checkout `run-genomes` (`25e41d2`, faster DeepVariant): HG005 7041774, HG006 7041775, HG007 7041776 (reads in `data/trio2`, all six checksums right);
   dogs COL006_WGS, COL008_WGS, COL102_WGS, Dalmatian01, E419 7041777 to 7041781; cats 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
-- **PRO-cap (R22)**, ENCSR100LIJ, ENCSR046BCI and ENCSR935RNW are done and logged; ENCSR799DGV 7041626 runs, checkout `run-procap` (`25e41d2`), folders `.cache/runs/2026-12-26-procap-*`, sheets `data/encode/procap.*.tsv`, limit 3 h, a repeat goes on.
-  At the end: `quality.tsv` (`near_starts`, `right_strand` near 0.49 and 0.85), `bash .cache/runs/compare-procap.sh EXPERIMENT RUN_DIR` (seconds, login node), a row each in both tables of the log entry, then one `info:` to the lead with all four folders.
-- **R23, weak ENCODE experiments**: downloads 7041664 to 7041668 into `data/encode-weak/KIND`, first five of each kind, `data/encode-weak/first.tsv` with ENCODE's complaints. `fetch` writes the sheets. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
-  Four of the first five histone ones have no public reads (ENCSR372OTD, ENCSR492PXH, ENCSR559CSJ, ENCSR588WOD). Then `chromatin` for ATAC, DNase and ChIP, `ends` for CAGE; report for each whether our quality numbers show the weakness.
+- **PRO-cap (R22)**: all four done and logged, the lead has the folders.
+- **R23, weak ENCODE experiments**, first five of each kind, `data/encode-weak/KIND`, `first.tsv` there has ENCODE's complaints. The whole list: `for-just-pipelines/human-experiments-in-priority-order.tsv` in KronGenome's scratch folder, priority 2.
+  Run with the checkout `run-eclip2`: CAGE 7042032 (`samples.ends.linkers.tsv`: `trim1` 9 and `adapter1`), ATAC 7042033, histone 7042010 (only ENCSR561MYM; six others are closed), folders `.cache/runs/2026-12-26-weak-KIND`. Downloads still running: DNase 7041666, TF ChIP 7041668; then `chromatin`, after a look at the first bases of the reads.
+  Report for each whether our quality numbers show the weakness.
 - **TPM of single reads**: compared and logged; 7041841 only writes its coverage tracks still, folder `.cache/runs/2026-12-26-rna-tpm-ENCSR619DQO`.
 - **SRSF1 and RBFOX2 again** (R22): 7042003 and 7042004, checkout `run-eclip2` (`9990624`), folders `.cache/runs/2026-12-26-eclip-ENCSR321PWZ-cut` and `...-eclip-RBFOX2`; SRSF1 with the sheet `data/encode/eclip.ENCSR321PWZ.inputs.tsv`, replicate 1 with input 1 and 2 with input 2, `adapter1` empty.
   At the end: `sbatch .cache/runs/compare-encode-eclip.sbatch ENCSR321PWZ RUN_DIR ENCSR961NOR_rep1 -`; before: 90 to 92 % of ENCODE's places. RBFOX2: `quality.tsv` and the tracks beside `.cache/validation/eclip/compare/*.theirs` (the lead's folder, only read), before 96.0 and 96.1 %, 6,082,092 crosslinks. Report to the lead how much changed.

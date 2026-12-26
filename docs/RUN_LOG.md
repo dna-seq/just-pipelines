@@ -252,7 +252,7 @@ same command repeated. The reads of the repaired file were compared, sorted, wit
 - For `contacts`, the undisturbed reads are those that the first round was compared with. Read names, flags, positions, sequences and qualities were compared, not the tags.
 - Not tested: `fetch`, steps as jobs of their own, damage that keeps the size of a file, and a damaged file that no later step reads.
 
-## 2026-12-26 — ENCODE PRO-cap for KronGenome (R22), as they finish: the starts lie on the same bases as ENCODE's
+## 2026-12-26 — ENCODE PRO-cap for KronGenome (R22), all four finished: the starts lie on the same bases as ENCODE's
 
 `ends` at `25e41d2`, `umi` = `both-6`, adapters TGGAATTCTCGGGTGCCAAGG and GATCGTCGGACTGTAGAACTCTGAACG, 16 cores for each experiment.
 
@@ -264,6 +264,8 @@ same command repeated. The reads of the repaired file were compared, sorted, wit
 | | | 2 | 37.1 M | 11.9 M | 39.5 % | 54.2 % | 89.5 % | 9.8 % |
 | ENCSR935RNW, Calu3 | 7041627, 18 min, 19 GB | 1 | 27.2 M | 20.1 M | 17.8 % | 57.2 % | 86.5 % | 0.4 % |
 | | | 2 | 36.9 M | 26.8 M | 18.8 % | 55.7 % | 86.7 % | 0.1 % |
+| ENCSR799DGV, MCF 10A | 7041626, 43 min, 29 GB | 1 | 84.0 M | 49.4 M | 33.8 % | 56.1 % | 84.8 % | 0.3 % |
+| | | 2 | 74.4 M | 41.0 M | 36.6 % | 55.5 % | 85.5 % | 0.5 % |
 
 Beside ENCODE's tracks of unique reads, chromosome 1, by `scripts/compare_ends.py`; correlation over all bases with a count in one of the two:
 
@@ -275,14 +277,22 @@ Beside ENCODE's tracks of unique reads, chromosome 1, by `scripts/compare_ends.p
 | | 2 | 0.909, 0.983 | 0.54 | 98 |
 | ENCSR935RNW | 1 | 0.961, 0.979 | 0.30 | 97 |
 | | 2 | 0.957, 0.974 | 0.30 | 97 |
+| ENCSR799DGV | 1 | 0.963, 0.971 | 0.27 | 142 |
+| | 2 | 0.966, 0.975 | 0.25 | 157 |
 
 ENCODE has two or three sets of tracks for each replicate. For ENCSR100LIJ the sets of 2022 and 2025 are nearly the same and give the same correlations.
 
 ENCSR935RNW has two sets that give the same correlations. For ENCSR046BCI the newest set, of 2025, is the one in the last column; the sets of 2022 hold only 41 to 66 % as many starts as ours, but on the same bases.
 
+ENCSR799DGV has only sets of 2022, two for each replicate; the larger one is in the table, so we have more starts. Each replicate of ENCSR799DGV and ENCSR046BCI was sequenced twice, and the two sets of 2022 together hold 106 to 111 % of our starts.
+That fits one set for each sequencing, with some copies counted in both; it was not looked up at ENCODE.
+
 **Replicate 2 of ENCSR046BCI is weaker:** only 49.5 % of its read pairs align at one place, against 86.2 % in replicate 1, and 38.6 % do not align at all. More of it is ribosomal, 9.8 % against 0.2 %, and its trimmed reads are longer. Why the 38.6 % do not align was not found out. Its starts still agree with ENCODE's.
 
-**Weak experiments (R23), not possible:** ENCODE does not open the reads of these histone experiments to the public: ENCSR372OTD, ENCSR492PXH, ENCSR559CSJ and ENCSR588WOD.
+**Weak experiments (R23), not possible:** ENCODE does not open the reads of these histone experiments to the public: ENCSR372OTD, ENCSR492PXH, ENCSR559CSJ, ENCSR588WOD, and two that were added for them, ENCSR817QHX and ENCSR884EVT. Of this kind only ENCSR561MYM can be run so far.
+
+**The weak CAGE experiments need `trim1` and `adapter1` in the sheet.** Nine files of 51 bases, one million reads each: three bases of a barcode and `CAGCAG` stand before the RNA in 100 % of the reads (88 % in one file, ENCFF000UHT), and `TCGTATGCCGTCTTC` behind it in 80 to 97 %. The RNA between them is mostly 26 or 27 bases long.
+`fetch` leaves both columns empty, and then every start would be nine bases off or the read lost. The run has `trim1` = 9 and `adapter1` = `TCGTATGCCGTCTTCTGCTTG`.
 
 ## 2026-12-26 — `dna` on the last seven UK genomes, as they finish: plausible, no truth set
 
