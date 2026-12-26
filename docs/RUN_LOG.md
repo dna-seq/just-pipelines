@@ -36,7 +36,8 @@ Six others of this kind are closed. Job 7042010, 25 min, 35 GB. One replicate wi
 | Fragments of chromosome 1 in bodies of protein-coding genes | 55.7 % | 52.4 % |
 | The same intervals moved by 5 million bases | 50.3 % | 50.0 % |
 
-- **Our numbers show the weakness: no peak at all.** It is not a fault of the step: ENCODE's own default file has 828 peaks with 0.04 % of its reads in them, and its NSC is 1.004.
+- **Correction, the same day: the verdict on this experiment is open again.** The lead found that `chromatin` took a wrong length for these fragments: 66 bases is a false peak near the length of the reads. The lead calls the peaks again with 200 bases. So "no peak" below may be partly our fault.
+- Our numbers show a weakness, no peak at all. ENCODE's numbers are weak too: ENCODE's own default file has 828 peaks with 0.04 % of its reads in them, and its NSC is 1.004.
 - **ENCODE's complaint does not name the real problem.** It says that the control is missing and the depth is low. The depth is fine here: we use all six files of reads, more than twice the fragments of ENCODE's newest alignment (41.0 M), and still find no peak. So the antibody most likely enriched very little.
 - A trace of the mark is there. This mark lies in the bodies of active genes, and the odds of a fragment to lie in a gene are 1.14 times those of the control. That is too little to use the track as a signal for single genes.
 - **NSC is missing just where it would warn.** `signal_quality.py` leaves it empty when the lowest correlation of the two strands is zero or less. That is so for both libraries here.
@@ -414,6 +415,7 @@ Commit `f59c57a`, reads of the Personal Genome Project UK, 16 cores each. All st
 | uk481F67, ERR1726433 | 7037029, 6 h 59 min, 107 GB | 29.1 | 99.3 % | 1.00, 0.98; XY | 17,922 | 103,267 | 22,379 | 2.08 | 1.70 |
 | uk33D02F, ERR1726428 | 7037030, 6 h 35 min, 112 GB | 30.2 | 99.7 % | 1.99, 0.00; XX | 17,018 | 87,465 | 19,220 | 2.07 | 1.64 |
 | uk0C72FF, ERR1726429 | 7037027, 7 h 50 min, 113 GB | 29.8 | 99.6 % | 1.00, 0.95; XY | 16,447 | 82,882 | 18,676 | 2.08 | 1.68 |
+| uk1097F9, ERR1726430 | 7037031, 6 h 57 min, 114 GB | 37.4 | 99.5 % | 1.01, 1.02; XY | 17,725 | 85,357 | 19,612 | 2.05 | 1.81 |
 
 uk481F67 has 23 % more single bases on chromosome 20 than uk174659. People with African ancestry have about that many more, but the ancestry of this person was not looked up.
 
