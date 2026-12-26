@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 12:30 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 13:10 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -10,12 +10,13 @@ First seated 2026-12-25. State as of 26 December, 12:30 CET. Finished runs are i
 - **Twelve more genomes**, submitted 12:25, the same checkout, folders `.cache/runs/2026-12-26-NAME`, limit 10 h: HG005 7041446, HG006 7041448, HG007 7041450 (each after its download 7041445, 7041447, 7041449 by `fetch-google.sbatch` into `data/trio2`);
   PGA6 7041451 (sheet without sex; its BAM looks like XX); dogs COL006_WGS, COL008_WGS, COL102_WGS, Dalmatian01, E419 7041452 to 7041456; cats 5165_Toothless, FcatDNA1, SAMD00621764 7041457 to 7041459.
   The trio: `validate.sbatch` with the truth of HG005 to HG007, then `mendel.sh`. DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
+  When `jp-combined-dna` 7041622 of the lead passes: cancel those genomes that have not begun and submit them again with a new checkout of main (DeepVariant 8 % faster, damaged files made again at the first repeat). Running ones stay.
+- **PRO-cap (R20)**: ENCSR046BCI 7041624, ENCSR100LIJ 7041625, ENCSR799DGV 7041626, ENCSR935RNW 7041627, checkout `run-procap` (`25e41d2`), folders `.cache/runs/2026-12-26-procap-*`, sheets `data/encode/procap.*.tsv`, limit 3 h, a repeat goes on.
+  At the end: `quality.tsv` (`near_starts`, `right_strand` near 0.49 and 0.85), ENCODE's tracks or peaks if there are any, the log, one `info:` to the lead with the folders.
 - Kit v0.8.15 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 
 ## Waits for the lead, then to do
 
-- **PRO-cap**, four experiments (ENCSR100LIJ, ENCSR046BCI, ENCSR799DGV, ENCSR935RNW): when the branch `umi-both` (`4104c9b`) is on main. Barcode of 6 bases in both reads, adapters TGGAATTCTCGGGTGCCAAGG and GATCGTCGGACTGTAGAACTCTGAACG,
-  sheet lines in `.cache/runs/encode/theirs/samples.ends.tsv`.
 - **SRSF1** (ENCSR321PWZ): when `ends` cuts the adapter of single reads in two steps (`AGATCGGAAG`, then `GATATCGA`, then the two random bases). Then run it again with `data/encode/eclip.ENCSR321PWZ.tsv` in a new folder. The two folders of 26 December are not for KronGenome.
 - **TPM of single reads** in `rna`: test the mended version on ENCSR619DQO with `.cache/validation/rna-single-tpm.py`.
 - **`nanopore`** repairs a damaged file only at the second repeat: when mended, repeat only `nanopore` with `kill-test.sbatch`.

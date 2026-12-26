@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 12:30 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 13:10 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,6 +8,7 @@ Kept by the runner. As of 2026-12-26 12:30 CET, the clock of the scheduler.
 |---|---|---|
 | UK genomes, the last seven | 7037027 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | downloads 7041445, 7041447, 7041449, then `dna` 7041446, 7041448, 7041450 | `dna` at `f59c57a`, 16 cores each; has a truth set |
+| ENCODE PRO-cap for KronGenome: ENCSR046BCI, ENCSR100LIJ, ENCSR799DGV, ENCSR935RNW | 7041624 to 7041627 | R20, `ends` at `25e41d2` with `umi` = `both-6` |
 | R17, PGA6 of Genom Austria | 7041451, waits for cores | the same, from the BAM file, aligned again; no truth set |
 | five dogs | 7041452 to 7041456, wait for cores | the same, on the reference of the dog; no truth set |
 | three cats | 7041457 to 7041459, wait for cores | the same, on the reference of the cat; no truth set |
@@ -82,4 +83,4 @@ The comparison of the second trio with its truth sets. Then the other 22 of Geno
 
 ## Waits on
 
-The lead: a barcode over both reads in `ends`, for the four PRO-cap experiments; the adapter of eCLIP with single reads; TPM of single reads in `rna`.
+The lead: the adapter of eCLIP with single reads; TPM of single reads in `rna`.
