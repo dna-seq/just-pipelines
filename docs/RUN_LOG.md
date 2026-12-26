@@ -46,6 +46,8 @@ Our common peaks of both replicates beside ENCODE's, chromosomes 1 to 22 and X, 
 | Experiment | Sample | Job, time, memory | Fragments | Unique | Assigned | Duplicates | Ribosomal | Exonic, intronic | Strandedness | Genes found |
 |---|---|---|---|---|---|---|---|---|---|---|
 | ENCSR619DQO, total RNA, single reads | ureter, one replicate | 7037142, 18 min, 23 GB | 47.4 M | 87.4 % | 49.7 % | 52.2 % | 0.1 % | 48.6 %, 49.3 % | reverse, 2.1 % forward | 21,691 |
+| ENCSR701YIC, total RNA, pairs | motor neurons, replicate 1 | 7037219, 55 min, 56 GB | 52.4 M | 93.4 % | 37.5 % | 16.7 % | 0.1 % | 35.9 %, 58.8 % | measured: reverse, 5.7 % forward | 19,131 |
+| | replicate 2 | the same | 43.1 M | 93.9 % | 38.6 % | 16.5 % | 0.1 % | 36.8 %, 58.5 % | measured: reverse, 4.7 % forward | 17,858 |
 
 Half of the bases lie in introns, as is usual for total RNA. With single reads, copies are judged by their start alone, so the share of duplicates is too high.
 
@@ -55,6 +57,17 @@ Beside ENCODE's gene table (ENCFF392DSX, RSEM), 19,855 protein coding genes that
 |---|---|---|---|
 | ours | 0.992 | 91.6 % | 25.3 % |
 | SEQC A | 0.823 | 43.6 % | 15.4 % |
+
+The same for the two replicates of ENCSR701YIC (ENCFF180GWL and ENCFF429KBV):
+
+| Against ENCSR701YIC of ENCODE | Rank correlation of the counts | Expressed genes within a factor of 2 in TPM | Within a factor of 1.25 |
+|---|---|---|---|
+| ours, replicates 1 and 2 | 0.976, 0.976 | 90.7 %, 91.6 % | 69.2 %, 70.8 % |
+| SEQC A | 0.834, 0.833 | 47.7 %, 47.4 % | 17.2 %, 16.9 % |
+
+- **ENCSR701YIC is stranded, although ENCODE calls it `unstranded`.** Only 5 to 6 % of its reads lie on the strand of the gene; without strands it would be half. So `auto` was the right setting in the sheet.
+  Among the largest differences are genes where ENCODE counts hundreds of reads and we none, such as ENSG00000251158 (1,241 against 0). That fits reads of a gene on the other strand, which ENCODE could not tell apart; it was not checked gene by gene.
+- H4C12, a histone gene, has 4,899 reads with us and 19 at ENCODE in replicate 1. Why was not looked at.
 
 - **TPM is wrong for genes with short transcripts.** EEF2 has 36,806 reads with us and 34,868 at ENCODE, but 10,605 TPM against 2,164. With single reads salmon cannot measure the length of the fragments and assumes 250 bases (`frag_length_source`: `prior`).
   A transcript shorter than that gets an effective length of some 10 bases, and a few hundred reads on it become thousands of TPM. 71 % of all TPM of this sample lies on transcripts with an effective length under 60 bases, and the typical gene is 28 % too low in return.
