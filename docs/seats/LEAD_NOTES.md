@@ -24,8 +24,8 @@ As of 2026-12-26, 13:00 CET.
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
 3. **Subagent running:** `.worktrees/seclip`, the second adapter of single-read eCLIP; report `.cache/briefs/seclip-report.md`. Then: rebase, tests, land, the runner repeats SRSF1.
-4. **Mine, in `.worktrees/single-reads`:** TPM of single reads divides by the whole length; `fetch` sets the PRO-cap barcode for the Yu laboratory and leaves "unstranded" to the reads.
-   Lands after the simulated test of `rna` (`.cache/validation/combined/`) and the comparison `tpm_compare.py` there.
+4. **Subagent running:** bwa-mem4 and minibwa beside our bwa-mem3 (Anton asked in `#just-pipelines > genomics`); report `.cache/briefs/aligners-report.md`. When it ends: answer
+   there with one table, write it into `docs/VALIDATION.md`, switch only if the variants are as good. TPM of single reads is mended on `main` (`0c172b6`); the runner compares again.
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
    24 inputs with 1.6 billion reads shared by 304 samples, not known to fit; `init` could refuse `both-N` on single reads.
 6. **After the merge of 26 December not repeated:** RBFOX2 eCLIP with the new comparison of copies (counts may change slightly).
