@@ -2,9 +2,9 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-26 — weak DNase-seq of ENCODE (R23): the first three experiments, two worth using, one only for its strong peaks
+## 2026-12-26 — weak DNase-seq of ENCODE (R23): four of the first five experiments, three worth using, one only for its strong peaks
 
-`chromatin` at `d9446d6`, the first runs with the way for short reads. The other two of the first five DNase experiments follow here. ENCODE's complaint about each is in brackets.
+`chromatin` at `d9446d6`, the first runs with the way for short reads. The last of the first five DNase experiments, ENCSR000EJR, follows here. ENCODE's complaint about each is in brackets.
 
 ### ENCSR000EIP, Ishikawa (extremely low SPOT score)
 
@@ -55,6 +55,17 @@ Job 7043617, 54 min, 16 cores, 93 GB. One replicate, two files with reads of 50 
 
   The strongest two fifths of ENCSR000EJB, about 70,600 peaks, have a value of 14.6 or more in column 9 of the narrowPeak file (-log10 q). For ENCSR000EIP the strongest three fifths, about 104,000, have 11.9 or more.
   That ENCODE lacks the others does not prove that they are wrong, but in the weakest fifth the agreement is little better than chance.
+
+### ENCSR000EJX, HPDE6-E6E7 (extremely low SPOT score, footprints missing)
+
+Job 7043620, 21 min, 16 cores, 46 GB. One replicate, the linker cut by `adapter1`, which leaves 20 or 21 bases.
+
+- 88.3 M different fragments, 95.3 % aligned, 9.4 % duplicates, 138,892 peaks with 12.8 % of the fragments; enrichment at gene starts 5.4.
+- We have **97.3 % of ENCODE's strict peaks** (ENCFF062RTM, by chance 3.6 %) and 87.7 % of its larger set (ENCFF283RCF, by chance 3.6 %). ENCODE has 77.8 % of ours in the larger set.
+- By strength, in five equal groups, ENCODE has 100.0 %, 98.7 %, 91.7 %, 70.4 % and 28.3 % of our peaks (by chance 3 to 5 %). The strongest three fifths have 12.3 or more in column 9.
+- **Worth using.** The low enrichment and the low share of fragments in peaks show the weakness, as for ENCSR000EIP.
+- **The result is repeatable:** the lead's earlier run of the same reads ([VALIDATION.md](VALIDATION.md#chromatin-results-on-short-reads)) gave the same shares, and the same 138,817 peaks on the chromosomes that are compared.
+- One of ENCODE's sets, ENCFF274XBY, has only 88 peaks: ENCODE aligned these reads with their linker in 2017. Do not compare with it.
 
 ## 2026-12-26 — `dna` on dogs (R11): two of five are finished and plausible, no truth set
 
