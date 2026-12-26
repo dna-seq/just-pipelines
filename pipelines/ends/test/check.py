@@ -12,6 +12,9 @@ from synthetic import DECOY, results_on_decoy
 Track = Counter[tuple[str, int]]  # contig and 0-based base: RNAs that start there
 TRACKS = [(place, strand) for place in ("unique", "multi") for strand in ("plus", "minus")]
 MOST = 0.02  # of the RNAs may be missing or at another base
+# RNAs with one true place whose short reads fit elsewhere too. They leave `unique` and appear in `multi`, which is much
+# smaller, so there the allowance has to grow with the number of RNAs in `unique`.
+STRAY = 0.002
 
 
 def table(path: Path) -> list[dict[str, str]]:
@@ -144,7 +147,13 @@ def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
     found = {names: read_track(folder / f"{prefix}.{'.'.join(names)}.bw.bedGraph") for names in TRACKS}
     for names, true in truth.items():
         name = ".".join(names)
-        between(f"{name}: share of {true.total()} RNAs not at their base", off(found[names], true), 0, MOST)
+        strays = STRAY * truth["unique", names[1]].total() / true.total() if names[0] == "multi" else 0
+        between(
+            f"{name}: share of {true.total()} RNAs not at their base",
+            off(found[names], true),
+            0,
+            MOST + strays,
+        )
         strong = {at: number for at, number in true.items() if number >= 200}
         worst = max((abs(found[names][at] / number - 1) for at, number in strong.items()), default=0)
         between(f"{name}: largest error of the {len(strong)} bases with 200 RNAs or more", worst, 0, 0.03)

@@ -57,7 +57,7 @@ check() { # RUN_DIR SAMPLE...; first the tracks as text, and wrong ones: with th
 }
 
 if [[ $stage == first ]]; then
-    uv run --quiet python pipelines/ends/test/make_data.py "$data"
+    uv run --quiet python pipelines/ends/test/make_data.py "$data" ${SEED:+--seed "$SEED"} # other random numbers
     "${jp[@]}" reference "$genome" ends --dir "$work/references"
     # Without its input an eCLIP sample is refused, unless a setting allows it.
     sed 's/\teclip\teclip_input\t/\teclip\t\t/' "$data/samples.tsv" > "$data/no_input.tsv"
