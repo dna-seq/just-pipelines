@@ -1,12 +1,12 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 14:00 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 14:06 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
 - **UK genomes** (`dna`, 16 cores, limit 10 h, one job for each folder, never a second one on it):
-  uk0C72FF 7037027, uk33D02F 7037030, uk1097F9 7037031, uk85AA3B 7037032, uk4CA868 7037033, all running, checkout `run-kill-2` (`f59c57a`), folders `.cache/runs/2026-12-26-uk...`.
-  Check each with `.cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node), a row in the log entry "the last seven UK genomes"; uk174659 and uk481F67 are in it. Anton has the time of uk740176 (topic genomics), the promise is kept.
+  uk0C72FF 7037027, uk1097F9 7037031, uk85AA3B 7037032, uk4CA868 7037033, all running, checkout `run-kill-2` (`f59c57a`), folders `.cache/runs/2026-12-26-uk...`.
+  Check each with `.cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node), a row in the log entry "the last seven UK genomes"; uk174659, uk481F67 and uk33D02F are in it. Anton has the time of uk740176 (topic genomics), the promise is kept.
 - **Twelve more genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h. PGA6 7041451 runs with the checkout `run-kill-2` (sheet without sex; its BAM looks like XX).
   With the checkout `run-genomes` (`25e41d2`, faster DeepVariant): HG005 7041774, HG006 7041775, HG007 7041776 (reads in `data/trio2`, all six checksums right);
   dogs COL006_WGS, COL008_WGS, COL102_WGS, Dalmatian01, E419 7041777 to 7041781; cats 5165_Toothless, FcatDNA1, SAMD00621764 7041782 to 7041784.
@@ -16,8 +16,8 @@ First seated 2026-12-25. State as of 26 December, 14:00 CET. Finished runs are i
   Run with the checkout `run-eclip2`: CAGE 7042032 (`samples.ends.linkers.tsv`: `trim1` 9 and `adapter1`), ATAC 7042033, histone 7042010 (only ENCSR561MYM; six others are closed), folders `.cache/runs/2026-12-26-weak-KIND`.
   Report for each whether our quality numbers show the weakness.
 - **TPM of single reads**: compared and logged, finished (7041841).
-- **SRSF1 and RBFOX2 again** (R22): 7042003 and 7042004, checkout `run-eclip2` (`9990624`), folders `.cache/runs/2026-12-26-eclip-ENCSR321PWZ-cut` and `...-eclip-RBFOX2`; SRSF1 with the sheet `data/encode/eclip.ENCSR321PWZ.inputs.tsv`, replicate 1 with input 1 and 2 with input 2, `adapter1` empty.
-  At the end: `sbatch .cache/runs/compare-encode-eclip.sbatch ENCSR321PWZ RUN_DIR ENCSR961NOR_rep1 -`; before: 90 to 92 % of ENCODE's places. RBFOX2: `quality.tsv` and the tracks beside `.cache/validation/eclip/compare/*.theirs` (the lead's folder, only read), before 96.0 and 96.1 %, 6,082,092 crosslinks. Report to the lead how much changed.
+- **SRSF1 again** (R22; RBFOX2 is done and logged): 7042003, checkout `run-eclip2` (`9990624`), folder `.cache/runs/2026-12-26-eclip-ENCSR321PWZ-cut`, sheet `data/encode/eclip.ENCSR321PWZ.inputs.tsv`, replicate 1 with input 1 and 2 with input 2, `adapter1` empty.
+  At the end: `sbatch .cache/runs/compare-encode-eclip.sbatch ENCSR321PWZ RUN_DIR ENCSR961NOR_rep1 -`; before: 90 to 92 % of ENCODE's places. Report it to the lead together with RBFOX2.
 - Kit v0.8.15 is held until the daily batch, 26 December 20:10 CET; then `move-to-tag.py --take` of the newest release, when the watchdog says so.
 
 ## Waits for the lead, then to do

@@ -2,6 +2,18 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — `ends` on RBFOX2 again (R22): comparing copies by both ends changes almost nothing
+
+ENCSR987FTF, replicate 1, with its input ENCSR799EKA, at `9990624`, job 7042004, 16 min, 20 GB. The first run was at `b91d488`, its numbers are in [VALIDATION.md](VALIDATION.md).
+
+| Library | Crosslinks counted, first run | Now | Change |
+|---|---|---|---|
+| RBFOX2 | 6,082,092 | 6,082,123 | 31 more |
+| Input | 10,732,082 | 10,732,969 | 887 more, 0.008 % |
+
+On chromosome 1 the tracks of reads with one place are the same on every base in both runs, both strands, RBFOX2 and input. So the agreement with ENCODE is the same too: we have 96.4 % of its places for RBFOX2 on both strands and 98.8 % for the input.
+The motif was not counted again, since these tracks did not change. The tracks of the other chromosomes and those with several places were not compared.
+
 ## 2026-12-26 — ENCODE experiments for KronGenome (R20): ChIP-seq of histone marks, as they finish
 
 `chromatin` at `bffb1ba`, 16 cores for each experiment, two replicates each. The first three are motor neurons with one control, ENCSR863PSM is the cell line BLaER1 with single reads and a control for each replicate. H3K4me1 is called as broad peaks.
@@ -319,6 +331,7 @@ Commit `f59c57a`, reads of the Personal Genome Project UK, 16 cores each. All st
 |---|---|---|---|---|---|---|---|---|---|
 | uk174659, ERR1726431 | 7037028, 6 h 30 min, 86 GB | 34.3 | 99.4 % | 1.01, 1.01; XY | 17,629 | 83,634 | 19,127 | 2.06 | 1.89 |
 | uk481F67, ERR1726433 | 7037029, 6 h 59 min, 107 GB | 29.1 | 99.3 % | 1.00, 0.98; XY | 17,922 | 103,267 | 22,379 | 2.08 | 1.70 |
+| uk33D02F, ERR1726428 | 7037030, 6 h 35 min, 112 GB | 30.2 | 99.7 % | 1.99, 0.00; XX | 17,018 | 87,465 | 19,220 | 2.07 | 1.64 |
 
 uk481F67 has 23 % more single bases on chromosome 20 than uk174659. People with African ancestry have about that many more, but the ancestry of this person was not looked up.
 
