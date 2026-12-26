@@ -25,9 +25,10 @@ As of 2026-12-26, 13:00 CET.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
 3. **Fragment length of single ChIP reads** landed (`96c3f68`); H3K36me3 in testis is weak all the same. **Old CAGE tracks of ENCODE hold almost no reads** (six of nine libraries looked at); KronGenome's
    builder was asked which of its stores use them.
-4. **Subagents running:** (a) `.worktrees/short-reads`: reads under 40 bases in `chromatin`, adapter columns, old quality scale (`short-reads-report.md`); 180 experiments of ENCODE under
-   30 bases, 4,761 with 30 to 39; the runner holds ten weak experiments for it. (b) the short speed test of bwa-mem4 and minibwa (`aligners-report.md`), for the record only: bwa-mem3 stays (D20);
-   then one table in `#just-pipelines > genomics`. Reports in `.cache/briefs/`. **Landed:** linkers of CAGE and RAMPAGE (`33da3a7`), runs R24.
+4. **Short reads** (`.worktrees/short-reads`, rebased and reviewed, not landed): lands when the six jobs `jp-short-all-*` have passed (`.cache/validation/combined/`). Then tell the runner, who holds ten weak experiments
+   for it. My decisions: old run folders align again after `init`; only experiments with reads under 30 bases are worth repeating (36 bases: more reads, no better peaks); the threshold of the peaks stays, so
+   FOXP2 and other shallow samples get almost none; 1.3 % wrong places at 20 bases are accepted. **Subagent running:** the speed test of bwa-mem4 and minibwa (`aligners-report.md`), for the
+   record only (D20); then one table in `#just-pipelines > genomics`. CAGE and RAMPAGE linkers are landed (`33da3a7`), runs R24.
 4a. **Small things left by the CAGE work:** a few simulated `multi` tracks of `ends` lie just over their 2 % limit when the random numbers change (more RNAs, or a wider limit with a reason); one of 34 read 1 files of paired eCLIP
    still holds a sample barcode (ENCFF603RJN), the others were not surveyed.
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
