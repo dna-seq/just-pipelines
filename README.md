@@ -207,7 +207,8 @@ project. The samples, commands and limits behind each number are in [docs/VALIDA
 | What you get | Pipeline | Checked against | Result | Simulated | Real data |
 |---|---|---|---|:-:|:-:|
 | **Small variants**, short reads | `dna` | Genome in a Bottle, three people (HG002, HG003, HG004) | [**F1 0.997** single bases, **0.997 to 0.998** insertions and deletions; 0.15 % of the child's variants do not fit the parents](docs/VALIDATION.md#dna-small-variants) | ✅ | ✅ |
-| **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions, variant step alone](docs/VALIDATION.md#nanopore-hg002-chromosome-20) | ✅ | ✅ |
+| **Small variants**, the same reads as other pipelines | `dna` | precisionFDA Truth Challenge V2, HG002 at 35x | [**fifth of six:** F1 0.9964 and 0.9957, behind DRAGEN, Sentieon, Roche and Google's entry of 2020, ahead of GATK](docs/VALIDATION.md#dna-beside-other-pipelines-on-the-same-reads) | ✅ | 🟡 |
+| **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions](docs/VALIDATION.md#nanopore-hg002-chromosome-20) | ✅ | ✅ |
 | **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](docs/VALIDATION.md#rna-results-on-seqc) | ✅ | ✅ |
 | **Methylation per CpG** | `methylation` | Bismark, run by two other groups, two samples | [**correlation 0.994** and **0.984** over 16.8 and 26.7 million CpGs](docs/VALIDATION.md#methylation-one-human-em-seq-sample) | ✅ | ✅ |
 | **Open chromatin**, ATAC-seq | `chromatin` | ENCODE, GM12878 | [**98 %** of ENCODE's strict peaks found; 96 % of ours are in ENCODE's default set](docs/VALIDATION.md#chromatin-results-on-atac-seq-of-gm12878) | ✅ | ✅ |

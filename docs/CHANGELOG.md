@@ -98,3 +98,4 @@ Newest first.
 - `dna` on the parents of HG002: F1 0.9970 and 0.9971 for single bases, 0.9968 and 0.9974 for insertions and deletions.
 - ATAC-seq with all reads of both replicates finds 98 % of ENCODE's strict peaks; with a quarter of the reads it was 84 %.
 - The trio: 0.15 % of the child's variants do not fit the parents; with father and child swapped it is 23 %.
+- `dna` on the reads of the precisionFDA Truth Challenge V2: fifth of six, F1 0.9964 for single bases and 0.9957 for insertions and deletions. Why it is behind Google's entry of 2020 is not explained yet.

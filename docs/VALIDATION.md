@@ -13,7 +13,8 @@ human sample, compared with a result from outside this project where one exists.
 | What you get | Pipeline | Checked against | Result | Simulated | Real data |
 |---|---|---|---|:-:|:-:|
 | **Small variants**, short reads | `dna` | Genome in a Bottle, three people (HG002, HG003, HG004) | [**F1 0.997** single bases, **0.997 to 0.998** insertions and deletions; 0.15 % of the child's variants do not fit the parents](#dna-small-variants) | ✅ | ✅ |
-| **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions, variant step alone](#nanopore-hg002-chromosome-20) | ✅ | ✅ |
+| **Small variants**, the same reads as other pipelines | `dna` | precisionFDA Truth Challenge V2, HG002 at 35x | [**fifth of six:** F1 0.9964 and 0.9957, behind DRAGEN, Sentieon, Roche and Google's entry of 2020, ahead of GATK](#dna-beside-other-pipelines-on-the-same-reads) | ✅ | 🟡 |
+| **Small variants**, long reads | `nanopore` | Genome in a Bottle, HG002, chromosome 20 | [**F1 0.9995** single bases, 0.93 insertions and deletions](#nanopore-hg002-chromosome-20) | ✅ | ✅ |
 | **Gene expression** | `rna` | known mixtures and PCR of 10,192 genes (SEQC) | [**94 %** of genes fit the mixture; **97 %** change in the direction PCR sees](#rna-results-on-seqc) | ✅ | ✅ |
 | **Methylation per CpG** | `methylation` | Bismark, run by two other groups, two samples | [**correlation 0.994** and **0.984** over 16.8 and 26.7 million CpGs](#methylation-one-human-em-seq-sample) | ✅ | ✅ |
 | **Open chromatin**, ATAC-seq | `chromatin` | ENCODE, GM12878 | [**98 %** of ENCODE's strict peaks found; 96 % of ours are in ENCODE's default set](#chromatin-results-on-atac-seq-of-gm12878) | ✅ | ✅ |
@@ -100,6 +101,27 @@ script (2026-12-25, chromosomes 1 to 22, 16 minutes on 16 cores).
 
 Our reads of HG002 are deeper and longer (45x, 2 x 250 bases), and DeepVariant is newer (1.10), so our better result is not only due to the pipeline.
 
+## `dna` beside other pipelines, on the same reads
+
+The numbers above come from our own reads of HG002, which are deeper and longer than usual. A fair comparison gives every pipeline the same reads. The
+precisionFDA Truth Challenge V2 did that in 2020: Illumina reads of HG002 at 35x, and the calls of all teams are public. We ran our pipeline on those reads
+(2026-12-25, commit `7ac136e`) and put the teams' calls through the same script and the same truth set, 4.2.1, chromosomes 1 to 22. Their scores came out as
+they were published.
+
+| Calls for HG002 | F1, single bases | F1, insertions and deletions |
+|---|---|---|
+| DRAGEN | 0.9974 | 0.9973 |
+| Roche | 0.9972 | 0.9936 |
+| Sentieon | 0.9972 | 0.9968 |
+| Google, DeepVariant 1.0 | 0.9968 | 0.9968 |
+| **Ours, DeepVariant 1.10** | **0.9964** | **0.9957** |
+| GATK, the best entry we found | 0.9914 | 0.9907 |
+
+- **We do not lead.** Four of five teams are ahead of us on single bases, and three on insertions and deletions. We are well ahead of GATK.
+- **Not explained yet:** Google's entry used an older DeepVariant and is still ahead of ours. On chromosome 20 we miss 71 single bases that it finds; at 31 of
+  them our DeepVariant looked at the place and withheld a call. The cause is being looked for in our steps before DeepVariant first, then in its version.
+- **Limits:** one person; the teams' entries are from 2020, and their newer versions may be better.
+
 ## `dna`: dogs and cats
 
 There is no truth set. The cat FcatDNA1 (ERR14064517) has published calls on the same reference. How far both agree is not accuracy, but
@@ -131,7 +153,8 @@ chromosome 20, 97x together. Pipeline at commit `6f984ab`, 2026-12-25. **Truth:*
 - **A fault that this run found:** at 97x DeepVariant leaves 3 % of the true single-base variants without a call, although about half of the reads show them.
   On 2 Mb the loss began between 57x and 66x. The row with half of the reads was called with DeepVariant alone, outside the pipeline.
 - **The fix:** the pipeline now gives DeepVariant a random share of the reads when a sample is deeper than 55x (`small_variants_max_depth`); all other steps
-  keep all reads. The last two rows are that step alone on the same reads. The whole pipeline with the limit has not run on real reads yet.
+  keep all reads. The last two rows are that step alone on the same reads. The whole pipeline with the limit gave the same numbers on 2026-12-25: 31 single bases missed, and F1 0.934 for
+  insertions and deletions.
 - **Insertions and deletions** are far behind short reads (0.998). Most of the missed ones are 1 to 5 bases long, the known weakness of these reads.
 - **Tandem repeats:** 8,831 of 8,860 on chromosome 20 got a genotype; their lengths were not compared with a truth. The step took 64 minutes, as it goes
   over the repeats of the whole genome.
