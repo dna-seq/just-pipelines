@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 14:06 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 14:10 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,10 +8,10 @@ Kept by the runner. As of 2026-12-26 14:06 CET, the clock of the scheduler.
 |---|---|---|
 | UK genomes, four of the last seven | 7037027, 7037031 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
 | second trio of Genome in a Bottle, HG005, HG006, HG007: Google's public reads at a depth of 30 | 7041774 to 7041776, wait for cores | `dna` at `25e41d2`, 16 cores each; the reads are complete, checksums right; has a truth set |
-| weak experiments of ENCODE, first five of each kind | runs 7042032 (CAGE), 7042033 (ATAC-seq), 7042010 (histone ChIP-seq), wait for cores | R23, `ends` and `chromatin` at `9990624`; CAGE with its linkers cut, by `trim1` and `adapter1` |
+| weak experiments of ENCODE, first five of each kind | runs 7042032 (CAGE), 7042033 (ATAC-seq), 7042010 (histone ChIP-seq), all three run | R23, `ends` and `chromatin` at `9990624`; CAGE with its linkers cut, by `trim1` and `adapter1` |
 | eCLIP of SRSF1 (ENCSR321PWZ) again | 7042003, runs | R22, `ends` at `9990624`: the second adapter of single reads is cut |
 | R17, PGA6 of Genom Austria | 7041451, runs | `dna` at `f59c57a`, from the BAM file, aligned again; no truth set |
-| five dogs | 7041777 to 7041781, wait for cores | `dna` at `25e41d2`, on the reference of the dog; no truth set |
+| five dogs | 7041777 and 7041778 run, 7041779 to 7041781 wait for cores | `dna` at `25e41d2`, on the reference of the dog; no truth set |
 | three cats | 7041782 to 7041784, wait for cores | the same, on the reference of the cat; no truth set |
 
 ## Done
