@@ -2,6 +2,42 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — after the fixes, every pipeline and the building of a reference continue after a sudden kill
+
+The test of the entry below again, at `f59c57a`, on 8 cores: now both stages, `first` and `inputs` (reads and alignments as input), each killed up to seven times. Then a finished alignment was cut in half and the
+same command repeated. The reads of the repaired file were compared, sorted, with those of a run that nobody disturbed. Jobs 7036506 to 7036512.
+
+| Pipeline | Kills | The normal check after the kills | The alignment cut in half | Time |
+|---|---|---|---|---|
+| `dna` | 14 | passed | made again, same reads | 33 min |
+| `nanopore` | 14 | passed | **the first repeat fails**, as before | 25 min |
+| `rna` | 14 | passed | made again, same reads | 5 min 29 s |
+| `chromatin` | 14 | passed | made again, same reads | 8 min |
+| `contacts` | 6 | passed | made again, same reads | 2 min 36 s |
+| `ends` | 14 | passed | made again, same reads | 3 min 17 s |
+| `methylation` | 11, one of them while its reference was built | passed | made again, same reads | 2 min 30 s |
+
+- **`reference`** was killed on purpose at the moment when an index file appeared, at three places. The repeat worked each time, and all index files are the same as those of an undisturbed build. In the seven jobs the
+  small reference was mostly finished before the kill came, so only `methylation` tested it there.
+- **No temporary folder of a killed step was left** in any of the seven.
+- The size of a CRAM file differs from run to run, here by up to 4 %, so it says nothing about the reads.
+- For `contacts`, the undisturbed reads are those that the first round was compared with. Read names, flags, positions, sequences and qualities were compared, not the tags.
+- Not tested: `fetch`, steps as jobs of their own, damage that keeps the size of a file, and a damaged file that no later step reads.
+
+## 2026-12-26 — `dna` on the second UK genome, uk2DF242: finished and plausible, no truth set
+
+Commit `7f8cd93`, reads ERR1726426 of the Personal Genome Project UK. Jobs 7034271, stopped by its limit of 3 hours, and 7034272, 1 h 34 min; 32 cores, 111 GB of memory at most. The third job, 7034273, had nothing to do.
+
+| | uk2DF242 | uk35C650, the first one |
+|---|---|---|
+| Single bases on chromosome 20 | 84,999 | 82,726 |
+| Insertions and deletions on chromosome 20 | 19,439 | 18,595 |
+| Transitions per transversion | 2.08 | 2.10 |
+| Two different alleles per two equal ones | 1.77 | 1.65 |
+| Structural variants, whole genome | 17,404 | 16,008 |
+
+Mean depth 33.5, 99.3 % of the reads aligned; 0.99 copies of X and 1.01 of Y, as the sheet says XY. The calls were not compared with those that the project itself published.
+
 ## 2026-12-26 — the gap to Google's entry does not come from our steps, and re-alignment has to stay
 
 Chromosome 20 of the challenge genome HG002, reads of 150 bases, against the official truth. One thing was changed at a time. Calls: jobs 7035793, 7035800, 7035878; comparisons 7035794, 7035801, 7035879.
