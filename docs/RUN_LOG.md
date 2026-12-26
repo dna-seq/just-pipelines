@@ -2,6 +2,33 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-26 — ENCODE experiments for KronGenome (R20): ChIP-seq of histone marks, as they finish
+
+`chromatin` at `bffb1ba`, 16 cores for each experiment, two replicates and one control each, motor neurons.
+
+| Experiment | Job, time, memory | Sample | Fragments kept | Duplicates | Enrichment at gene starts | NSC, RSC | Peaks | Fragments in peaks |
+|---|---|---|---|---|---|---|---|---|
+| ENCSR754DRC, H3K27ac | 7037214, 45 min, 42 GB | replicate 1 | 53.8 M | 20.0 % | 10.4 | 1.82, 1.30 | 33,604 | 16.2 % |
+| | | replicate 2 | 55.8 M | 22.1 % | 10.0 | 1.89, 1.38 | 29,846 | 14.1 % |
+| | | control ENCSR124KQG | 47.8 M | 22.2 % | 3.7 | | | |
+| ENCSR962OTG, H3K4me3 | 7037215, 46 min, 43 GB | replicate 1 | 61.4 M | 18.2 % | 15.9 | 1.52, 1.82 | 19,786 | 55.0 % |
+| | | replicate 2 | 52.3 M | 18.4 % | 15.3 | 1.51, 1.82 | 19,780 | 51.8 % |
+| | | control ENCSR175HRD | 54.6 M | 18.9 % | 2.6 | | | |
+
+Our common peaks of both replicates beside ENCODE's, chromosomes 1 to 22 and X, any overlap counts; in brackets the level of chance:
+
+| Experiment | Peaks of ENCODE | Ours, theirs | Ours that ENCODE has | ENCODE's that we have |
+|---|---|---|---|---|
+| ENCSR754DRC | ENCFF916FML, the default set | 24,997, 42,348 | 99.3 % (6.0 %) | 64.0 % (3.9 %) |
+| ENCSR754DRC | ENCFF226JTA, replicated | 24,997, 41,676 | 99.3 % (6.0 %) | 64.9 % (3.9 %) |
+| ENCSR962OTG | ENCFF867WVM, the default set | 18,795, 21,537 | 99.1 % (5.8 %) | 90.1 % (5.2 %) |
+| ENCSR962OTG | ENCFF811BQV, replicated | 18,795, 21,534 | 99.2 % (5.8 %) | 90.1 % (5.2 %) |
+
+- **What we lack are ENCODE's weak peaks.** Its default set in five equal groups, the strongest first, and the share of each that we have: H3K27ac 100.0, 99.6, 82.4, 31.5 and 6.4 %, H3K4me3 100.0, 100.0, 100.0, 99.9 and 50.7 %.
+  The median p-value of the weakest group is 10^-4.3 for H3K27ac. We keep peaks at a false discovery rate of 1 %; ENCODE starts from a looser list and keeps what its replicates or halves of them agree on.
+- Both controls have peaks of their own, mostly at the same places: 57 % of the peaks of ENCSR124KQG lie in ENCODE's peaks of H3K27ac. ENCODE uses the same controls.
+- The coverage tracks were written, not compared with those of ENCODE.
+
 ## 2026-12-26 — ENCODE experiments for KronGenome (R20): RNA-seq, as they finish. With single reads the counts are right and TPM is not
 
 `rna` at `bffb1ba`, 16 cores for each experiment.

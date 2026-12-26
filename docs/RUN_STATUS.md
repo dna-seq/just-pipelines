@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 06:15 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 06:29 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -10,7 +10,7 @@ Kept by the runner. As of 2026-12-26 06:15 CET, the clock of the scheduler.
 | UK genomes, the other seven | 7037027 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
 | ENCODE ATAC-seq for KronGenome: ENCSR325NFE, ENCSR410DWV | 7036740, 7037068 | R20, `chromatin` at `bffb1ba`, one job each |
 | ENCODE RNA-seq for KronGenome: ENCSR527JGN, ENCSR701YIC | 7037218, 7037219 | R20, `rna` at `bffb1ba`; for ENCSR701YIC the strandedness is measured from the reads |
-| ENCODE ChIP-seq of histone marks for KronGenome: ENCSR754DRC, ENCSR962OTG, ENCSR682BFG, ENCSR863PSM | 7037214 to 7037217 | R20, `chromatin` at `bffb1ba`, each with its control; the last two begin when their reads are here |
+| ENCODE ChIP-seq of histone marks for KronGenome: ENCSR682BFG, ENCSR863PSM | 7037216, 7037217 | R20, `chromatin` at `bffb1ba`, each with its control |
 
 ## Done
 
@@ -21,6 +21,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R20 | reads of all 21 ENCODE experiments and their controls | complete, checksums right |
 | R20 | `chromatin` on ATAC-seq ENCSR487QSB, ENCSR628PLS and ENCSR814RGG | finished at `bffb1ba`: 95 %, 93 % and 90 % of ENCODE's default peaks |
 | R20 | `ends` on eCLIP of HNRNPA1, U2AF1, HNRNPC and NCBP2, ENCSR154HRN, ENCSR862QCH, ENCSR249ROI and ENCSR484LTQ | finished at `bffb1ba`: 96 to 98 % of the places of ENCODE's crosslinks |
+| R20 | `chromatin` on ChIP-seq of H3K27ac and H3K4me3, ENCSR754DRC and ENCSR962OTG | finished at `bffb1ba`: 99 % of our peaks are ENCODE's; we lack its weak ones |
 | R20 | `ends` on eCLIP of SRSF1, ENCSR321PWZ, single reads | finished twice at `bffb1ba`, but short fragments are lost: 90 to 92 % of ENCODE's places, 93 to 95 % with a longer adapter; again after the mending |
 | R20 | `rna` on total RNA with single reads, ENCSR619DQO | finished at `bffb1ba`: the counts agree with ENCODE's, TPM is wrong for genes with short transcripts |
 | R20 | barcodes of the four PRO-cap experiments | 6 bases in both reads, all four |
