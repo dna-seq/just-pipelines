@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 04:58 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 05:36 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,11 +8,11 @@ Kept by the runner. As of 2026-12-26 04:58 CET, the clock of the scheduler.
 |---|---|---|
 | UK genomes, two that run already | 7034266, 7034267 | `dna` at `7f8cd93` |
 | UK genomes, the other seven | 7037027 to 7037033 | `dna` at `f59c57a`, which reads a BAM copy; 16 cores each, side by side as cores get free, after the tests and the ENCODE runs |
-| ENCODE ATAC-seq for KronGenome: ENCSR325NFE, ENCSR814RGG, ENCSR410DWV | 7036740, 7036741, 7037068 | R20, `chromatin` at `bffb1ba`, one job each |
-| ENCODE eCLIP for KronGenome: SRSF1 (ENCSR321PWZ) | 7037141 | R20, `ends` at `bffb1ba`, with the input as control |
+| ENCODE ATAC-seq for KronGenome: ENCSR325NFE, ENCSR410DWV | 7036740, 7037068 | R20, `chromatin` at `bffb1ba`, one job each |
+| ENCODE eCLIP for KronGenome: SRSF1 (ENCSR321PWZ), again with its whole adapter | 7037624 | R20, `ends` at `bffb1ba`; the first run lost short fragments |
 | ENCODE RNA-seq for KronGenome: ENCSR619DQO, ENCSR527JGN, ENCSR701YIC | 7037142, 7037218, 7037219 | R20, `rna` at `bffb1ba`; for ENCSR701YIC the strandedness is measured from the reads |
 | ENCODE ChIP-seq of histone marks for KronGenome: ENCSR754DRC, ENCSR962OTG, ENCSR682BFG, ENCSR863PSM | 7037214 to 7037217 | R20, `chromatin` at `bffb1ba`, each with its control; the last two begin when their reads are here |
-| Crosslinks beside those of ENCODE: SRSF1 | 7037316 | begins after its run |
+| Crosslinks beside those of ENCODE: SRSF1 | 7037625 | begins after its run |
 
 ## Done
 
@@ -21,7 +21,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | Run | What | Result |
 |---|---|---|
 | R20 | reads of all 21 ENCODE experiments and their controls | complete, checksums right |
-| R20 | `chromatin` on ATAC-seq ENCSR487QSB and ENCSR628PLS | finished at `bffb1ba`: 95 % and 93 % of ENCODE's default peaks |
+| R20 | `chromatin` on ATAC-seq ENCSR487QSB, ENCSR628PLS and ENCSR814RGG | finished at `bffb1ba`: 95 %, 93 % and 90 % of ENCODE's default peaks |
 | R20 | `ends` on eCLIP of HNRNPA1, U2AF1, HNRNPC and NCBP2, ENCSR154HRN, ENCSR862QCH, ENCSR249ROI and ENCSR484LTQ | finished at `bffb1ba`: 96 to 98 % of the places of ENCODE's crosslinks |
 | R20 | barcodes of the four PRO-cap experiments | 6 bases in both reads, all four |
 | comparison | why `dna` is behind Google's challenge entry | not our steps and not the version: the released DeepVariant misses as much on Google's own alignment |

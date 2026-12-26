@@ -12,8 +12,9 @@ One entry per run, newest first. Kept by the runner.
 | U2AF1, ENCSR862QCH | 7037140, 23 min, 21 GB | 6.4 M, 5.7 M | 11.2 M | 97.2 %, 97.7 % | 1.7 %, 2.0 % |
 | HNRNPC, ENCSR249ROI | 7037138, 53 min, 48 GB | 10.1 M, 32.9 M | 17.4 M | 97.6 %, 97.9 % | 3.3 %, 2.6 % |
 | NCBP2, ENCSR484LTQ | 7037139, 59 min, 50 GB | 5.2 M, 10.0 M | 23.3 M | 96.9 %, 97.5 % | 1.5 %, 1.9 % |
+| SRSF1, ENCSR321PWZ, **to be repeated** | 7037141, 64 min, 49 GB | 17.0 M, 14.5 M | 33.2 M | 97.8 %, 97.9 % | 7.3 %, 7.7 % |
 
-Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignments (jobs 7037289, 7037315, 7037313 and 7037314, at most two and a half minutes each):
+Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignments (jobs 7037289, 7037315, 7037313, 7037314 and 7037316, at most two and a half minutes each):
 
 | Protein | Replicate, strand | ENCODE's places that we have too | Same count, of all places of both |
 |---|---|---|---|
@@ -33,6 +34,10 @@ Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignmen
 | NCBP2 | 1, minus | 97.6 % | 83.1 % |
 | NCBP2 | 2, plus | 98.0 % | 85.6 % |
 | NCBP2 | 2, minus | 97.8 % | 85.8 % |
+| SRSF1 | 1, plus | 90.2 % | 82.7 % |
+| SRSF1 | 1, minus | 90.4 % | 82.7 % |
+| SRSF1 | 2, plus | 91.7 % | 85.5 % |
+| SRSF1 | 2, minus | 91.8 % | 85.7 % |
 
 - **The motif sits where it should.** HNRNPA1 binds UAGGG. At the bases with three or more crosslinks of replicate 1, the second of its three Gs is hit 18 times more often than in the input (3.29 % against 0.18 %).
 - The input of HNRNPA1 has 72 % duplicates and 64 % of its reads in several places, so its background is thinner than the number of its reads suggests.
@@ -43,6 +48,11 @@ Crosslinks with one place on chromosome 1, beside those in ENCODE's own alignmen
 - HNRNPC binds runs of U. At bases with three or more crosslinks of replicate 1, TTTTT lies within 10 bases of 63.9 %, in the input of 4.8 %.
 - For HNRNPC we count 13 % more crosslinks than ENCODE on this chromosome, at 11 to 12 % more places. The counts correlate with r = 0.66 to 0.89, lowest in replicate 1, minus strand. Whether the small RNA genes are the reason here too was not looked at.
 - NCBP2 binds the cap and has no motif, so there is no motif check. Its crosslinks are not more frequent within 50 bases of an annotated start than those of the input (9.1 % and 9.9 % against 10.7 %). Its replicate 1 is thin: 89 % of the reads are duplicates and 5.2 million crosslinks are left. We count 12 to 16 % more than ENCODE on chromosome 1; the counts correlate with r = 0.74 to 0.87.
+- **SRSF1 loses short fragments, because only a part of its adapter is cut.** It is the only experiment here with single reads. In both replicates the reads end in two random bases, `GATATCGA` and then the usual `AGATCGGAAG`.
+  `ends` cuts from `AGATCGGAAG` on, so ten bases stay and the read does not align. `GATATCGA` is in 21.7 % and 18.0 % of the raw reads of the samples, but in 0.2 % and 0.4 % of those of the two input files (the first three million reads of each).
+  So the input keeps its short fragments and the samples do not, which also bends the ratio of the two. How it was found (job 7037567, replicate 1, the first 50 million bases of chromosome 1): 7.2 % of ENCODE's reads there lie at places we lack.
+  Of these, 89 % are in our file but did not align, and most of those have exactly these ten bases more than at ENCODE. The summary step of that job failed by a mistake in its script, and was done again from its saved tables.
+  The barcode of 10 bases at the start of the read is right: the places agree to the base. The repeat with the longer adapter in the sheet is 7037624, the comparison 7037625.
 
 ## 2026-12-26 — all four PRO-cap experiments of R20 have a random barcode of 6 bases in both reads
 
@@ -65,6 +75,7 @@ Most other reads have 4 or 5 such bases, as expected when the last bases of the 
 |---|---|---|---|---|---|---|---|---|
 | ENCSR487QSB | GM18907, one replicate | 7036738, 33 min, 51 GB | 87.5 M | 2.6 % | 14.1 % | 9.6 | 126,512 | 23.8 % |
 | ENCSR628PLS | GM18861, one replicate | 7036739, 15 min, 41 GB | 38.2 M | 6.5 % | 7.0 % | 10.7 | 117,996 | 26.0 % |
+| ENCSR814RGG | one replicate | 7036741, 54 min, 76 GB | 149.2 M | 5.9 % | 8.3 % | 9.5 | 155,505 | 16.1 % |
 
 Compared with the peaks that ENCODE published for the same experiment, chromosomes 1 to 22 and X, any overlap counts; in brackets the level of chance:
 
@@ -74,6 +85,8 @@ Compared with the peaks that ENCODE published for the same experiment, chromosom
 | ENCSR487QSB | ENCFF966KNT, IDR, the strict set | 53.5 % (3.7 %) | 98.9 % (7.0 %) |
 | ENCSR628PLS | ENCFF439KAX, the default set | 88.1 % (4.6 %) | 92.6 % (4.9 %) |
 | ENCSR628PLS | ENCFF610BYY, IDR, the strict set | 48.8 % (2.8 %) | 99.0 % (5.7 %) |
+| ENCSR814RGG | ENCFF977CYH, the default set | 78.0 % (5.8 %) | 89.6 % (6.9 %) |
+| ENCSR814RGG | ENCFF863FLJ, IDR, the strict set | 39.9 % (3.3 %) | 98.7 % (8.3 %) |
 
 This shows that the two pipelines agree, not which one is right. The coverage tracks were written but not compared with those of ENCODE.
 
