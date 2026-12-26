@@ -187,6 +187,9 @@ large differences would show a fault.
   element. By its length and its words (such as `AGAAGCAGGCTCCATG`) it is SINEC, a mobile element that some dogs carry at a place and others do not. It was not compared with a library of such elements.
 - How this was measured: the 60 commonest words of 14 bases were taken from one half of these deletions, and an element counts when it holds at least five of them. The other half gave 94 %, deletions of 300 to 999 bases gave 23 %, and
   the same places moved by 20,000 bases gave 7 %. Script: `.cache/validation/dog/sinec.py`, not in git.
+- **The border between the shared and the own part of X is right.** In the male dog COL008_WGS (SRR5190662) the depth on X falls from 21 to 26 before base 6,590,000 to 8 to 15 after it, in windows of 2,000 bases; in the female
+  COL006_WGS it stays the same. The profile has the border at 6,589,345. Measured with `samtools bedcov`.
+- **Variants on Y of a male dog are not usable with this reference.** Reads of two copies that differ in about 0.4 % of their bases lie on one place, so the male shows 2.2 copies of Y. The sex is found correctly.
 - Not known: how many single calls are wrong. DeepVariant and the filter for structural variants were made for human genomes.
 
 ## `methylation`

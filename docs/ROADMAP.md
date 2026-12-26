@@ -39,7 +39,8 @@ and W. A `url` in a profile can already be a path.
 
 **State:** unattended · **Owner:** lead
 
-Compare the read depth of males and females along X. The border of the dog is provisional, the one of the cat is missing.
+Compare the read depth of males and females along X. **The dog is done** (2026-12-26): the border holds, see VALIDATION.md. Left: the cat, measured on
+the male FcatDNA1 as soon as its alignment is complete.
 
 ## RM9 — a mask for the mitochondrial sequence of the mouse
 

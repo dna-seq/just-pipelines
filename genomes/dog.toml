@@ -6,10 +6,12 @@ x_contig = "X"
 y_contig = "Y"
 autosome_pattern = '^[0-9]+$'
 
-# X, Y and the two scaffolds of Y without a place on it. PROVISIONAL, not yet confirmed by the read depth of males:
-# the PAR of the Dog10K project (chrX 1-6605250 of UU_Cfam_GSD_1.0) carried over by alignment. X and Y of this
-# assembly become less alike at the same place, inside SHROOM2. The first Y scaffold ends with a copy of the last
+# X, Y and the two scaffolds of Y without a place on it. The border is the PAR of the Dog10K project
+# (chrX 1-6605250 of UU_Cfam_GSD_1.0) carried over by alignment. Reads confirm it: in a male (SRR5190662) the depth halves
+# between 6,588,000 and 6,592,000, and in a female it does not. X and Y become less alike at the same place, inside SHROOM2. The first Y scaffold ends with a copy of the last
 # 38 kb of the PAR, so reads from there may not be placed with certainty.
+# On Y itself reads of two copies that differ in 0.4 % of their bases lie on one place, so a male shows about two
+# copies of Y, and variants there are not usable.
 haploid_contigs = ["X", "Y", "JAAUVH010000259.1", "JAAUVH010000289.1"]
 par_bed = "dog.par.bed"
 
