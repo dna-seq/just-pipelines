@@ -1,13 +1,13 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 21:55 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 22:44 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
 The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`: one node was 20 times too slow and broke HG006.
 
 - **Genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h, checkout `run-genomes` (`25e41d2`); a finished one: `bash .cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node).
-  - Trio HG005 to HG007, reads `data/trio2`: HG005 and HG007 are finished, compared and logged; HG006 7044982 runs. Then add it to their entry in the log, with `at_dropout` (`multiqc_general_stats.txt`), results in `.cache/validation/trio2`:
+  - Trio HG005 to HG007, reads `data/trio2`: HG005 and HG007 are finished, compared and logged; HG006 7044982 runs. The lead expects about 2 % missed insertions and deletions (`at_dropout` 11.0): the first real test of the new warning for uneven libraries, write the result down either way. Then add it to their entry in the log, with `at_dropout` (`multiqc_general_stats.txt`), results in `.cache/validation/trio2`:
     `validate-any.sbatch CHECKOUT VCF OUT PERSON [20]`. After all three `mendel.sh`, whose paths and names are still those of HG002 to HG004. One entry in the log for the three, with the time and memory of each.
     DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
   - PGA6 is finished and logged, it looks right: so the other 22 of Genom Austria run when their download is here (it waits in the queue, another seat's job). About 8 h and 46 GB each, sheet as `data/austria/PGA6.tsv`.
@@ -15,6 +15,7 @@ The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`: one no
 - **R25, the male cat again with the border between X and Y** (`3e9ec81` or later): when FcatDNA1 has finished, from its CRAM file, steps in `docs/RUNS.md`. SAMD00621764: look at its sex first. Low priority.
 - **R24, RAMPAGE** (155): the first five are logged. The other 150 in batches 2 to 16, checkout `run-rampage-rest` (`0a7cd53`), job ids in `.cache/runs/rampage-jobs.tsv` (batch, download, run), lists `data/encode-rampage/batchN.txt`, runs `.cache/runs/2026-12-26-RAMPAGE-bN`. A run that hits 3 h goes on when submitted again.
   For each batch: `quality.tsv` (`linker_left` must be 0), ENCODE's shares in `data/encode-rampage/encode-shares.tsv`, replicates: `bigtools bigwigtobedgraph --chrom 1` of `*.unique.*.bw` into one folder, then `cage-replicates.py`.
+  After a download: `check-rampage-reads.sh BATCH`; batches 2 and 3 are checked and run.
   Where replicates disagree (under about 0.6), look at marker genes of tissues, as for ENCSR000AGK, whose replicate 1 also holds stomach. Batch 3 has the stomach ENCSR000AGW: estimate from it how much stomach is in AGK.
 - **R23, weak ENCODE experiments** (priority 2 of the list), checkout `run-short-reads` (`d9446d6`), `data/encode-weak/KIND`, ENCODE's complaints in `first.tsv` there. Histone, CAGE, ATAC-seq and the first five each of DNase-seq and TF ChIP-seq are done and logged.
   - The other 40 DNase-seq (the lead said yes; list `data/encode-weak/dnase-40.txt`): downloads 7044600 to 7044603, arrays 7044604 to 7044607 (`dnase-partN.txt`, folders `data/encode-weak/DNase-40-N`), checkout `run-weak-dnase` (`92477cf`), at most six at once.

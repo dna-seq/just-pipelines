@@ -33,7 +33,7 @@ Job 7045240, `ends` at `c362a20`, 16 cores, ten libraries in 62 min, 37 GB of me
 | GKN1 | stomach | **1,721** | 0 | 0 | 0 and 1 |
 | LIPF | stomach | **1,556** | 0 | 0 and 1 | 0 |
 
-  - The other five tissue samples of the same run have almost nothing at these stomach genes, so our steps are not the cause; the two cell lines were not looked at. ENCODE's own files come from the same reads and must have it too; that was not looked at.
+  - The other five tissue samples of the same run have almost nothing at these stomach genes, so our steps are not the cause; the two cell lines were not looked at. The lead found the same in ENCODE's own files: replicate 1 has signal at all three stomach genes, replicate 2 has none. The two files that KronGenome uses are from replicate 2.
   - The file has only one barcode, so the two tissues cannot be separated. How large the part of the stomach is was not measured; the stomach of the same laboratory, ENCSR000AGW, is in batch 3.
   - Replicate 2 shows none of this and can be used.
 - **None of ENCODE's RAMPAGE tracks is nearly empty:** over all 225 libraries of the 155 experiments, its share in one place is 55 to 94 %, the median 90 %. The lowest is the liver ENCSR285LDX.
@@ -63,7 +63,7 @@ Job 7041451, commit `f59c57a`, 16 cores, 7 h 49 min, 114 GB of memory, 46 GB on 
 
 ## 2026-12-26 — `dna` on HG005 and HG007 against the truth set: HG005 is good, HG007 misses more because its library has few reads where the DNA is rich in A and T
 
-Commit `25e41d2`, 16 cores each, Google's public reads without PCR at a depth of about 30, 151 bases. Compared with the truth set 4.2.1 of Genome in a Bottle, whole genome without X and Y. HG006, the third of this family, still runs (7044982); how well the child fits its parents follows after it.
+Commit `25e41d2`, 16 cores each, Google's public reads without PCR at a depth of about 30, 151 bases. Compared with the truth set 4.2.1 of Genome in a Bottle, whole genome without X and Y. HG006, the third of this family, still runs (7044982). **Expected before its result, by the lead:** its reads are the most uneven of all (`at_dropout` 11.0), so it should miss at least as many insertions and deletions as HG007, about 2 %; how well the child fits its parents follows after it.
 DeepVariant was trained on several of these people, so these scores can be better than for a new person.
 
 | | HG005 | HG007 |

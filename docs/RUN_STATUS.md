@@ -1,13 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 21:55 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 22:44 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | downloads 7044600 to 7044603 (572 GB), then the arrays 7044604 to 7044607 | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken |
-| the other 150 RAMPAGE experiments, 209 libraries, batches 2 to 16 | downloads 7045966 to 7045994, runs 7045967 to 7045995; the downloads of batches 2 and 3 run | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
+| the other 150 RAMPAGE experiments, 209 libraries, batches 2 to 16 | downloads 7045966 to 7045994, runs 7045967 to 7045995; batches 2 and 3 run, 4 and 5 download | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
 | HG006, third of the second trio of Genome in a Bottle, Google's public reads at a depth of 30 | 7044982, runs; it failed before on a slow node | `dna` at `25e41d2`, 16 cores; then its comparison with the truth set, and whether the child fits the parents |
 | three cats | 7041782 to 7041784, all three run | the same, on the reference of the cat; no truth set |
 
