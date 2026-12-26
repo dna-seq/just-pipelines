@@ -1,15 +1,14 @@
 # Run status
 
-Kept by the runner. As of 2026-12-26 21:43 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-26 21:55 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | downloads 7044600 to 7044603 (572 GB), then the arrays 7044604 to 7044607 | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken |
-| the other 150 RAMPAGE experiments, 209 libraries, batches 2 to 16 | downloads 7045966 to 7045994, runs 7045967 to 7045995, all wait | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
+| the other 150 RAMPAGE experiments, 209 libraries, batches 2 to 16 | downloads 7045966 to 7045994, runs 7045967 to 7045995; the downloads of batches 2 and 3 run | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
 | HG006, third of the second trio of Genome in a Bottle, Google's public reads at a depth of 30 | 7044982, runs; it failed before on a slow node | `dna` at `25e41d2`, 16 cores; then its comparison with the truth set, and whether the child fits the parents |
-| the fifth dog, E419 | 7041781, runs; four are finished | `dna` at `25e41d2`, on the reference of the dog; no truth set |
 | three cats | 7041782 to 7041784, all three run | the same, on the reference of the cat; no truth set |
 
 ## Done
@@ -42,6 +41,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R24 | `ends` on the first five RAMPAGE experiments, ten libraries | finished at `c362a20`: no linker left, more reads in one place than at ENCODE; replicate 1 of the cerebellum, ENCSR000AGK, also holds stomach: do not use it |
 | R17 | `dna` on PGA6 of Genom Austria, from its BAM file | finished at `f59c57a`; plausible, no truth set; 7 h 49 min; 23.8 % copies, so the depth is only 17.5 |
 | second trio | `dna` on HG005 and HG007 | finished at `25e41d2`: F1 0.9958 and 0.9939 for single bases, 0.9954 and 0.9874 for insertions and deletions; HG007 is lower because its library has few reads where A and T are frequent |
+| R11 | `dna` on the dog E419, the last of five | finished at `25e41d2`; depth only 7.9, and 23 % of the reads are not from the dog, probably bacteria: do not compare its variants with the others |
 | R11 | `dna` on the dog Dalmatian01 | finished at `25e41d2`; plausible, no truth set; 5 h 53 min |
 | R11 | `dna` on the dog COL102_WGS | finished at `25e41d2`; plausible, no truth set; its library has many chimeric reads, so thousands of false small inversions and translocations |
 | R11 | `dna` on two dogs, COL006_WGS and COL008_WGS | finished at `25e41d2`; plausible, no truth set; many deletions of about 200 bases, a mobile element of the dog; COL008_WGS has 2.2 copies of Y |

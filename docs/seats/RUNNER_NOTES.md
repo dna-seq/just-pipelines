@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 26 December, 21:43 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 26 December, 21:55 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -11,7 +11,6 @@ The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`: one no
     `validate-any.sbatch CHECKOUT VCF OUT PERSON [20]`. After all three `mendel.sh`, whose paths and names are still those of HG002 to HG004. One entry in the log for the three, with the time and memory of each.
     DeepVariant was trained on several of these people, HG003 was kept out: say so beside the scores.
   - PGA6 is finished and logged, it looks right: so the other 22 of Genom Austria run when their download is here (it waits in the queue, another seat's job). About 8 h and 46 GB each, sheet as `data/austria/PGA6.tsv`.
-  - The last dog, E419 7041781: into the table of the dogs in the log, `check-genome.sh` with chromosome 1, `sv-sizes.sh`; look at inversions under 250 bases, translocations `at_dropout` and `frac_chimeras` (COL102_WGS has thousands of false ones).
   - Cats 5165_Toothless 7041782, FcatDNA1 7041783, SAMD00621764 7041784: `check-genome.sh` with chromosome A1, a new entry in the log.
 - **R25, the male cat again with the border between X and Y** (`3e9ec81` or later): when FcatDNA1 has finished, from its CRAM file, steps in `docs/RUNS.md`. SAMD00621764: look at its sex first. Low priority.
 - **R24, RAMPAGE** (155): the first five are logged. The other 150 in batches 2 to 16, checkout `run-rampage-rest` (`0a7cd53`), job ids in `.cache/runs/rampage-jobs.tsv` (batch, download, run), lists `data/encode-rampage/batchN.txt`, runs `.cache/runs/2026-12-26-RAMPAGE-bN`. A run that hits 3 h goes on when submitted again.
