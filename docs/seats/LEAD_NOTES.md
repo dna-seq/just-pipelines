@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-26, 01:40 CET.
+As of 2026-12-26, 02:25 CET.
 
 ## Where things stand
 
@@ -8,8 +8,8 @@ As of 2026-12-26, 01:40 CET.
   the README and changes with every result (D14).
 - **Seven pipelines on `main`:** `dna` (pairs and single reads), `rna`, `methylation`, `chromatin` (ATAC, DNase, ChIP, CUT&RUN, CUT&Tag, STARR), `nanopore`,
   `contacts` (Hi-C, Micro-C), `ends` (CAGE, RAMPAGE, PRO-cap, eCLIP). All have a result on real data except ChIP-seq, CUT&RUN, CUT&Tag, CAGE and RAMPAGE.
-- **The loop** (D7) is a scheduled prompt of this session, every two hours. It ends with the session: a new holder starts it again (`CronCreate`, the prompt
-  text is in the transcript and begins "Improvement loop of just-pipelines/lead").
+- **The loop** (D7) is a scheduled prompt of this session, every two hours (started again 02:20 on 26 December). It ends with the session: a new holder
+  starts it again with `CronCreate`; the prompt text is in the last handoff under `.git/seats/handoffs/lead/delivered/`.
 - **Subagents** run on Opus 5.6 (D13), each in a worktree of its own from a brief that begins with `.cache/briefs/RULES.md` (not in git; its kit path is old,
   the kit is now under `seats/0.8.8`). I rebase the branch, run the tests, add the row to the joint table and push.
 - **Duties given by the kit on 25 December:** ownership questions, and a daily check that every plan item has an owner and a date (done once, 25 December).
@@ -25,8 +25,11 @@ As of 2026-12-26, 01:40 CET.
 1. **Why `dna` is behind Google's entry of 2020 on the same reads** (fifth of six; F1 0.9964 and 0.9957). Ruled out so far by the runner: the decoys, the small
    model, and probably the alignment. Running: Google's own alignment through our DeepVariant 1.10; without trimming; without marking duplicates; without
    re-alignment. Write the cause into `docs/VALIDATION.md` when it is found.
-2. **Speed of DeepVariant** (Anton asked for a table): a subagent measures on chromosome 20 of HG003 (default, no g.VCF, re-alignment off, four settings of the
-   small model) and surveys what exists. Its report comes to the session, and also to `.cache/briefs/faster-report.md`; its worktree is `.worktrees/faster`.
+2. **Speed of DeepVariant** (Anton asked for a table): the subagent ended with the old session and wrote no report. Its measurements are in
+   `.cache/validation/faster-dv/` (`bench-test.log`, `bench2-compute.log`, `bench3-compute.log`; times with `summary.sh`), on chromosome 20 of HG003. Seen so
+   far: bin size 20 and the fast mode give the same calls as the default; without re-alignment 6 more false insertions and deletions; the small model
+   switched off or set wider loses accuracy. A fourth round waits in the queue (`jp-faster4-*`): DeepVariant reading a BAM copy of each part instead of the
+   CRAM, the uncommitted change in `.worktrees/faster` (`modules/scripts/small_variants.sh`). When it ends, I write the table myself.
    Post one table with a recommendation in `#just-pipelines > runs`. The runner tests the fast mode on a whole genome with a 2080 Ti. Anton's idea, answered
    but not planned: our own small model (a small KronLSTM) that settles more places before any picture is drawn.
 3. **The images are NOT published.** Anton agreed (D9) and ran the rule refresh; the seats' permission check still refuses `gh workflow run image.yml`. The

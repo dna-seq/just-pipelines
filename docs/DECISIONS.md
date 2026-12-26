@@ -98,3 +98,11 @@ by side. Rejected: our numbers alone, or a comparison on different reads.
 Asked whether to test NVIDIA Parabricks, which runs alignment and DeepVariant on a graphics card, antonkulaga answered: "A100 is too much for that", and
 "let's not rush yet, I do not want to use 1.9". Parabricks is based on DeepVariant 1.9, is not open source, and needs a card with 16 GB or more. We stay
 with DeepVariant 1.10 on processors and look for speed there: its faster mode, its settings, and its small model. Rejected: an option of `dna` for Parabricks.
+
+## D18 — cluster jobs need no go, and free cores are used (2026-12-26)
+
+antonkulaga in the chat: "figure out optimization and then schedule many parallel jobs on moving public human and species genomes to proper references",
+and "Do not ask my word, on cluster you don't need it, just do". The seats submit, move and resize their own cluster jobs without asking, and use what is
+free of the group's 320 cores. This replaces the runner's own limit of 48 cores on `compute`. Jobs without a graphics card keep their low priority, so the
+group's graphics-card jobs start first. The order of work stays: the short tests that decide the speed settings run before the many genomes. Rejected: a
+fixed share of cores, and a question before each batch.
