@@ -17,6 +17,10 @@ basecall_modified_bases = "5mCG_5hmCG"  # raw signal only: 5mCG_5hmCG, 5mC_5hmC 
 
 # -------------------------------------------------------------------------------- reads and alignment
 
+# The untagged alignment is deleted when the last step that reads it is done. These steps name it as `ancient`: otherwise
+# oxo-flow 0.38.1 starts a finished step with a result of more than 64 MiB again, because a file it read is gone, and the step
+# fails. They still run again when the alignment is made in another way.
+
 [[rules]]
 name = "basecall"
 description = "Raw signal to reads with modified bases (Dorado, needs a GPU)"
@@ -71,6 +75,7 @@ time_limit = "24h"
 [[rules]]
 name = "long_coverage"
 description = "Depth, copy numbers in windows, mitochondrial copies, X and Y count (mosdepth)"
+ancient = ["aligned/{sample}.untagged.cram", "aligned/{sample}.untagged.cram.crai"]
 input = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai" }
 output = { copies = "qc/{sample}.copies.json", depth = "qc/{sample}.depth.tsv", summary = "qc/{sample}.mosdepth.summary.txt", windows = "results/{sample}.depth.bed.gz", segments = "results/{sample}.copy_number.bed" }
 log = "logs/{sample}.long_coverage.log"
@@ -87,6 +92,7 @@ time_limit = "4h"
 [[rules]]
 name = "small_variants"
 description = "SNVs and indels on the nuclear chromosomes (DeepVariant)"
+ancient = ["aligned/{sample}.untagged.cram", "aligned/{sample}.untagged.cram.crai"]
 input = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai", copies = "qc/{sample}.copies.json", depth = "qc/{sample}.mosdepth.summary.txt" }
 output = { vcf = "deepvariant/{sample}.vcf.gz", gvcf = "deepvariant/{sample}.g.vcf.gz", share = "qc/{sample}.read_share.tsv" }
 log = "logs/{sample}.small_variants.log"
@@ -107,6 +113,7 @@ time_limit = "36h"
 [[rules]]
 name = "phase"
 description = "Phase the small variants and mark each read with its haplotype (LongPhase)"
+ancient = ["aligned/{sample}.untagged.cram", "aligned/{sample}.untagged.cram.crai"]
 input = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai", vcf = "deepvariant/{sample}.vcf.gz" }
 output = { vcf = "phased/{sample}.vcf.gz", cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai" }
 log = "logs/{sample}.phase.log"
@@ -184,6 +191,7 @@ time_limit = "12h"
 [[rules]]
 name = "long_mito_align"
 description = "Align mitochondrial reads to the plain and the rotated copy of the circle"
+ancient = ["aligned/{sample}.untagged.cram", "aligned/{sample}.untagged.cram.crai"]
 input = { cram = "aligned/{sample}.untagged.cram", index = "aligned/{sample}.untagged.cram.crai" }
 output = { plain = "mito/{sample}.plain.bam", rotated = "mito/{sample}.rotated.bam" }
 log = "logs/{sample}.long_mito_align.log"

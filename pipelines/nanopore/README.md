@@ -76,6 +76,8 @@ See `[config]` in [workflow.oxoflow](workflow.oxoflow), or `just-pipelines list`
 - `first` and `inputs`: unaligned BAM, FASTQ, a finished alignment, an alignment that is made again, and reads with few errors as `hifi`.
 - `depth`: the finished alignment with a limit of 25. All 1,581 nuclear single-base variants were found, none too many; structural variants, repeats and methylation
   still use all reads. 94 % of the insertions and deletions called were right, against 97 % at 36x; the test accepts 90 % here and 95 % otherwise.
+- By hand: the finished alignment was cut in half and `run` repeated once. It was made again, and the check of `first` passed; a further repeat started nothing. At 44x, where the
+  alignments are larger than 64 MiB, one repeat was enough too. These runs had one sample cut; a whole genome was not tried.
 
 **Real reads:** chromosome 20 of HG002, R10.4.1, two flow cells, 97x, against Genome in a Bottle 4.2.1. Only the step `small_variants` ran with the limit, on 56.9 % of the reads:
 

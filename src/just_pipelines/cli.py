@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 
 from just_pipelines import ena, encode
 from just_pipelines import ui as web
-from just_pipelines.changes import check_not_running, remove_files
+from just_pipelines.changes import check_not_running, remove_files, repeat_damaged
 from just_pipelines.genomes import REPO, known_genomes, load_genome
 from just_pipelines.pipelines import default_settings, known_pipelines, load_pipeline
 from just_pipelines.rundir import ENGINES, init_reference, init_run, outdated_warning, rebuild_files
@@ -295,6 +295,9 @@ def run(
     dry_run: Annotated[bool, typer.Option(help="Only show the plan")] = False,
 ) -> None:
     """Run, or continue, a run folder. Further options are passed on to oxo-flow."""
+    if not dry_run:
+        with explained():
+            repeat_damaged(run_dir, typer.echo)
     start(run_dir, profile, jobs, dry_run, context.args)
 
 

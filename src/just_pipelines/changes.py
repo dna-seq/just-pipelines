@@ -2,6 +2,8 @@
 
 oxo-flow repeats a finished step if its rule, its image or its inputs change, but it does not look into the scripts that a
 rule calls. So `init` compares the new scripts with those in the run folder before it writes anything.
+
+`run` looks for files of finished steps that were cut short, see `repeat_damaged`.
 """
 
 import fcntl
@@ -146,6 +148,16 @@ class Finished:
                 waiting += [r for r, read in readers.items() if {i["path"] for i in read} & set(outputs)]
         return sorted(files)
 
+    def damaged(self) -> dict[str, list[str]]:
+        """Files that no longer have the size that they had when their step finished, by step."""
+        found: dict[str, list[str]] = {}
+        for step in self.steps:
+            for entry in self.record.get("output_manifests", {}).get(step, []):
+                file = self.folder / entry["path"]
+                if file.is_file() and file.stat().st_size != entry["size"]:
+                    found.setdefault(step, []).append(entry["path"])
+        return found
+
     def mark_changed(self, steps: Iterable[str]) -> None:
         """Let oxo-flow take the rules of these steps for changed. If only their files were missing, it would also
         repeat the other steps whose files are read together with theirs, such as hours of DeepVariant."""
@@ -154,7 +166,7 @@ class Finished:
         for table in ("rule_fingerprints", "rule_fingerprints_no_input"):
             for step in steps:
                 if step in (record.get(table) or {}):
-                    record[table][step] = "a script changed"
+                    record[table][step] = "to run again"
         new = file.with_name(file.name + ".new")
         new.write_text(json.dumps(record))
         new.replace(file)
@@ -215,6 +227,26 @@ def check_not_running(run_dir: Path) -> None:
                 raise SheetError(
                     f"{run_dir} is running at the moment. Wait until it ends, or stop it"
                 ) from error
+
+
+def repeat_damaged(run_dir: Path, tell: Tell) -> None:
+    """Let oxo-flow make the files again that were cut short after their step had finished.
+
+    oxo-flow 0.38.1 on its own compares contents only up to 64 MiB: of a larger file it repeats the steps that read it, and
+    they read the damaged file. A step with a damaged smaller file is repeated, but too late in its planning to make a
+    temporary file again that the step reads, so the step fails.
+    """
+    try:
+        finished = Finished.read(run_dir)
+    except json.JSONDecodeError:  # oxo-flow says what is wrong with its record
+        return
+    if damaged := finished.damaged():
+        check_not_running(run_dir)
+        files = (f"{file} ({step})" for step, files in sorted(damaged.items()) for file in files)
+        tell(
+            f"These files changed their size after their step had finished. The steps run again:{_list(files)}"
+        )
+        finished.mark_changed(damaged)
 
 
 def settle_old_results(run_dir: Path, new: Code, samples: set[str], choice: OldResults, tell: Tell) -> None:

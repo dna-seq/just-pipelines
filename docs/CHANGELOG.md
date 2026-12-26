@@ -4,6 +4,13 @@ Newest first.
 
 ## Unreleased
 
+- A result that was cut short after its step had finished is made again when `run` is repeated once. `run` now compares the sizes of all results with those that oxo-flow noted, names the damaged files and lets their
+  steps run again. Before, `nanopore` needed two repeats, because the untagged alignment, a temporary file, was gone. And in every pipeline a damaged result of more than 64 MiB, such as the alignment of a
+  real genome, was not made again at all: only the steps that read it ran again, on the damaged file.
+
+- `nanopore`: repeating `run` on a finished folder starts nothing any more. With results of more than 64 MiB it started the small variants or the phasing again, and they failed, because the untagged alignment was gone. If you
+  repeat `init` on a folder of an older version, the alignment, the small variants, the phasing and what depends on them run once more.
+
 - `fetch` asks ENCODE for several experiments at the same time, at most 4 questions a second, and shows how far it is. 200 experiments took 80 seconds instead of 6 minutes. An entry of ENCODE that is not as expected is skipped with a
   `NOTE` instead of stopping all others.
 

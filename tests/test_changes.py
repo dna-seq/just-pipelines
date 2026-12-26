@@ -1,6 +1,7 @@
 """`init` with new code on a run folder that has finished steps, tried with the real oxo-flow and tiny steps."""
 
 import fcntl
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -9,7 +10,7 @@ import pytest
 from test_inputs import _reference
 
 from just_pipelines import pipelines
-from just_pipelines.changes import KEPT, RECORD, Code, remove_files
+from just_pipelines.changes import KEPT, RECORD, Code, declared_outputs, remove_files, repeat_damaged
 from just_pipelines.genomes import REPO, load_genome
 from just_pipelines.pipelines import MODULES_DIR, Pipeline, known_pipelines, load_pipeline
 from just_pipelines.rundir import init_run
@@ -253,3 +254,92 @@ def test_every_script_of_a_pipeline_belongs_to_a_rule(name: str) -> None:
     for code in (Code.read(pipeline.rule_files, folders), Code.read(recipes, folders)):
         used = used.union(*(code.scripts_of(rule) for rule in code.rules.values()))
     assert {p.name for p in (pipeline.folder / "scripts").glob("*.*")} <= used
+
+
+BIG = 65 * 1024 * 1024  # oxo-flow compares the contents of files up to 64 MiB
+TEMPORARY = """
+[workflow]
+name = "toy"
+version = "0.1.0"
+
+[[rules]]
+name = "align"
+output = ["untagged.txt"]
+temporary = true
+shell = "echo align >> ran; echo reads > untagged.txt"
+
+[[rules]]
+name = "call"
+ANCIENT
+input = ["untagged.txt"]
+output = ["calls.txt"]
+shell = "echo call >> ran; cat untagged.txt > calls.txt; truncate -s SIZE calls.txt"
+
+[[rules]]
+name = "phase"
+ANCIENT
+input = ["untagged.txt", "calls.txt"]
+output = ["tagged.txt", "phased.txt"]
+shell = "echo phase >> ran; cat untagged.txt > tagged.txt; truncate -s SIZE tagged.txt; echo phased > phased.txt"
+
+[[rules]]
+name = "stats"
+target = true
+input = ["tagged.txt"]
+output = ["stats.txt"]
+shell = "echo stats >> ran; wc -c < tagged.txt > stats.txt"
+"""
+
+
+@needs_oxo_flow
+@pytest.mark.parametrize("size", [1000, BIG], ids=["small", "more than 64 MiB"])
+def test_a_file_cut_short_is_made_again_at_the_first_repeat(tmp_path: Path, size: int) -> None:
+    """Also if its step reads a temporary file, which is gone by then."""
+    ancient = 'ancient = ["untagged.txt"]'
+    (tmp_path / "main.oxoflow").write_text(TEMPORARY.replace("SIZE", str(size)).replace("ANCIENT", ancient))
+    told: list[str] = []
+
+    def run() -> list[str]:
+        assert OXO_FLOW
+        (tmp_path / "ran").write_text("")
+        repeat_damaged(tmp_path, told.append)
+        subprocess.run([OXO_FLOW, "run", "main.oxoflow"], cwd=tmp_path, check=True, capture_output=True)
+        return sorted((tmp_path / "ran").read_text().split())
+
+    assert run() == ["align", "call", "phase", "stats"]
+    assert not (tmp_path / "untagged.txt").exists()
+    assert run() == [] and told == []
+
+    with (tmp_path / "tagged.txt").open("r+b") as file:
+        file.truncate(size // 2)
+    ran = run()
+    assert "align" in ran and "phase" in ran and "call" not in ran
+    assert "tagged.txt (phase)" in told[0]
+    assert (tmp_path / "tagged.txt").stat().st_size == size
+    assert int((tmp_path / "stats.txt").read_text()) == size
+    assert run() == [] and len(told) == 1
+
+
+def test_a_damaged_file_of_a_running_folder_is_left_alone(tmp_path: Path) -> None:
+    record = {"completed_rules": ["a"], "output_manifests": {"a": [{"path": "a.txt", "size": 2}]}}
+    (tmp_path / ".oxo-flow").mkdir()
+    (tmp_path / ".oxo-flow/checkpoint.json").write_text(json.dumps(record))
+    (tmp_path / "a.txt").write_text("a")
+    with (tmp_path / ".oxo-flow/lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        with pytest.raises(SheetError, match="is running"):
+            repeat_damaged(tmp_path, print)
+    assert json.loads((tmp_path / ".oxo-flow/checkpoint.json").read_text()) == record
+
+
+@pytest.mark.parametrize("name", known_pipelines())
+def test_steps_that_read_a_temporary_file_say_so(name: str) -> None:
+    """Without `ancient`, oxo-flow starts finished steps with large results again when the temporary file is gone."""
+    pipeline = load_pipeline(name)
+    rules = Code.read(pipeline.rule_files, []).rules.values()
+    temporary = {file for rule in rules if rule.get("temporary") for file in declared_outputs(rule)}
+    for rule in rules:
+        read = rule.get("input", [])
+        assert temporary & set(read.values() if isinstance(read, dict) else read) <= set(
+            rule.get("ancient", [])
+        )
