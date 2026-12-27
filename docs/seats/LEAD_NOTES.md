@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-27, 08:55 CET.
+As of 2026-12-27, 17:30 CET.
 
 ## Where things stand
 
@@ -18,14 +18,16 @@ As of 2026-12-27, 08:55 CET.
 
 1. **Many genomes** (D18, D19; Anton: no go needed, no fight for the small gap to Google's entry). Done and on the validation page: seven UK genomes, two families with truth sets (HG002 to HG007), PGA6 of Genom Austria,
    five dogs, three cats. Next with the runner: the other 22 Austrians, then more UK genomes.
-1b. **X of the male cat:** the border is confirmed by the alleles; he runs again with it (job 7049095). The first try failed on a bad node, which the runner leaves out.
+1b. **X of the male cat is done:** one allele after the border. Left: the same in a second male.
 2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). Its 21 benchmark
    experiments are all handed over, in `#kron-fm > tracks from raw reads`. Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    Its four answers came on 27 December: it trains on all stores named; our ATAC-seq and ENCSR701YIC are enough for the fair test; the list of 91 RNA-seq experiments is withdrawn, our check of strands replaces it.
-2b. **The file for KronGenome's builder was handed over on 27 December, 08:53 CET** (256 experiments). **A second version is promised** when the other weak DNase-seq runs are in the run log (a draft with all RAMPAGE is `second-version.md`):
-   `.cache/kron-handoff/` in the main clone, `make.py RUN_LOG OUT` with verdicts by rule (`rules.py`) and by hand (`V`), passages in `text.md`; `table.py` then writes the list of all track files; then `hand.sh --as lead FILE kron-fm/dna-builder --into` the clone `kron-fm`.
-2c. **RAMPAGE is finished**, all 155 experiments; the limit of 2 million different ends held in 14 new pairs, and `ends` warns below it. No library of batches 11 to 16 has to run again without the quality filter.
+2b. **The file for KronGenome's builder** is `.cache/kron-handoff/tracks-for-krongenome.md` in the main clone (Anton linked it), with a `.tsv` of all track files beside it. Rebuild both as runs finish:
+   `make.py RUN_LOG OUT`, then `table.py`; verdicts by rule (`rules.py`) and by hand (`V`), passages in `text.md`. Tell the builder when a verdict changes and when the weak DNase-seq are complete.
+2c. **Automatic verdicts** (Anton asked on 27 December): `scripts/check_run.py` for `ends`, `rna` and `chromatin`. The runner runs it after each experiment of the shared list (RNA-seq and PRO-cap first, then eCLIP). Its limits were set on the runs they
+   judge, so the first new batches are the real test: read where the runner decides differently. Not covered: ENCODE's own peaks, mixtures in `chromatin`. Next: take its verdicts into the handover file instead of `rules.py`.
+2e. **KronGenome moves to our tracks** (Anton, 27 December: as fast as possible). Bins of 128 bases are no longer allowed, only 32 or 64. Its benchmark exists at both. Anton's decision open there: long training runs in stages, or wait for all kinds of tracks.
 2d. **Pull request 3** (a tool that compares CAGE yields, by kron-fm/astra) is checked and agrees with our count; auto mode refused the merge, so it waits for Anton's word. It closes issue 2.
 3. **Fragment length of single ChIP reads** landed (`96c3f68`); H3K36me3 in testis is weak all the same. **Old CAGE tracks of ENCODE hold almost no reads** (six of nine libraries looked at); KronGenome's
    builder was asked which of its stores use them.
