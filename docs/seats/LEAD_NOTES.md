@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-27, 17:30 CET.
+As of 2026-12-27, 19:30 CET.
 
 ## Where things stand
 
@@ -25,8 +25,12 @@ As of 2026-12-27, 17:30 CET.
    Its four answers came on 27 December: it trains on all stores named; our ATAC-seq and ENCSR701YIC are enough for the fair test; the list of 91 RNA-seq experiments is withdrawn, our check of strands replaces it.
 2b. **The file for KronGenome's builder** is `.cache/kron-handoff/tracks-for-krongenome.md` in the main clone (Anton linked it), with a `.tsv` of all track files beside it. Rebuild both as runs finish:
    `make.py RUN_LOG OUT`, then `table.py`; verdicts by rule (`rules.py`) and by hand (`V`), passages in `text.md`. Tell the builder when a verdict changes and when the weak DNase-seq are complete.
-2c. **Automatic verdicts** (Anton asked on 27 December): `scripts/check_run.py` for `ends`, `rna` and `chromatin`. The runner runs it after each experiment of the shared list (RNA-seq and PRO-cap first, then eCLIP). Its limits were set on the runs they
-   judge, so the first new batches are the real test: read where the runner decides differently. Not covered: ENCODE's own peaks, mixtures in `chromatin`. Next: take its verdicts into the handover file instead of `rules.py`.
+2c. **Automatic verdicts** (Anton asked on 27 December): `scripts/check_run.py` for `ends`, `rna` and `chromatin`; the runner runs it after each experiment of the shared list. Added on 27 December: few molecules in PRO-cap,
+   the other sex than ENCODE's donor, two unlike libraries in one replicate, RNA-seq that is mostly DNA, replicates of eCLIP by strong sites. Limits were set on the runs they judge, so new batches are the test: read where the runner
+   decides differently. `make.py` of the handover file takes its verdicts for new runs; `V` (by hand) and `rules.py` come before it. Not covered: ENCODE's own peaks, mixtures in `chromatin`.
+2f. **Paired eCLIP is made again** (linkers cut since `f036c25`). The runner compares HNRNPK (ENCSR268ETU) with the cut (job 7055425) and without the filter for low quality (7055103). **My decision then:** raise `max_low_quality` for eCLIP,
+   as for RAMPAGE, or not. All paired eCLIP waits for it. Afterwards: a table of places won back in `VALIDATION.md`, take passage 9 out of `text.md`, tell KronGenome's builder.
+2g. **PRO-cap of Lis's laboratory:** `fetch` does not set the barcode of 7 bases and the adapters yet; the sheet was made by hand for ENCSR261KBX and ENCSR604EBH. The brain RNA-seq ENCSR274JRR runs again with its larger library only.
 2e. **KronGenome moves to our tracks** (Anton, 27 December: as fast as possible). Bins of 128 bases are no longer allowed, only 32 or 64. Its benchmark exists at both. Anton's decision open there: long training runs in stages, or wait for all kinds of tracks.
 2d. **Pull request 3** (a tool that compares CAGE yields, by kron-fm/astra) is checked and agrees with our count; auto mode refused the merge, so it waits for Anton's word. It closes issue 2.
 3. **Fragment length of single ChIP reads** landed (`96c3f68`); H3K36me3 in testis is weak all the same. **Old CAGE tracks of ENCODE hold almost no reads** (six of nine libraries looked at); KronGenome's
