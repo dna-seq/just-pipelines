@@ -856,6 +856,10 @@ For 233 of them we had a verdict made by hand before, from the same tables and f
 | only one of the replicates | 7 |
 | do not use | 3 |
 
+- **Replicates of eCLIP** (added 2026-12-27; the runner's idea) are now compared by their strong sites: windows of 100 bases with 10 or more counts per million, and the share of them with at least a quarter of that level in the other replicate, whole genome.
+  In 15 experiments it is 0.82 to 1.00, between libraries of different proteins 0.79 at most. The same protein in two cell lines (HNRNPK, ENCSR268ETU and ENCSR953ZOA) also comes out high. With half the level instead of a quarter, HNRNPL (ENCSR724RDN) had only 0.48, because its replicate 1 is more concentrated, and other proteins up to 0.62.
+  The limit is 0.8, from these same data, so it is not tested yet. The rank correlation used before gave HNRNPL 0.17 and says little here.
+- **RNA-seq that is mostly DNA** (added 2026-12-27): umbilical cord ENCSR000AFM, replicate 2, with 42 % of the reads in genes on the wrong strand and 26 % between genes. The other 25 libraries have 6 and 5 % at most.
 - **Two unlike libraries in one replicate** (added 2026-12-27): brain RNA-seq ENCSR274JRR joins two whose tables at ENCODE have only 35 % of the expressed genes within a factor of 2 ([run log](RUN_LOG.md#rna-krongenome)). The script now says "with care" where a replicate of RNA-seq joins several libraries and ENCODE warns of low concordance.
 - **The same verdict as by hand in 205 of 233.** This is no independent test: most limits were found in these results, and some were changed after a first try, which agreed in 195.
 - **Found again:** genes of the stomach in one replicate of cerebellum, frontal cortex and temporal lobe, genes of the testis in a prostate (ENCSR655HUL), genes of muscle in a thyroid and a kidney, and CAGE without any signal at starts (ENCSR000CIY).

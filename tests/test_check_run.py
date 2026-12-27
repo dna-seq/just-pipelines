@@ -73,6 +73,19 @@ def test_genes_of_another_organ() -> None:
     assert verdicts(check_run.organ_findings(dict.fromkeys("wxy", 9.0), prostate, organs)) == [CARE]
 
 
+def test_sites_of_eclip_that_the_other_replicate_has() -> None:
+    def library(levels: list[float]) -> pl.DataFrame:
+        rows = [("7", "+", at, level) for at, level in enumerate(levels)]
+        return pl.DataFrame(rows, schema=["contig", "strand", "window", "level"], orient="row")
+
+    one, two = library([20.0] * 40), library([5.0] * 30 + [4.0] * 10)
+    assert check_run.bound_again(one, two) == 0.75
+    assert check_run.bound_again(two, one) is None  # no strong sites
+    ends = pl.DataFrame({"contig": ["1", "2"], "at": [5, 5], "count": [1, 3], "strand": ["+", "+"]})
+    assert check_run.windows(ends)["level"].to_list() == [250_000]
+    assert sorted(check_run.windows(ends, None)["level"]) == [250_000, 750_000]
+
+
 def test_dna_among_the_rna() -> None:
     def of(strandedness: str, forward: str, between: str) -> list[str]:
         row = {"strandedness": strandedness, "forward_share": forward, "intergenic": between}

@@ -50,6 +50,9 @@ MANY_PEAKS, SURE, SURE_SHARE = (
     0.25,
 )  # so many peaks, and under a quarter with a q-value of SURE or more
 STRONGEST = 20_000  # peaks of a replicate that the other one should have
+BOUND_AGAIN = (
+    0.8  # of 15 pairs of replicates all have 0.82 or more, of 900 pairs of other proteins none over 0.79
+)
 PEAKS_AGREE = 0.8
 
 Finding = tuple[str, str]  # verdict, reason
@@ -217,11 +220,11 @@ def read_ends(file: Path) -> pl.DataFrame:
     )
 
 
-def windows(ends: pl.DataFrame) -> pl.DataFrame:
-    """Ends per million in each window of the first chromosome."""
+def windows(ends: pl.DataFrame, contig: str | None = "1") -> pl.DataFrame:
+    """Ends per million in each window of the first chromosome, or with None of the whole genome."""
     return (
-        ends.filter(pl.col("contig") == "1")
-        .group_by("strand", window=pl.col("at") // WINDOW)
+        (ends if contig is None else ends.filter(pl.col("contig") == contig))
+        .group_by("contig", "strand", window=pl.col("at") // WINDOW)
         .agg(level=pl.col("count").sum() * 1e6 / ends["count"].sum())
     )
 
@@ -233,6 +236,16 @@ def rank_agreement(one: pl.DataFrame, two: pl.DataFrame, on: list[str], strong: 
     if both.height < 100:
         return None
     return both.select(pl.corr("level", "level_two", method="spearman")).item()
+
+
+def bound_again(one: pl.DataFrame, two: pl.DataFrame) -> float | None:
+    """Share of the strong windows of an eCLIP library that have at least a quarter of their level in another one. Most
+    are just above the limit, so their ranks say little."""
+    strong = one.filter(pl.col("level") >= STRONG)
+    if strong.height < 30:
+        return None
+    both = strong.join(two, on=["contig", "strand", "window"], how="left", suffix="_two").fill_null(0)
+    return both.select((pl.col("level_two") >= pl.col("level") / 4).mean()).item()
 
 
 def wanted_genes(annotation: Path, names: set[str]) -> pl.DataFrame:
@@ -461,7 +474,7 @@ def main(
                 compared[sample] = tpm.select("gene_id", level=pl.col(sample).cast(pl.Float64))
             else:
                 ends = read_ends(run / "coverage" / f"{sample}.tsv.gz")
-                compared[sample] = windows(ends)
+                compared[sample] = windows(ends, None if assay.startswith("eclip") else "1")
                 levels = gene_levels(ends, genes) if assay in CAPPED else {}
             if human:
                 found += organ_findings(levels, experiment, organs)
@@ -469,22 +482,31 @@ def main(
             libraries[sample] = found
         together: list[Finding] = []
         agreements = []
+        binding = any(sheet[sample].get("assay", "").startswith("eclip") for sample in samples)
         for index, one in enumerate(sorted(compared)):
             for two in sorted(compared)[index + 1 :]:
                 if pipeline == "chromatin":
                     pair = compared[one], compared[two]
                     agreements.append(min(found_again(*pair), found_again(*reversed(pair))))
                     continue
-                on = ["gene_id"] if pipeline == "rna" else ["strand", "window"]
+                if binding:
+                    pair = compared[one], compared[two]
+                    shares = [bound_again(*pair), bound_again(*reversed(pair))]
+                    agreements += [share for share in shares if share is not None]
+                    continue
+                on = ["gene_id"] if pipeline == "rna" else ["contig", "strand", "window"]
                 value = rank_agreement(compared[one], compared[two], on, 1 if pipeline == "rna" else STRONG)
                 if value is not None:
                     agreements.append(value)
-        binding = any(sheet[sample].get("assay", "").startswith("eclip") for sample in samples)
         if pipeline == "chromatin":
             if agreements and min(agreements) < PEAKS_AGREE:
                 text = f"only {min(agreements):.0%} of the strongest peaks of a replicate are in the other: take those in both"
                 together.append((CARE, text))
-        elif agreements and min(agreements) < AGREE[pipeline] and not binding:  # no limit known for eCLIP
+        elif binding:
+            if agreements and min(agreements) < BOUND_AGAIN:
+                text = f"only {min(agreements):.0%} of the strong sites of a replicate are in the other, as with an unrelated protein"
+                together.append((CARE, text))
+        elif agreements and min(agreements) < AGREE[pipeline]:
             together.append((CARE, f"its replicates do not agree well, {min(agreements):.2f}"))
         if len(samples) == 1:
             together.append((USE, "one replicate, so its repeatability is not known"))
