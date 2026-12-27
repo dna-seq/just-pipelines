@@ -851,6 +851,8 @@ For the CAGE cells the last columns are a test that does not depend on us: ENCOD
 | ENCSR419VNG, 1 | pericardium fibroblast, ENCBS824CUM | female, 20 weeks | 669 and 0 | not looked up | male |
 | ENCSR469ZUS, 1 | glomerular endothelium, ENCBS574ALN | male, 22 weeks | 0.03 and 54 | not looked up | female |
 
+- **An eighth, found by the script in a new run** (RNA-seq ENCSR000CPM, lung fibroblasts, `rna`, 2026-12-27): ENCODE names one man of 45 years, ENCDO269AAA, for both replicates. Replicate 1 (ENCBS612ENC) has XIST at 57 TPM and RPS4Y1 at 0.07, replicate 2 (ENCBS613ENC) 0.04 and 979.
+  So at least two people stand behind this donor. It is named in 22 experiments, most of them ChIP-seq; which of the two their cells came from was not looked into.
 - **The tracks are right, the donors are not.** So the verdict stays, with a note not to trust sex, age and donor. In the osteoblasts and aortic fibroblasts the two donors look exchanged; that is a guess, as sex alone does not name a donor.
 - **The same cells are in ENCODE's RNA-seq** ENCSR000CUF, ENCSR000CUJ and ENCSR000CUM, and in the small RNA-seq ENCSR000CUW, ENCSR000CUV and ENCSR000CVJ.
 - **Fibroblasts of the placenta, ENCSR000CKP replicate 1,** named male, are probably mostly cells of the mother: 72 and 16 per million, in ENCODE's RNA-seq 0.57 and 2.05 TPM. The script says nothing about such mixtures.
