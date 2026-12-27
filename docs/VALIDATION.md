@@ -461,7 +461,7 @@ the 17,849,478 cuts in ENCODE's alignment:
 
 ## `chromatin`: how far down our DNase-seq peaks can be trusted
 
-Fifteen samples of weak DNase-seq experiments of ENCODE, 14 to 219 million fragments (2026-12-27, runs of the [run log](RUN_LOG.md)). ENCODE is no truth, but its default set (5 %) is generous, so a peak that is not even there is doubtful. Share of our peaks that lie in it,
+Fifteen samples of weak DNase-seq experiments of ENCODE, 14 to 219 million fragments (2026-12-27, runs of the [run log](RUN_LOG.md)). Share of our peaks that lie in it,
 by the q-value that MACS3 gives them (column 9 of the peak file, as -log10):
 
 | Our q-value | Peaks in ENCODE's default set, lowest to highest sample | Good and deep: ENCSR000EIP | Poor: testis ENCSR978QUT |
@@ -474,10 +474,21 @@ by the q-value that MACS3 gives them (column 9 of the peak file, as -log10):
 | 50 or more | 98 to 100 % | 100 % | 98 % |
 
 - **Peaks with a q-value of 20 or more agree with ENCODE in every sample, also in the poor one.** Peaks under 5 rarely do, also in good samples. We report from 2 on (`max_qvalue` 0.01).
-- **Deep and weak samples have the most of these doubtful peaks:** the right atrium ENCSR278SKG has 521,000 peaks, and 425,000 of them are under 10.
+- **Deep and weak samples have the most peaks that ENCODE does not have:** the right atrium ENCSR278SKG has 521,000 peaks, and 425,000 of them are under 10.
 - The strength over the surroundings (column 7) is no common measure: at 4 to 5 times, 95 % agree in the deepest sample and 10 % in a shallow one.
-- **Not known:** how many of the doubtful peaks are real. Whether a stricter limit should be the default was not decided; two replicates of one sample would be a better judge than ENCODE's peaks.
-- How it was measured: a peak agrees if it overlaps one of ENCODE's by one base. Script: `.cache/validation/deep-weak/bins.py`, not in git.
+- **ENCODE is no truth, and the second replicate speaks for our weak peaks.** Share of the peaks of one replicate that overlap a peak of the other, and in brackets the same peaks moved by 100,000 bases:
+
+| Our q-value | ENCSR000EMA, DNase-seq | ENCSR000EOM, DNase-seq | GM12878, ATAC-seq |
+|---|---|---|---|
+| 3 to 5 | 45 and 48 % (3 to 4 %) | 37 and 51 % (2 %) | 28 and 49 % (3 to 4 %) |
+| 5 to 10 | 63 and 67 % (3 %) | 54 and 72 % (3 %) | 47 and 68 % (4 %) |
+| 10 to 20 | 90 and 93 % (3 %) | 85 and 94 % (3 %) | 78 and 90 % (4 to 5 %) |
+| 20 to 50 | 100 % (4 %) | 99 and 100 % (3 to 4 %) | 98 and 99 % (5 %) |
+
+- **So the limit stays at 0.01.** In these samples even peaks of 3 to 5 come back about ten times as often as by chance. Taking 20 as the limit would lose many real ones.
+- **Limits of this:** a bias that both replicates share, such as DNA rich in G and C, would also come back. All these samples are of normal depth; none of the deep and weak ones has a second replicate among our runs, so for them the question is open.
+  Of seven pairs of replicates, the weakest is ENCSR019XCN (ATAC-seq): 7 % of the peaks of 3 to 5 of its deeper replicate come back in the shallower one.
+- How it was measured: a peak agrees if it overlaps one of ENCODE's by one base. Scripts: `bins.py` and `replicates.py` in `.cache/validation/deep-weak/`, not in git.
 
 ## 21 experiments of ENCODE from the raw reads
 

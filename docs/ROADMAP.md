@@ -59,13 +59,6 @@ wrapper that solved both in small test workflows. The launcher does not use it y
 
 The option has not been run to the end; its last run was stopped halfway.
 
-## RM26 — the default limit for DNase-seq peaks
-
-**State:** unattended · **Owner:** lead
-
-Deep and weak samples get up to half a million peaks, most of them doubtful (VALIDATION.md, 2026-12-27). Compare the replicates of ENCSR000EOM and ENCSR000EMA with each other, by q-value: how many peaks of one are found again in the other, beside
-the same peaks moved. Then decide on a stricter `max_qvalue` for `dnase`, and look at ATAC-seq in the same way.
-
 ## RM14 — public genomes called again on modern references, to test just-dna-lite
 
 **State:** building · **Owner:** lead
