@@ -2,6 +2,21 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — `dna` on the male cat FcatDNA1 with the border between X and Y (R25): the first try failed on a bad node, the second runs
+
+Commit `567de7a`. Job 7048529 failed after 18 min: `dysgu` crashed in its first stage with "Positional data is too large for BAM format" and a segmentation fault. The run began with the alignment of the first run, written anew by `reuse`. So the new file, the node and chance were tested, with `dysgu` alone, 8 cores:
+
+| Alignment | Node | Job | Result |
+|---|---|---|---|
+| new | where the run failed | 7048649 | crashed after 3 min 34 s |
+| of the first run | where the run failed | 7048650 | crashed after 2 min 37 s |
+| new | another one, same type and system | 7048648 | finished in 32 min 22 s, 99,090 variants before the filter |
+| of the first run | another one | 7041783, the first run | finished |
+
+- **The node is the cause, not our file and not our code.** What is wrong with it is not known. It is left out of all runs from now on.
+- `dysgu` ended with code 0 in both short tests although it had failed. Our step still stops, since `dysgu` then leaves no file. The lead searched the 30 logs of structural variants that we have: no other run has this error.
+- The run goes on as job 7049095 since 05:40, on another node. Its result gets an entry of its own.
+
 ## 2026-12-27 — two RAMPAGE experiments without the filter for low base quality (R24): a clear gain where the filter took half of the reads, a small one elsewhere
 
 <a id="rampage-quality"></a>
