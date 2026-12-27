@@ -223,6 +223,9 @@ In the terminal by default. `just-pipelines ui` shows the same run in the web pa
 Every pipeline is tested twice: on a **simulated** genome where we know the truth, and on **real** public human data against a result from outside this
 project. The samples, commands and limits behind each number are in [docs/VALIDATION.md](docs/VALIDATION.md).
 
+For CAGE, the [mapping yield check](docs/VALIDATION.md#comparing-cage-mapping-yields) compares unique
+mappings per original read. It was checked on simulated reports and saved reports for 118 public libraries.
+
 | What you get | Pipeline | Checked against | Result | Simulated | Real data |
 |---|---|---|---|:-:|:-:|
 | **Small variants**, short reads | `dna` | Genome in a Bottle, six people of two families | [**F1 0.993 to 0.997** single bases, **0.984 to 0.998** insertions and deletions, the lowest from uneven libraries; 0.15 to 0.56 % of the child's variants do not fit the parents](docs/VALIDATION.md#dna-small-variants) | ✅ | ✅ |
