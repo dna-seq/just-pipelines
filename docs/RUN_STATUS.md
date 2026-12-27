@@ -1,14 +1,14 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 13:10 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 13:41 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 24 have finished, parts 1 and 2 are complete; part 4 runs, part 3 waits for cores | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR154OUQ, ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR783OCW, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
+| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 25 have finished, parts 1 and 2 are complete; part 4 runs, part 3 waits for cores | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR154OUQ, ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR783OCW, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
 | the first ten of 246 eCLIP experiments of KronGenome's list, each with its input | download 7052453, then run 7052457 | `ends` at `2ce7b9e`; then compared with ENCODE; the other 236 come after RNA-seq and PRO-cap |
-| RNA-seq (232 experiments) and PRO-cap (214) of KronGenome's list | downloads 7052487, 7052587 and 7052588 (40 parts, three at once); runs 7052589 (24 workers) and 7052590 (6 workers), 8 cores each | `rna` and `ends` at `a279c26`. The workers take one experiment after the other from one list, on every node without a GPU that has room. The list holds the first ten of each kind; the others are added when these agree with ENCODE |
+| RNA-seq (232 experiments) and PRO-cap (214) of KronGenome's list | downloads 7052803 and 7052804 (40 parts, three at once); runs 7052589 (24 workers) and 7052590 (6 workers), 8 cores each | `rna` and `ends` at `a279c26`. The workers take one experiment after the other from one list, on every node without a GPU that has room. The list holds the first ten of each kind; the others are added when these agree with ENCODE |
 | the male cat FcatDNA1 again, with the border between X and Y | 7049095, runs since 05:40, about 9 h; before it 7048529 **failed** | R25, `dna` at `567de7a`: `dysgu` crashed on one node, on this alignment and on the first one too. On another node it finished (7048648). So that node is left out from now on |
 
 ## Done
