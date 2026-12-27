@@ -452,11 +452,39 @@ def test_a_linker_that_is_left_is_seen(reads: list[bytes], cut: int, found: tupl
 
 def test_the_warning_names_the_column_and_the_number(tmp_path) -> None:
     text = b"".join(b"@r\n%b\n+\n%b\n" % (read, b"I" * len(read)) for read in rnas("GGG", barcode=6))
-    command = [sys.executable, start_bases.__file__, "trim1=2", "6", "yes", tmp_path / "L1.start1.tsv"]
+    command = [sys.executable, start_bases.__file__, "trim1=2", "6", "yes", "4", tmp_path / "L1.start1.tsv"]
     said = subprocess.run(command, input=text, capture_output=True, check=True).stdout.decode()
     assert said.startswith("WARNING") and "go on with GGG after" in said
     assert "set the column trim1 to 5" in said  # 4 of the 6 bases before are a random barcode
-    assert (tmp_path / "L1.start1.tsv").read_text() == "trim1\tGGG\t3\n"
+    assert (tmp_path / "L1.start1.tsv").read_text().startswith("trim1\tGGG\t3\t0.0")
+
+
+def test_random_bases_that_are_not_random_give_a_warning(tmp_path, monkeypatch) -> None:
+    def look(reads: list[bytes], random: int) -> str:
+        text = b"".join(b"@r\n%b\n+\n%b\n" % (read, b"I" * len(read)) for read in reads)
+        command = [
+            sys.executable,
+            start_bases.__file__,
+            "trim1=0",
+            "6",
+            "no",
+            str(random),
+            "qc/a.1.start1.tsv",
+        ]
+        return subprocess.run(command, input=text, capture_output=True, check=True).stdout.decode()
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "lanes").mkdir()
+    (tmp_path / "qc").mkdir()
+    (tmp_path / "lanes/a.tsv").write_text("fastq\ta.1\tx.fq\t-\n")
+    random = rnas("", barcode=6)
+    mixed = [b"ATTGGC" + read[6:] if at % 2 else read for at, read in enumerate(random)]
+    assert look(random, 6) == ""
+    assert ends_numbers.same_umi("a") < 0.05
+    assert "begin with ATTGGC, where the column umi" in look(mixed, 6)
+    assert 0.5 <= ends_numbers.same_umi("a") < 0.55
+    assert look(mixed, 0) == ""  # no random bases are expected
+    assert ends_numbers.same_umi("a") is None
 
 
 def test_the_longest_linker_of_all_lanes_is_in_the_table(tmp_path, monkeypatch) -> None:

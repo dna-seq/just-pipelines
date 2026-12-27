@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- New `scripts/check_run.py RUN_DIR`: a verdict for each experiment of ENCODE in a finished run of `ends` or `rna`. It compares the replicates, looks for genes of other organs, and compares placed reads and strands with ENCODE's ([more](../README.md#public-reads)).
+
+- `ends`: the log warns if more than a quarter of the reads have the same bases where the sheet expects random ones (UMI), and `quality.tsv` has their share (`same_umi`). Tracks do not change.
+
 - `init` on a folder with finished steps also notices a changed genome profile: another border between X and Y, another mask of the mitochondria, other names of the chromosomes. It names the steps that used it and stops, as with changed scripts. Before, their old results stayed without a word.
 
 - `ends` and `rna`: `quality.tsv` has the number of raw reads (`raw_reads`, in `rna` `raw_fragments`) and the share of them with one place (`unique_of_raw`), which can be compared with ENCODE's. `unique` counts from the trimmed reads, as before.

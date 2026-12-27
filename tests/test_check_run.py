@@ -1,0 +1,121 @@
+import gzip
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+import check_run
+from check_run import CARE, NO, USE
+
+
+def verdicts(found: list[tuple[str, str]]) -> list[str]:
+    return [verdict for verdict, _ in found]
+
+
+def capped(**changed: str) -> dict[str, str]:
+    row = {"near_starts": "0.8", "right_strand": "0.98", "gene_strand": "0.95", "counted": "9000000"}
+    return row | {"duplicates": "0.5", "unique": "0.9", "ribosomal": "0.01"} | changed
+
+
+def test_a_library_is_judged_by_its_own_numbers() -> None:
+    assert check_run.library_findings(capped(), "rampage") == []
+    assert verdicts(check_run.library_findings(capped(near_starts="0.1"), "cage")) == [NO]
+    assert verdicts(check_run.library_findings(capped(near_starts="0.3"), "cage")) == [CARE]
+    assert verdicts(check_run.library_findings(capped(same_umi="0.5"), "procap")) == [CARE]
+    assert check_run.library_findings(capped(same_umi="NA"), "procap") == []
+    assert verdicts(check_run.library_findings(capped(right_strand="0.1"), "procap")) == [NO]
+    assert verdicts(check_run.library_findings(capped(duplicates="0.9"), "rampage")) == [CARE]
+    assert check_run.library_findings(capped(duplicates="0.9"), "cage") == []
+    assert verdicts(check_run.library_findings(capped(different_ends="50000"), "rampage")) == [NO]
+    assert verdicts(check_run.library_findings(capped(unique="0.2"), "cage")) == [CARE]
+    assert check_run.library_findings(capped(unique="0.2"), "eclip-paired") == []
+    assert verdicts(check_run.library_findings(capped(different_ends="1000000"), "rampage")) == [CARE]
+
+
+def test_shares_are_compared_with_encode() -> None:
+    assert check_run.compare_shares(0.8, 0.82) == []
+    assert verdicts(check_run.compare_shares(0.5, 0.8)) == [CARE]
+    found = check_run.compare_shares(0.7, 0.1)
+    assert verdicts(found) == [USE]
+    assert "take ours" in found[0][1]
+
+
+def experiment(term: str, kind: str, *organs: str) -> dict:
+    return {"biosample_ontology": {"term_name": term, "classification": kind, "organ_slims": list(organs)}}
+
+
+def test_genes_of_another_organ() -> None:
+    organs = {
+        "testis": {"genes": dict.fromkeys("abcd", 1000.0), "related": {"testis"}},
+        "placenta": {"genes": dict.fromkeys("wxyz", 0.0), "related": {"placenta"}},
+    }
+    prostate = experiment("prostate gland", "tissue", "prostate gland")
+    much, little = dict.fromkeys("abc", 100.0), dict.fromkeys("abc", 20.0)
+    assert verdicts(check_run.organ_findings(much, prostate, organs)) == [NO]
+    assert verdicts(check_run.organ_findings(little, prostate, organs)) == [CARE]
+    assert (
+        check_run.organ_findings(dict.fromkeys("abcd", 2.0), prostate, organs) == []
+    )  # wrong library of a lane
+    assert (
+        check_run.organ_findings(dict.fromkeys("ab", 100.0), prostate, organs) == []
+    )  # only half of the genes
+    assert check_run.organ_findings(much, experiment("testis", "tissue", "testis"), organs) == []
+    assert verdicts(check_run.organ_findings(much, experiment("K562", "cell line", "blood"), organs)) == [
+        CARE
+    ]
+    assert verdicts(check_run.organ_findings(dict.fromkeys("wxy", 9.0), prostate, organs)) == [CARE]
+
+
+def test_verdict_of_an_experiment() -> None:
+    bad, good = [(NO, "bad")], []
+    assert check_run.judge_experiment({"E_rep1": good, "E_rep2": good}, []) == (USE, "")
+    assert check_run.judge_experiment({"E_rep1": bad, "E_rep2": good}, []) == ("only rep2", "rep1: bad")
+    assert check_run.judge_experiment({"E_rep1": bad, "E_rep2": bad}, [])[0] == NO
+    assert check_run.judge_experiment({"E_rep1": good}, [(CARE, "x")]) == (CARE, "x")
+
+
+def test_strands() -> None:
+    def stated(value: str | None) -> dict:
+        return {"replicates": [{"library": {"strand_specificity": value}}]}
+
+    assert check_run.strand_finding({"strandedness": "reverse"}, stated("reverse")) == []
+    assert verdicts(check_run.strand_finding({"strandedness": "reverse"}, stated("unstranded"))) == [USE]
+    assert verdicts(check_run.strand_finding({"strandedness": "reverse"}, stated(None))) == [USE]
+
+
+def test_every_marker_belongs_to_one_organ() -> None:
+    genes = [gene for organ in check_run.markers().values() for gene in organ["genes"]]
+    assert len(genes) == len(set(genes)) > 100
+    assert all(len(organ["genes"]) >= 5 for organ in check_run.markers().values())
+
+
+def test_whole_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Two libraries whose ends lie at the same places in the opposite order of strength."""
+    run = tmp_path / "run"
+    for folder in ("results", "coverage", "encode", "lanes", "qc"):
+        (run / folder).mkdir(parents=True)
+    (run / "main.oxoflow").write_text(
+        f'[config]\npipeline = "ends"\ngenome = "human"\nreference = "{tmp_path}"\n'
+    )
+    (tmp_path / "genes.gtf").write_text(
+        '1\tx\tgene\t1001\t2000\t.\t+\t.\tgene_id "A"; gene_name "PRM1"; gene_biotype "protein_coding";\n'
+    )
+    names = ["ENCSR000AAA_rep1", "ENCSR000AAA_rep2"]
+    (run / "samples.tsv").write_text("sample\tassay\n" + "".join(f"{n}\trampage\n" for n in names))
+    row = capped(unique_of_raw="0.8", different_ends="5000000")
+    head = "sample\t" + "\t".join(row) + "\n"
+    (run / "results/quality.tsv").write_text(
+        head + "".join(f"{n}\t" + "\t".join(row.values()) + "\n" for n in names)
+    )
+    for name, order in zip(names, (1, -1), strict=True):
+        with gzip.open(run / "coverage" / f"{name}.tsv.gz", "wt") as stream:
+            for index in range(200):
+                count = (index if order > 0 else 200 - index) + 1
+                stream.write(f"{name}.unique.plus.bw\t1\t{index * 100}\t{index * 100 + 1}\t{count}\n")
+    description = experiment("lung", "tissue", "lung") | {"files": [], "replicates": []}
+    (run / "encode/ENCSR000AAA.json").write_text(json.dumps(description))
+    check_run.main(run, None)
+    line = (run / "results/checks.tsv").read_text().splitlines()[1].split("\t")
+    assert line[:5] == ["ENCSR000AAA", "lung", "2", CARE, "-1.000"]

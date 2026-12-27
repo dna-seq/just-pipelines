@@ -1,0 +1,110 @@
+# Genes that are strong in one human organ, for check_run.py. level: median per million 5' ends in the RAMPAGE libraries of that
+# organ at ENCODE, our own runs; empty: no such library. related: names in ENCODE's records whose own cells make these genes.
+organ	gene	level	related
+stomach	TFF2	1915	stomach
+stomach	GKN1	619	stomach
+stomach	GKN2	148	stomach
+stomach	LIPF	2621	stomach
+stomach	PGC	3724	stomach
+stomach	PGA3	13294	stomach
+stomach	ATP4A	176	stomach
+stomach	CBLIF	960	stomach
+testis	PRM1	13367	testis
+testis	PRM2	2293	testis
+testis	TNP1	475	testis
+testis	ODF1	17	testis
+testis	AKAP4	82	testis
+testis	CRISP2	184	testis
+testis	LDHC	117	testis
+testis	ACRV1	6	testis
+muscle	CKM	13548	musculature of body;heart;tongue;esophagus
+muscle	ACTA1	12905	musculature of body;heart;tongue;esophagus
+muscle	TNNT3	2116	musculature of body;heart;tongue;esophagus
+muscle	TNNC2	35762	musculature of body;heart;tongue;esophagus
+muscle	MYH2	695	musculature of body;heart;tongue;esophagus
+muscle	MYH1	719	musculature of body;heart;tongue;esophagus
+muscle	MYH7	1582	musculature of body;heart;tongue;esophagus
+muscle	ACTN2	329	musculature of body;heart;tongue;esophagus
+heart	MYH6	1177	heart
+heart	NPPA	6151	heart
+heart	NPPB	242	heart
+heart	TNNI3	987	heart
+heart	MYL7	3948	heart
+heart	MYBPC3	416	heart
+heart	TNNT2	5436	heart
+liver	ALB	15714	liver
+liver	APOA2	19556	liver
+liver	FGB	18946	liver
+liver	SERPINA1	79059	liver
+liver	AHSG	503	liver
+liver	APOC3	4017	liver
+liver	HP	11745	liver
+liver	TTR	1631	liver
+pancreas	PRSS1	50938	pancreas
+pancreas	CTRB1	4531	pancreas
+pancreas	CELA3A	6724	pancreas
+pancreas	PNLIP	12218	pancreas
+pancreas	CPA1	6898	pancreas
+pancreas	CLPS	15510	pancreas
+pancreas	CEL	10339	pancreas
+pancreas	CTRC	4389	pancreas
+lung	SFTPC	5246	lung
+lung	SFTPB	19563	lung
+lung	SFTPA1	7075	lung
+lung	SFTPA2	9051	lung
+lung	SFTPD	78	lung
+lung	NAPSA	252	lung
+kidney	UMOD	111	kidney
+kidney	SLC12A1	751	kidney
+kidney	SLC34A1	113	kidney
+kidney	NPHS2	46	kidney
+kidney	AQP2	302	kidney
+kidney	SLC22A8	26	kidney
+intestine	FABP2	1446	intestine;colon;large intestine;small intestine;liver;stomach
+intestine	APOA4	1354	intestine;colon;large intestine;small intestine;liver;stomach
+intestine	FABP6	3197	intestine;colon;large intestine;small intestine;liver;stomach
+intestine	CDH17	911	intestine;colon;large intestine;small intestine;liver;stomach
+intestine	VIL1	255	intestine;colon;large intestine;small intestine;liver;stomach
+intestine	LGALS4	488	intestine;colon;large intestine;small intestine;liver;stomach
+intestine	PHGR1	1524	intestine;colon;large intestine;small intestine;liver;stomach
+intestine	CDX2	127	intestine;colon;large intestine;small intestine;liver;stomach
+brain	GFAP	172	brain;spinal cord;nerve;eye
+brain	SNAP25	96	brain;spinal cord;nerve;eye
+brain	SYT1	946	brain;spinal cord;nerve;eye
+brain	GRIN1	19	brain;spinal cord;nerve;eye
+brain	CAMK2A	13	brain;spinal cord;nerve;eye
+brain	MBP	11	brain;spinal cord;nerve;eye
+brain	OLIG2	10	brain;spinal cord;nerve;eye
+brain	NEUROD6	744	brain;spinal cord;nerve;eye
+thyroid	TG	28397	thyroid gland
+thyroid	TPO	5440	thyroid gland
+thyroid	TSHR	1463	thyroid gland
+thyroid	IYD	1324	thyroid gland
+thyroid	SLC26A7	1501	thyroid gland
+skin	KRT10	9287	skin of body
+skin	KRT1	3706	skin of body
+skin	KRT2	1583	skin of body
+skin	LORICRIN	156	skin of body
+skin	FLG	9543	skin of body
+skin	KRTDAP	1405	skin of body
+skin	DSC1	719	skin of body
+adrenal gland	CYP17A1	6179	adrenal gland;testis;ovary;gonad
+adrenal gland	STAR	5673	adrenal gland;testis;ovary;gonad
+adrenal gland	CYP11B1	674	adrenal gland;testis;ovary;gonad
+adrenal gland	CYP21A2	566	adrenal gland;testis;ovary;gonad
+adrenal gland	MC2R	15	adrenal gland;testis;ovary;gonad
+adrenal gland	HSD3B2	2116	adrenal gland;testis;ovary;gonad
+placenta	CSH1		placenta;extraembryonic component
+placenta	CSH2		placenta;extraembryonic component
+placenta	CYP19A1		placenta;extraembryonic component
+placenta	PSG1		placenta;extraembryonic component
+placenta	PSG2		placenta;extraembryonic component
+placenta	PSG3		placenta;extraembryonic component
+placenta	PSG5		placenta;extraembryonic component
+placenta	CGA		placenta;extraembryonic component
+prostate	KLK3	16600	prostate gland
+prostate	KLK2	2477	prostate gland
+prostate	KLK4	171	prostate gland
+prostate	ACP3	14467	prostate gland
+prostate	NKX3-1	265	prostate gland
+prostate	MSMB	957	prostate gland

@@ -87,9 +87,12 @@ with only 6 cut, 55 % of the ends were not counted, and the correlation with ENC
 **The warning.** Before it aligns, `ends` looks at the first 200,000 reads of each file (`start_bases.py`). RNAs start at many places, so after the cut their reads have different bases at each place, except for the G of the cap. If at least three places in a row,
 among the first 25, have the same base in 80 % of the reads, the log says `WARNING`, names the bases, and says what to put into `trim1` or `trim2`. The number of bases is also in the column `linker_left` of `quality.tsv`, which must be 0.
 
+**Random bases that are not random.** If the sheet expects a UMI and more than a quarter of these reads begin with the same bases, the log warns too, and `same_umi` in `quality.tsv` has the share. Different molecules then look like copies and are lost.
+In the first reads of 214 PRO-cap experiments of ENCODE the median is 2 %, and three are over the limit: ENCSR796JNK (`ATTGGC`, 33 %), ENCSR526QVD and ENCSR077MAX. The limit was chosen from these numbers. Four more experiments have a fixed barcode of 7 bases instead, which belongs into `trim1`.
+
 - **No false alarm** in the first reads of any file of ENCODE that we tried with the right bases cut: 210 of CAGE, 251 pairs of RAMPAGE, 104 files of PRO-cap and 124 of eCLIP, a part of what there is.
 - **It misses some.** Without a cut it named the linker in 201 of the 205 CAGE files with `CAGCAG`. In the four others up to half of the reads have other bases there, mostly linkers without RNA. In three it named only the first 3 or 4 of the 9 bases, so look at the reads
-  and do not just take the number. It cannot see a linker of one or two bases, one that fewer reads have, and random bases.
+  and do not just take the number. It cannot see a linker of one or two bases, one that fewer reads have, and random bases that the sheet does not name.
 - In one of 34 files of read 1 of paired eCLIP it found a barcode of 7 bases, `ACAAGTT` (ENCFF603RJN), although ENCODE usually cuts it. The other files were not looked at.
 
 ## eCLIP

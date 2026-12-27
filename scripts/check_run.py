@@ -1,0 +1,366 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.13"
+# dependencies = ["polars>=2.1,<2.2", "typer>=0.20"]
+# ///
+"""Judge the ENCODE experiments of a finished run of `ends` or `rna`: use, with care, or do not use, and why.
+
+`quality.tsv` says how each library looks. This adds what only a comparison shows: ENCODE's own number of placed reads, whether the
+replicates agree, whether genes of another organ are there, and whether the strands are as ENCODE says.
+Samples must be named as `fetch` names them, ENCSR..._rep1. Writes results/checks.tsv in the run folder.
+
+The limits come from ENCODE's experiments with CAGE and RAMPAGE and were chosen after seeing their results; see docs/VALIDATION.md.
+They say where to look. They prove neither a fault nor its absence.
+"""
+
+import csv
+import json
+import re
+import time
+import tomllib
+import urllib.request
+from collections import defaultdict
+from pathlib import Path
+from typing import Annotated
+
+import polars as pl
+import typer
+
+USE, CARE, NO = "use", "with care", "do not use"
+MARKERS = Path(__file__).with_name("organ_markers.tsv")
+WINDOW = 100  # bases, for the comparison of replicates
+STRONG = 10  # ends per million, in a window of at least one replicate
+AGREE = {"ends": 0.6, "rna": 0.9}  # rank correlation of replicates; rna: ENCODE's own standard
+FEW_ENDS, ALMOST_NONE = 2_000_000, 200_000
+OTHER_ORGAN = 0.01  # of the level in the organ itself; reads given to the wrong library of a lane made 0.002
+LOWEST_LEVEL = 5  # per million; also the limit for organs of which we have no sample
+CAPPED = ("cage", "rampage", "procap")
+
+Finding = tuple[str, str]  # verdict, reason
+
+
+def record(accession: str, folder: Path) -> dict:
+    """ENCODE's description of an experiment, asked for once."""
+    file = folder / f"{accession}.json"
+    if not file.is_file():
+        request = urllib.request.Request(
+            f"https://www.encodeproject.org/experiments/{accession}/?format=json",
+            headers={"Accept": "application/json"},
+        )
+        for wait in (5, 20, 60, 0):
+            try:
+                with urllib.request.urlopen(request, timeout=60) as answer:
+                    text = answer.read()
+                break
+            except OSError:
+                if not wait:
+                    raise
+                time.sleep(wait)
+        folder.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(text)
+    return json.loads(file.read_text())
+
+
+def their_share(experiment: dict, replicate: int) -> float | None:
+    """ENCODE's share of the raw reads with one place in GRCh38 or mm10, for one replicate."""
+    for file in experiment["files"]:
+        if (
+            file.get("output_type") != "alignments"
+            or file.get("status") != "released"
+            or file.get("assembly") not in ("GRCh38", "mm10")
+            or file.get("biological_replicates") != [replicate]
+        ):
+            continue
+        for metric in file.get("quality_metrics", []):
+            if isinstance(metric, dict) and metric.get("Number of input reads"):
+                return metric["Uniquely mapped reads number"] / metric["Number of input reads"]
+    return None
+
+
+def library_findings(row: dict[str, str], assay: str) -> list[Finding]:
+    """What the numbers of one library say by themselves."""
+
+    def number(name: str) -> float | None:
+        return None if row.get(name, "NA") in ("NA", "") else float(row[name])
+
+    found: list[Finding] = []
+    if number("linker_left"):
+        found.append(
+            (NO, f"{row['linker_left']} bases of a linker are left on the reads, so all starts are off")
+        )
+    if (same := number("same_umi")) and same > 0.25:
+        found.append((CARE, f"{same:.0%} of the reads have the same bases where random ones are expected"))
+    near, side, gene = number("near_starts"), number("right_strand"), number("gene_strand")
+    if assay in CAPPED:
+        if near is not None and near < 0.2:
+            found.append((NO, f"only {near:.0%} of the ends lie near a known start: no signal of starts"))
+        elif near is not None and near < 0.4:
+            found.append((CARE, f"only {near:.0%} of the ends lie near a known start"))
+        if side is not None and side < 0.8:
+            found.append((NO, f"only {side:.0%} of the ends near known starts are on the right strand"))
+    elif assay.startswith("eclip") and gene is not None and gene < 0.8:
+        found.append((NO, f"only {gene:.0%} of the ends in genes are on the strand of the gene"))
+    if assay == "rampage":
+        different = number("different_ends")
+        if different is None:  # a run from before this number
+            different = float(row["counted"]) * (1 - float(row["duplicates"]))
+        if different < FEW_ENDS:
+            found.append(
+                (
+                    NO if different < ALMOST_NONE else CARE,
+                    f"only {different / 1e6:.2f} million different ends",
+                )
+            )
+    unique = number("unique")
+    # Many proteins bind repeats, so eCLIP has many such reads by nature.
+    if unique is not None and unique < 0.5 and not assay.startswith("eclip"):
+        found.append((CARE, f"only {unique:.0%} of the reads have one place"))
+    ribosomal = number("ribosomal")
+    if ribosomal is not None and ribosomal > 0.3:
+        found.append((CARE, f"{ribosomal:.0%} of the reads are ribosomal RNA"))
+    return found
+
+
+def strand_finding(row: dict[str, str], experiment: dict) -> list[Finding]:
+    """Strands found in the reads of `rna` beside ENCODE's statement."""
+    named = {
+        (replicate.get("library") or {}).get("strand_specificity") for replicate in experiment["replicates"]
+    }
+    stated = "stranded" if named & {"forward", "reverse", "strand-specific"} else "unstranded"
+    seen = "unstranded" if row["strandedness"] == "unstranded" else "stranded"
+    if named == {None}:
+        return [(USE, f"{seen}; ENCODE says nothing about strands")]
+    if seen != stated:
+        return [(USE, f"{seen}, although ENCODE calls it {stated}")]  # we measured it
+    return []
+
+
+def compare_shares(ours: float, theirs: float) -> list[Finding]:
+    if theirs < 1 / 3 and ours > theirs + 0.1:
+        return [(USE, f"ENCODE placed only {theirs:.0%} of the reads, we {ours:.0%}: take ours")]
+    if ours < theirs - 0.15:
+        return [(CARE, f"we placed only {ours:.0%} of the reads, ENCODE {theirs:.0%}")]
+    return []
+
+
+def own_share(run: Path, row: dict[str, str]) -> float:
+    """Our share of the raw reads with one place. Older runs do not have it in their table."""
+    if "unique_of_raw" in row:
+        return float(row["unique_of_raw"])
+    raw = 0
+    for line in (run / "lanes" / f"{row['sample']}.tsv").read_text().splitlines():
+        report = json.loads((run / "qc" / f"{line.split('\t')[1]}.fastp.json").read_text())
+        raw += report["read1_before_filtering"]["total_reads"]
+    log = (run / "qc" / f"{row['sample']}.Log.final.out").read_text()
+    return int(re.search(r"Uniquely mapped reads number \|\s*(\d+)", log)[1]) / raw
+
+
+def read_ends(file: Path) -> pl.DataFrame:
+    """Counted ends with one place: strand, contig, 0-based base, count."""
+    names = {"track": pl.String, "contig": pl.String, "at": pl.Int64, "end": pl.Int64, "count": pl.Int64}
+    table = pl.read_csv(file, separator="\t", has_header=False, schema=names)
+    return table.filter(pl.col("track").str.contains(".unique.", literal=True)).select(
+        "contig",
+        "at",
+        "count",
+        strand=pl.when(pl.col("track").str.ends_with(".plus.bw")).then(pl.lit("+")).otherwise(pl.lit("-")),
+    )
+
+
+def windows(ends: pl.DataFrame) -> pl.DataFrame:
+    """Ends per million in each window of the first chromosome."""
+    return (
+        ends.filter(pl.col("contig") == "1")
+        .group_by("strand", window=pl.col("at") // WINDOW)
+        .agg(level=pl.col("count").sum() * 1e6 / ends["count"].sum())
+    )
+
+
+def rank_agreement(one: pl.DataFrame, two: pl.DataFrame, on: list[str], strong: float) -> float | None:
+    """Rank correlation where at least one of two libraries is strong."""
+    both = one.join(two, on=on, how="full", coalesce=True, suffix="_two").fill_null(0)
+    both = both.filter(pl.max_horizontal("level", "level_two") >= strong)
+    if both.height < 100:
+        return None
+    return both.select(pl.corr("level", "level_two", method="spearman")).item()
+
+
+def wanted_genes(annotation: Path, names: set[str]) -> pl.DataFrame:
+    """The marker genes, from 200 bases before their start to their end."""
+    columns = ["contig", "source", "feature", "start", "end", "score", "strand", "frame", "notes"]
+    schema = {name: pl.Int64 if name in ("start", "end") else pl.String for name in columns}
+    return (
+        pl.scan_csv(
+            annotation, separator="\t", comment_prefix="#", has_header=False, quote_char=None, schema=schema
+        )
+        .filter(pl.col("feature") == "gene")
+        .with_columns(gene=pl.col("notes").str.extract(r'gene_name "([^"]+)"'))
+        .filter(pl.col("gene").is_in(sorted(names)))
+        .select(
+            "gene",
+            "contig",
+            "strand",
+            first=pl.col("start") - 1 - pl.when(pl.col("strand") == "+").then(200).otherwise(0),
+            last=pl.col("end") + pl.when(pl.col("strand") == "-").then(200).otherwise(0),
+        )
+        .collect()
+    )
+
+
+def gene_levels(ends: pl.DataFrame, genes: pl.DataFrame) -> dict[str, float]:
+    """Ends per million on the strand of each gene."""
+    total = ends["count"].sum()
+    here = ends.filter(pl.col("contig").is_in(genes["contig"].unique().to_list()))
+    levels: dict[str, float] = {}
+    for gene, contig, strand, first, last in genes.rows():
+        inside = here.filter(
+            pl.col("contig") == contig, pl.col("strand") == strand, pl.col("at").is_between(first, last - 1)
+        )
+        levels[gene] = max(levels.get(gene, 0), inside["count"].sum() * 1e6 / total)
+    return levels
+
+
+def markers() -> dict[str, dict]:
+    """By organ: its genes with their level in the organ, and the names that ENCODE gives to it and to its relatives."""
+    organs: dict[str, dict] = {}
+    with MARKERS.open() as stream:
+        for row in csv.DictReader((line for line in stream if line[0] != "#"), delimiter="\t"):
+            organ = organs.setdefault(row["organ"], {"genes": {}, "related": set(row["related"].split(";"))})
+            organ["genes"][row["gene"]] = float(row["level"] or 0)
+    return organs
+
+
+def other_organs(
+    levels: dict[str, float], own: set[str], organs: dict[str, dict]
+) -> list[tuple[str, float, int]]:
+    """Organs that are not the sample's own, of which half of the genes are there: name, share of the organ's level, genes."""
+    found = []
+    for name, organ in organs.items():
+        if own & organ["related"]:
+            continue
+        genes = organ["genes"]
+        there = [
+            g for g, usual in genes.items() if levels.get(g, 0) >= max(LOWEST_LEVEL, OTHER_ORGAN * usual)
+        ]
+        if len(there) * 2 > len(genes):
+            shares = sorted(levels.get(g, 0) / usual for g, usual in genes.items() if usual)
+            found.append((name, shares[len(shares) // 2] if shares else 0.0, len(there)))
+    return found
+
+
+def organ_findings(levels: dict[str, float], experiment: dict, organs: dict[str, dict]) -> list[Finding]:
+    sample = experiment["biosample_ontology"]
+    own = {*sample.get("organ_slims", []), sample["term_name"]}
+    found = []
+    for name, share, count in other_organs(levels, own, organs):
+        genes = f"{count} of {len(organs[name]['genes'])} genes of the {name}"
+        size = f", at {share:.0%} of its level there" if share else ""
+        if sample["classification"] in ("tissue", "organoid"):
+            verdict = NO if share >= 0.05 else CARE
+            found.append((verdict, f"probably holds {name} too: {genes}{size}"))
+        else:  # cells in culture and tumours can switch on genes of other organs themselves
+            found.append((CARE, f"{genes}{size}; cells can make them themselves"))
+    return found
+
+
+def settings(run: Path) -> dict:
+    return tomllib.loads((run / "main.oxoflow").read_text())["config"]
+
+
+def judge(findings: list[Finding]) -> str:
+    verdicts = {verdict for verdict, _ in findings}
+    return next((verdict for verdict in (NO, CARE) if verdict in verdicts), USE)
+
+
+def judge_experiment(libraries: dict[str, list[Finding]], together: list[Finding]) -> tuple[str, str]:
+    """One verdict for all replicates. If only some are unusable, the others can still be taken."""
+    single = {name: judge(found) for name, found in libraries.items()}
+    good = [name for name, verdict in single.items() if verdict != NO]
+    short = {name: name.partition("_")[2] for name in libraries}
+    if not good:
+        verdict = NO
+    elif len(good) < len(libraries):
+        verdict = f"only {', '.join(short[name] for name in good)}"
+    else:
+        verdict = judge([*together, *((v, "") for v in single.values())])
+    reasons = [f"{short[name]}: {text}" for name, found in libraries.items() for _, text in found]
+    return verdict, "; ".join([*reasons, *(text for _, text in together)])
+
+
+def main(
+    run: Annotated[Path, typer.Argument(help="A finished run folder of `ends` or `rna`")],
+    records: Annotated[
+        Path | None, typer.Option(help="Folder for ENCODE's descriptions; default: encode/ in the run folder")
+    ] = None,
+) -> None:
+    config, organs = settings(run), markers()
+    pipeline = config["pipeline"]
+    if pipeline not in AGREE:
+        raise typer.BadParameter(f"{run} is a run of {pipeline}; only {' and '.join(AGREE)} can be checked")
+    with (run / "samples.tsv").open() as stream:
+        sheet = {row["sample"]: row for row in csv.DictReader(stream, delimiter="\t")}
+    with (run / "results" / "quality.tsv").open() as stream:
+        table = {row["sample"]: row for row in csv.DictReader(stream, delimiter="\t")}
+    experiments: dict[str, list[str]] = defaultdict(list)
+    for sample in table:
+        if match := re.fullmatch(r"(ENCSR\w{6})_rep\d+\w*", sample):
+            experiments[match[1]].append(sample)
+    human = config["genome"].startswith("human")
+    names = {gene for organ in organs.values() for gene in organ["genes"]}
+    if pipeline == "ends":
+        genes = wanted_genes(Path(config["reference"]) / "genes.gtf", names)
+    else:
+        symbols = pl.read_csv(run / "results/genes.tsv", separator="\t", infer_schema=False)
+        tpm = pl.read_csv(run / "results/gene_tpm.tsv", separator="\t", infer_schema=False).join(
+            symbols.select("gene_id", "gene_name", "gene_type"), on="gene_id"
+        )
+        tpm = tpm.filter(pl.col("gene_type") == "protein_coding")
+
+    lines = []
+    for accession, samples in sorted(experiments.items()):
+        experiment = record(accession, records or run / "encode")
+        libraries: dict[str, list[Finding]] = {}
+        compared = {}
+        for sample in sorted(samples):
+            row, assay = table[sample], sheet[sample].get("assay", "rna")
+            found = library_findings(row, assay)
+            replicate = int(re.search(r"_rep(\d+)", sample)[1])
+            if theirs := their_share(experiment, replicate):
+                found += compare_shares(own_share(run, row), theirs)
+            if pipeline == "rna":
+                found += strand_finding(row, experiment)
+                own = tpm.select("gene_name", level=pl.col(sample).cast(pl.Float64))
+                levels = dict(own.filter(pl.col("gene_name").is_in(sorted(names))).rows())
+                compared[sample] = tpm.select("gene_id", level=pl.col(sample).cast(pl.Float64))
+            else:
+                ends = read_ends(run / "coverage" / f"{sample}.tsv.gz")
+                compared[sample] = windows(ends)
+                levels = gene_levels(ends, genes) if assay in CAPPED else {}
+            if human:
+                found += organ_findings(levels, experiment, organs)
+            libraries[sample] = found
+        together: list[Finding] = []
+        agreements = []
+        for index, one in enumerate(sorted(compared)):
+            for two in sorted(compared)[index + 1 :]:
+                on = ["gene_id"] if pipeline == "rna" else ["strand", "window"]
+                value = rank_agreement(compared[one], compared[two], on, 1 if pipeline == "rna" else STRONG)
+                if value is not None:
+                    agreements.append(value)
+        binding = any(sheet[sample].get("assay", "").startswith("eclip") for sample in samples)
+        if agreements and min(agreements) < AGREE[pipeline] and not binding:  # no limit known for eCLIP
+            together.append((CARE, f"its replicates do not agree well, {min(agreements):.2f}"))
+        if len(samples) == 1:
+            together.append((USE, "one replicate, so its repeatability is not known"))
+        verdict, why = judge_experiment(libraries, together)
+        agreement = f"{min(agreements):.3f}" if agreements else "NA"
+        name = experiment["biosample_ontology"]["term_name"]
+        lines.append([accession, name, str(len(samples)), verdict, agreement, why or "-"])
+        print(*lines[-1], sep="\t", flush=True)
+    head = ["experiment", "biosample", "replicates", "verdict", "replicates_agree", "why"]
+    text = "".join("\t".join(line) + "\n" for line in [head, *lines])
+    (run / "results" / "checks.tsv").write_text(text)
+
+
+if __name__ == "__main__":
+    typer.run(main)

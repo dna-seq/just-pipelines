@@ -1,10 +1,11 @@
 """Warn when most reads still begin with the same bases: a linker or a barcode that should have been cut.
 
-start_bases.py COLUMN CUT CAP NUMBERS_TSV < READS
+start_bases.py COLUMN CUT CAP RANDOM NUMBERS_TSV < READS
 
 READS are the first reads of a file as FASTQ, before anything was cut. CUT is how many bases the sample sheet cuts from
 their start, the random barcode included, COLUMN the column that cuts them, trim1 or trim2, and what it cuts now, as
 trim1=0. CAP is yes for an assay whose reads can begin with an extra G from the cap.
+RANDOM is how many random bases (UMI) the sheet expects at the very start. If many reads have the same ones, they are not random.
 
 A place in the read counts as fixed if FIXED of the reads have the same base there. RNAs start at many places, so their reads
 have at most one such place, the G of the cap. A linker has several, also if the barcode before it differs between reads.
@@ -22,6 +23,7 @@ WINDOW = 25  # bases after those that are cut
 FIXED = 0.8  # share of the reads with the same base
 FEWEST = 3  # fixed places in a row that make a linker
 LESS = 0.02  # by which the share of a G of the cap is below that of the G before it
+NOT_RANDOM = 0.25  # share of the reads with the same "random" bases; how it was chosen: README, "The warning"
 SAME_RNA = 20  # with so many the reads are pieces of one RNA
 
 
@@ -51,9 +53,18 @@ def left_over(reads: Iterable[bytes], cut: int, cap: bool) -> tuple[str, int, fl
     return text, end + 1, min(fixed.values())
 
 
+def most_frequent(reads: Iterable[bytes], size: int) -> tuple[str, float]:
+    """The most frequent first bases and the share of the reads that have them, or nothing if there are too few reads."""
+    seen = Counter(read[:size] for read in reads)
+    if not size or seen.total() < ENOUGH:
+        return "", 0.0
+    bases, number = seen.most_common(1)[0]
+    return bases.decode(), number / seen.total()
+
+
 def main() -> None:
     column, _, now = sys.argv[1].partition("=")
-    reads = (line.rstrip(b"\n") for line in islice(sys.stdin.buffer, 1, 4 * LOOK_AT, 4))
+    reads = [line.rstrip(b"\n") for line in islice(sys.stdin.buffer, 1, 4 * LOOK_AT, 4)]
     text, size, share = left_over(reads, int(sys.argv[2]), sys.argv[3] == "yes")
     if text:
         print(
@@ -61,7 +72,13 @@ def main() -> None:
             f"This looks like a linker, not like RNA, and puts the starts {size} bases off or loses the reads. "
             f"Look at the reads. If it is a linker, set the column {column} to {int(now) + size}"
         )
-    Path(sys.argv[4]).write_text(f"{column}\t{text or '-'}\t{size}\n")
+    bases, same = most_frequent(reads, int(sys.argv[4]))
+    if same > NOT_RANDOM:
+        print(
+            f"WARNING: {same:.0%} of the reads begin with {bases}, where the column umi expects random bases. Different molecules then "
+            "look like copies of one and are lost. Look at the reads: this can be a fixed barcode, or two kinds of libraries in one file"
+        )
+    Path(sys.argv[5]).write_text(f"{column}\t{text or '-'}\t{size}\t{f'{same:.4f}' if bases else 'NA'}\n")
 
 
 if __name__ == "__main__":

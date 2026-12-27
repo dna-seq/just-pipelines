@@ -777,6 +777,27 @@ GM12878, K562, urinary bladder, cerebellum and diencephalon, two replicates each
   The limit was found in these same results; batches 11 to 16 were its test, written down before they ran: all 14 pairs came out as expected, on the fixed windows 13 of 14. Seven of the 14 share two barcodes and few different ends, so which of the two is the cause is not known. A bad agreement does not mean that the strong starts are wrong. All pairs are in the [run log](RUN_LOG.md#rampage-replicates).
 - In tissues only 50 to 69 % of the starts lie near known starts, in the two cell lines 92 to 94 %. Why was not looked into.
 
+## `check_run.py`: verdicts for experiments of ENCODE
+
+2026-12-27, on 41 finished runs of `ends` and `rna` with 238 experiments: CAGE, RAMPAGE, PRO-cap, eCLIP and three of RNA-seq. `scripts/check_run.py RUN_DIR`, about a minute for ten libraries on 4 cores.
+For 233 of them we had a verdict made by hand before, from the same tables and from single comparisons.
+
+| Verdict | Experiments |
+|---|---|
+| use | 173 |
+| with care | 55 |
+| only one of the replicates | 7 |
+| do not use | 3 |
+
+- **The same verdict as by hand in 205 of 233.** This is no independent test: most limits were found in these results, and some were changed after a first try, which agreed in 195.
+- **Found again:** genes of the stomach in one replicate of cerebellum, frontal cortex and temporal lobe, genes of the testis in a prostate (ENCSR655HUL), genes of muscle in a thyroid and a kidney, and CAGE without any signal at starts (ENCSR000CIY).
+- **Not taken for a mixture:** subcutaneous fat (ENCSR419MZM), which has pancreas genes at 0.2 % of their level in the pancreas. A pancreas was sequenced in the same lane, so these are probably reads given to the wrong library.
+- **New, not looked at by hand yet:** genes of muscle in replicate 2 of urinary bladder (ENCSR000AGJ), at 7 % of their level in muscle, and genes of the placenta in replicate 1 of skeletal muscle of a fetus (ENCSR000AGT).
+- **Milder than by hand in 9:** four weak CAGE libraries for which ENCODE has a better one, a file whose reads were cut before the upload, a RAMPAGE library made mostly of copies (ENCSR507GYW), one poor replicate, reads without a linker in a part of a library, and one pair that agrees at 0.59 on other windows.
+- **Stricter in 19,** mostly tissues where under 40 % of the ends lie near known starts or over 30 % of the reads are ribosomal RNA, and CAGE replicates that agree at 0.39 to 0.60. By hand these numbers had not led to a remark.
+- **Limits of the look for other organs:** 15 organs, only those with genes of their own, human only. The levels come from one to four RAMPAGE experiments for each organ, none for placenta. In cultured cells such genes can be their own, so the verdict there is at most "with care".
+- **Not tested:** runs that had no part in finding the limits, and RNA-seq beyond three experiments. eCLIP has no limit for the agreement of replicates.
+
 ## `ends`: results on eCLIP of RBFOX2
 
 The example of the [eCLIP paper](https://doi.org/10.1038/nmeth.3810), 2026-12-25, human reference from Ensembl 116, scripts as in commit `b91d488`. The run took 27 minutes on 8 cores, with 52 GB of memory.

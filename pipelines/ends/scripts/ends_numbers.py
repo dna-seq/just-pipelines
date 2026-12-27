@@ -22,6 +22,7 @@ COLUMNS = {
     "raw_reads": "read pairs or single reads in the files, before trimming",
     "reads": "read pairs or single reads after trimming",
     "linker_left": "bases that most reads still have in common at their start, after what was cut: a linker, by its look. Must be 0. Otherwise the starts are at wrong bases; logs/SAMPLE.align.log says what to set in the sample sheet",
+    "same_umi": "share of the first reads with the most frequent random bases (UMI), in the lane and read where it is highest. Should be low: above 0.25 the bases are not random, and different molecules are lost as copies",
     "sample_barcode": "share of single eCLIP reads, before trimming, that ran into a barcode of the sample, which was cut off. 0: no barcode found",
     "unique": "share of them with one place in the genome",
     "unique_of_raw": "share of the raw reads with one place in the genome; ENCODE counts in this way",
@@ -132,6 +133,13 @@ def linker_left(sample: str) -> int | None:
     return max((int(file.read_text().split("\t")[2]) for file in files if file.is_file()), default=None)
 
 
+def same_umi(sample: str) -> float | None:
+    """The highest share of one UMI that start_bases.py saw in a lane."""
+    files = [Path(f"qc/{lane}.start{read}.tsv") for lane in lanes_of(sample) for read in (1, 2)]
+    fields = [file.read_text().rstrip("\n").split("\t") for file in files if file.is_file()]
+    return max((float(field[3]) for field in fields if len(field) > 3 and field[3] != "NA"), default=None)
+
+
 def barcode_cut(sample: str) -> float | None:
     """Share of the reads of all lanes from which the barcode of the sample was cut, or nothing if it was not looked for."""
     files = [file for lane in lanes_of(sample) if (file := Path(f"qc/{lane}.filter.tsv")).is_file()]
@@ -174,6 +182,7 @@ def numbers(
         "raw_reads": raw,
         "reads": int(star["Number of input reads"]),
         "linker_left": linker_left(sample),
+        "same_umi": same_umi(sample),
         "sample_barcode": barcode_cut(sample),
         "unique": star["Uniquely mapped reads %"],
         "unique_of_raw": share(star["Uniquely mapped reads number"], raw),
