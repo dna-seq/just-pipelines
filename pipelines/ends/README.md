@@ -227,7 +227,7 @@ Columns of `quality.tsv` to look at first: `linker_left`, which must be 0, `uniq
 
 No table of clusters of start sites: none of our images has a tool for it, and the tracks do not need one.
 
-Settings, changed with `--set`: `max_clip` (3), `allow_no_input` (false) and `ratio_window` (50), see above. Memory and time are as for [`rna`](../rna/README.md#memory): the human index takes 26 GB.
+Settings, changed with `--set`: `max_low_quality` (40), the percent of bases under quality 15 above which a read is left out (100 keeps all), `max_clip` (3), `allow_no_input` (false) and `ratio_window` (50), see above. Memory and time are as for [`rna`](../rna/README.md#memory): the human index takes 26 GB.
 
 ## What is tested
 

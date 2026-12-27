@@ -55,8 +55,10 @@ else # ENCODE's limits for RAMPAGE and CAGE
     align+=(--alignSJoverhangMin 8 --outFilterMismatchNoverReadLmax 0.04)
     align+=(--outFilterIntronMotifs RemoveNoncanonicalUnannotated)
 fi
+# The start of a read can be good where its end is bad.
+trim+=(--unqualified_percent_limit "${MAX_LOW_QUALITY:-40}")
 export CUT_OPTIONS=${cut[*]} TRIM_OPTIONS=${trim[*]} ALIGN_OPTIONS=${align[*]}
-echo "$assay: cut ${CUT_OPTIONS:-nothing}; adapters ${TRIM_OPTIONS:-found from the reads}; rustar-aligner $ALIGN_OPTIONS"
+echo "$assay: cut ${CUT_OPTIONS:-nothing}; trim $TRIM_OPTIONS; rustar-aligner $ALIGN_OPTIONS"
 
 # Look at the first reads of each file, as they are, for a linker that nobody told us of.
 first_reads() { # 1 or 2, the read of the pair; then kind, file, second file or reference
