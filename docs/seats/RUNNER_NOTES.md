@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 27 December, 04:17 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 27 December, 04:24 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -10,7 +10,9 @@ The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`: one no
   - Trio HG005 to HG007: finished, compared and logged. Open: chromosome 20 of HG006, 7047809 (`.cache/validation/trio2/HG006-chr20/summary.tsv`), one sentence in the entry of 27 December. Script for a family: `.cache/validation/trio2/mendel.sh`.
   - PGA6 is finished and logged, it looks right: so the other 22 of Genom Austria run when their download is here (it waits in the queue, another seat's job). About 8 h and 46 GB each, sheet as `data/austria/PGA6.tsv`.
   - The three cats are logged.
-- **R25, the male cat with the border between X and Y**: job 7048529, `.cache/runs/2026-12-27-FcatDNA1-border`, checkout `run-cat-border` (`567de7a`), about 8 h 45 min, limit 10 h. When it ends: on X after 7,092,000 every call must have one allele, before it two; compare the autosomes with the first run (they should be the same); then tell the lead.
+- **R25, the male cat with the border between X and Y**: 7048529 failed, `dysgu` crashed in its first stage on the CRAM file that `reuse.sh` wrote anew (`.cache/runs/2026-12-27-FcatDNA1-border`, checkout `run-cat-border`, `567de7a`). Six regions have the same reads as the first file, which `dysgu` read well on another node. Tests, logs `logs/jp-dysgu-*`, `logs/jp-cram-same.*`: new file on another node 7048648, new file on the same node 7048649, old file on the same node 7048650, checksum of all reads of both files 7048651.
+  Crash only with the new file: a fault of `dysgu` with such a file, to the lead with the log. Crash on that node only: `BAD_NODES`. No crash at all: chance, submit the same run again (it goes on after `reuse`). Then one entry in the log.
+  When it has finished: on X after 7,092,000 every call must have one allele, before it two; the autosomes should be the same as in the first run; then tell the lead.
 - **R24, RAMPAGE** (155): the first five are logged. The other 150 in batches 2 to 16, checkout `run-rampage-rest` (`0a7cd53`), job ids in `.cache/runs/rampage-jobs.tsv` (batch, download, run), lists `data/encode-rampage/batchN.txt`, runs `.cache/runs/2026-12-26-RAMPAGE-bN`. A run that hits 3 h goes on when submitted again.
   For each batch: `quality.tsv` (`linker_left` must be 0), ENCODE's shares in `data/encode-rampage/encode-shares.tsv`, replicates: `bigtools bigwigtobedgraph --chrom 1` of `*.unique.*.bw` into one folder, then `cage-replicates.py`.
   After a download: `check-rampage-reads.sh BATCH`; batches 2 to 10 are checked. After a run: `rampage-batch.sh BATCH` (quality, ENCODE's share, replicates, genes of wrong organs), output kept as `batch-check.txt` in the run folder; `rampage-barcodes.sh BATCH...` for barcode and lane. Batches 2 to 8 are logged (`log-b678.py` makes the entry and checks the counts). **`unique` in `quality.tsv` is per trimmed read, ENCODE's share per raw read: never compare them.** `rampage-raw-share.py` gives both per raw read (set its range of batches), `rampage-lost.py` what trimming takes; from batch 9 on the table shows both per raw read. Stomach is in every library with barcode AGCCTA on flowcell D2H2TACXX (four so far): look for more in the later batches, none in 4 to 10.

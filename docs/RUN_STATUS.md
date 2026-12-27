@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 04:17 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 04:24 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -9,7 +9,7 @@ Kept by the runner. As of 2026-12-27 04:17 CET, the clock of the scheduler.
 | the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; eight have finished, the ninth runs, the other 31 were released at 03:27 | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR760QZM and ENCSR278SKG: only the strong peaks; ENCSR978QUT: not worth using |
 | the other 79 RAMPAGE experiments, 102 libraries, batches 9 to 16 | downloads 7045984 to 7045994, runs 7045981 to 7045995; 9 and 10 run | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
 | comparison of HG006 with the truth set on chromosome 20 alone | 7047809, waits for a node | small; the whole genome is compared and logged |
-| the male cat FcatDNA1 again, with the border between X and Y | 7048529, waits for the group's limit of cores | R25, `dna` at `567de7a`, 16 cores, from the CRAM file of the first run |
+| the male cat FcatDNA1 again, with the border between X and Y | 7048529 **failed** after 18 min; four small tests of the cause, 7048648 to 7048651, wait for cores | R25, `dna` at `567de7a`: `dysgu` crashed (segmentation fault, "Positional data is too large for BAM format") on the reused alignment; six regions of it are the same as in the first file, where `dysgu` had worked |
 
 ## Done
 
