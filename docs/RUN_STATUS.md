@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 04:06 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 04:17 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -41,9 +41,9 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R24 | correction for RAMPAGE batches 1 to 8, no new run | per raw read, 102 of 117 libraries have fewer reads in one place than at ENCODE, because we remove reads of low base quality |
 | R24 | `ends` on RAMPAGE batches 6, 7 and 8, 31 experiments | finished at `0a7cd53`; no wrong organ; the replicates of HT-29, HT1080 (ENCSR352ANU), the heart fibroblasts and GM23338 agree badly |
 | R24 | `ends` on RAMPAGE batches 4 and 5, 21 experiments | finished at `0a7cd53`; no wrong organ; the replicates of A375, RPMI7951, SJSA1 and the keratinocytes agree badly |
-| R24 | `ends` on RAMPAGE batch 3, 10 experiments | finished at `0a7cd53`; replicate 1 of the temporal lobe, ENCSR000AGX, also holds stomach: do not use it |
-| R24 | `ends` on RAMPAGE batch 2, 9 experiments | finished at `0a7cd53`; replicate 1 of the frontal cortex and of the skin also hold stomach, as in the cerebellum: do not use them |
-| R24 | `ends` on the first five RAMPAGE experiments, ten libraries | finished at `c362a20`: no linker left; replicate 1 of the cerebellum, ENCSR000AGK, also holds stomach: do not use it |
+| R24 | `ends` on RAMPAGE batch 3, 10 experiments | finished at `0a7cd53`; replicate 1 of the temporal lobe, ENCSR000AGX, probably also holds stomach: do not use it |
+| R24 | `ends` on RAMPAGE batch 2, 9 experiments | finished at `0a7cd53`; replicate 1 of the frontal cortex and of the skin probably also hold stomach, as in the cerebellum: do not use them |
+| R24 | `ends` on the first five RAMPAGE experiments, ten libraries | finished at `c362a20`: no linker left; replicate 1 of the cerebellum, ENCSR000AGK, probably also holds stomach: do not use it |
 | R11 | `dna` on three cats, FcatDNA1, 5165_Toothless and SAMD00621764 | finished at `25e41d2`; plausible, no truth set; 8 to 9 h 24 min; the border between X and Y is confirmed; X of the male runs again |
 | R17 | `dna` on PGA6 of Genom Austria, from its BAM file | finished at `f59c57a`; plausible, no truth set; 7 h 49 min; 23.8 % copies, so the depth is only 17.5 |
 | second trio | `dna` on HG005, HG006 and HG007 | finished at `25e41d2`: F1 0.9958, 0.9925 and 0.9939 for single bases, 0.9954, 0.9841 and 0.9874 for insertions and deletions; the parents are lower because their libraries have few reads where A and T are frequent; the child fits them at 99.44 % of the places |
@@ -112,4 +112,4 @@ The other 22 of Genom Austria, when they are downloaded, and more of the Persona
 
 ## Waits on
 
-Nothing.
+The lead: the setting `max_low_quality` on `main`, for a test of RAMPAGE without the filter for low base quality (ENCSR108KHH and ENCSR171YRA).
