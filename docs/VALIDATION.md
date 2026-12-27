@@ -509,7 +509,8 @@ ENCODE's own for the same experiment. All numbers, jobs and files are in `docs/R
 | eCLIP, paired reads | ENCSR154HRN, ENCSR862QCH, ENCSR249ROI, ENCSR484LTQ | 96 to 98 % of the crosslinked bases on chromosome 1 | |
 | eCLIP, single reads | ENCSR321PWZ | 98 % of the crosslinked bases on chromosome 1 (commit `9990624`; before the second adapter was cut, 90 to 92 %) | |
 | RNA-seq, pairs | ENCSR527JGN, ENCSR701YIC | rank correlation of gene counts 0.995 and 0.976 | |
-| RNA-seq, pairs, `rna` on the list for KronGenome (2026-12-27) | ENCSR071ZMO, ENCSR916YUR | 95 and 96 % of the expressed genes within a factor of 2 in TPM; an unrelated RNA gives 45 and 23 % | |
+| RNA-seq for KronGenome, `rna` at `a279c26`, 2026-12-27 | the first eight of 232, from seven laboratories ([run log](RUN_LOG.md#rna-krongenome)) | 95 to 98 % of the expressed genes within a factor of 2 in TPM; an unrelated RNA gives 23 to 58 %. The strand is as ENCODE says in all eight | |
+| PRO-cap for KronGenome, `ends` at `57c1536`, 2026-12-27 | ENCSR657RPS, ENCSR926PFT ([run log](RUN_LOG.md#procap-krongenome)) | correlation of the starts at each base 0.95 to 0.99, chromosome 1; at most 0.23 after a move by 1 or 2 bases | |
 | RNA-seq, single reads | ENCSR619DQO | rank correlation of gene counts 0.992 | |
 | PRO-cap | ENCSR046BCI, ENCSR100LIJ, ENCSR799DGV, ENCSR935RNW | correlation of the starts at each base 0.91 to 0.98, chromosome 1 | |
 
@@ -718,6 +719,24 @@ scripts/compare_ends.py ours.txt theirs.txt
   explains.
 - **ENCSR114HGS hardly shows starts of genes:** 4 % of its ends lie near one, against 49 % in the library with a cap. This fits its description. For a signal of starts, ENCSR261KBX is the better choice.
 - **Not measured:** other chromosomes, the tracks with several places and other cells.
+
+## `ends`: how many molecules PRO-cap needs
+
+2026-12-27. Four pairs of replicates of ENCODE with 11 to 46 million different molecules at one place, from our runs at commit `bffb1ba`. Molecules were drawn at random from both replicates until each had the number in the first column.
+Rank correlation of the two replicates in windows of 100 bases on chromosome 1, where one of them has 10 or more per million; `windows` and `rank_agreement` of `scripts/check_run.py`.
+
+| Molecules left in each | ENCSR046BCI, A673 | ENCSR100LIJ | ENCSR799DGV | ENCSR935RNW |
+|---|---|---|---|---|
+| 0.25 million | 0.39 | 0.47 | 0.51 | 0.49 |
+| 0.5 million | 0.54 | 0.64 | 0.64 | 0.65 |
+| 1 million | 0.61 | 0.76 | 0.74 | 0.75 |
+| 2 million | 0.66 | 0.85 | 0.77 | 0.83 |
+| 4 million | 0.68 | 0.89 | 0.79 | 0.87 |
+| all | 0.69 | 0.94 | 0.82 | 0.91 |
+
+- **Under 2 million the agreement falls quickly,** so `ends` and `check_run.py` now warn there, as for RAMPAGE. The case that showed the gap: omental fat (ENCSR926PFT) with 0.73 million, as 92 % of its reads are copies.
+- **What this does not show:** a library that is poor from the start can have other faults than few molecules. One draw for each number, no repeats. The limit is a round number on a smooth curve, not a border in the data.
+- **CAGE has no such number:** its copies cannot be told from strong starts. `check_run.py` warns only if even the counted ends are under 2 million.
 
 ## `ends`: results on CAGE and RAMPAGE of K562
 

@@ -29,6 +29,8 @@ def test_a_library_is_judged_by_its_own_numbers() -> None:
     assert verdicts(check_run.library_findings(capped(right_strand="0.1"), "procap")) == [NO]
     assert verdicts(check_run.library_findings(capped(duplicates="0.9"), "rampage")) == [CARE]
     assert check_run.library_findings(capped(duplicates="0.9"), "cage") == []
+    assert verdicts(check_run.library_findings(capped(counted="900000"), "cage")) == [CARE]
+    assert verdicts(check_run.library_findings(capped(different_ends="730449"), "procap")) == [CARE]
     assert verdicts(check_run.library_findings(capped(different_ends="50000"), "rampage")) == [NO]
     assert verdicts(check_run.library_findings(capped(unique="0.2"), "cage")) == [CARE]
     assert check_run.library_findings(capped(unique="0.2"), "eclip-paired") == []

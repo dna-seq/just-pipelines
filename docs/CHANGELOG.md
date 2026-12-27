@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `ends`: the warning about libraries with under 2 million different molecules now covers PRO-cap too, not only RAMPAGE ([why](VALIDATION.md#ends-how-many-molecules-pro-cap-needs)). Tracks do not change.
+
 - New `scripts/check_run.py RUN_DIR`: a verdict for each experiment of ENCODE in a finished run of `ends`, `rna` or `chromatin`. It compares the replicates, looks for genes of other organs, and compares placed reads and strands with ENCODE's ([more](../README.md#public-reads)).
 
 - `ends`: the log warns if more than a quarter of the reads have the same bases where the sheet expects random ones (UMI), and `quality.tsv` has their share (`same_umi`). Tracks do not change.

@@ -161,10 +161,12 @@ first iCLIP protocol is in two pieces and has to be moved to the names first. Th
 
 ## Is the library good enough?
 
-**RAMPAGE: look at `different_ends` in `quality.tsv`,** the counted ends without copies. Under 2 million, the log and the quality report warn: weak starts are then probably not repeatable, though the strongest ones can still be right.
+**RAMPAGE and PRO-cap: look at `different_ends` in `quality.tsv`,** the counted ends without copies. Under 2 million, the log and the quality report warn: weak starts are then probably not repeatable, though the strongest ones can still be right.
 In 45 pairs of replicates of ENCODE, 18 of the 19 with fewer in one replicate agreed badly, and 6 of the 26 others. The limit was found there and then tested on 14 other pairs, which all came out as expected ([numbers](../../docs/VALIDATION.md#ends-the-first-five-rampage-experiments-and-one-library-with-two-tissues)).
 
-For PRO-cap and eCLIP the number is given without a warning, because no limit was tested. In single reads without a random barcode, as in CAGE, copies cannot be told from a strong start, so the number is `NA`.
+For PRO-cap the same limit was found in another way: four good pairs of replicates were thinned by the computer. With 2 million molecules they agreed almost as before, with 1 million clearly less ([numbers](../../docs/VALIDATION.md#ends-how-many-molecules-pro-cap-needs)).
+
+For eCLIP the number is given without a warning, because no limit was tested. In single reads without a random barcode, as in CAGE, copies cannot be told from a strong start, so the number is `NA`.
 
 **To compare with ENCODE, use `unique_of_raw`.** It counts from the reads in the files, as ENCODE does; `unique` counts from those left after trimming and is higher.
 

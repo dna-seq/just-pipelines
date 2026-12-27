@@ -505,8 +505,9 @@ def test_different_ends_are_known_for_pairs_and_umis_only() -> None:
     assert ends_numbers.different_ends(1000, 0.4, paired=False, umi=False) is None
 
 
-def test_few_different_ends_give_a_warning_in_rampage_only() -> None:
+def test_few_different_ends_give_a_warning_in_rampage_and_procap() -> None:
     assert "only 0.9 million" in ends_numbers.warnings("rampage", 900_000)[0]
     assert ends_numbers.warnings("rampage", 2_000_000) == []
-    assert ends_numbers.warnings("procap", 900_000) == []
+    assert "only 0.9 million" in ends_numbers.warnings("procap", 900_000)[0]
+    assert ends_numbers.warnings("eclip", 900_000) == []
     assert ends_numbers.warnings("cage", None) == []

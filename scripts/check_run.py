@@ -112,10 +112,11 @@ def library_findings(row: dict[str, str], assay: str) -> list[Finding]:
             found.append((NO, f"only {side:.0%} of the ends near known starts are on the right strand"))
     elif assay.startswith("eclip") and gene is not None and gene < 0.8:
         found.append((NO, f"only {gene:.0%} of the ends in genes are on the strand of the gene"))
-    if assay == "rampage":
+    if assay in CAPPED:
         different = number("different_ends")
-        if different is None:  # a run from before this number
-            different = float(row["counted"]) * (1 - float(row["duplicates"]))
+        if different is None:
+            # A RAMPAGE run from before this number; else there can be no more different ends than counted ones.
+            different = float(row["counted"]) * (1 - float(row["duplicates"]) if assay == "rampage" else 1)
         if different < FEW_ENDS:
             found.append(
                 (

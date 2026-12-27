@@ -16,7 +16,8 @@ from quality_table import lanes_of, raw_reads, share, star_log, write_tables, wr
 from rna_genes import COLUMNS as GTF_COLUMNS
 
 NEAR = 50  # bases
-FEW_ENDS = 2_000_000  # different ones in RAMPAGE; how it was chosen: README, "Is the library good enough?"
+FEW_ENDS_COUNT = ("rampage", "procap")
+FEW_ENDS = 2_000_000  # different ones; how it was chosen: README, "Is the library good enough?"
 
 COLUMNS = {
     "raw_reads": "read pairs or single reads in the files, before trimming",
@@ -155,7 +156,7 @@ def different_ends(counted: int, duplicates: float, paired: bool, umi: bool) -> 
 
 
 def warnings(assay: str, different: int | None) -> list[str]:
-    if assay != "rampage" or different is None or different >= FEW_ENDS:
+    if assay not in FEW_ENDS_COUNT or different is None or different >= FEW_ENDS:
         return []
     text = (
         f"only {different / 1e6:.1f} million different ends: weak starts are probably not repeatable. "
@@ -212,9 +213,9 @@ def main() -> None:
         {
             sample: warnings(sheet[sample]["assay"], row["different_ends"])
             for sample, row in samples.items()
-            if sheet[sample]["assay"] == "rampage"
+            if sheet[sample]["assay"] in FEW_ENDS_COUNT
         },
-        "RAMPAGE libraries with few different molecules. The limit comes from 45 pairs of replicates and held in 14 others.",
+        "RAMPAGE and PRO-cap libraries with few different molecules. The limit comes from 45 pairs of RAMPAGE replicates and held in 14 others; for PRO-cap it comes from four pairs that were thinned.",
         out_warnings,
     )
 
