@@ -2,6 +2,26 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first six, and a rule that was changed after one of them was seen
+
+Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment. All reads are here (jobs 7044600 to 7044603, 572 GB). The verdict of each run is made by a script; under 80 % of reads aligned, a linker that is not named, or too few of ENCODE's peaks makes the run fail, and then the waiting runs are held.
+
+| Experiment | Fragments | Aligned | Enrichment at starts | Our peaks | ENCODE's strict peaks that we have: all | the stronger half | by chance, stronger half |
+|---|---|---|---|---|---|---|---|
+| ENCSR000EKK, with a linker | 216.5 M | 88.4 % | 5.9 | 363,394 | 92.0 % | 99.9 % | 9.9 % |
+| ENCSR000EMA, replicate 1 | 14.1 M | 95.7 % | 19.7 | 104,043 | 96.6 % | 99.7 % | 3.3 % |
+| ENCSR000EMA, replicate 2 | 15.9 M | 95.0 % | 18.6 | 106,443 | 96.3 % | 99.6 % | 3.4 % |
+| ENCSR000EOM, replicate 1 | 15.9 M | 98.9 % | 9.2 | 95,468 | 96.8 % | 99.7 % | 2.7 % |
+| ENCSR000EOM, replicate 2 | 19.4 M | 99.4 % | 8.1 | 87,456 | 97.1 % | 99.7 % | 2.8 % |
+| ENCSR014FPY | 17.9 M | 98.7 % | 9.2 | 97,010 | 97.8 % | 99.6 % | 2.4 % |
+| ENCSR813CKU | 29.1 M | 97.3 % | 10.8 | 131,380 | 97.8 % | 99.7 % | 4.3 % |
+| **ENCSR760QZM, transverse colon** | 93.1 M | 99.9 % | 7.3 | 234,769 | **51.5 %** | 93.8 % | 7.8 % |
+
+- **The rule was changed after ENCSR760QZM was seen, so its pass is no independent test.** The old rule asked for 80 % of all strict peaks. This run broke it and stopped the others. The lead then agreed to ask for 80 % of the stronger half, by ENCODE's own signal. The other 34 experiments are the test of the new rule.
+- **ENCSR760QZM: use with care, only the strong peaks.** We miss ENCODE's weak peaks. In five equal groups from the weakest to the strongest we find 0.2, 6.5, 53.1, 95.7 and 99.8 %. In our own reads these groups have 1.2, 1.5, 2.1, 3.9 and 8.5 times the signal of the places 2,000 bases beside them.
+- **This is a difference between our method and ENCODE's:** its older set of peaks from the same reads has 93.1 % of the strict ones. The sample is deep and weakly enriched, and ENCODE's method then calls very small rises. Which of these are real is not known.
+- **A counter-check:** the same peaks moved by 100,000 bases are stopped by the new rule, with 7.6 % of the stronger half.
+
 ## 2026-12-27 — RAMPAGE batches 4 and 5 (R24), 30 libraries: good, no wrong organ; replicates with almost only copies agree badly
 
 Jobs 7045971 and 7045973, `ends` at `0a7cd53`, 11 and 10 experiments, 1 h 42 min and 1 h 29 min, 22 GB of memory each. `linker_left` is 0 in all, and each library has more reads in one place than at ENCODE.
