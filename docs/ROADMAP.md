@@ -59,6 +59,12 @@ wrapper that solved both in small test workflows. The launcher does not use it y
 
 The option has not been run to the end; its last run was stopped halfway.
 
+## RM26 — the share of reads at one place, also per raw read
+
+**State:** unattended · **Owner:** lead
+
+`quality.tsv` of `ends` gives `unique` of the reads left after trimming; ENCODE counts from the raw reads ([issue 2](https://github.com/dna-seq/just-pipelines/issues/2)). Add the number of raw reads to the table, and see which other pipelines have the same gap.
+
 ## RM14 — public genomes called again on modern references, to test just-dna-lite
 
 **State:** building · **Owner:** lead

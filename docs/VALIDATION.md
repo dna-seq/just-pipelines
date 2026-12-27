@@ -537,7 +537,7 @@ simulation has no transcript under 520 bases, so nothing with a known truth show
 
 | Kind | Experiments | What we see |
 |---|---|---|
-| CAGE | ENCSR000CKF, CKG, CKI, CKJ, CKL | **Four of five are not weak.** ENCODE placed less than 1 % of the reads of six of the nine libraries, we place 71 to 82 %: the reads begin with nine bases of linker, which has to be cut. One library is really poor, CKI replicate 2 |
+| CAGE | ENCSR000CKF, CKG, CKI, CKJ, CKL | **Four of five are not weak.** ENCODE placed less than 1 % of the raw reads of six of the nine libraries at one place, we place 66 to 81 %: the reads begin with nine bases of linker, which has to be cut. One library is really poor, CKI replicate 2 |
 | ATAC-seq | ENCSR019XCN, ENCSR165FYY, ENCSR946MAI | few fragments, as ENCODE says, but good signal: 98 to 99 % of ENCODE's strict peaks found |
 
 Replicates of one cell type agree best with each other in CAGE (rank correlation 0.77 to 0.79 in windows of 100 bases on chromosome 1, other cell types 0.44 to 0.75). Our CAGE starts could not be compared with
@@ -545,8 +545,11 @@ ENCODE's tracks, which rest on too few reads. That ENCODE left linkers on the re
 
 **The other human CAGE experiments of ENCODE** (2026-12-26, `ends` at commit `33da3a7`, sheets by `just-pipelines fetch`; every library is in `docs/RUN_LOG.md`): 61 experiments with 109 libraries.
 
-- In every library more reads have one place than at ENCODE, and no library has a linker left. The gain is largest in 49 libraries of 26 experiments, where ENCODE places less than a third of the reads. There we place 65 to 86 %,
+- In every library more reads have one place than at ENCODE, and no library has a linker left. The gain is largest in 49 libraries of 26 experiments, where ENCODE places less than a third of the reads. There we place 60 to 85 %,
   except in one weak library.
+- **These shares are of the raw reads, on both sides.** In all 118 libraries of the 66 experiments the FASTQ files, ENCODE's aligner and our run started from the same number of reads. The column `unique` of our `quality.tsv`, which the run log shows, counts from the
+  reads left after trimming and is higher by up to 7.5 points: replicate 2 of ENCSR000CKI has 678,103 of 2,520,971 raw reads at one place (26.9 %), or of 1,973,688 trimmed ones (34.4 %); ENCODE has 89,452 (3.5 %). Corrected on 2026-12-27
+  after [a review](https://github.com/dna-seq/just-pipelines/issues/2). More reads at one place do not prove that the places are right.
 - Replicates agree with a rank correlation of 0.72 to 0.95 in windows of 100 bases on chromosome 1, except in two experiments: 0.59 in ENCSR000CLF, and 0.39 in ENCSR000CKM, whose two libraries really differ.
 - **Two experiments are not worth using.** The reads of ENCSR000CIR were cut before they were uploaded. ENCSR000CIY does not show where RNA starts: 3 % of its ends lie near known starts, against 62 and 69 % in another experiment on the same nuclei.
 - **Five more are weak with our pipeline too:** ENCSR000CIT, CIV, CIW, CIZ and CJA. Each has one library, and few of its reads begin with the G of the cap. For all but CIT, which is from the nucleolus, ENCODE has a better experiment on the same cells.
