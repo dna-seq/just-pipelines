@@ -76,6 +76,61 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 
 - **A peak with a lower q-value is not proven false.** In samples of normal depth many of them come back in the second replicate, see [VALIDATION.md](VALIDATION.md). For deep and weak samples this is open: twelve of the waiting experiments have two deep replicates, and part 3, which holds seven of them, was brought forward for this.
 
+## 2026-12-27 — RAMPAGE batches 6, 7 and 8 (R24), 42 libraries: good, no wrong organ; a trace of pancreas in two samples of fat from the same lane
+
+Jobs 7045975, 7045977 and 7045979, `ends` at `0a7cd53`, 11, 9 and 11 experiments, 1 h 37 min, 1 h 34 min and 1 h 34 min, 20 to 32 GB of memory. `linker_left` is 0 in all, and each library has more reads in one place than at ENCODE.
+
+| Library | Tissue or cells | Ends counted | In one place: ours | ENCODE's | Within 50 bases of an annotated start | Ribosomal | Copies | Replicates agree |
+|---|---|---|---|---|---|---|---|---|
+| ENCSR171YRA, replicate 1 | endometrial microvascular endothelial cells | 36.2 M | 96.5 % | 92.5 % | 87 % | 1.3 % | 92 % | 0.72 |
+| ENCSR171YRA, replicate 2 | endometrial microvascular endothelial cells | 36.4 M | 96.2 % | 92.7 % | 87 % | 3.6 % | 91 % | 0.72 |
+| ENCSR176WZV, replicate 1 | omental fat pad | 46.1 M | 95.8 % | 92.8 % | 68 % | 8.5 % | 81 % |  |
+| ENCSR177YJM, replicate 1 | cardiac ventricle fibroblast | 33.6 M | 96.9 % | 93.8 % | 66 % | 1.4 % | 89 % | 0.41 |
+| ENCSR177YJM, replicate 2 | cardiac ventricle fibroblast | 24.1 M | 97.2 % | 93.6 % | 67 % | 7.1 % | 99 % | 0.41 |
+| ENCSR187NWZ, replicate 1 | myotube | 41.6 M | 96.3 % | 92.0 % | 81 % | 7.8 % | 98 % |  |
+| ENCSR199XGY, replicate 1 | Peyer's patch | 37.8 M | 95.1 % | 92.3 % | 41 % | 23.5 % | 86 % |  |
+| ENCSR201ARN, replicate 1 | esophagus squamous epithelium | 39.8 M | 96.3 % | 92.2 % | 63 % | 7.1 % | 86 % |  |
+| ENCSR208AWA, replicate 1 | A172 | 27.0 M | 95.9 % | 91.7 % | 88 % | 0.7 % | 92 % | 0.64 |
+| ENCSR208AWA, replicate 2 | A172 | 35.3 M | 95.7 % | 91.5 % | 86 % | 4.1 % | 92 % | 0.64 |
+| ENCSR219EAT, replicate 1 | vagina | 47.2 M | 93.2 % | 90.2 % | 40 % | 8.4 % | 69 % |  |
+| ENCSR226BLJ, replicate 1 | heart left ventricle | 45.4 M | 97.7 % | 93.3 % | 47 % | 39.6 % | 86 % |  |
+| ENCSR236PTD, replicate 1 | spleen | 33.5 M | 94.8 % | 91.0 % | 54 % | 11.9 % | 74 % |  |
+| ENCSR239ZQA, replicate 1 | NCI-H460 | 30.7 M | 94.3 % | 91.6 % | 76 % | 1.9 % | 74 % | 0.70 |
+| ENCSR239ZQA, replicate 2 | NCI-H460 | 20.8 M | 94.6 % | 91.9 % | 68 % | 11.1 % | 87 % | 0.70 |
+| ENCSR251EJL, replicate 1 | lower leg skin | 53.0 M | 94.6 % | 91.8 % | 63 % | 3.6 % | 93 % |  |
+| ENCSR260RBO, replicate 1 | thyroid gland | 95.4 M | 97.5 % | 92.6 % | 86 % | 1.9 % | 95 % |  |
+| ENCSR285LDX, replicate 1 | liver | 39.6 M | 64.5 % | 54.5 % | 92 % | 0.2 % | 83 % |  |
+| ENCSR290RXI, replicate 1 | myometrial cell | 31.4 M | 96.4 % | 90.6 % | 88 % | 0.9 % | 85 % | 0.80 |
+| ENCSR290RXI, replicate 2 | myometrial cell | 40.6 M | 96.1 % | 91.5 % | 89 % | 2.5 % | 88 % | 0.80 |
+| ENCSR295GUQ, replicate 1 | HT-29 | 25.8 M | 91.2 % | 88.1 % | 76 % | 5.7 % | 98 % | 0.25 |
+| ENCSR295GUQ, replicate 2 | HT-29 | 24.4 M | 89.9 % | 88.3 % | 70 % | 12.1 % | 95 % | 0.25 |
+| ENCSR297QGC, replicate 1 | transverse colon | 47.9 M | 90.1 % | 84.8 % | 39 % | 25.5 % | 89 % |  |
+| ENCSR315BZA, replicate 1 | gastroesophageal sphincter | 32.7 M | 95.2 % | 91.5 % | 62 % | 10.4 % | 88 % |  |
+| ENCSR321NPB, replicate 1 | sigmoid colon | 35.2 M | 93.6 % | 88.8 % | 75 % | 3.5 % | 86 % |  |
+| ENCSR329YVA, replicate 1 | spleen | 41.8 M | 95.4 % | 91.6 % | 64 % | 8.3 % | 85 % |  |
+| ENCSR337VPD, replicate 1 | smooth muscle cell | 31.2 M | 96.8 % | 91.3 % | 70 % | 2.2 % | 77 % | 0.79 |
+| ENCSR337VPD, replicate 2 | smooth muscle cell | 38.0 M | 96.4 % | 91.1 % | 72 % | 5.9 % | 89 % | 0.79 |
+| ENCSR348DYP, replicate 1 | HT1080 | 26.8 M | 93.0 % | 89.8 % | 90 % | 0.3 % | 91 % |  |
+| ENCSR352ANU, replicate 1 | HT1080 | 18.6 M | 94.6 % | 90.2 % | 78 % | 0.4 % | 89 % | 0.36 |
+| ENCSR352ANU, replicate 2 | HT1080 | 15.7 M | 91.0 % | 86.7 % | 79 % | 1.1 % | 96 % | 0.36 |
+| ENCSR356VOK, replicate 1 | mesangial cell | 51.8 M | 96.9 % | 91.7 % | 82 % | 1.6 % | 92 % |  |
+| ENCSR366BLN, replicate 1 | body of pancreas | 41.8 M | 95.3 % | 90.1 % | 75 % | 2.1 % | 88 % |  |
+| ENCSR376IXU, replicate 1 | epithelial cell of alveolus of lung | 32.0 M | 95.8 % | 92.1 % | 76 % | 1.8 % | 84 % | 0.70 |
+| ENCSR376IXU, replicate 2 | epithelial cell of alveolus of lung | 33.8 M | 96.0 % | 92.0 % | 84 % | 4.9 % | 88 % | 0.70 |
+| ENCSR410OSB, replicate 1 | GM23338 | 32.4 M | 94.8 % | 88.5 % | 64 % | 0.6 % | 76 % | 0.57 |
+| ENCSR410OSB, replicate 2 | GM23338 | 18.5 M | 95.1 % | 88.8 % | 56 % | 3.5 % | 91 % | 0.57 |
+| ENCSR419MZM, replicate 1 | subcutaneous adipose tissue | 39.1 M | 96.0 % | 92.7 % | 66 % | 12.4 % | 83 % |  |
+| ENCSR419VNG, replicate 1 | pericardium fibroblast | 38.8 M | 94.3 % | 89.8 % | 85 % | 2.3 % | 87 % | 0.68 |
+| ENCSR419VNG, replicate 2 | pericardium fibroblast | 32.6 M | 94.4 % | 90.8 % | 84 % | 6.5 % | 91 % | 0.68 |
+| ENCSR454ZQB, replicate 1 | esophagus muscularis mucosa | 32.4 M | 95.0 % | 90.0 % | 69 % | 5.7 % | 84 % |  |
+| ENCSR458JVO, replicate 1 | gastrocnemius medialis | 37.4 M | 98.2 % | 92.6 % | 51 % | 31.7 % | 77 % |  |
+
+- **No library shows a gene of a wrong organ in a large amount,** and none comes from the flowcell D2H2TACXX, on which four libraries of batches 1 to 3 hold stomach.
+- **A trace of pancreas in two samples of fat.** The pancreas gene PRSS1 has 126 per million counted ends in subcutaneous fat (ENCSR419MZM) and 41 in the omental fat pad (ENCSR176WZV); the pancreas (ENCSR366BLN) has 56,915. All three were sequenced in the same lane, C96R5ACXX lane 2, so a few reads with a wrongly read barcode are a likely reason. This was not tested. It is too little to matter for the strong starts.
+- The calf muscle ENCSR458JVO has 292 per million of the heart gene MYH6, about as much as the heart itself (277). It does not have the heart gene NPPA, and another calf muscle, ENCSR024MNP, has 67. So this is probably not heart tissue.
+- **Four of the eleven experiments with two replicates agree badly (under 0.6):** HT-29 (0.25), HT1080 in ENCSR352ANU (0.36), fibroblasts of the heart ventricle (0.41) and GM23338 (0.57). In the first three, one replicate has 96 to 99 % copies; in the seven that agree well, no replicate has more than 92 %. This is the same pattern as in batches 4 and 5. GM23338 is different, with 76 and 91 % copies; its cause is not known.
+- **Many ribosomal reads** in the heart (39.6 %), the calf muscle ENCSR458JVO (31.7 %), the transverse colon (25.5 %) and Peyer's patch (23.5 %). The liver has the fewest reads in one place, 64.5 %, at ENCODE too (54.5 %).
+
 ## 2026-12-27 — RAMPAGE batches 4 and 5 (R24), 30 libraries: good, no wrong organ; replicates with almost only copies agree badly
 
 Jobs 7045971 and 7045973, `ends` at `0a7cd53`, 11 and 10 experiments, 1 h 42 min and 1 h 29 min, 22 GB of memory each. `linker_left` is 0 in all, and each library has more reads in one place than at ENCODE.

@@ -1,13 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 03:28 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 03:37 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; eight have finished, the ninth runs, the other 31 were released at 03:27 | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR760QZM and ENCSR278SKG: only the strong peaks; ENCSR978QUT: not worth using |
-| the other 110 RAMPAGE experiments, 144 libraries, batches 6 to 16 | downloads 7045976 to 7045994, runs 7045975 to 7045995; 7, 8 and 9 run, 10 is downloaded and checked; 6 is finished and checked, not logged yet | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
+| the other 79 RAMPAGE experiments, 102 libraries, batches 9 to 16 | downloads 7045984 to 7045994, runs 7045981 to 7045995; 9 and 10 run | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
 | comparison of HG006 with the truth set on chromosome 20 alone | 7047809, waits for a node | small; the whole genome is compared and logged |
 | the last of three cats | 7041783, FcatDNA1, runs; 7041782 and 7041784 are finished and checked, not logged yet | `dna` at `25e41d2`, 16 cores, on the reference of the cat; no truth set |
 
@@ -38,6 +38,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R23 | the same on EZH2 in fibroblasts of the lung, ENCSR000ARO | finished at `d9446d6`: weak enrichment, at ENCODE too; 94 % of our common peaks are ENCODE's, but we have only 44 % of its peaks; use only the common ones |
 | R23 | the same on CTCF in B cells, ENCSR000AUV | finished at `d9446d6`: 98 % of our common peaks are ENCODE's; worth using, not weak |
 | R23 | the same on FOXP2 in SK-N-MC, ENCSR000BGB | finished at `d9446d6`: 3 and 46 peaks, as in the lead's earlier run; its control is too shallow; not worth using |
+| R24 | `ends` on RAMPAGE batches 6, 7 and 8, 31 experiments | finished at `0a7cd53`; no wrong organ; the replicates of HT-29, HT1080 (ENCSR352ANU), the heart fibroblasts and GM23338 agree badly |
 | R24 | `ends` on RAMPAGE batches 4 and 5, 21 experiments | finished at `0a7cd53`; no wrong organ; the replicates of A375, RPMI7951, SJSA1 and the keratinocytes agree badly |
 | R24 | `ends` on RAMPAGE batch 3, 10 experiments | finished at `0a7cd53`; replicate 1 of the temporal lobe, ENCSR000AGX, also holds stomach: do not use it |
 | R24 | `ends` on RAMPAGE batch 2, 9 experiments | finished at `0a7cd53`; replicate 1 of the frontal cortex and of the skin also hold stomach, as in the cerebellum: do not use them |
