@@ -4,7 +4,8 @@ Newest first.
 
 ## Unreleased
 
-- `ends`: the new setting `max_low_quality` says how many percent of the bases of a read may be under quality 15 before the read is left out. It is 40, as before; 100 keeps all reads. In RAMPAGE the start of a read can be good where its end is bad.
+- `ends`: **RAMPAGE keeps reads of low quality.** Their start is good where their end is bad, and three experiments got better or stayed as good ([why](../pipelines/ends/README.md#steps-and-tools)). Counts of RAMPAGE rise, by 8 % in a normal library and to about double where the filter took half of the reads. The new setting `max_low_quality` changes
+  the limit; all other assays leave out the same reads as before.
 
 - **The images are published** ([list](https://github.com/orgs/dna-seq/packages?repo_name=just-pipelines)), except `dorado`. A run downloads them; nothing has to be built. `scripts/restore_pairs.py`, `scripts/validate_variants.py` and the simulated
   tests now take the published images too, if none were built. Before, they stopped without `containers/tools.sif`.

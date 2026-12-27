@@ -225,9 +225,12 @@ Columns of `quality.tsv` to look at first: `linker_left`, which must be 0, `uniq
 | bigWig | [bigtools](https://github.com/jackh726/bigtools) 0.5.8 | Rust; from the image of `chromatin` |
 | Report | [MultiQC](https://github.com/MultiQC/MultiQC) 1.35 | |
 
+**Reads of low quality.** A read is left out if more than `max_low_quality` percent of its bases have a quality under 15. `auto` is 40, and 100 for RAMPAGE, which keeps all: there the start is at the good end of read 1. In three experiments of ENCODE this gave 6 to 45 % more
+different ends, replicates that agree as well or better, and no fewer ends near annotated starts ([numbers](../../docs/VALIDATION.md#ends-the-first-five-rampage-experiments-and-one-library-with-two-tissues)). For the other assays this was not tested.
+
 No table of clusters of start sites: none of our images has a tool for it, and the tracks do not need one.
 
-Settings, changed with `--set`: `max_low_quality` (40), the percent of bases under quality 15 above which a read is left out (100 keeps all), `max_clip` (3), `allow_no_input` (false) and `ratio_window` (50), see above. Memory and time are as for [`rna`](../rna/README.md#memory): the human index takes 26 GB.
+Settings, changed with `--set`: `max_low_quality` (`auto`), `max_clip` (3), `allow_no_input` (false) and `ratio_window` (50), see above. Memory and time are as for [`rna`](../rna/README.md#memory): the human index takes 26 GB.
 
 ## What is tested
 

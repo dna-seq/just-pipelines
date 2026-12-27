@@ -7,7 +7,7 @@ version = "0.1.0"
 
 # Settings. Change them with `just-pipelines init --set NAME=VALUE`.
 [config]
-max_low_quality = 40   # leave out reads with more than this percent of bases under quality 15; 100: keep all
+max_low_quality = "auto"   # leave out reads with more than this percent of bases under quality 15; auto: 40, for RAMPAGE 100, which keeps all
 max_clip = 3   # leave out reads with more bases at their start that do not fit the genome
 allow_no_input = false   # eCLIP: go on without the size-matched input of a sample
 ratio_window = 50        # eCLIP: bases per window in the table that compares a sample with its input

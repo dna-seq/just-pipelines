@@ -55,8 +55,11 @@ else # ENCODE's limits for RAMPAGE and CAGE
     align+=(--alignSJoverhangMin 8 --outFilterMismatchNoverReadLmax 0.04)
     align+=(--outFilterIntronMotifs RemoveNoncanonicalUnannotated)
 fi
-# The start of a read can be good where its end is bad.
-trim+=(--unqualified_percent_limit "${MAX_LOW_QUALITY:-40}")
+# The start of a read can be good where its end is bad. In RAMPAGE these reads were seen to help (docs/VALIDATION.md).
+low=${MAX_LOW_QUALITY:-auto}
+if [[ $low == auto ]]; then if [[ $assay == rampage ]]; then low=100; else low=40; fi; fi
+[[ $low =~ ^[0-9]+$ ]] && (( low <= 100 )) || { echo "max_low_quality must be auto or a percent from 0 to 100, not $low" >&2; exit 1; }
+trim+=(--unqualified_percent_limit "$low")
 export CUT_OPTIONS=${cut[*]} TRIM_OPTIONS=${trim[*]} ALIGN_OPTIONS=${align[*]}
 echo "$assay: cut ${CUT_OPTIONS:-nothing}; trim $TRIM_OPTIONS; rustar-aligner $ALIGN_OPTIONS"
 

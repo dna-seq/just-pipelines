@@ -412,7 +412,10 @@ def main() -> None:
         half = len(pairs) // 2 if sample in ("cage", "eclip_input", "seclip_input") else len(pairs)
         for lane, part in enumerate((pairs[:half], pairs[half:]), start=1):
             if part:
-                write_pairs(args.outdir / f"{sample}_L{lane}", part)
+                # In real RAMPAGE many reads are good at their start only. They count.
+                write_pairs(
+                    args.outdir / f"{sample}_L{lane}", part, bad_every=5 if sample == "rampage" else 0
+                )
                 if not part[0][2]:
                     (args.outdir / f"{sample}_L{lane}_R2.fastq.gz").unlink()
         with (args.outdir / f"{sample}.truth.tsv").open("w") as out:

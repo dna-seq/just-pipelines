@@ -87,11 +87,19 @@ def write_fasta(path: Path, genome: dict[str, str]) -> None:
             out.write(f">{name} synthetic\n{lines}\n")
 
 
-def write_pairs(prefix: Path, pairs: list[tuple[str, str, str]]) -> None:
-    """Write PREFIX_R1.fastq.gz and PREFIX_R2.fastq.gz."""
+def write_pairs(prefix: Path, pairs: list[tuple[str, str, str]], bad_every: int = 0) -> None:
+    """Write PREFIX_R1.fastq.gz and PREFIX_R2.fastq.gz; every BAD_EVERYth pair with a low quality after its first 40 %."""
+
+    def quality(number: int, size: int) -> str:
+        good = 2 * size // 5 if bad_every and number % bad_every == 0 else size
+        return "I" * good + "#" * (size - good)
+
     for mate in (1, 2):
         with gzip.open(f"{prefix}_R{mate}.fastq.gz", "wt", compresslevel=1) as out:
-            out.writelines(f"@{p[0]} {mate}:N:0:ACGT\n{p[mate]}\n+\n{'I' * len(p[mate])}\n" for p in pairs)
+            out.writelines(
+                f"@{p[0]} {mate}:N:0:ACGT\n{p[mate]}\n+\n{quality(n, len(p[mate]))}\n"
+                for n, p in enumerate(pairs)
+            )
 
 
 def write_single(prefix: Path, reads: list[tuple[str, str]]) -> None:

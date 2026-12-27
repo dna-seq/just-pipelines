@@ -769,7 +769,9 @@ GM12878, K562, urinary bladder, cerebellum and diencephalon, two replicates each
 | Near annotated starts | 83 to 84 %, without the filter 86 % | 87 %, the same |
 | Ends without a clear start, left out | 0.7 to 0.8 %, without the filter 3 % | 0.6 %, without the filter 0.7 % |
 
-  The number of different ends can be a little too high, because a read with errors can be placed a few bases off. The default is still the filter; a third experiment is to decide.
+  The number of different ends can be a little too high, because a read with errors can be placed a few bases off.
+- **A third experiment decided it: RAMPAGE now keeps these reads by default.** M059J (ENCSR507GYW), where the filter took half of the reads: 42 and 36 % more different ends, agreement 0.54 instead of 0.51, and two and three points more ends near annotated starts. What to expect was written down before.
+  M059J stays a poor experiment, since 96 and 98 % of its ends are copies. CAGE, PRO-cap and eCLIP keep the filter; nothing was tested there.
 - **RAMPAGE libraries with few different molecules are not repeatable.** Different ends are the counted ends without copies. In 45 pairs of replicates (batches 2 to 10), 18 of the 19 with under 2 million different ends in one replicate agree badly (rank correlation under 0.6), and 6 of the 26 others.
   Those agreements were measured on other windows in each batch. On one fixed set of windows the pattern is weaker but holds: the rank correlation of agreement and different ends is 0.69 instead of 0.82.
   The limit was found in these same results; batches 11 to 16 are its test. A bad agreement does not mean that the strong starts are wrong. All pairs are in the [run log](RUN_LOG.md#rampage-replicates).
