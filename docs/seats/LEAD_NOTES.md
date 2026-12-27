@@ -48,7 +48,12 @@ As of 2026-12-27, 19:30 CET.
 6. **Worktrees:** `.worktrees/loop` is an old branch of mine, not looked at since 25 December. The big test folders below `.cache/validation/` (`short-reads` 28 GB, `cage-fetch` 11 GB) can go when nobody needs their runs.
 7. **Seven images are published** at version 0.1.0 (27 December, started on Anton's word); `dorado` is not: research use only, basecalling not tested. **When a recipe changes, raise its version in every `pipeline.toml`**, else users keep the old image. A fresh copy without local images passed the whole test of `dna`; of the other pipelines only the images were started.
 8. **just-dna-lite** has the trio and reports what its app does with it. The two Ukrainian trial files are here (`docs/RUNS.md` R26, after KronGenome), and the reads of 90 more UK genomes; 22 Austrian ones come about 28 December.
-9. **oxo-flow issues 1717 to 1721** (D10): read the answers. New, to be reported: a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is
+8b. **The work goes on without us** (Anton, 27 December, 23:20: "even if you will be stopped we will get results"). `.cache/unattended/keeper.py` runs as the job `keeper` every two hours until 1 January, 23:30, each submitted
+   in advance. It refills the workers, repeats downloads and weak DNase-seq (three times) and failed experiments (once), compares finished eCLIP, builds the handover list, and starts genomes, four at once, when under 40 worker hours are
+   left: the two Ukrainian people (one also as single reads, one after `restore_pairs.py`), then UK genomes. Messages go to `outbox/`; the watcher `unattended` of this seat sends them, so it needs this session open, not working. Look at
+   `logs/keeper.log`, `logs/sent.txt`, `state.json`, `refused/`. A file `STOP` there ends it; `submit.sh "DATE TIME"` submits more looks after changing the two end dates. What it reported has not been judged by anyone.
+9. **oxo-flow** (D10): the five issues 1717 to 1721 are fixed by their pull request 1795, in no release yet. Anton wants pull requests from us (27 December). First: a step that waited long for cores and is being closed is
+   cancelled and run again, both cases add to `watchdog_fires` in `scheduler_loop.rs` (the runner found it; log of ENCSR291DJH, lines 244 to 255). Then, to be reported: a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is
    kept (small workflows in `.cache/briefs/robust-report.md`).
 10. **Asked of Anton, open:** which chat should be public, and for whom.
 11. **Not started:** Clair3 v2 for the insertions and deletions of `nanopore` (0.93); CUT&RUN and CUT&Tag on real data; the pattern of single

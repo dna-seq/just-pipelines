@@ -175,7 +175,8 @@ D12. Their training tracks come from files that ENCODE, FANTOM5 and GTEx process
 
 D10. Known so far: another path of the same image counts as a changed rule and repeats finished steps (limits of time and memory do not, as we first thought); `{config.x}` in a `when` condition is always true;
 `{config.x}` is not replaced in `[env_groups]`; the web page adds up the threads of all steps and refuses our `dna` run. Filed on 2026-12-25 with small examples as
-issues 1717 to 1720 of Traitome/oxo-flow. Next: follow their answers, and offer a pull request where a fix is small.
+issues 1717 to 1721 of Traitome/oxo-flow, all fixed on 2026-12-27 by their pull request 1795, in no release yet. Next, as antonkulaga asked on that day: pull requests of our own. First, a healthy step that waited long
+for cores is cancelled and run again; then, a damaged result over 64 MiB is kept.
 
 ## RM23 — new code on an old run folder: what is left
 
