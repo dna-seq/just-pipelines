@@ -33,7 +33,7 @@ fi
 if [[ $assay == eclip* ]]; then
     # The adapters of the protocol. As in ENCODE's pipeline at least 18 bases must be left. Read 1 of a short fragment
     # runs into the random barcode before its adapter, which only the comparison of both reads shows.
-    export PAIR_FILTER=pair_ends.py
+    export PAIR_FILTER=pair_ends.py PAIR_LINKERS=eclip
     if [[ $adapter1 == - ]]; then
         adapter1=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC
         export SINGLE_FILTER=sample_barcode.py # between a single read and its adapter there can be a barcode of the sample

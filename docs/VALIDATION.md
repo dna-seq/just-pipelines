@@ -801,6 +801,28 @@ GM12878, K562, urinary bladder, cerebellum and diencephalon, two replicates each
   The limit was found in these same results; batches 11 to 16 were its test, written down before they ran: all 14 pairs came out as expected, on the fixed windows 13 of 14. Seven of the 14 share two barcodes and few different ends, so which of the two is the cause is not known. A bad agreement does not mean that the strong starts are wrong. All pairs are in the [run log](RUN_LOG.md#rampage-replicates).
 - In tissues only 50 to 69 % of the starts lie near known starts, in the two cell lines 92 to 94 %. Why was not looked into.
 
+## `ends`: linkers left in paired eCLIP
+
+2026-12-27. The runner traced why we lack 7 % of the places that ENCODE has in HNRNPK of 2015 (ENCSR268ETU, replicate 1), and found pairs that do not align because read 1 begins with `GATCTATGACC`. This is the end of an adapter and the linker A03 of the protocol, which goes on with four random bases and a T.
+Counted with the rule of `pair_ends.py` in the first 400,000 pairs of one file pair of each of 25 libraries, as ENCODE gives them:
+
+| Libraries | Linkers | Pairs with a linker left | With at least 18 bases of RNA behind it | Read 2 shows the same linker |
+|---|---|---|---|---|
+| HNRNPK, ENCSR268ETU, 1 and 2 | A03, G07; A04, F05 | 12.8, 7.7 % | 5.6, 3.3 % | 85, 86 % |
+| HNRNPU, ENCSR368GER | A04, F05; A03, G07 | 6.8, 14.1 % | 3.0, 5.6 % | 99, 99 % |
+| HNRNPL, ENCSR724RDN | X1A, X1B; X2A, X2B | 10.5, 13.7 % | 6.7, 9.6 % | 99, 99 % |
+| PUM2, ENCSR661ICQ | A03, G07; A04, F05 | 12.3, 6.4 % | 7.7, 4.2 % | 99, 99 % |
+| TARDBP, ENCSR584TCR | A01, B06; C01, D8f | 8.4, 9.9 % | 6.5, 7.5 % | 95, 93 % |
+| QKI, ENCSR366YOG | A01, B06; C01, D8f | 8.4, 7.8 % | 8.2, 7.6 % | 98, 98 % |
+| RBFOX2, ENCSR756CKJ | A04, F05; A03, G07 | 5.5, 10.8 % | 4.6, 8.5 % | 100, 99 % |
+| PTBP1, ENCSR981WKN | A01, B06; C01, D8f | 5.8, 6.7 % | 4.5, 5.2 % | 99, 98 % |
+| nine inputs | none | 0.02 to 0.07 % | 0.02 to 0.07 % | |
+
+- **The last column is the test:** where read 2 goes on beyond the RNA by 4 bases or more, its next bases are those of the linker that read 1 has.
+- **The loss was on one side only,** since inputs have no linker. A ratio of sample to input was too low by the pairs lost.
+- **Now `ends` cuts them.** In the simulated test 10 % of the pairs of the sample have such a piece. The test passes with the cut; without it 5 % of the RNAs are missing in the sample's tracks and it fails. Not yet measured: how many places of ENCODE this wins back in real libraries.
+- **Not all of the 7 % is explained:** 42 % of those missing reads were removed by the filters for base quality.
+
 ## ENCODE names the wrong sex for some donors
 
 2026-12-27, 377 human libraries of CAGE, RAMPAGE, PRO-cap and RNA-seq from our runs. `scripts/check_run.py` now compares RPS4Y1 (chromosome Y) and XIST (cells with two X) with the sex of ENCODE's donor.

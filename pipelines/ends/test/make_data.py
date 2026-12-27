@@ -273,9 +273,17 @@ def procap_both(rng: random.Random, genome: dict[str, str], rna: Rna) -> tuple[l
 def eclip(
     rng: random.Random, genome: dict[str, str], rna: Rna, inline: str = INLINE
 ) -> tuple[list[tuple[str, str]], bool]:
-    """Pairs of 50 and 55 bases, one to four copies of each molecule. Short fragments run into the adapters."""
+    """Pairs of 50 and 55 bases, one to four copies of each molecule. Short fragments run into the adapters. In some
+    the adapter and the linker of the sample are there twice."""
     text, umi = bases(genome, rna, rng.randint(25, 180), True), anything(rng, UMI)
-    twice = reverse(ECLIP_ADAPTERS[1])[-10:] if not inline and rng.random() < 0.05 else ""  # the adapter
+    twice = ""
+    if not inline and rng.random() < 0.05:
+        twice = reverse(ECLIP_ADAPTERS[1])[-10:]  # the adapter
+    elif (
+        inline and rng.random() < TWICE
+    ):  # the last bases of the adapter and one of the two linkers of the library
+        twice = reverse(ECLIP_ADAPTERS[1])[-rng.randint(1, 10) :]
+        twice += INLINE if rng.random() < 0.5 else f"ATGACC{anything(rng, 4)}T"
     read1 = inline + twice + reverse(text) + reverse(umi) + ECLIP_ADAPTERS[0]
     read2 = umi + text + reverse(twice) + reverse(inline) + ECLIP_ADAPTERS[1]
     return [(read1[:50], read2[:55])] * rng.choice((1, 1, 2, 4)), False

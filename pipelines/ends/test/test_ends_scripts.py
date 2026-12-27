@@ -313,6 +313,24 @@ def test_only_the_cdna_of_a_pair_is_kept(read1: bytes, read2: bytes, kept: tuple
     assert pair_ends.trim(read1, read2) == kept
 
 
+@pytest.mark.parametrize(
+    ("before", "cut"),
+    [
+        (b"GATCTATGACCACGTT", 16),  # half of the adapter, then A03 with its random bases, as in ENCSR268ETU
+        (b"ACGACGCTCTTCCGATCTGGCTTGT", 25),  # the whole adapter and B06
+        (b"TAAGCAAT", 8),  # one base of the adapter and A01
+        (b"GATCTACGTACCTATAT", 17),  # X1A has its random bases first
+        (b"GCTCTTCCGATCT", 13),  # no linker
+        (b"", 0),
+    ],
+)
+def test_linkers_of_eclip_that_were_joined_twice(before: bytes, cut: int) -> None:
+    read1, read2 = before + other_strand(CDNA), CDNA + other_strand(before)[:11]
+    assert pair_ends.trim(read1, read2, linkers=True) == (cut, len(read1), 45)
+    if b"CTTCCGATCT" not in before:  # in other assays these bases are RNA
+        assert pair_ends.trim(read1, read2)[0] == 0
+
+
 def test_pairs_stay_pairs() -> None:
     lines = []
     for name, one, two in (

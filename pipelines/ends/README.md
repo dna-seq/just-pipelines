@@ -123,6 +123,10 @@ the public archives replace the names. **In its files with single reads**, such 
 them apart by ENCODE's metadata; it leaves `umi` empty for these 30. Where ENCODE names two inputs for a sample, `fetch` takes the one that ENCODE called the peaks of this replicate with. The names that `umi_tools` and
 this pipeline write work with `name` as well.
 
+**In pairs read 1 can still begin with a linker.** ENCODE cut the barcode of the sample off once, but in many fragments the adapter was joined twice, and a piece of it with a second barcode is left: `GATCT`, `ATGACC`, four random bases, `T`. Such a pair does not align in
+full length, and only the sample loses it, because the inputs have no such barcode. `ends` cuts the twelve [linkers of the protocol](https://github.com/YeoLab/eclip/blob/master/example/inputs/yeolabbarcodes_20170101.fasta) there, with as much of the adapter as is left before them.
+In 16 libraries of ENCODE 5 to 14 % of the pairs had one, in 9 inputs 0.07 % at most ([numbers](../../docs/VALIDATION.md#ends-linkers-left-in-paired-eclip)). Your own linkers are not known to `ends`: cut them with `trim1`.
+
 **Single reads can end in a barcode of the sample.** In the single-end protocol the adapter that is joined to the RNA can carry one: a short fragment reads RNA, two random bases, eight bases of the barcode, adapter. The laboratory of the protocol lists
 [eight such adapters](https://github.com/YeoLab/eclip/blob/c0fffc4979a92371dc0667a03e3d957bf7f77600/bin/generate_adaptertrim_fasta.ipynb), all of this form, and [says](https://github.com/YeoLab/eclip#readme) that other libraries have none. If these ten bases stay, the read
 does not align in full length, and the sample loses its short fragments but its input does not. `ends` finds the barcode by itself (`sample_barcode.py`), for each file of single reads:
@@ -142,7 +146,7 @@ Without a random barcode `init` refuses the sample.
 
 | ENCODE | Here | Why |
 |---|---|---|
-| Looks for adapters twice, because some were joined twice | Once with fasterp. Then, in pairs, each read is cut where the other one begins (`pair_ends.py`), and a second adapter is cut from the start of read 1 | This also finds the random barcode at the end of read 1, see below. In single reads with a barcode of the sample, `sample_barcode.py` cuts all copies. In single reads without one, about 1 % keep a piece of a second adapter. Reads with a leftover are mostly lost, not misplaced |
+| Looks for adapters twice, because some were joined twice | Once with fasterp. Then, in pairs, each read is cut where the other one begins (`pair_ends.py`), and a second adapter is cut from the start of read 1, with the linker of the sample behind it | This also finds the random barcode at the end of read 1, see below. In single reads with a barcode of the sample, `sample_barcode.py` cuts all copies. In single reads without one, about 1 % keep a piece of a second adapter. Reads with a leftover are mostly lost, not misplaced |
 | Aligns to the repeats of RepBase first and keeps only the rest | Aligns to the whole genome at once. Reads with several places, as from repeats and ribosomal RNA, go to the `multi` tracks | RepBase is not free. A read from a repeat with only one best place stays in the `unique` track here, and is missing at ENCODE |
 | Removes ribosomal RNA in the same step | Leaves it in; `ribosomal` in `quality.tsv` says how much it is, from the annotation | You can mask these genes; you cannot get back what was removed |
 | Calls peaks with CLIPper | No peaks | CLIPper belongs to the time of Python 2, and the tracks do not need it |

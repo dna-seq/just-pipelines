@@ -4,6 +4,7 @@ Newest first.
 
 ## Unreleased
 
+- `ends`, paired eCLIP: linkers of the protocol that are left at the start of read 1 are cut off. Before, such pairs did not align: 3 to 10 % of the pairs of a sample, none of its input ([numbers](VALIDATION.md#ends-linkers-left-in-paired-eclip)). **Counts change;** run paired eCLIP again.
 - `ends`: the warning about libraries with under 2 million different molecules now covers PRO-cap too, not only RAMPAGE ([why](VALIDATION.md#ends-how-many-molecules-pro-cap-needs)). Tracks do not change.
 
 - `scripts/check_run.py` names libraries whose reads are of the other sex than ENCODE's donor ([seven found](VALIDATION.md#encode-names-the-wrong-sex-for-some-donors)).

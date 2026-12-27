@@ -8,9 +8,12 @@ its random barcode was cut off: then read 1 keeps the random barcode at its end,
 and the aligner refuses the pair. Here the first bases of each read are looked for in the other one, which ends there.
 
 Read 1 can also begin with the end of an adapter that was joined twice. It is cut off, as in the pipeline of ENCODE.
+With PAIR_LINKERS=eclip in the environment, the linker of the paired eCLIP protocol behind it is cut off as well.
 Pairs with fewer than 18 bases left in one of the reads are left out.
 """
 
+import os
+import re
 import sys
 from collections.abc import Iterable, Iterator
 from itertools import batched
@@ -18,6 +21,16 @@ from itertools import batched
 SEED = 12  # bases that have to be the same in both reads; a second try with the next 12 in case of an error
 SHORTEST = 18
 ADAPTER, NEAR_START = b"CTTCCGATCT", 40
+# https://github.com/YeoLab/eclip/blob/c0fffc4979a92371dc0667a03e3d957bf7f77600/example/inputs/yeolabbarcodes_20170101.fasta
+# as read 1 reads them; a dot is a random base. ENCODE cut them off once, but many were joined twice.
+LINKERS = [
+    *(b"AAGCAAT", b"GGCTTGT", b"ACAAGTT", b"TGGTCCT"),  # A01, B06, C01, D8f
+    *(b"ATGACC....T", b"TCCTGT....T", b"CAGCTT....T", b"GGATAC....T"),  # A03, G07, A04, F05
+    *(b".....CCTATAT", b".....TGCTATT", b".....TATACTT", b".....ATCTTCT"),  # X1A, X1B, X2A, X2B
+]
+# Before the linker: all of the adapter, as many of its last bases as are left, or nothing.
+BEFORE = [b".{0,30}?" + ADAPTER, *(ADAPTER[left:] for left in range(1, len(ADAPTER))), b""]
+LINKED = re.compile(b"(?:" + b"|".join(BEFORE) + b")(?:" + b"|".join(LINKERS) + b")")
 COMPLEMENT = bytes.maketrans(b"ACGTN", b"TGCAN")
 
 
@@ -31,18 +44,20 @@ def end_of_insert(read: bytes, mate: bytes) -> int:
     return len(read)
 
 
-def trim(read1: bytes, read2: bytes) -> tuple[int, int, int]:
+def trim(read1: bytes, read2: bytes, linkers: bool = False) -> tuple[int, int, int]:
     """Where read 1 begins, where it ends, and where read 2 ends."""
     found = read1.find(ADAPTER, 0, NEAR_START)
     start = found + len(ADAPTER) if found >= 0 else 0
+    if linkers and (linked := LINKED.match(read1)):
+        start = max(start, linked.end())
     end1, end2 = end_of_insert(read1[start:], read2), end_of_insert(read2, read1[start:])
     return start, min(start + end1, len(read1)), min(end2, len(read2))
 
 
-def trimmed(lines: Iterable[bytes], numbers: dict[str, int]) -> Iterator[bytes]:
+def trimmed(lines: Iterable[bytes], numbers: dict[str, int], linkers: bool = False) -> Iterator[bytes]:
     for pair in batched(lines, 8, strict=True):
         name1, read1, plus1, quality1, name2, read2, plus2, quality2 = (line.rstrip(b"\n") for line in pair)
-        start, end1, end2 = trim(read1, read2)
+        start, end1, end2 = trim(read1, read2, linkers)
         numbers["pairs"] += 1
         if min(end1 - start, end2) < SHORTEST:
             numbers["too short"] += 1
@@ -54,7 +69,9 @@ def trimmed(lines: Iterable[bytes], numbers: dict[str, int]) -> Iterator[bytes]:
 
 def main() -> None:
     numbers = {"pairs": 0, "cut": 0, "too short": 0}
-    sys.stdout.buffer.writelines(trimmed(sys.stdin.buffer, numbers))
+    sys.stdout.buffer.writelines(
+        trimmed(sys.stdin.buffer, numbers, os.environ.get("PAIR_LINKERS") == "eclip")
+    )
     print("ends of pairs:", ", ".join(f"{value} {name}" for name, value in numbers.items()), file=sys.stderr)
 
 
