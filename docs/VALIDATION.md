@@ -487,7 +487,7 @@ by the q-value that MACS3 gives them (column 9 of the peak file, as -log10):
 
 - **So the limit stays at 0.01.** In these samples even peaks of 3 to 5 come back about ten times as often as by chance. Taking 20 as the limit would lose many real ones.
 - **Limits of this:** a bias that both replicates share, such as DNA rich in G and C, would also come back. All these samples are of normal depth; none of the deep and weak ones has a second replicate among our runs, so for them the question is open.
-  Of seven pairs of replicates, the weakest is ENCSR019XCN (ATAC-seq): 7 % of the peaks of 3 to 5 of its deeper replicate come back in the shallower one.
+  Seven pairs were compared; these three are examples, and two more are like them. In the other two, ENCSR019XCN and ENCSR165FYY (ATAC-seq), only 7 and 10 % of the peaks of 3 to 5 of replicate 2 come back in replicate 1, and 47 and 61 % the other way round.
 - How it was measured: a peak agrees if it overlaps one of ENCODE's by one base. Scripts: `bins.py` and `replicates.py` in `.cache/validation/deep-weak/`, not in git.
 
 ## 21 experiments of ENCODE from the raw reads
