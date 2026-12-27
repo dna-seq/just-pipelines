@@ -820,7 +820,7 @@ Counted with the rule of `pair_ends.py` in the first 400,000 pairs of one file p
 
 - **The last column is the test:** where read 2 goes on beyond the RNA by 4 bases or more, its next bases are those of the linker that read 1 has.
 - **The loss was on one side only,** since inputs have no linker. A ratio of sample to input was too low by the pairs lost.
-- **Now `ends` cuts them.** In the simulated test 10 % of the pairs of the sample have such a piece. The test passes with the cut; without it 5 % of the RNAs are missing in the sample's tracks and it fails. Not yet measured: how many places of ENCODE this wins back in real libraries.
+- **Now `ends` cuts them.** In the simulated test 10 % of the pairs of the sample have such a piece. The test passes with the cut; without it 5 % of the RNAs are missing in the sample's tracks and it fails.
 
 **What the cut and the filter for base quality do in real libraries** (both replicates, chromosome 1; the runner, [log](RUN_LOG.md#eclip-2015)). Each run changes one thing against the first batch:
 
@@ -829,12 +829,14 @@ Counted with the rule of `pair_ends.py` in the first 400,000 pairs of one file p
 | HNRNPK, ENCSR268ETU | before | 93.1 % | 41.0, 43.7 % |
 | | linkers cut, `f036c25` | 94.1 % | 41.7, 44.2 % |
 | | `max_low_quality=100` | 95.6 % | 43.3, 46.5 % |
+| | **both, `505e89c`** | **96.5 %** | 44.1, 47.0 % |
 | TARDBP, ENCSR584TCR | before | 92.1 % | 36.8, 40.1 % |
 | | `max_low_quality=100` | 94.8 % | 39.1, 42.7 % |
 
 - **The places won without the filter look real:** near the motif of HNRNPK lie 49 and 45 % of them, of the others 47 and 44 %, of the input 20 %. For TARDBP it is 14 and 15 % against 17 and 18 %, input 5 %.
 - **So `auto` no longer filters by base quality in eCLIP.** It matters for libraries of 2015, which lost 16 to 18 % of their reads; those of 2016 lost about 1 %, those of 2022 0.1 %.
-- **Not tested:** both changes together, and later libraries without the filter.
+- **Both together add up** and bring a library of 2015 to the level of later ones, 96 to 98 %. The price: we have more places that ENCODE lacks, 14.4 % of ours instead of 11.6 %. By the motif they are as good as the others.
+- **Not tested:** later libraries without the filter.
 
 ## ENCODE names the wrong sex for some donors
 
