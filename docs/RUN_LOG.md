@@ -2,6 +2,26 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — a correction for RAMPAGE: per raw read, ENCODE has more reads in one place than we do, in 102 of 117 libraries
+
+<a id="rampage-correction"></a>
+No new run. The entries for RAMPAGE batches 1 to 8 said that each library has more reads in one place than at ENCODE. **That was wrong.** Our share was counted from the reads left after trimming, ENCODE's from the raw reads. Now both are counted from the raw reads (`rampage-raw-share.py` in `.cache/runs`, not in git):
+
+| Batches | Libraries | With fewer reads in one place than at ENCODE | Median share, ours | Median share, ENCODE |
+|---|---|---|---|---|
+| 1 | 10 | 10 | 79.6 % | 84.3 % |
+| 2 | 18 | 17 | 82.3 % | 89.2 % |
+| 3 | 17 | 16 | 82.3 % | 88.9 % |
+| 4 and 5 | 30 | 27 | 85.8 % | 90.0 % |
+| 6 to 8 | 42 | 32 | 87.7 % | 91.5 % |
+
+- **The reason is our filter for reads of low base quality.** It removes 10.2 % of the reads in the median library, from 2.5 to 52.1 %; all other filters together take 0.1 %. ENCODE aligns those reads, and many of them find one place.
+- **The largest loss is in ENCSR108KHH (batch 5):** we place 45 and 46 % of its raw reads, ENCODE 77 %.
+- In the tables below, "In one place: ours" is still the share of the trimmed reads. It is right as such, but it must not be compared with ENCODE's column.
+- For 114 libraries, our run and ENCODE's aligner started from the same number of reads. In the other three (ENCSR069LRO, ENCSR260RBO, ENCSR458JVO) we have 1.8 to 1.9 times as many, so there each share is of its own reads.
+- **CAGE is not affected:** per raw read, too, each library has more reads in one place than at ENCODE. The lead checked this and gives the shares in [VALIDATION.md](VALIDATION.md). The run log shows them per trimmed read there as well, up to 7.5 points higher.
+- What the filter costs in the result was not tested. Most RAMPAGE reads are copies, so the lost reads may hold few new molecules.
+
 ## 2026-12-27 — `dna` on three cats (R11): plausible, no truth set; the border between X and Y is confirmed in the male
 
 Jobs 7041782 to 7041784, commit `25e41d2`, 16 cores each, on the reference F.catus_Fca126_mat1.0. This reference has no Y chromosome. Variants are counted on chromosome A1, only those that pass the filter.
@@ -103,7 +123,7 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 
 ## 2026-12-27 — RAMPAGE batches 6, 7 and 8 (R24), 42 libraries: good, no wrong organ; a trace of pancreas in two samples of fat from the same lane
 
-Jobs 7045975, 7045977 and 7045979, `ends` at `0a7cd53`, 11, 9 and 11 experiments, 1 h 37 min, 1 h 34 min and 1 h 34 min, 20 to 32 GB of memory. `linker_left` is 0 in all, and each library has more reads in one place than at ENCODE.
+Jobs 7045975, 7045977 and 7045979, `ends` at `0a7cd53`, 11, 9 and 11 experiments, 1 h 37 min, 1 h 34 min and 1 h 34 min, 20 to 32 GB of memory. `linker_left` is 0 in all. The two shares in one place cannot be compared, [corrected on 27 December](#rampage-correction).
 
 | Library | Tissue or cells | Ends counted | In one place: ours | ENCODE's | Within 50 bases of an annotated start | Ribosomal | Copies | Replicates agree |
 |---|---|---|---|---|---|---|---|---|
@@ -158,7 +178,7 @@ Jobs 7045975, 7045977 and 7045979, `ends` at `0a7cd53`, 11, 9 and 11 experiments
 
 ## 2026-12-27 — RAMPAGE batches 4 and 5 (R24), 30 libraries: good, no wrong organ; replicates with almost only copies agree badly
 
-Jobs 7045971 and 7045973, `ends` at `0a7cd53`, 11 and 10 experiments, 1 h 42 min and 1 h 29 min, 22 GB of memory each. `linker_left` is 0 in all, and each library has more reads in one place than at ENCODE.
+Jobs 7045971 and 7045973, `ends` at `0a7cd53`, 11 and 10 experiments, 1 h 42 min and 1 h 29 min, 22 GB of memory each. `linker_left` is 0 in all. The two shares in one place cannot be compared, [corrected on 27 December](#rampage-correction).
 
 | Library | Tissue or cells | Ends counted | In one place: ours | ENCODE's | Within 50 bases of an annotated start | Ribosomal | Copies | Replicates agree |
 |---|---|---|---|---|---|---|---|---|
@@ -199,7 +219,7 @@ Jobs 7045971 and 7045973, `ends` at `0a7cd53`, 11 and 10 experiments, 1 h 42 min
 
 ## 2026-12-27 — RAMPAGE batch 3 (R24), 17 libraries: stomach in the temporal lobe too, as expected
 
-Job 7045969, `ends` at `0a7cd53`, 10 experiments, 1 h 42 min, 22 GB of memory. `linker_left` is 0 in all. Each library has more reads in one place than at ENCODE, except replicate 1 of the umbilical cord, which is level with it (87.7 and 87.9 %).
+Job 7045969, `ends` at `0a7cd53`, 10 experiments, 1 h 42 min, 22 GB of memory. `linker_left` is 0 in all. The two shares in one place cannot be compared, [corrected on 27 December](#rampage-correction).
 
 | Library | Tissue or cells | Ends counted | In one place: ours | ENCODE's | Within 50 bases of an annotated start | Ribosomal | Copies | Replicates agree |
 |---|---|---|---|---|---|---|---|---|
@@ -238,7 +258,7 @@ Job 7045969, `ends` at `0a7cd53`, 10 experiments, 1 h 42 min, 22 GB of memory. `
 
 ## 2026-12-26 — RAMPAGE batch 2 (R24), 18 libraries of tissues: stomach in two more libraries, always the same barcode on the same flowcell
 
-Job 7045967, `ends` at `0a7cd53`, 9 experiments, 1 h 34 min, 21 GB of memory. The first runs with the changed steps of the lead. `linker_left` is 0 in all, and each library has more reads in one place than at ENCODE.
+Job 7045967, `ends` at `0a7cd53`, 9 experiments, 1 h 34 min, 21 GB of memory. The first runs with the changed steps of the lead. `linker_left` is 0 in all. The two shares in one place cannot be compared, [corrected on 27 December](#rampage-correction).
 
 | Library | Tissue | Ends counted | In one place: ours | ENCODE's | Within 50 bases of an annotated start | Ribosomal | Copies | Replicates agree |
 |---|---|---|---|---|---|---|---|---|
@@ -295,7 +315,7 @@ Job 7045240, `ends` at `c362a20`, 16 cores, ten libraries in 62 min, 37 GB of me
 
 "Replicates agree" is the rank correlation in windows of 100 bases on chromosome 1.
 
-- **`linker_left` is 0 in all ten, and each has more reads in one place than at ENCODE.** ENCODE counts before trimming and we after it, so this is not only a better alignment.
+- **`linker_left` is 0 in all ten.** ENCODE counts its share in one place before trimming and we after it, so the two cannot be compared, [corrected on 27 December](#rampage-correction).
 - **The control fits:** ENCSR000AER, replicate 1, gives the same numbers as the lead's earlier run, to the read (25,206,220 pairs, 24,588,187 ends).
 - **Do not use replicate 1 of ENCSR000AGK as cerebellum: it also holds stomach.** Signal at genes, per million counted ends:
 
@@ -599,7 +619,7 @@ Commit `25e41d2`, the reference of the dog, 16 cores. Variants are those of chro
 | 4 | 7043314 | 11 | 20 | 1 h 51 min | 20 GB |
 | 5 | 7043316 | 11 | 21 | 1 h 53 min | 19 GB |
 
-- **`linker_left` is 0 in all 103 libraries, and in each of them more reads have one place than at ENCODE.** The gain is largest where ENCODE has 11 to 32 %: ours are 66 to 86 % there, without the weak ENCSR000CIZ.
+- **`linker_left` is 0 in all 103 libraries, and in each of them more reads have one place than at ENCODE.** Our shares here are of the trimmed reads, ENCODE's of the raw ones; per raw read ours are lower, but still above ENCODE's, see [VALIDATION.md](VALIDATION.md). The gain is largest where ENCODE has 11 to 32 %: ours are 66 to 86 % there, without the weak ENCSR000CIZ.
 - The replicates agree at 0.72 to 0.95. The correlation is for windows of 100 bases on chromosome 1, counted over all libraries of the batch.
   The lowest is the melanocytes, ENCSR000CKY: 98 % of the reads of replicate 2 begin where another read begins, more than in any other library.
 - **Seven libraries are weak, all of them the only library of their experiment.** The seventh, ENCSR000CIY, is described below. For each of the other six there is a better experiment on the same cells and the same fraction, except for the nucleolus:
