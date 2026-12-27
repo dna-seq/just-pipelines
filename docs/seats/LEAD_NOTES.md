@@ -47,8 +47,7 @@ As of 2026-12-27, 19:30 CET.
    24 inputs with 1.6 billion reads shared by 304 samples, not known to fit; `init` could refuse `both-N` on single reads.
 6. **Worktrees:** `.worktrees/loop` is an old branch of mine, not looked at since 25 December. The big test folders below `.cache/validation/` (`short-reads` 28 GB, `cage-fetch` 11 GB) can go when nobody needs their runs.
 7. **Seven images are published** at version 0.1.0 (27 December, started on Anton's word); `dorado` is not: research use only, basecalling not tested. **When a recipe changes, raise its version in every `pipeline.toml`**, else users keep the old image. A fresh copy without local images passed the whole test of `dna`; of the other pipelines only the images were started.
-8. **just-dna-lite** has the trio and reports what its app does with it. Ukrainian trial files come about 27 December: `scripts/restore_pairs.py` on one person, and EG600036 as
-   pairs and as single reads.
+8. **just-dna-lite** has the trio and reports what its app does with it. The two Ukrainian trial files are here (`docs/RUNS.md` R26, after KronGenome), and the reads of 90 more UK genomes; 22 Austrian ones come about 28 December.
 9. **oxo-flow issues 1717 to 1721** (D10): read the answers. New, to be reported: a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is
    kept (small workflows in `.cache/briefs/robust-report.md`).
 10. **Asked of Anton, open:** which chat should be public, and for whom.
