@@ -2,7 +2,7 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-27 — RNA-seq for KronGenome, the first 9 of 232 experiments: 94 to 98 % of the expressed genes within a factor of 2 of ENCODE
+## 2026-12-27 — RNA-seq for KronGenome, the first 10 of 232 experiments: 94 to 98 % of the expressed genes within a factor of 2 of ENCODE
 
 <a id="rna-krongenome"></a>
 `rna` at `a279c26`, 8 cores and 64 GB for each experiment, jobs 7052589 and 7052590, one shared list. The verdict is that of `scripts/check_run.py`. "Expressed" means 1 TPM or more in one of the two. In brackets the control: the same table of ENCODE beside an unrelated RNA, the reference sample A of SEQC.
@@ -19,10 +19,12 @@ One entry per run, newest first. Kept by the runner.
 | ENCSR725TPW, ovary | polyA, pairs | 100.2 M | 81.4 % | 0.3 % | reverse; reverse, 4.6 % forward | 97.8 % (45.5 %) | 82 min | use |
 | ENCSR876TAN, left ventricle myocardium superior | total, single reads | 43.5 M | 84.7 % | 0.2 % | reverse; reverse, 1.8 % forward | 96.8 % (40.3 %) | 24 min | use |
 | ENCSR916YUR, dendritic cell | total, pairs | 28.3 M | 87.1 % | 1.2 % | forward; forward, 98.3 % forward | 95.9 % (23.3 %) | 38 min | use |
+| ENCSR255NYQ, SK-N-DZ, replicate 1 | polyA, pairs | 78.4 M | 62.0 % | 0.1 % | reverse; reverse, 1.7 % forward | 95.9 % (40.5 %) | 122 min for both | use |
+| ENCSR255NYQ, SK-N-DZ, replicate 2 | polyA, pairs | 88.1 M | 76.3 % | 0.2 % | reverse; reverse, 2.0 % forward | 95.7 % (40.1 %) | 122 min for both | use |
 
-- **Eight are worth using, Karpas-422 with care.** They come from seven laboratories, with single and paired reads, polyA and total RNA. The eight have one replicate only, so nothing is known about repeats.
+- **Nine are worth using, Karpas-422 with care.** They have single and paired reads, polyA and total RNA. Eight of the nine have one replicate only, so nothing is known about their repeats. The two replicates of SK-N-DZ, ENCSR255NYQ, agree at 0.97 by `check_run.py`.
 - **Karpas-422, ENCSR314LXG: its two replicates differ, and they do so at ENCODE as well.** 74 % of the expressed genes are within a factor of 2 between our two replicates, 72 % between ENCODE's two. The rank correlation of the expressed genes is 0.91 and 0.90. The differences are largely the same genes (r 0.85 between ours and ENCODE's). So it is the libraries, not our run. Genes of B cells are high in both and no gene of the Y chromosome is seen, so nothing points to a wrong sample. Of the reads 83 and 85 % are copies. Use both replicates together, and no small differences between them.
-- **The strands are as ENCODE says in all nine.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
+- **The strands are as ENCODE says in all ten.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
 - **Kidney ENCSR071ZMO:** ENCODE's table was made from only one of its two sequencing runs, 28.5 of 42.6 million pairs, so our counts are higher.
 - **Mesodermal cells ENCSR500UOD:** only 46 % of the raw reads have one place, and 46 % of the trimmed ones have several. The genes agree with ENCODE all the same. Which repeats these are was not looked up.
 - **Left out: 19 experiments, all of one laboratory (Costello, UCSF), since ENCODE has no released reads for them:** ENCSR148SUU, ENCSR176FKY, ENCSR192NBO, ENCSR224HFZ, ENCSR249CKG, ENCSR256YHI, ENCSR261ISO, ENCSR271DJJ, ENCSR282KJZ, ENCSR409JSP, ENCSR433YBD, ENCSR470JHE, ENCSR534UXT, ENCSR634LOX, ENCSR672JUF, ENCSR714QAF, ENCSR967BBU, ENCSR969JYY and ENCSR999CPT.
