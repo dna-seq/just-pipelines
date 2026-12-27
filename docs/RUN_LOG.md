@@ -2,6 +2,43 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — RNA-seq for KronGenome, the first 8 of 232 experiments: 95 to 98 % of the expressed genes within a factor of 2 of ENCODE
+
+<a id="rna-krongenome"></a>
+`rna` at `a279c26`, 8 cores and 64 GB for each experiment, jobs 7052589 and 7052590, one shared list. The verdict is that of `scripts/check_run.py`. "Expressed" means 1 TPM or more in one of the two. In brackets the control: the same table of ENCODE beside an unrelated RNA, the reference sample A of SEQC.
+
+| Experiment | Library | Fragments | In one place, of the raw reads | Ribosomal | Strand by ENCODE; measured | Within a factor of 2 of ENCODE (control) | Time | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| ENCSR071ZMO, kidney | polyA, pairs | 42.6 M | 81.2 % | 10.4 % | reverse; reverse, 1.3 % forward | 94.8 % (45.1 %) | 37 min | use |
+| ENCSR313COD, upper lobe of left lung | total, pairs | 46.1 M | 92.8 % | 12.1 % | reverse; reverse, 2.2 % forward | 95.7 % (44.6 %) | 31 min | use |
+| ENCSR357XTU, natural killer cell | total, pairs | 226.8 M | 79.1 % | 8.6 % | reverse; reverse, 2.1 % forward | 97.4 % (33.6 %) | 125 min | use |
+| ENCSR429EGC, endothelial cell | total, single reads | 87.0 M | 82.4 % | 0.1 % | reverse; reverse, 2.6 % forward | 96.8 % (44.7 %) | 32 min | use |
+| ENCSR500UOD, mesodermal cell | polyA, pairs | 67.1 M | 46.1 % | 10.5 % | reverse; reverse, 0.7 % forward | 97.6 % (58.1 %) | 82 min | use |
+| ENCSR725TPW, ovary | polyA, pairs | 100.2 M | 81.4 % | 0.3 % | reverse; reverse, 4.6 % forward | 97.8 % (45.5 %) | 82 min | use |
+| ENCSR876TAN, left ventricle myocardium superior | total, single reads | 43.5 M | 84.7 % | 0.2 % | reverse; reverse, 1.8 % forward | 96.8 % (40.3 %) | 24 min | use |
+| ENCSR916YUR, dendritic cell | total, pairs | 28.3 M | 87.1 % | 1.2 % | forward; forward, 98.3 % forward | 95.9 % (23.3 %) | 38 min | use |
+
+- **All eight are worth using.** They come from seven laboratories, with single and paired reads, polyA and total RNA. Each has one replicate only, so nothing is known about repeats.
+- **The strands are as ENCODE says in all eight.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
+- **Kidney ENCSR071ZMO:** ENCODE's table was made from only one of its two sequencing runs, 28.5 of 42.6 million pairs, so our counts are higher.
+- **Mesodermal cells ENCSR500UOD:** only 46 % of the raw reads have one place, and 46 % of the trimmed ones have several. The genes agree with ENCODE all the same. Which repeats these are was not looked up.
+- **Left out: 19 experiments, all of one laboratory (Costello, UCSF), since ENCODE has no released reads for them:** ENCSR148SUU, ENCSR176FKY, ENCSR192NBO, ENCSR224HFZ, ENCSR249CKG, ENCSR256YHI, ENCSR261ISO, ENCSR271DJJ, ENCSR282KJZ, ENCSR409JSP, ENCSR433YBD, ENCSR470JHE, ENCSR534UXT, ENCSR634LOX, ENCSR672JUF, ENCSR714QAF, ENCSR967BBU, ENCSR969JYY and ENCSR999CPT.
+- **Speed: about 85 million fragments an hour with 8 cores,** 45 to 161 in the single runs.
+
+## 2026-12-27 — PRO-cap for KronGenome, the first 2 of 214 experiments: the starts lie on ENCODE's bases, but the omental fat is a nearly empty library
+
+<a id="procap-krongenome"></a>
+`ends` at `57c1536`, 8 cores and 64 GB, from the same shared list. Correlation over all bases of chromosome 1 with a count in one of the two, plus and minus strand, beside ENCODE's tracks of unique reads of 2025:
+
+| Experiment | Raw read pairs | Starts counted | Copies by the barcode | Near known starts | On the right strand | Agrees with ENCODE | Highest when moved by 1 or 2 bases | Our starts for 100 of ENCODE's | Time |
+|---|---|---|---|---|---|---|---|---|---|
+| ENCSR657RPS, uterus | 76.5 M | 28.8 M | 20.1 % | 59.2 % | 89.0 % | 0.95, 0.98 | 0.23 | 98, of both sets | 17 min |
+| ENCSR926PFT, omental fat pad | 24.5 M | **0.7 M** | **92.4 %** | 59.9 % | 90.3 % | 0.95, 0.99 | 0.18 | 97 | 8 min |
+
+- **The omental fat ENCSR926PFT: use with care.** 92 % of its reads are copies, only 0.73 million different molecules are left, and ENCODE's track is as thin. The places are right, the strength of a start is not to be trusted. `check_run.py` says "use", since its limit for few different ends is only for RAMPAGE; the lead was told.
+- **Uterus:** ENCODE has two sets of tracks, which together hold as many starts as ours. That fits one set for each sequencing; it was not looked up.
+- **Held back: the four experiments of the Lis laboratory** (ENCSR149ZRX, ENCSR261KBX, ENCSR604EBH, ENCSR756TPG). Read 1 begins with a fixed barcode of 7 bases, which the sheet does not name.
+
 ## 2026-12-27 — RAMPAGE batches 14 and 15 (R24), 27 libraries, the last ones: no new wrong organ, but the prostate ENCSR655HUL holds a good deal of testis; the written test holds over all 14 pairs
 
 Jobs 7045991 and 7045993, `ends` at `0a7cd53`, 11 experiments each, 1 h 34 min and 1 h 36 min, 24 and 23 GB of memory. `linker_left` is 0 in all. Both shares in one place are counted from the raw reads. With them all 155 RAMPAGE experiments have run.
