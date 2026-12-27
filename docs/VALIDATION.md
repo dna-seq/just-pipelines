@@ -759,7 +759,7 @@ GM12878, K562, urinary bladder, cerebellum and diencephalon, two replicates each
 - **Three more libraries show the same signal of stomach** (2026-12-27, batches 2 and 3, commit `0a7cd53`): replicate 1 of the frontal cortex (ENCSR000AGM), the skin (ENCSR000AGU) and the temporal lobe (ENCSR000AGX). All four share one barcode and one flowcell; libraries with only one
   of the two have no stomach. The temporal lobe was predicted from this before its result. ENCODE's own tracks of the three show the same signal at the three genes, 2,200 to 4,700 per million, as in replicate 2 of its stomach (ENCSR000AGW, 3,500 to 5,400).
 - **Three other libraries hold muscle**, perhaps cut out with the organ: replicate 2 of the metanephros (ENCSR000AGO), the skin and the thyroid gland (ENCSR000AGY).
-- **Later batches, 4 to 10: no gene of a wrong organ in a large amount.**
+- **All 155 RAMPAGE experiments of ENCODE have run** (`ends` at `0a7cd53`, batches 1 to 16, 2026-12-26 and 27). Batches 4 to 16 have one library with a wrong organ in a large amount: the prostate gland ENCSR655HUL probably holds a tenth to a fifth of testis. A testis of the same donor has the same barcode on the same flowcell.
 - **Without this filter RAMPAGE gets better or stays the same** (`ends` at commit `6fb13bd`, `--set max_low_quality=100`, two experiments with two replicates each, [all numbers](RUN_LOG.md#rampage-quality)):
 
 | | SJSA1, ENCSR108KHH, where the filter took half of the reads | Endometrial cells, ENCSR171YRA, where it took 10 % |
@@ -774,7 +774,7 @@ GM12878, K562, urinary bladder, cerebellum and diencephalon, two replicates each
   M059J stays a poor experiment, since 96 and 98 % of its ends are copies. CAGE, PRO-cap and eCLIP keep the filter; nothing was tested there.
 - **RAMPAGE libraries with few different molecules are not repeatable.** Different ends are the counted ends without copies. In 45 pairs of replicates (batches 2 to 10), 18 of the 19 with under 2 million different ends in one replicate agree badly (rank correlation under 0.6), and 6 of the 26 others.
   Those agreements were measured on other windows in each batch. On one fixed set of windows the pattern is weaker but holds: the rank correlation of agreement and different ends is 0.69 instead of 0.82.
-  The limit was found in these same results; batches 11 to 16 are its test. A bad agreement does not mean that the strong starts are wrong. All pairs are in the [run log](RUN_LOG.md#rampage-replicates).
+  The limit was found in these same results; batches 11 to 16 were its test, written down before they ran: all 14 pairs came out as expected, on the fixed windows 13 of 14. Seven of the 14 share two barcodes and few different ends, so which of the two is the cause is not known. A bad agreement does not mean that the strong starts are wrong. All pairs are in the [run log](RUN_LOG.md#rampage-replicates).
 - In tissues only 50 to 69 % of the starts lie near known starts, in the two cell lines 92 to 94 %. Why was not looked into.
 
 ## `ends`: results on eCLIP of RBFOX2
