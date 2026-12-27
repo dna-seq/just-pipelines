@@ -58,21 +58,23 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 - **A second change, after the testis was seen:** a run that fails the peak rule is marked "not worth using" and does not stop the others, if its enrichment is under 3 and ENCODE gives the library its worst mark for signal ("extremely low spot score"). If only one is true, the waiting runs are held. The mark alone says little here, since 35 of these 40 experiments have it: they were chosen for their weak signal.
 - **A third change, after the right atrium was seen** (the lead agreed): ENCODE's share of peaks no longer stops anything, it only describes the sample. A deep, weakly enriched sample breaks such a rule without any fault in our steps. Of our 1,000 strongest peaks, 88 to 100 % are ENCODE's in all eight experiments.
 - **A counter-check of the present rule:** the peaks of a good sample, ENCSR813CKU, and of the right atrium, moved by 100,000 bases, are both stopped: 2.0 and 7.9 % of the 1,000 strongest are then ENCODE's.
-- **ENCSR278SKG, right atrium: use only the strongest peaks, about 16,000.** Our strongest 5,000 are all ENCODE's, down to 20,000 it is 74 %, down to 50,000 17 %, and after that about 11 %.
-- **How far down most of our peaks are also ENCODE's**, in blocks of 2,000, strongest first, until a block has under half:
+- **ENCSR278SKG, right atrium: use only the strongest peaks.** Our strongest 5,000 are all ENCODE's, down to 20,000 it is 74 %, down to 50,000 17 %, and after that about 11 %.
+- **How many peaks to trust, by our own q-value (column 9).** The lead found that of the peaks with a q-value of 20 or more, 85 to 100 % are in ENCODE's default set, in every sample. So this number is given for each sample, not a rank:
 
-| Experiment | Our peaks | Until about |
+| Sample | Our peaks | With a q-value of 20 or more |
 |---|---|---|
-| ENCSR000EKK | 363,394 | 98,000 |
-| ENCSR000EMA, replicates 1 and 2 | 104,043 and 106,443 | 52,000 and 60,000 |
-| ENCSR000EOM, replicates 1 and 2 | 95,468 and 87,456 | 50,000 and 32,000 |
-| ENCSR760QZM | 234,769 | 36,000 |
-| ENCSR813CKU | 131,380 | 34,000 |
-| ENCSR014FPY | 97,010 | 26,000 |
-| ENCSR278SKG | 521,262 | 16,000 |
-| ENCSR978QUT | 494,532 | 2,000 |
+| ENCSR000EKK | 363,394 | 99,838 |
+| ENCSR000EMA, replicate 1 | 104,043 | 51,437 |
+| ENCSR000EMA, replicate 2 | 106,443 | 51,738 |
+| ENCSR000EOM, replicate 1 | 95,468 | 37,182 |
+| ENCSR000EOM, replicate 2 | 87,456 | 26,710 |
+| ENCSR014FPY | 97,010 | 20,378 |
+| ENCSR813CKU | 131,380 | 38,937 |
+| ENCSR760QZM, transverse colon | 234,769 | 48,624 |
+| ENCSR278SKG, right atrium | 521,262 | 30,503 |
+| ENCSR978QUT, testis | 494,532 | 5,766 |
 
-- A peak below that rank is not proven false: ENCODE's strict set is small, and in the good samples we have 92 to 98 % of it. The lead now measures where our weak peaks stop agreeing.
+- **A peak with a lower q-value is not proven false.** In samples of normal depth many of them come back in the second replicate, see [VALIDATION.md](VALIDATION.md). For deep and weak samples this is open: twelve of the waiting experiments have two deep replicates, and part 3, which holds seven of them, was brought forward for this.
 
 ## 2026-12-27 — RAMPAGE batches 4 and 5 (R24), 30 libraries: good, no wrong organ; replicates with almost only copies agree badly
 
