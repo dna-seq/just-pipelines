@@ -710,6 +710,32 @@ scripts/compare_ends.py ours.txt theirs.txt
 - **ENCSR114HGS hardly shows starts of genes:** 4 % of its ends lie near one, against 49 % in the library with a cap. This fits its description. For a signal of starts, ENCSR261KBX is the better choice.
 - **Not measured:** other chromosomes, the tracks with several places and other cells.
 
+## Comparing CAGE mapping yields
+
+The percentages in the CAGE run tables use the reads that reached each STAR run.
+Filtering can change that denominator. To compare yield per original read, use the saved
+ENCODE experiment JSON files, the run's `results/samples.tsv` and the STAR logs in `qc/`.
+
+```sh
+uv run python scripts/compare_cage_depth.py ENCODE_JSON_DIR RUN_DIR > cage-depth.tsv
+```
+
+Pass additional run directories in the same command when the libraries are distinct.
+The report matches all single-ended FASTQ accessions for a sample to a released GRCh38
+alignment. It requires expanded experiment files and a single STAR report for the matching
+alignment. Check that the local run used the same reference assembly. A missing or ambiguous
+match stops the report before it prints any rows.
+
+- Compare `encode_per_raw` with `local_per_raw`. Both divide unique mappings by the sum of
+  the original FASTQ read counts. Values are fractions from zero to one.
+- Use `encode_per_input` and `local_per_input` to check the STAR percentages after filtering.
+  The two input counts can differ.
+- In the saved reports for [ENCSR000CKI](https://www.encodeproject.org/experiments/ENCSR000CKI/)
+  replicate 2, the local run mapped 678,103 reads uniquely. That is 34.36% of the reads entering
+  STAR and 26.90% of the original reads. ENCODE reported 3.55% of the original reads.
+- A higher yield does not establish that the starts are at the right bases or identify which
+  processing step caused a difference. Check those questions separately.
+
 ## `ends`: results on CAGE and RAMPAGE of K562
 
 2026-12-26, human reference from Ensembl 116, 16 cores, 8 to 10 minutes.
