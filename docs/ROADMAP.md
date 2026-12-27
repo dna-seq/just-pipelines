@@ -203,3 +203,13 @@ to compare with, HG002, 2020: DRAGEN 0.9974 and 0.9973 (single bases; insertions
 0.9968 and 0.9968, the best GATK 0.9914 and 0.9907. Step 1: our `dna` pipeline on those reads, and the calls of the best teams through our own script, so that
 all are measured alike (they used the truth set 4.2, we use 4.2.1). Step 2, if cores allow: one or two other pipelines run by us on the same reads, for time
 and memory too. The result goes into `docs/VALIDATION.md` and the table of the README, with a small chart.
+
+## RM26 — RNA-seq of other species for KronGenome
+
+**State:** building · **Owner:** lead
+
+antonkulaga suggested on 2026-12-27 to run as much RNA-seq as possible of long-lived species and pets; KronGenome's builder asked for it, as input for the annotation of other species and as a judge
+of exon ends. Order: dog and cat (references are ready), the benchmark species of gene finding, then long-lived species. A few deep libraries of different healthy tissues each, with coverage and junctions.
+Counted at ENA on that day, paired runs with at least 30 million pairs of 150 bases: shrew 5, beluga 81, quail 273, lesser kestrel none, common lizard 12, túngara frog 7, guppy 96, whale shark 3 (blood only),
+silkworm 576, dog 3202, cat 825, naked mole-rat 101, bowhead whale 4, Brandt's bat 13, African elephant 19, Asian elephant 70. Next: choose the libraries of dog and cat; genome profiles for the other species
+from the accessions that the builder sends; check whether junctions must be called without the annotation, so that they can judge it.
