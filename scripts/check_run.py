@@ -3,13 +3,13 @@
 # requires-python = ">=3.13"
 # dependencies = ["polars>=2.1,<2.2", "typer>=0.20"]
 # ///
-"""Judge the ENCODE experiments of a finished run of `ends` or `rna`: use, with care, or do not use, and why.
+"""Judge the ENCODE experiments of a finished run of `ends`, `rna` or `chromatin`: use, with care, or do not use, and why.
 
 `quality.tsv` says how each library looks. This adds what only a comparison shows: ENCODE's own number of placed reads, whether the
 replicates agree, whether genes of another organ are there, and whether the strands are as ENCODE says.
 Samples must be named as `fetch` names them, ENCSR..._rep1. Writes results/checks.tsv in the run folder.
 
-The limits come from ENCODE's experiments with CAGE and RAMPAGE and were chosen after seeing their results; see docs/VALIDATION.md.
+The limits come from ENCODE's experiments with CAGE, RAMPAGE, DNase-seq, ATAC-seq and ChIP-seq and were chosen after seeing their results; see docs/VALIDATION.md.
 They say where to look. They prove neither a fault nor its absence.
 """
 
@@ -35,6 +35,18 @@ FEW_ENDS, ALMOST_NONE = 2_000_000, 200_000
 OTHER_ORGAN = 0.01  # of the level in the organ itself; reads given to the wrong library of a lane made 0.002
 LOWEST_LEVEL = 5  # per million; also the limit for organs of which we have no sample
 CAPPED = ("cage", "rampage", "procap")
+
+OPEN = ("atac", "dnase")
+LOWEST_ENRICHMENT = 3  # at gene starts, as in the pipeline chromatin
+FEW_PEAKS = 500
+FEW_FRAGMENTS = 3_000_000  # different ones
+MANY_PEAKS, SURE, SURE_SHARE = (
+    200_000,
+    20,
+    0.25,
+)  # so many peaks, and under a quarter with a q-value of SURE or more
+STRONGEST = 20_000  # peaks of a replicate that the other one should have
+PEAKS_AGREE = 0.8
 
 Finding = tuple[str, str]  # verdict, reason
 
@@ -263,6 +275,52 @@ def organ_findings(levels: dict[str, float], experiment: dict, organs: dict[str,
     return found
 
 
+def read_peaks(file: Path) -> pl.DataFrame:
+    schema = {"contig": pl.String, "start": pl.Int64, "end": pl.Int64, "name": pl.String, "score": pl.String}
+    schema |= {"strand": pl.String, "strength": pl.Float64, "p": pl.Float64, "q": pl.Float64}
+    if not file.stat().st_size:
+        return pl.DataFrame(schema=schema)
+    table = pl.read_csv(file, separator="\t", has_header=False, infer_schema=False)
+    return table.select(
+        pl.col(old).cast(kind).alias(new)
+        for old, (new, kind) in zip(table.columns[:9], schema.items(), strict=True)
+    )
+
+
+def found_again(one: pl.DataFrame, two: pl.DataFrame) -> float:
+    """Share of the strongest peaks of one replicate that overlap a peak of the other."""
+    strongest = one.sort("q", descending=True).head(STRONGEST).with_columns(last=pl.col("end") - 1)
+    if not strongest.height or not two.height:
+        return 0.0
+    # The furthest end of all peaks that begin at or before the last base of this one.
+    others = two.sort("contig", "start").select(
+        "contig", "start", until=pl.col("end").cum_max().over("contig")
+    )
+    both = strongest.sort("contig", "last").join_asof(
+        others.rename({"start": "at"}), left_on="last", right_on="at", by="contig", check_sortedness=False
+    )
+    return (both["until"].fill_null(-1) > both["start"]).mean()
+
+
+def peak_findings(row: dict[str, str], peaks: pl.DataFrame) -> list[Finding]:
+    """What the numbers and peaks of one library of `chromatin` say."""
+    found: list[Finding] = []
+    enrichment = float(row["tss_enrichment"]) if row.get("tss_enrichment") else None
+    if peaks.height < FEW_PEAKS:
+        found.append((NO, f"only {peaks.height} peaks"))
+    sure = peaks.filter(pl.col("q") >= SURE).height
+    if row["assay"] in OPEN:
+        if enrichment is not None and enrichment < LOWEST_ENRICHMENT:
+            found.append((NO, f"almost no signal at gene starts, {enrichment:.1f}"))
+        elif peaks.height > MANY_PEAKS and sure < SURE_SHARE * peaks.height:
+            text = f"deep but weakly enriched: of the {peaks.height:,} peaks take only the {sure:,} with a q-value (column 9) of {SURE} or more"
+            found.append((CARE, text))
+    different = float(row["fragments"]) * (1 - float(row["duplicates"]))
+    if different < FEW_FRAGMENTS:
+        found.append((CARE, f"only {different / 1e6:.1f} million different fragments"))
+    return found
+
+
 def settings(run: Path) -> dict:
     return tomllib.loads((run / "main.oxoflow").read_text())["config"]
 
@@ -288,28 +346,32 @@ def judge_experiment(libraries: dict[str, list[Finding]], together: list[Finding
 
 
 def main(
-    run: Annotated[Path, typer.Argument(help="A finished run folder of `ends` or `rna`")],
+    run: Annotated[Path, typer.Argument(help="A finished run folder of `ends`, `rna` or `chromatin`")],
     records: Annotated[
         Path | None, typer.Option(help="Folder for ENCODE's descriptions; default: encode/ in the run folder")
     ] = None,
 ) -> None:
     config, organs = settings(run), markers()
     pipeline = config["pipeline"]
-    if pipeline not in AGREE:
-        raise typer.BadParameter(f"{run} is a run of {pipeline}; only {' and '.join(AGREE)} can be checked")
+    if pipeline not in (*AGREE, "chromatin"):
+        raise typer.BadParameter(
+            f"{run} is a run of {pipeline}; only {', '.join(AGREE)} and chromatin can be checked"
+        )
     with (run / "samples.tsv").open() as stream:
         sheet = {row["sample"]: row for row in csv.DictReader(stream, delimiter="\t")}
     with (run / "results" / "quality.tsv").open() as stream:
         table = {row["sample"]: row for row in csv.DictReader(stream, delimiter="\t")}
     experiments: dict[str, list[str]] = defaultdict(list)
     for sample in table:
+        if sheet[sample].get("assay") == "control":
+            continue
         if match := re.fullmatch(r"(ENCSR\w{6})_rep\d+\w*", sample):
             experiments[match[1]].append(sample)
     human = config["genome"].startswith("human")
     names = {gene for organ in organs.values() for gene in organ["genes"]}
     if pipeline == "ends":
         genes = wanted_genes(Path(config["reference"]) / "genes.gtf", names)
-    else:
+    elif pipeline == "rna":
         symbols = pl.read_csv(run / "results/genes.tsv", separator="\t", infer_schema=False)
         tpm = pl.read_csv(run / "results/gene_tpm.tsv", separator="\t", infer_schema=False).join(
             symbols.select("gene_id", "gene_name", "gene_type"), on="gene_id"
@@ -323,6 +385,13 @@ def main(
         compared = {}
         for sample in sorted(samples):
             row, assay = table[sample], sheet[sample].get("assay", "rna")
+            if pipeline == "chromatin":
+                file = next((run / "results" / "peaks").glob(f"{sample}.*Peak"))
+                peaks = read_peaks(file)
+                libraries[sample] = peak_findings(row, peaks)
+                if judge(libraries[sample]) != NO:  # otherwise the comparison says nothing about the good one
+                    compared[sample] = peaks
+                continue
             found = library_findings(row, assay)
             replicate = int(re.search(r"_rep(\d+)", sample)[1])
             if theirs := their_share(experiment, replicate):
@@ -343,12 +412,20 @@ def main(
         agreements = []
         for index, one in enumerate(sorted(compared)):
             for two in sorted(compared)[index + 1 :]:
+                if pipeline == "chromatin":
+                    pair = compared[one], compared[two]
+                    agreements.append(min(found_again(*pair), found_again(*reversed(pair))))
+                    continue
                 on = ["gene_id"] if pipeline == "rna" else ["strand", "window"]
                 value = rank_agreement(compared[one], compared[two], on, 1 if pipeline == "rna" else STRONG)
                 if value is not None:
                     agreements.append(value)
         binding = any(sheet[sample].get("assay", "").startswith("eclip") for sample in samples)
-        if agreements and min(agreements) < AGREE[pipeline] and not binding:  # no limit known for eCLIP
+        if pipeline == "chromatin":
+            if agreements and min(agreements) < PEAKS_AGREE:
+                text = f"only {min(agreements):.0%} of the strongest peaks of a replicate are in the other: take those in both"
+                together.append((CARE, text))
+        elif agreements and min(agreements) < AGREE[pipeline] and not binding:  # no limit known for eCLIP
             together.append((CARE, f"its replicates do not agree well, {min(agreements):.2f}"))
         if len(samples) == 1:
             together.append((USE, "one replicate, so its repeatability is not known"))

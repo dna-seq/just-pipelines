@@ -4,7 +4,7 @@ Newest first.
 
 ## Unreleased
 
-- New `scripts/check_run.py RUN_DIR`: a verdict for each experiment of ENCODE in a finished run of `ends` or `rna`. It compares the replicates, looks for genes of other organs, and compares placed reads and strands with ENCODE's ([more](../README.md#public-reads)).
+- New `scripts/check_run.py RUN_DIR`: a verdict for each experiment of ENCODE in a finished run of `ends`, `rna` or `chromatin`. It compares the replicates, looks for genes of other organs, and compares placed reads and strands with ENCODE's ([more](../README.md#public-reads)).
 
 - `ends`: the log warns if more than a quarter of the reads have the same bases where the sheet expects random ones (UMI), and `quality.tsv` has their share (`same_umi`). Tracks do not change.
 

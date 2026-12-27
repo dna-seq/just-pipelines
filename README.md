@@ -126,14 +126,15 @@ uv run just-pipelines fetch ENCSR863PSM ENCSR154HRN --dir data/encode --dry-run
 - Hundreds of experiments in one call are fine; 200 took 80 seconds with `--dry-run`. `fetch` asks ENCODE at most 4 times a second, because ENCODE [shuts out](https://www.encodeproject.org/help/rest-api/) whoever asks more than 10 times.
 - Experiments without files for the public are skipped, with a `NOTE`. Assays that no pipeline here is made for get a sheet with the usual columns only.
 
-**After a run of `ends` or `rna` on experiments of ENCODE**, one command gives a verdict for each: use, with care, or do not use, and why.
+**After a run of `ends`, `rna` or `chromatin` on experiments of ENCODE**, one command gives a verdict for each: use, with care, or do not use, and why.
 
 ```bash
 scripts/check_run.py RUN_DIR    # writes RUN_DIR/results/checks.tsv
 ```
 
 It adds what no single library shows: whether the replicates agree, whether a tissue holds genes of another organ, whether we placed far fewer reads than ENCODE or far more, and whether the strands are as ENCODE says.
-The limits come from ENCODE's CAGE and RAMPAGE, mostly found in the same results that they judge, so read the reasons and not only the verdict ([how it did](docs/VALIDATION.md#check_runpy-verdicts-for-experiments-of-encode)).
+For `chromatin` it looks at the enrichment, the number of different fragments, weak peaks in deep libraries, and whether the replicates share their strongest peaks.
+The limits come from ENCODE's own experiments, mostly found in the same results that they judge, so read the reasons and not only the verdict ([how it did](docs/VALIDATION.md#check_runpy-verdicts-for-experiments-of-encode)).
 
 Settings of your computer, such as `https_proxy` or `APPTAINER_CACHEDIR`, can be put into a file `.env` in this folder.
 

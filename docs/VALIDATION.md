@@ -803,6 +803,14 @@ For 233 of them we had a verdict made by hand before, from the same tables and f
 - **Limits of the look for other organs:** 15 organs, only those with genes of their own, human only. The levels come from one to four RAMPAGE experiments for each organ, none for placenta. In cultured cells such genes can be their own, so the verdict there is at most "with care".
 - **Not tested:** runs that had no part in finding the limits, and RNA-seq beyond three experiments. eCLIP has no limit for the agreement of replicates.
 
+**`chromatin`:** the same day on 49 finished runs of DNase-seq, ATAC-seq and ChIP-seq, 25 seconds for all of them. For 45 experiments we had a verdict made by hand.
+
+- **The same verdict in 42 of 45,** again no independent test, since the limits were set on these samples. In a 43rd, ENCSR000ARO, both say to take only peaks found in both replicates.
+- **What separates the deep but weakly enriched DNase-seq samples from the good ones:** more than 200,000 peaks, and under a quarter of them with a q-value of 20 or more. This names the eleven that we had found by hand and no other one. For them the check says how many peaks to take.
+- **Milder than by hand in two:** ENCSR000EJB and ENCSR000EJR (DNase-seq), of which we use only the strong peaks.
+- **The agreement of replicates hardly tells good from very good:** of the 20,000 strongest peaks, 96 to 100 % are in the other replicate in all pairs where both have peaks, except ENCSR000ARO with 56 %. A lower limit of 80 % finds failures only.
+- **Not looked at:** ENCODE's own peaks, mixtures of organs, and marks with very broad regions.
+
 ## `ends`: results on eCLIP of RBFOX2
 
 The example of the [eCLIP paper](https://doi.org/10.1038/nmeth.3810), 2026-12-25, human reference from Ensembl 116, scripts as in commit `b91d488`. The run took 27 minutes on 8 cores, with 52 GB of memory.

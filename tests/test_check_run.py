@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import check_run
+import polars as pl
 from check_run import CARE, NO, USE
 
 
@@ -89,6 +90,42 @@ def test_every_marker_belongs_to_one_organ() -> None:
     genes = [gene for organ in check_run.markers().values() for gene in organ["genes"]]
     assert len(genes) == len(set(genes)) > 100
     assert all(len(organ["genes"]) >= 5 for organ in check_run.markers().values())
+
+
+def peaks(number: int, sure: int, at: int = 0) -> pl.DataFrame:
+    starts = pl.DataFrame({"start": [at + 1_000 * index for index in range(number)]})
+    return starts.select(
+        pl.lit("1").alias("contig"),
+        "start",
+        end=pl.col("start") + 200,
+        q=pl.when(pl.int_range(pl.len()) < sure).then(30.0).otherwise(4.0),
+    )
+
+
+def test_peaks_of_one_library() -> None:
+    row = {"assay": "dnase", "tss_enrichment": "8", "fragments": "50000000", "duplicates": "0.2"}
+    good, weak = peaks(100_000, 10_000), peaks(300_000, 20_000)
+    assert check_run.peak_findings(row, good) == []
+    assert verdicts(check_run.peak_findings(row, weak)) == [CARE]
+    assert "the 20,000 with" in check_run.peak_findings(row, weak)[0][1]
+    assert check_run.peak_findings(row | {"assay": "chip"}, weak) == []
+    assert verdicts(check_run.peak_findings(row | {"tss_enrichment": "2.6"}, weak)) == [NO]
+    assert verdicts(check_run.peak_findings(row | {"assay": "chip"}, peaks(3, 0))) == [NO]
+    assert verdicts(check_run.peak_findings(row | {"duplicates": "0.95"}, good)) == [CARE]
+
+
+def test_peaks_that_the_other_replicate_has(tmp_path: Path) -> None:
+    one = peaks(1_000, 10)
+    assert check_run.found_again(one, one) == 1
+    assert check_run.found_again(one, peaks(1_000, 10, at=199)) == 1  # they share one base
+    assert check_run.found_again(one, peaks(1_000, 10, at=200)) == 0
+    assert check_run.found_again(one, peaks(500, 10)) == 0.5
+    assert check_run.found_again(one, one.clear()) == 0
+    file = tmp_path / "x.narrowPeak"
+    file.write_text("")
+    assert check_run.read_peaks(file).height == 0
+    file.write_text("chr1\t5\t9\tname\t10\t.\t2.5\t7\t4.5\t2\n")
+    assert check_run.read_peaks(file).select("contig", "start", "end", "q").row(0) == ("chr1", 5, 9, 4.5)
 
 
 def test_whole_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
