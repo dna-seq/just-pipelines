@@ -1,14 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 19:10 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 19:35 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 27 have finished, parts 1 and 2 are complete; part 4 runs, part 3 waits for cores | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR154OUQ, ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR783OCW, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
-| the first ten of 246 eCLIP experiments of KronGenome's list, each with its input | runs 7052457 and 7054276 have finished and are logged, all ten are compared with ENCODE | `ends` at `2ce7b9e`; 96 to 98 % of ENCODE's places, 92 to 93 % in two libraries of 2015; causes found: the filter for low quality (test 7055103 runs) and linkers that `ends` cuts since `f036c25` |
-| eCLIP of HNRNPK again, ENCSR268ETU, with the cut linkers | 7055425, then the comparison 7055426 | `ends` at `f036c25`, the filter for low quality as before |
+| the first ten of 246 eCLIP experiments of KronGenome's list, each with its input | runs 7052457 and 7054276 have finished and are logged, all ten are compared with ENCODE | `ends` at `2ce7b9e`; 96 to 98 % of ENCODE's places, 92 to 93 % in two libraries of 2015; causes found: the filter for low quality and linkers, which `ends` cuts since `f036c25`; both are tested, the lead decides about the filter |
 | the other 24 eCLIP experiments with single reads | download 7055427, then the workers, after RNA-seq and PRO-cap | `ends` at `f036c25`; those with paired reads, batch 1 too, wait for the decision about the filter |
 | the brain RNA-seq ENCSR274JRR again, only the larger library | 7054910 | `rna` at `a279c26` |
 | RNA-seq (232 experiments) and PRO-cap (215) of KronGenome's list | downloads 7052803 and 7052804 (40 parts, three at once); runs 7052589 (24 workers) and 7052590 (6 workers), 8 cores each | `rna` and `ends` at `a279c26`. The workers take one experiment after the other from one list, on every node without a GPU that has room. The first 18 RNA-seq and 16 PRO-cap experiments agree with ENCODE, three of them are of no or limited use for reasons in the libraries (ENCSR675RBN, ENCSR274JRR, ENCSR000AFM), so all are on the list since 16:11, without ENCSR796JNK, ENCSR149ZRX and ENCSR756TPG; they start as their reads arrive |

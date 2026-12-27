@@ -2,6 +2,24 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — two eCLIP libraries of 2015 without the filter for low base quality, and one with the linkers cut: each finds more of ENCODE's places, the filter costs more than the linkers
+
+<a id="eclip-2015"></a>
+Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, linkers not cut). Without the filter: the same commit with `max_low_quality=100`, job 7055103, 21 min with 8 cores for both experiments with their inputs, compared by 7055104 and 7055105. With the linkers cut: `f036c25`, filter on, job 7055425, 11 min, compared by 7055426. Shares over both replicates and strands of chromosome 1.
+
+| Experiment | Run | ENCODE's places that we have | Our places that ENCODE has | Raw reads with one place, replicates 1 and 2 | Crosslinks counted |
+|---|---|---|---|---|---|
+| HNRNPK, ENCSR268ETU | batch 1 | 93.1 % | 88.4 % | 41.0 %, 43.7 % | 2.67 M, 4.11 M |
+| HNRNPK, ENCSR268ETU | linkers cut | 94.1 % | 88.1 % | 41.7 %, 44.2 % | 2.72 M, 4.16 M |
+| HNRNPK, ENCSR268ETU | without the filter | 95.6 % | 85.9 % | 43.3 %, 46.5 % | 2.82 M, 4.38 M |
+| TARDBP, ENCSR584TCR | batch 1 | 92.1 % | 89.5 % | 36.8 %, 40.1 % | 3.17 M, 4.01 M |
+| TARDBP, ENCSR584TCR | without the filter | 94.8 % | 87.1 % | 39.1 %, 42.7 % | 3.38 M, 4.27 M |
+
+- **The places won without the filter look real.** On chromosome 1, those that only the run without it has lie near the motif of the protein nearly as often as those that both have: HNRNPK (`CCC`) 49 and 45 % against 47 and 44 %, input 20 %; TARDBP (`TGTGT`) 14 and 15 % against 17 and 18 %, input 5 %. No place is lost.
+- **The linkers cut:** the places won have the motif as often as the others (47 and 45 %), those that are gone less often (37 and 36 %). The input does not change (4.29 million crosslinks in both).
+- Fewer of our places are ENCODE's, since we now have more than it.
+- **Not tested:** both changes together, the filter in libraries of later years, and TARDBP with the linkers cut.
+
 ## 2026-12-27 — eCLIP for KronGenome, batch 1, ten of 246 experiments: 96 to 98 % of ENCODE's places in eight, 92 to 93 % in two libraries of 2015; linkers are left in the libraries with paired reads, so these will run again
 
 <a id="eclip-krongenome"></a>
@@ -20,10 +38,10 @@ One entry per run, newest first. Kept by the runner.
 | HNRNPL, HepG2, ENCSR724RDN | 16.0 M, 11.0 M | 22.4 M | 9 %, 11 % | 97 %, 97 % | 96 to 97 % | 87 to 88 % | 0.78 to 0.90 | ACACA: 30 % (1 %) | 78 %, 80 % (7 %) |
 | HNRNPU, adrenal gland, ENCSR368GER | 9.4 M, 9.7 M | 20.0 M | 7 %, 35 % | 98 %, 97 % | 97 to 98 % | 86 to 89 % | 0.36 to 0.43 | no motif | 100 %, 81 %, few places (53 %) |
 
-- **Not the final tracks for the libraries with paired reads.** Every one of the 16 antibody libraries with paired reads has linkers that `ends` does not cut yet; the lead found them and counts 3 to 10 % of all their pairs as lost by this, in the nine inputs at most 0.07 %. The change is written and being tested. The two experiments with single reads, ENCSR187VEQ and ENCSR953ZOA, are not affected by it.
-- **The two with 92 to 93 % are ENCSR584TCR and ENCSR268ETU, libraries of 2015.** There the filter for low base quality removes 16 to 18 % of the reads; in ENCSR981WKN 8 %, in the other paired ones 1 to 3 %. In replicate 1 of ENCSR268ETU, of the reads that ENCODE has and we lack, 31 % fell to this filter, 11 % had more than 5 `N`, and 47 % were not aligned; a fifth of those keep a linker (job 7055102). A run without the filter waits (7055103).
+- **Not the final tracks for the libraries with paired reads.** Every one of the 16 antibody libraries with paired reads has linkers that `ends` does not cut yet; the lead found them and counts 3 to 10 % of all their pairs as lost by this, in the nine inputs at most 0.07 %. They are cut since `f036c25`. The two experiments with single reads, ENCSR187VEQ and ENCSR953ZOA, are not affected by it.
+- **The two with 92 to 93 % are ENCSR584TCR and ENCSR268ETU, libraries of 2015.** There the filter for low base quality removes 16 to 18 % of the reads; in ENCSR981WKN 8 %, in the other paired ones 1 to 3 %. In replicate 1 of ENCSR268ETU, of the reads that ENCODE has and we lack, 31 % fell to this filter, 11 % had more than 5 `N`, and 47 % were not aligned; a fifth of those keep a linker (job 7055102). A run without the filter, and one with the linkers cut: [the entry above](#eclip-2015).
 - **The motifs are there** in all nine experiments whose protein has one: at the strong places 8 to 24 times as often as in the input for TARDBP, RBFOX2, QKI and HNRNPL, about 3 times for HNRNPK, PUM2 and PTBP1.
-- **The replicates agree, although `replicates_agree` of `check_run.py` is low.** That number is a rank correlation over the windows of 100 bases on chromosome 1 with 10 crosslinks per million or more; an eCLIP library has only 37 to 994 of them, most just above the limit, so their order is mostly chance. It gives 0.17 for HNRNPL and nothing for HNRNPU. The last column asks instead: of the strong windows of one replicate, how many have at least half that level in the other? 78 to 100 %. In the control, the library of an unrelated protein, it is 1 to 54 %. HNRNPL is the lowest with 78 and 80 %, not looked at further. The controls of RBFOX2 and HNRNPU are high, so there the number says less.
+- **The replicates agree, although `replicates_agree` of `check_run.py` was low** (since `b242851` it measures as described here). That number is a rank correlation over the windows of 100 bases on chromosome 1 with 10 crosslinks per million or more; an eCLIP library has only 37 to 994 of them, most just above the limit, so their order is mostly chance. It gives 0.17 for HNRNPL and nothing for HNRNPU. The last column asks instead: of the strong windows of one replicate, how many have at least half that level in the other? 78 to 100 %. In the control, the library of an unrelated protein, it is 1 to 54 %. HNRNPL is the lowest with 78 and 80 %, not looked at further. The controls of RBFOX2 and HNRNPU are high, so there the number says less.
 - **HNRNPU has the lowest correlation with ENCODE, 0.36 to 0.43 on all four strands, though 97 to 98 % of the places are there.** Its crosslinks are spread thinly, 1.04 to 1.06 for each place on chromosome 1. Nearly every place has a count of 1, so there is little to correlate; this is probably the reason, it was not tested. The places agree to the base: moved by one base, the correlation is -0.62 or lower.
 - In the other libraries the correlation is low on single strands only, 0.44 at the lowest. In earlier runs that came from small RNA genes; here it was not looked at.
 - QKI and PUM2 have many copies, up to 92 %; their crosslinks counted are still 2.4 to 6.2 million.
