@@ -1,13 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 18:50 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 19:00 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 27 have finished, parts 1 and 2 are complete; part 4 runs, part 3 waits for cores | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR154OUQ, ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR783OCW, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
-| the first ten of 246 eCLIP experiments of KronGenome's list, each with its input | runs 7052457 and 7054276 have finished and are logged; nine of ten are compared with ENCODE, HNRNPU (7054862) waits for a node | `ends` at `2ce7b9e`; 96 to 98 % of ENCODE's places, 92 to 93 % in two libraries of 2015; causes found: the filter for low quality (test 7055103) and linkers that `ends` does not cut yet. The other 236 wait for the lead's change |
+| the first ten of 246 eCLIP experiments of KronGenome's list, each with its input | runs 7052457 and 7054276 have finished and are logged, all ten are compared with ENCODE | `ends` at `2ce7b9e`; 96 to 98 % of ENCODE's places, 92 to 93 % in two libraries of 2015; causes found: the filter for low quality (test 7055103 runs) and linkers that `ends` does not cut yet. The other 236 wait for the lead's change |
 | the brain RNA-seq ENCSR274JRR again, only the larger library | 7054910 | `rna` at `a279c26` |
 | RNA-seq (232 experiments) and PRO-cap (215) of KronGenome's list | downloads 7052803 and 7052804 (40 parts, three at once); runs 7052589 (24 workers) and 7052590 (6 workers), 8 cores each | `rna` and `ends` at `a279c26`. The workers take one experiment after the other from one list, on every node without a GPU that has room. The first 18 RNA-seq and 16 PRO-cap experiments agree with ENCODE, three of them are of no or limited use for reasons in the libraries (ENCSR675RBN, ENCSR274JRR, ENCSR000AFM), so all are on the list since 16:11, without ENCSR796JNK, ENCSR149ZRX and ENCSR756TPG; they start as their reads arrive |
 

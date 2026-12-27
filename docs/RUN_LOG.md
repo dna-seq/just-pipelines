@@ -2,7 +2,7 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-27 — eCLIP for KronGenome, batch 1, ten of 246 experiments: 96 to 98 % of ENCODE's places in seven, 92 to 93 % in two libraries of 2015; linkers are left in the libraries with paired reads, so these will run again
+## 2026-12-27 — eCLIP for KronGenome, batch 1, ten of 246 experiments: 96 to 98 % of ENCODE's places in eight, 92 to 93 % in two libraries of 2015; linkers are left in the libraries with paired reads, so these will run again
 
 <a id="eclip-krongenome"></a>
 `ends` at `2ce7b9e`, ten experiments with their inputs in one run with 16 cores: 7052457 reached its limit of 3 h with all alignments done, 7054276 finished it in 1 h 40 min; 4 h 40 min together, 25 GB. Compared with ENCODE's BAM files by jobs 7054853 to 7054862. `check_run.py` says "use" for all.
@@ -18,13 +18,14 @@ One entry per run, newest first. Kept by the runner.
 | PUM2, K562, ENCSR661ICQ | 2.4 M, 6.2 M | 26.7 M | 77 %, 47 % | 98 %, 97 % | 97 to 98 % | 89 to 90 % | 0.78 to 0.95 | TGTA: 32 % (10 %) | 88 %, 95 % (15 %) |
 | PTBP1, K562, ENCSR981WKN | 4.1 M, 6.8 M | 17.8 M | 2 %, 2 % | 98 %, 97 % | 96 to 96 % | 91 to 92 % | 0.93 to 0.97 | TTCTT: 20 % (6 %) | 96 %, 97 % (25 %) |
 | HNRNPL, HepG2, ENCSR724RDN | 16.0 M, 11.0 M | 22.4 M | 9 %, 11 % | 97 %, 97 % | 96 to 97 % | 87 to 88 % | 0.78 to 0.90 | ACACA: 30 % (1 %) | 78 %, 80 % (7 %) |
-| HNRNPU, adrenal gland, ENCSR368GER | 9.4 M, 9.7 M | 20.0 M | 7 %, 35 % | 98 %, 97 % | open, job 7054862 | open | open | no motif | 100 %, 81 %, few places (53 %) |
+| HNRNPU, adrenal gland, ENCSR368GER | 9.4 M, 9.7 M | 20.0 M | 7 %, 35 % | 98 %, 97 % | 97 to 98 % | 86 to 89 % | 0.36 to 0.43 | no motif | 100 %, 81 %, few places (53 %) |
 
 - **Not the final tracks for the libraries with paired reads.** Every one of the 16 antibody libraries with paired reads has linkers that `ends` does not cut yet; the lead found them and counts 3 to 10 % of all their pairs as lost by this, in the nine inputs at most 0.07 %. The change is written and being tested. The two experiments with single reads, ENCSR187VEQ and ENCSR953ZOA, are not affected by it.
 - **The two with 92 to 93 % are ENCSR584TCR and ENCSR268ETU, libraries of 2015.** There the filter for low base quality removes 16 to 18 % of the reads; in ENCSR981WKN 8 %, in the other paired ones 1 to 3 %. In replicate 1 of ENCSR268ETU, of the reads that ENCODE has and we lack, 31 % fell to this filter, 11 % had more than 5 `N`, and 47 % were not aligned; a fifth of those keep a linker (job 7055102). A run without the filter waits (7055103).
 - **The motifs are there** in all nine experiments whose protein has one: at the strong places 8 to 24 times as often as in the input for TARDBP, RBFOX2, QKI and HNRNPL, about 3 times for HNRNPK, PUM2 and PTBP1.
 - **The replicates agree, although `replicates_agree` of `check_run.py` is low.** That number is a rank correlation over the windows of 100 bases on chromosome 1 with 10 crosslinks per million or more; an eCLIP library has only 37 to 994 of them, most just above the limit, so their order is mostly chance. It gives 0.17 for HNRNPL and nothing for HNRNPU. The last column asks instead: of the strong windows of one replicate, how many have at least half that level in the other? 78 to 100 %. In the control, the library of an unrelated protein, it is 1 to 54 %. HNRNPL is the lowest with 78 and 80 %, not looked at further. The controls of RBFOX2 and HNRNPU are high, so there the number says less.
-- The correlation with ENCODE is low on single strands of some libraries, 0.44 at the lowest. In earlier runs that came from small RNA genes; here it was not looked at.
+- **HNRNPU has the lowest correlation with ENCODE, 0.36 to 0.43 on all four strands, though 97 to 98 % of the places are there.** Its crosslinks are spread thinly, 1.04 to 1.06 for each place on chromosome 1. Nearly every place has a count of 1, so there is little to correlate; this is probably the reason, it was not tested. The places agree to the base: moved by one base, the correlation is -0.62 or lower.
+- In the other libraries the correlation is low on single strands only, 0.44 at the lowest. In earlier runs that came from small RNA genes; here it was not looked at.
 - QKI and PUM2 have many copies, up to 92 %; their crosslinks counted are still 2.4 to 6.2 million.
 
 ## 2026-12-27 — RNA-seq for KronGenome, the first 18 of 232 experiments: 93 to 98 % of the expressed genes within a factor of 2 of ENCODE, except the brain ENCSR274JRR, which joins two unlike libraries, and the umbilical cord ENCSR000AFM, whose replicate 2 is mostly DNA
