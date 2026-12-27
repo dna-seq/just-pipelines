@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 27 December, 03:37 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 27 December, 03:56 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -9,9 +9,8 @@ The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`: one no
 - **Genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h, checkout `run-genomes` (`25e41d2`); a finished one: `bash .cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node).
   - Trio HG005 to HG007: finished, compared and logged. Open: chromosome 20 of HG006, 7047809 (`.cache/validation/trio2/HG006-chr20/summary.tsv`), one sentence in the entry of 27 December. Script for a family: `.cache/validation/trio2/mendel.sh`.
   - PGA6 is finished and logged, it looks right: so the other 22 of Genom Austria run when their download is here (it waits in the queue, another seat's job). About 8 h and 46 GB each, sheet as `data/austria/PGA6.tsv`.
-  - Cats: 5165_Toothless 7041782 and SAMD00621764 7041784 are finished, checked and plausible, both XX; FcatDNA1 7041783 runs. One entry for the three. `check-genome.sh JOB RUN_DIR NAME A1` gives the numbers again in seconds.
-    To write: 68,799 to 70,879 structural variants pass; about 31 % of the deletions have 200 to 249 bases (a short mobile element, not checked by sequence), 19,096 deletions are the same in both cats. About 28,000 and 24,000 translocations are in the files, only 332 and 625 pass.
-- **R25, the male cat again with the border between X and Y** (`3e9ec81` or later): when FcatDNA1 has finished, from its CRAM file, steps in `docs/RUNS.md`. SAMD00621764 is a female, so nothing to measure there. Low priority.
+  - The three cats are logged.
+- **R25, the male cat with the border between X and Y**: job 7048529, `.cache/runs/2026-12-27-FcatDNA1-border`, checkout `run-cat-border` (`567de7a`), about 8 h 45 min, limit 10 h. When it ends: on X after 7,092,000 every call must have one allele, before it two; compare the autosomes with the first run (they should be the same); then tell the lead.
 - **R24, RAMPAGE** (155): the first five are logged. The other 150 in batches 2 to 16, checkout `run-rampage-rest` (`0a7cd53`), job ids in `.cache/runs/rampage-jobs.tsv` (batch, download, run), lists `data/encode-rampage/batchN.txt`, runs `.cache/runs/2026-12-26-RAMPAGE-bN`. A run that hits 3 h goes on when submitted again.
   For each batch: `quality.tsv` (`linker_left` must be 0), ENCODE's shares in `data/encode-rampage/encode-shares.tsv`, replicates: `bigtools bigwigtobedgraph --chrom 1` of `*.unique.*.bw` into one folder, then `cage-replicates.py`.
   After a download: `check-rampage-reads.sh BATCH`; batches 2 to 10 are checked. After a run: `rampage-batch.sh BATCH` (quality, ENCODE's share, replicates, genes of wrong organs), output kept as `batch-check.txt` in the run folder; `rampage-barcodes.sh BATCH...` for barcode and lane. Batches 2 to 8 are logged (`log-b678.py` makes the entry and checks the counts). Stomach is in every library with barcode AGCCTA on flowcell D2H2TACXX (four so far): look for more in the later batches, none in 4 to 10.

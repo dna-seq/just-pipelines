@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 03:37 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 03:56 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -9,7 +9,7 @@ Kept by the runner. As of 2026-12-27 03:37 CET, the clock of the scheduler.
 | the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; eight have finished, the ninth runs, the other 31 were released at 03:27 | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR760QZM and ENCSR278SKG: only the strong peaks; ENCSR978QUT: not worth using |
 | the other 79 RAMPAGE experiments, 102 libraries, batches 9 to 16 | downloads 7045984 to 7045994, runs 7045981 to 7045995; 9 and 10 run | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
 | comparison of HG006 with the truth set on chromosome 20 alone | 7047809, waits for a node | small; the whole genome is compared and logged |
-| the last of three cats | 7041783, FcatDNA1, runs; 7041782 and 7041784 are finished and checked, not logged yet | `dna` at `25e41d2`, 16 cores, on the reference of the cat; no truth set |
+| the male cat FcatDNA1 again, with the border between X and Y | 7048529, waits for the group's limit of cores | R25, `dna` at `567de7a`, 16 cores, from the CRAM file of the first run |
 
 ## Done
 
@@ -43,6 +43,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R24 | `ends` on RAMPAGE batch 3, 10 experiments | finished at `0a7cd53`; replicate 1 of the temporal lobe, ENCSR000AGX, also holds stomach: do not use it |
 | R24 | `ends` on RAMPAGE batch 2, 9 experiments | finished at `0a7cd53`; replicate 1 of the frontal cortex and of the skin also hold stomach, as in the cerebellum: do not use them |
 | R24 | `ends` on the first five RAMPAGE experiments, ten libraries | finished at `c362a20`: no linker left, more reads in one place than at ENCODE; replicate 1 of the cerebellum, ENCSR000AGK, also holds stomach: do not use it |
+| R11 | `dna` on three cats, FcatDNA1, 5165_Toothless and SAMD00621764 | finished at `25e41d2`; plausible, no truth set; 8 to 9 h 24 min; the border between X and Y is confirmed; X of the male runs again |
 | R17 | `dna` on PGA6 of Genom Austria, from its BAM file | finished at `f59c57a`; plausible, no truth set; 7 h 49 min; 23.8 % copies, so the depth is only 17.5 |
 | second trio | `dna` on HG005, HG006 and HG007 | finished at `25e41d2`: F1 0.9958, 0.9925 and 0.9939 for single bases, 0.9954, 0.9841 and 0.9874 for insertions and deletions; the parents are lower because their libraries have few reads where A and T are frequent; the child fits them at 99.44 % of the places |
 | R11 | `dna` on the dog E419, the last of five | finished at `25e41d2`; depth only 7.9, and 23 % of the reads are not from the dog, probably bacteria: do not compare its variants with the others |
@@ -106,7 +107,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-R25, the male cat FcatDNA1 again with the border between X and Y, when its first run has finished. Then the other 22 of Genom Austria, when they are downloaded, and more of the Personal Genome Project UK.
+The other 22 of Genom Austria, when they are downloaded, and more of the Personal Genome Project UK.
 
 ## Waits on
 

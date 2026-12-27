@@ -2,6 +2,31 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — `dna` on three cats (R11): plausible, no truth set; the border between X and Y is confirmed in the male
+
+Jobs 7041782 to 7041784, commit `25e41d2`, 16 cores each, on the reference F.catus_Fca126_mat1.0. This reference has no Y chromosome. Variants are counted on chromosome A1, only those that pass the filter.
+
+| Cat, reads | Job, time, memory | Mean depth | Aligned | Copies of X | Single bases on A1 | Insertions and deletions on A1 | Transitions per transversion | Two different alleles per two equal ones | Structural variants, whole genome |
+|---|---|---|---|---|---|---|---|---|---|
+| FcatDNA1, ERR14064517 | 7041783, 9 h 24 min, 107 GB | 42.8 | 99.8 % | 0.99; XY | 982,290 | 239,962 | 2.22 | 1.55 | 63,343 |
+| 5165_Toothless, SRR31633376 | 7041782, 8 h 15 min, 90 GB | 39.0 | 99.9 % | 1.99; XX | 864,164 | 228,436 | 2.20 | **0.92** | 70,879 |
+| SAMD00621764, DRR488561 | 7041784, 8 h 2 min, 81 GB | 27.4 | 99.9 % | 2.00; XX | 1,015,471 | 262,860 | 2.20 | 1.53 | 68,799 |
+
+- **The border at 7,092,000 on X, which the lead had measured by the depth of this male, is confirmed by the alleles.** Share of the variants on X that have two different alleles; a male has them only where X and Y are alike:
+
+| Part of X | FcatDNA1, male | SAMD00621764, female | 5165_Toothless, female |
+|---|---|---|---|
+| to 6,000,000 | 68.4 % | 67.1 % | 25.5 % |
+| 6,000,001 to 7,092,000 | 64.4 % | 66.7 % | 1.4 % |
+| 7,092,001 to 8,000,000 | **2.9 %** | 66.5 % | 2.9 % |
+| 8,000,001 to 20,000,000 | **4.6 %** | 61.2 % | 3.1 % |
+
+- 5165_Toothless says nothing about the border: she has two copies of X, but they are nearly the same here, also before the border. That fits her low 0.92 for all of A1, as in an inbred cat.
+- This run called X of the male with two copies everywhere, since the border was not known then. **Do not use the genotypes of FcatDNA1 on X from this run.** It runs again with the border (R25, job 7048529).
+- **Many deletions have one size:** 31 to 35 % of them have 200 to 249 bases. That suggests a short mobile element of the cat, as SINEC in the dog; the sequence was not checked. In 5165_Toothless and SAMD00621764, 19,096 deletions are the same.
+- Nothing points to a bad library: 0.4 to 1.2 % of the reads are chimeric, 224 to 625 translocations and 94 to 97 inversions pass, and few reads are lost where A and T are frequent (`at_dropout` 0.9 to 1.7 %).
+- The files also hold 21,000 to 28,000 translocations that do not pass the filter. Use only those with `PASS`.
+
 ## 2026-12-27 — `dna` on HG006 and the whole second family: the prediction was right, both parents miss variants where the DNA is rich in A and T
 
 Job 7044982, commit `25e41d2`, 16 cores, 5 h 24 min, 96 GB of memory. HG005 is the child, HG006 the father, HG007 the mother; the first two of them are in the entry of 26 December.
