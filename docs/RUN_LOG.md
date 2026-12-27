@@ -2,7 +2,7 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first six, and a rule that was changed after one of them was seen
+## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first seven, and rules that were changed after two of them were seen
 
 Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment. All reads are here (jobs 7044600 to 7044603, 572 GB). The verdict of each run is made by a script; under 80 % of reads aligned, a linker that is not named, or too few of ENCODE's peaks makes the run fail, and then the waiting runs are held.
 
@@ -16,10 +16,13 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | ENCSR014FPY | 17.9 M | 98.7 % | 9.2 | 97,010 | 97.8 % | 99.6 % | 2.4 % |
 | ENCSR813CKU | 29.1 M | 97.3 % | 10.8 | 131,380 | 97.8 % | 99.7 % | 4.3 % |
 | **ENCSR760QZM, transverse colon** | 93.1 M | 99.9 % | 7.3 | 234,769 | **51.5 %** | 93.8 % | 7.8 % |
+| **ENCSR978QUT, testis** | 85.8 M | 99.9 % | **2.6** | 494,532 | **26.4 %** | **47.1 %** | 13.7 % |
 
-- **The rule was changed after ENCSR760QZM was seen, so its pass is no independent test.** The old rule asked for 80 % of all strict peaks. This run broke it and stopped the others. The lead then agreed to ask for 80 % of the stronger half, by ENCODE's own signal. The other 34 experiments are the test of the new rule.
+- **The rule was changed after ENCSR760QZM was seen, so its pass is no independent test.** The old rule asked for 80 % of all strict peaks. This run broke it and stopped the others. The lead then agreed to ask for 80 % of the stronger half, by ENCODE's own signal. The other 34 experiments are the test of the new rule; the first of them, the testis, fails it.
 - **ENCSR760QZM: use with care, only the strong peaks.** We miss ENCODE's weak peaks. In five equal groups from the weakest to the strongest we find 0.2, 6.5, 53.1, 95.7 and 99.8 %. In our own reads these groups have 1.2, 1.5, 2.1, 3.9 and 8.5 times the signal of the places 2,000 bases beside them.
 - **This is a difference between our method and ENCODE's:** its older set of peaks from the same reads has 93.1 % of the strict ones. The sample is deep and weakly enriched, and ENCODE's method then calls very small rises. Which of these are real is not known.
+- **ENCSR978QUT, testis: not worth using, a poor library.** Its enrichment at the starts of genes is 2.6, in the six others 5.9 to 19.7. Of our 1,000 strongest peaks 88 % are ENCODE's, of the next 4,000 26 %, and after that about 4 %. So our 494,532 peaks are mostly not to be trusted. The lead lets the quality report of `chromatin` warn about such a library.
+- **A second change, after the testis was seen:** a run that fails the peak rule is marked "not worth using" and does not stop the others, if its enrichment is under 3 and ENCODE gives the library its worst mark for signal ("extremely low spot score"). If only one is true, the waiting runs are held. The mark alone says little here, since 35 of these 40 experiments have it: they were chosen for their weak signal.
 - **A counter-check:** the same peaks moved by 100,000 bases are stopped by the new rule, with 7.6 % of the stronger half.
 
 ## 2026-12-27 — RAMPAGE batches 4 and 5 (R24), 30 libraries: good, no wrong organ; replicates with almost only copies agree badly

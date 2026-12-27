@@ -1,15 +1,15 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 02:14 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 02:33 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; six have finished | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken; ENCSR760QZM: only the strong peaks |
-| the other 110 RAMPAGE experiments, 144 libraries, batches 6 to 16 | downloads 7045976 to 7045994, runs 7045975 to 7045995; 6, 7 and 8 run, 9 downloads now | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
+| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; seven have finished | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken; ENCSR760QZM: only the strong peaks; ENCSR978QUT: not worth using |
+| the other 110 RAMPAGE experiments, 144 libraries, batches 6 to 16 | downloads 7045976 to 7045994, runs 7045975 to 7045995; 7 and 8 run, 9 and 10 download now; 6 is finished and checked, not logged yet | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
 | HG006, third of the second trio of Genome in a Bottle, Google's public reads at a depth of 30 | 7044982, finished; comparisons 7047808 to 7047810 wait for a node | `dna` at `25e41d2`; its comparison with the truth set, and whether the child fits the parents |
-| three cats | 7041782 to 7041784, all three run | the same, on the reference of the cat; no truth set |
+| three cats | 7041782 finished, 7041783 and 7041784 run | the same, on the reference of the cat; no truth set |
 
 ## Done
 
