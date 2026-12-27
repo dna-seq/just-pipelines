@@ -488,8 +488,10 @@ by the q-value that MACS3 gives them (column 9 of the peak file, as -log10):
 | 20 to 50 | 100 % (4 %) | 99 and 100 % (3 to 4 %) | 98 and 99 % (5 %) |
 
 - **So the limit stays at 0.01.** In these samples even peaks of 3 to 5 come back about ten times as often as by chance. Taking 20 as the limit would lose many real ones.
-- **Limits of this:** a bias that both replicates share, such as DNA rich in G and C, would also come back. All these samples are of normal depth; none of the deep and weak ones has a second replicate among our runs, so for them the question is open.
-  Seven pairs were compared; these three are examples, and two more are like them. In the other two, ENCSR019XCN and ENCSR165FYY (ATAC-seq), only 7 and 10 % of the peaks of 3 to 5 of replicate 2 come back in replicate 1, and 47 and 61 % the other way round.
+- **Limits of this:** a bias that both replicates share, such as DNA rich in G and C, would also come back. All these samples are of normal depth.
+- **Two pairs with more reads look the same, a little weaker** (ENCSR754LIN, H9 cells, and ENCSR435NHO, the face of two embryos). Of the peaks of 3 to 5, 23 to 35 % come back in the other replicate, against 3 to 5 % by chance; of those of 20 to 50, 92 to 96 %.
+  Both are well enriched, so for the weakly enriched tissues, such as the right atrium, the question stays open.
+- **It is not so in every pair.** Of the samples of normal depth seven pairs were compared; these three are examples, and two more are like them. In the other two, ENCSR019XCN and ENCSR165FYY (ATAC-seq), only 7 and 10 % of the peaks of 3 to 5 of replicate 2 come back in replicate 1, and 47 and 61 % the other way round.
 - How it was measured: a peak agrees if it overlaps one of ENCODE's by one base. Scripts: `bins.py` and `replicates.py` in `.cache/validation/deep-weak/`, not in git.
 
 ## 21 experiments of ENCODE from the raw reads
