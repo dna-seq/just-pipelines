@@ -2,6 +2,35 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — two RAMPAGE experiments without the filter for low base quality (R24): a clear gain where the filter took half of the reads, a small one elsewhere
+
+<a id="rampage-quality"></a>
+Job 7048721, `ends` at `6fb13bd` with `--set max_low_quality=100`, 28 min 40 s, 20 GB of memory, against the runs of batches 5 and 6 at `0a7cd53` with the usual 40. The other changes between the two commits do not touch these steps. The filter took 52 % of the reads of SJSA1 (ENCSR108KHH) and 10 % of those of the endometrial cells (ENCSR171YRA), the normal case.
+
+| | SJSA1, replicate 1: with, without | replicate 2 | Endometrial cells, replicate 1 | replicate 2 |
+|---|---|---|---|---|
+| Raw reads with one place | 45 %, **88 %** | 46 %, **87 %** | 87 %, 94 % | 86 %, 94 % |
+| the same at ENCODE | 77 % | 77 % | 93 % | 93 % |
+| Ends counted | 12.1 M, 22.9 M | 11.6 M, 21.4 M | 36.2 M, 39.2 M | 36.4 M, 39.5 M |
+| Different ends | 2.05 M, **2.97 M** | 1.22 M, **1.73 M** | 2.85 M, 3.02 M | 3.40 M, 3.60 M |
+| Copies | 83 %, 87 % | 90 %, 92 % | 92 %, 92 % | 91 %, 91 % |
+| Within 50 bases of an annotated start | 83.7 %, 86.4 % | 83.0 %, 85.5 % | 87.2 %, 87.5 % | 86.8 %, 87.0 % |
+| On the right strand | 94.0 %, 93.9 % | 94.1 %, 94.0 % | 95.0 %, 95.0 % | 95.1 %, 95.1 % |
+| Ends without a clear start, left out | 0.7 %, **2.9 %** | 0.8 %, **3.0 %** | 0.6 %, 0.7 % | 0.6 %, 0.7 % |
+
+Agreement of the two replicates on chromosome 1, with and without the filter:
+
+| Windows | SJSA1 | Endometrial cells |
+|---|---|---|
+| the same 11,374 for all experiments | 0.64, **0.67** | 0.750, 0.755 |
+| 10 or more per million in one of the four runs | 0.25, **0.38** | 0.64, 0.65 |
+| 50 or more per million in one of the four runs | 0.80, **0.83** | 0.89, 0.89 |
+
+- **What the lead expected before the result came true for SJSA1:** more different ends (42 to 45 % more) and a better agreement of the replicates. The share near annotated starts rises as well, so the added reads do not look like noise.
+- **For the endometrial cells nothing gets worse, and little gets better:** 6 % more different ends.
+- The gain in different ends can be a little too high: a read with errors can be placed a few bases off and then counts as a new one. That was not tested. These are two experiments only.
+- M059J (ENCSR507GYW), from the same lane as SJSA1, loses as many reads to the filter and would be the next to run without it.
+
 ## 2026-12-27 — RAMPAGE batches 9 and 10 (R24), 32 libraries: good, no wrong organ; bad agreement of replicates goes with few different starts, and with one pair of barcodes
 
 <a id="rampage-replicates"></a>
@@ -66,6 +95,7 @@ Jobs 7045981 and 7045983, `ends` at `0a7cd53`, 12 and 11 experiments, 1 h 37 min
 - For SK-MEL-5 and HT1080 pairs of both kinds were sequenced in the same lane, so the lane is not the reason. Whether the barcodes also do harm beyond that is open: with 2 to 3 million different ends, four of five pairs with `AGCCTA` and `CCCTCT` agree badly, and one of the seven others. Why they give fewer different ends is not known.
 - **All of this was found by looking at the results, not predicted.** So the test is written down now, before batches 11 to 16 have run: of their pairs, those with under 2 million different ends in one replicate should mostly agree under 0.6, and most of the others not; and pairs with `AGCCTA` and `CCCTCT` should mostly agree under 0.6.
 - A bad agreement does not mean that the strong starts are wrong. It was not tested here.
+- **Added later the same day: the numbers for agreement depend on the batch, the pattern does not.** Each batch was compared on the windows that are strong in any of its own libraries, so 0.6 is not the same limit in each batch. All 45 pairs were compared again on one set of 11,374 windows (`rampage-common.py`). The rank correlation with the number of different ends is then 0.69, with the share of copies 0.47. The lower half of the pairs, up to 0.69, holds 16 of the 19 pairs with under 2 million different ends and 8 of the 26 others. With `AGCCTA` and `CCCTCT` the median is 0.60, with other barcodes 0.76. Batches 11 to 16 are judged in both ways: under 0.6 as written above, and up to 0.69 on this fixed set of windows.
 
 ## 2026-12-27 — a correction for RAMPAGE: per raw read, ENCODE has more reads in one place than we do, in 102 of 117 libraries
 
@@ -107,7 +137,7 @@ Jobs 7041782 to 7041784, commit `25e41d2`, 16 cores each, on the reference F.cat
 | 8,000,001 to 20,000,000 | **4.6 %** | 61.2 % | 3.1 % |
 
 - 5165_Toothless says nothing about the border: she has two copies of X, but they are nearly the same here, also before the border. That fits her low 0.92 for all of A1, as in an inbred cat.
-- This run called X of the male with two copies everywhere, since the border was not known then. **Do not use the genotypes of FcatDNA1 on X from this run.** It runs again with the border (R25, job 7048529).
+- This run called X of the male with two copies everywhere, since the border was not known then. **Do not use the genotypes of FcatDNA1 on X from this run.** It runs again with the border (R25, job 7049095; the first try, 7048529, failed on a bad node).
 - **Many deletions have one size:** 31 to 35 % of them have 200 to 249 bases. That suggests a short mobile element of the cat, as SINEC in the dog; the sequence was not checked. In 5165_Toothless and SAMD00621764, 19,096 deletions are the same.
 - Nothing points to a bad library: 0.4 to 1.2 % of the reads are chimeric, 224 to 625 translocations and 94 to 97 inversions pass, and few reads are lost where A and T are frequent (`at_dropout` 0.9 to 1.7 %).
 - The files also hold 21,000 to 28,000 translocations that do not pass the filter. Use only those with `PASS`.

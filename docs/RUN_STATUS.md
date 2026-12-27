@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 05:17 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 05:41 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,8 +8,7 @@ Kept by the runner. As of 2026-12-27 05:17 CET, the clock of the scheduler.
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 13 have finished, two run | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR401ESD and ENCSR944JCE: only the strong peaks; ENCSR978QUT: not worth using |
 | the other RAMPAGE experiments, batches 11 to 16 | downloads 7045984 to 7045994, runs 7045985 to 7045995; 11 and 12 are being downloaded | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
-| the male cat FcatDNA1 again, with the border between X and Y | 7048529 **failed** after 18 min; test 7048648 runs on another node, 7048651 and 7048720 wait for cores | R25, `dna` at `567de7a`: `dysgu` crashed ("Positional data is too large for BAM format"). On the same node it now crashes on the first file too (7048649 and 7048650), which it had read well on another node. So the new file is probably not the cause; the node is suspected, a test on another node decides |
-| two RAMPAGE experiments without the filter for low base quality, ENCSR108KHH and ENCSR171YRA | 7048721, runs since 05:10 | R24, `ends` at `6fb13bd` with `max_low_quality=100` |
+| the male cat FcatDNA1 again, with the border between X and Y | 7049095, runs since 05:40, about 9 h; before it 7048529 **failed** | R25, `dna` at `567de7a`: `dysgu` crashed on one node, on this alignment and on the first one too. On another node it has passed the stage where it crashed (7048648, still running). So that node is left out from now on |
 
 ## Done
 
@@ -39,6 +38,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R23 | the same on CTCF in B cells, ENCSR000AUV | finished at `d9446d6`: 98 % of our common peaks are ENCODE's; worth using, not weak |
 | R23 | the same on FOXP2 in SK-N-MC, ENCSR000BGB | finished at `d9446d6`: 3 and 46 peaks, as in the lead's earlier run; its control is too shallow; not worth using |
 | R24 | correction for RAMPAGE batches 1 to 8, no new run | per raw read, 102 of 117 libraries have fewer reads in one place than at ENCODE, because we remove reads of low base quality |
+| R24 | `ends` on two RAMPAGE experiments without the filter for low base quality, ENCSR108KHH and ENCSR171YRA | finished at `6fb13bd`: 42 to 45 % more different ends and better agreement where the filter took half of the reads; little change in the normal case |
 | R24 | `ends` on RAMPAGE batches 9 and 10 | finished at `0a7cd53`; no wrong organ; five of nine pairs of replicates agree badly; over all batches this goes with few different ends and with the barcodes `AGCCTA` and `CCCTCT` |
 | R24 | `ends` on RAMPAGE batches 6, 7 and 8, 31 experiments | finished at `0a7cd53`; no wrong organ; the replicates of HT-29, HT1080 (ENCSR352ANU), the heart fibroblasts and GM23338 agree badly |
 | R24 | `ends` on RAMPAGE batches 4 and 5, 21 experiments | finished at `0a7cd53`; no wrong organ; the replicates of A375, RPMI7951, SJSA1 and the keratinocytes agree badly |
