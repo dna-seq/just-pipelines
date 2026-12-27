@@ -142,7 +142,8 @@ Job 7044982, commit `25e41d2`, 16 cores, 5 h 24 min, 96 GB of memory. HG005 is t
 | Counter-check: child and father swapped, all | 77.75 % | 76.68 % |
 
 - **Most of the misfits are variants that we missed in a parent, not false ones in the child.** On chromosome 4, in 1,179 of 2,859 misfits the child has a variant and neither parent has it. The truth set has a variant there for a parent in 1,104 of them (94 %). Compared by position only. The chromosomes with the worst fit are 13 and 4, those where HG007 missed the most.
-- DeepVariant was trained on several of these people, so these scores can be better than for a new person. The comparison of chromosome 20 alone for HG006 still waits for a node.
+- DeepVariant was trained on several of these people, so these scores can be better than for a new person.
+- **On chromosome 20 alone the order is the same** (job 7047809 for HG006): F1 of HG005, HG007 and HG006 is 0.9979, 0.9974 and 0.9964 for single bases, and 0.9965, 0.9940 and 0.9908 for insertions and deletions.
 
 ## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 13, and rules that were changed three times after results were seen
 

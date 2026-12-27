@@ -7,7 +7,7 @@ First seated 2026-12-25. State as of 27 December, 04:19 CET. Finished runs are i
 The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`: one node was 20 times too slow and broke HG006.
 
 - **Genomes**, folders `.cache/runs/2026-12-26-NAME`, limit 10 h, checkout `run-genomes` (`25e41d2`); a finished one: `bash .cache/runs/check-genome.sh JOB RUN_DIR SAMPLE [CHROMOSOME]` (seconds, login node).
-  - Trio HG005 to HG007: finished, compared and logged. Open: chromosome 20 of HG006, 7047809 (`.cache/validation/trio2/HG006-chr20/summary.tsv`), one sentence in the entry of 27 December. Script for a family: `.cache/validation/trio2/mendel.sh`.
+  - Trio HG005 to HG007: finished, compared and logged. Script for a family: `.cache/validation/trio2/mendel.sh`.
   - PGA6 is finished and logged, it looks right: so the other 22 of Genom Austria run when their download is here (it waits in the queue, another seat's job). About 8 h and 46 GB each, sheet as `data/austria/PGA6.tsv`.
   - The three cats are logged.
 - **R25, the male cat with the border between X and Y**: 7048529 failed, `dysgu` crashed in its first stage on the CRAM file that `reuse.sh` wrote anew (`.cache/runs/2026-12-27-FcatDNA1-border`, checkout `run-cat-border`, `567de7a`). Six regions have the same reads as the first file, which `dysgu` read well on another node. Tests, logs `logs/jp-dysgu-*`, `logs/jp-cram-same.*`: new file on another node 7048648, new file on the same node 7048649, old file on the same node 7048650, checksum of all reads of both files 7048651.
