@@ -54,7 +54,7 @@ such variants stay in.
 | `results/SAMPLE.CpG.bedmethyl.gz` | one line per CpG, in the 18 columns of modkit, with index |
 | `results/SAMPLE.CpG.bw` | methylation in percent, for genome browsers |
 | `results/SAMPLE.CpG.left_out.tsv.gz` | CpGs that have reads but are left out, with the reason (`variant`) and their reads. A CpG in neither table has no usable reads |
-| `results/SAMPLE.CpG.json` | for other programs: what the table counts. The reference with the MD5 of every sequence, that both strands are added together, the masked read ends, the rules for duplicates and variants, and the SHA-256 of the table |
+| `results/SAMPLE.CpG.json` | for other programs: what the table counts. The reference with the MD5 of every sequence, that both strands are added together, the masked read ends, the rules for duplicates and variants, the SHA-256 of the table, and the commit of the code that made it |
 | `results/methylation_summary.tsv` | conversion, bias, duplicates and coverage of all samples |
 | `results/quality_report.html` | the same with plots, and all other quality data |
 | `aligned/SAMPLE.cram` | alignment; duplicates and unconverted molecules are marked |

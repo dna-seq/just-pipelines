@@ -13,7 +13,7 @@ from just_pipelines import pipelines
 from just_pipelines.changes import KEPT, RECORD, Code, declared_outputs, remove_files, repeat_damaged
 from just_pipelines.genomes import REPO, load_genome
 from just_pipelines.pipelines import MODULES_DIR, Pipeline, known_pipelines, load_pipeline
-from just_pipelines.rundir import init_run
+from just_pipelines.rundir import _commit, init_run
 from just_pipelines.samples import SheetError
 
 PINNED = REPO / ".tools" / "bin" / "oxo-flow"
@@ -343,3 +343,22 @@ def test_steps_that_read_a_temporary_file_say_so(name: str) -> None:
         assert temporary & set(read.values() if isinstance(read, dict) else read) <= set(
             rule.get("ancient", [])
         )
+
+
+def test_the_commit_is_known_only_in_its_own_repository(tmp_path: Path) -> None:
+    def git(*command: str) -> None:
+        subprocess.run(
+            ["git", "-C", str(tmp_path), "-c", "user.name=a", "-c", "user.email=a@b", *command], check=True
+        )
+
+    assert _commit(tmp_path) == {"commit": None, "changed_since": None}
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "a.py").write_text("1")
+    git("init", "-q")
+    git("add", "src")
+    git("commit", "-q", "--no-verify", "-m", "x")
+    known = _commit(tmp_path)
+    assert len(str(known["commit"])) == 40 and known["changed_since"] is False
+    (tmp_path / "src" / "a.py").write_text("2")
+    assert _commit(tmp_path)["changed_since"] is True
+    assert _commit(tmp_path / "src")["commit"] is None

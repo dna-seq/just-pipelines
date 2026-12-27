@@ -15,19 +15,18 @@ case $library in
     *) aligner=emseq chemistry=bisulfite ;;
 esac
 
-# Reads of a BAM or CRAM file in their original orientation and with their original qualities. Pairs come one after the other; reads that
-# lost their mate are left out.
-restored() { # file its_reference; further options for samtools fastq
+# Single reads of a BAM or CRAM file in their original orientation and with their original qualities.
+restored_single() { # file its_reference; further options for samtools fastq
     local options=()
     if [[ $2 != - ]]; then options=(--reference "$2"); fi
-    samtools collate -O -u -@ "$helpers" "${options[@]}" "$1" "$WORK/collate" | samtools fastq -n -O "${@:3}" -s /dev/null -
+    samtools collate -O -u -@ "$helpers" "${options[@]}" "$1" "$WORK/collate" | samtools fastq -n -O "${@:3}" -
 }
 
 has_pairs() { # file its_reference
-    local options=() flag
-    if [[ $2 != - ]]; then options=(--reference "$2"); fi
-    flag=$(set +o pipefail; samtools view "${options[@]}" "$1" 2> /dev/null | head -1 | cut -f2)
-    (( flag & 1 ))
+    local reference=$2 pairs
+    if [[ $reference == - ]]; then reference=; fi
+    pairs=$(paired_reads "$1" "$reference") || exit 1
+    (( pairs ))
 }
 
 trim() { # lane; options of fasterp for the input
@@ -60,9 +59,9 @@ reads() { # kind lane file second_file: pairs one after the other, or single rea
             first=$WORK/restored_1.fq second=-
             if has_pairs "$3" "$4"; then
                 second=$WORK/restored_2.fq
-                restored "$3" "$4" -1 "$first" -2 "$second" -0 /dev/null 2> "$reports/$2.restore.log" >&2
+                restored_pairs "$2" "$3" "$4" "$reports/$2.restore.log" -1 "$first" -2 "$second" >&2
             else
-                restored "$3" "$4" -0 "$first" 2> "$reports/$2.restore.log" >&2
+                restored_single "$3" "$4" -0 "$first" 2> "$reports/$2.restore.log" >&2
             fi
         fi
         trim_rrbs "$2" "$first" "$second"
@@ -72,9 +71,9 @@ reads() { # kind lane file second_file: pairs one after the other, or single rea
     elif [[ $1 == fastq ]]; then
         trim "$2" -i "$3" -I "$4"
     elif has_pairs "$3" "$4"; then
-        restored "$3" "$4" -0 /dev/null 2> "$reports/$2.restore.log" | trim "$2" --stdin --interleaved_in
+        restored_pairs "$2" "$3" "$4" "$reports/$2.restore.log" | trim "$2" --stdin --interleaved_in
     else
-        restored "$3" "$4" 2> "$reports/$2.restore.log" | trim "$2" --stdin
+        restored_single "$3" "$4" 2> "$reports/$2.restore.log" | trim "$2" --stdin
     fi
 }
 

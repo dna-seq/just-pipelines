@@ -135,8 +135,8 @@ D8. `scripts/check_downloads.py` shows whether every file of the genomes can sti
 
 **State:** unattended · **Owner:** lead
 
-Still written several times: sorting with mako and writing the CRAM file (five places), restoring reads from BAM and CRAM (three places; `rna` and
-`methylation` drop the minority silently in a file that mixes pairs and single reads). Reads restored from BAM or CRAM are not trimmed in `dna` and
+Still written several times: sorting with mako and writing the CRAM file (five places), restoring reads from BAM and CRAM (pairs are shared
+by `rna`, `ends` and `methylation` since 2026-12-27; `align.sh` has its own). Reads restored from BAM or CRAM are not trimmed in `dna` and
 `chromatin`. polars has two versions in the images. Not worth sharing: one alignment script for all, the report scripts, the check scripts.
 
 ## RM21 — tracks for KronGenome

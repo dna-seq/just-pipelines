@@ -25,24 +25,20 @@ read -ra trim_options <<< "${TRIM_OPTIONS:-}"
 read -ra align_options <<< "${ALIGN_OPTIONS:---alignSJDBoverhangMin 1}"
 
 is_paired() { # lane of the table
-    local kind file other options=()
+    local kind file other pairs
     IFS=$'\t' read -r kind _ file other <<< "$1"
     if [[ $kind == fastq ]]; then [[ $other != - ]]; return; fi
-    if [[ $other != - ]]; then options=(--reference "$other"); fi
-    (( $(samtools head -h 0 -n 1 "${options[@]}" "$file" | cut -f2) & 1 ))
+    if [[ $other == - ]]; then other=; fi
+    pairs=$(paired_reads "$file" "$other") || exit 1
+    (( pairs ))
 }
 
 # Reads of an aligned or unaligned file, in their original orientation and with their original qualities.
 restored() { # lane file its_reference
     local options=()
+    if [[ $layout == paired ]]; then restored_pairs "$@" "$folder/$1.restore.log"; return; fi
     if [[ $3 != - ]]; then options=(--reference "$3"); fi
-    if [[ $layout == single ]]; then
-        samtools fastq -n -O -@ "$helpers" "${options[@]}" "$2" 2> "$folder/$1.restore.log"
-        return
-    fi
-    samtools collate -O -u -@ "$helpers" "${options[@]}" "$2" "$WORK/$1.collate" \
-        | samtools fastq -n -O -s "$WORK/$1.unpaired.fq" -0 /dev/null - 2> "$folder/$1.restore.log"
-    printf 'reads without a mate, left out: %s\n' "$(( $(wc -l < "$WORK/$1.unpaired.fq") / 4 ))" >> "$folder/$1.restore.log"
+    samtools fastq -n -O -@ "$helpers" "${options[@]}" "$2" 2> "$folder/$1.restore.log"
 }
 
 # In one pass with the adapters, fasterp (as fastp) leaves the bases cut from one read at the far end of the other.

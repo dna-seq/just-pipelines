@@ -6,6 +6,7 @@ oxo-flow only includes rule files from the folder of the main file, so everythin
 
 import json
 import shutil
+import subprocess
 import tomllib
 from collections.abc import Iterable
 from pathlib import Path
@@ -101,6 +102,24 @@ def _main_file(
     for file in files:
         lines += ["", "[[include]]", f'path = "rules/{file.name}"']
     return "\n".join(lines) + "\n"
+
+
+def _commit(repo: Path = REPO) -> dict[str, str | bool | None]:
+    """The commit of this repository, and whether the code was changed since. Without git nothing is known."""
+
+    def git(*command: str) -> str:
+        done = subprocess.run(["git", "-C", str(repo), *command], capture_output=True, text=True, check=True)
+        return done.stdout.strip()
+
+    try:
+        if (
+            Path(git("rev-parse", "--show-toplevel")).resolve() != repo.resolve()
+        ):  # a copy inside another repository
+            return {"commit": None, "changed_since": None}
+        changed = git("status", "--porcelain", "--", "modules", "pipelines", "src")
+        return {"commit": git("rev-parse", "HEAD"), "changed_since": bool(changed)}
+    except (OSError, subprocess.CalledProcessError):
+        return {"commit": None, "changed_since": None}
 
 
 def _copy_code(run_dir: Path, files: list[Path], script_folders: list[Path], genome_file: Path) -> None:
@@ -370,6 +389,7 @@ def init_run(
     run_dir.mkdir(parents=True, exist_ok=True)
     _copy_code(run_dir, files, script_folders, reference_dir / "genome.toml")
     (run_dir / RECORD).write_text(json.dumps(code.checksums, indent=2) + "\n")
+    (run_dir / "commit.json").write_text(json.dumps(_commit()) + "\n")
     (run_dir / "lanes").mkdir(exist_ok=True)
     (run_dir / "genome.toml").write_text(_genome_toml(genome))  # the masks may be newer than the reference
     par_bed = "-"

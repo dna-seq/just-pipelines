@@ -32,13 +32,26 @@ def sequences(ref_dict: Path) -> dict[str, dict[str, object]]:
     return found
 
 
-def masked(genome: dict[str, str]) -> dict[str, int]:
-    """Bases at the ends of the reads that are not counted because of bias. RRBS has no such values."""
+def masked(genome: dict[str, str]) -> dict[str, int | None]:
+    """Bases at the ends of the reads that are not counted because of bias. None: not measured, as for RRBS."""
     names = {
         "r1_mask_5p": "start_of_read_1", "r2_mask_5p": "start_of_read_2",
         "se_mask_5p": "start_of_single_reads", "se_mask_3p": "end_of_single_reads",
     }  # fmt: skip
-    return {name: int(genome.get(column) or 0) for column, name in names.items()}
+    return {name: int(genome[column]) if genome.get(column) else None for column, name in names.items()}
+
+
+def made_by(run: Path) -> dict[str, object]:
+    """Which code the run folder holds. `init` writes both files; a folder of before 27 December 2026 has no commit."""
+    commit, code = run / "commit.json", run / "code.json"
+    known = json.loads(commit.read_text()) if commit.is_file() else {}
+    return {
+        "pipeline": "just-pipelines/methylation",
+        "commit": known.get("commit"),
+        "code_changed_since_commit": known.get("changed_since"),
+        "sha256_of_code": hashlib.sha256(code.read_bytes()).hexdigest() if code.is_file() else None,
+        "older_results_kept": (run / "kept_results.tsv").is_file(),
+    }
 
 
 def describe(
@@ -53,7 +66,8 @@ def describe(
     known = sequences(reference / "ref.dict")
     return {
         "format": "just-pipelines/methylation-calls",
-        "format_version": 1,
+        "format_version": 2,
+        "made_by": made_by(qc.parent),
         "sample": sample,
         "file": {"name": calls.name, "sha256": checksum, "columns": "bedMethyl of modkit, 18 columns"},
         "library": {"kind": library, "chemistry": CHEMISTRY[library]},

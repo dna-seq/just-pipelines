@@ -62,6 +62,24 @@ paired_reads() { # FILE [REFERENCE]
     samtools head -h 0 -n 10000 ${2:+--reference "$2"} "$1" | awk -F'\t' '$2 % 2 { n++ } END { print n + 0 }'
 }
 
+# The pairs of an aligned or unaligned file, in their original orientation and with their original qualities: one read after the
+# other on standard output, or in files with -1 and -2. A step that aligns pairs cannot use other reads; how many there were
+# is written into the log, and a warning says so if it is more than one read of 100.
+restored_pairs() { # LANE FILE ITS_REFERENCE (or -) LOG; further options for samtools fastq
+    local lane=$1 file=$2 log=$4 helpers=$(( THREADS < 8 ? THREADS : 8 )) options=() mates single all
+    if [[ $3 != - ]]; then options=(--reference "$3"); fi
+    samtools collate -O -u -@ "$helpers" "${options[@]}" "$file" "$WORK/$lane.collate" \
+        | samtools fastq -n -O "${@:5}" -s "$WORK/$lane.mates.fq" -0 "$WORK/$lane.single.fq" - 2> "$log"
+    mates=$(( $(wc -l < "$WORK/$lane.mates.fq") / 4 )) single=$(( $(wc -l < "$WORK/$lane.single.fq") / 4 ))
+    rm -f "$WORK/$lane".{mates,single}.fq
+    printf 'reads without a mate, left out: %s\nsingle reads among the pairs, left out: %s\n' "$mates" "$single" >> "$log"
+    all=$(sed -n 's/.*processed \([0-9]*\) reads.*/\1/p' "$log")
+    if (( 100 * (mates + single) > ${all:-0} )); then
+        echo "WARNING: $lane: $(( mates + single )) of ${all:-?} reads are left out: $mates lost their mate, and $single are single reads in a" \
+            "file of pairs. To use the single reads, give them as a sample of their own." >&2
+    fi
+}
+
 # Lines of a table whose first column is a chromosome of the sample or its mitochondria. Decoys, such as a virus,
 # only catch reads that belong nowhere else, and never get into a result.
 chromosomes_only() { # REFERENCE_DIR [TABLE], otherwise standard input

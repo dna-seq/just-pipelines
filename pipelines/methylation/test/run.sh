@@ -38,8 +38,13 @@ fi
 cp "$work/first/aligned/wgbs.cram" "$data/wgbs.cram"
 tools samtools import -0 "$data/single_R1.fastq.gz" -o "$data/single.bam"
 tools samtools import -1 "$data/rrbs_R1.fastq.gz" -2 "$data/rrbs_R2.fastq.gz" -o "$data/rrbs.bam"
+# Single reads before the pairs: they are left out, and the log says so.
+tools bash -c "{ samtools view -H $data/rrbs.bam; samtools view $data/single.bam | head -n 3000 | sed 's/^/lone/'; samtools view $data/rrbs.bam; } \
+    | samtools view -b -o $data/mixed.bam - && mv $data/mixed.bam $data/rrbs.bam"
 {
     printf 'sample\tlibrary\talignment\n'
     printf 'wgbs\twgbs\twgbs.cram\nsingle\temseq\tsingle.bam\nrrbs\trrbs\trrbs.bam\n'
 } > "$data/inputs.tsv"
 run inputs "$@"
+grep -h "left out: 3000$" "$work"/inputs/qc/*.restore.log
+grep -h "WARNING: .* 3000 are single reads" "$work"/inputs/logs/*

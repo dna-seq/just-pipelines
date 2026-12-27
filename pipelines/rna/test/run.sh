@@ -46,7 +46,10 @@ aligned=$work/first/aligned
 cp "$aligned/reverse.cram" "$data/aligned_pairs.cram"
 tools bash -c "samtools view -u -F 0x900 -T $ref $aligned/forward.cram | samtools reset -O BAM,level=0 -o - - \
     | samtools collate -o $data/unaligned_pairs.bam -"
-cp "$data/unaligned_pairs.bam" "$data/given.bam"
+# Single reads before the pairs: they are left out, and the log says so.
+tools bash -c "{ samtools view -H $data/unaligned_pairs.bam; samtools view -T $ref $aligned/single.cram | awk -F'\t' -v OFS='\t' '
+    !(\$1 in seen) && n < 3000 { seen[\$1]; n++; print \"lone\" n, 4, \"*\", 0, 0, \"*\", \"*\", 0, 0, \$10, \$11 }'
+    samtools view $data/unaligned_pairs.bam; } | samtools view -b -o $data/given.bam -"
 tools samtools view -b -T "$ref" -o "$data/aligned_single.bam" "$aligned/single.cram"
 {
     printf 'sample\talignment\tstrandedness\n'
@@ -57,4 +60,6 @@ tools samtools view -b -T "$ref" -o "$data/aligned_single.bam" "$aligned/single.
 } > "$data/inputs.tsv"
 "${jp[@]}" init rna "$work/inputs" --samples "$data/inputs.tsv" --genome "$genome" --references "$work/references"
 "${jp[@]}" run "$work/inputs" "$@"
+grep -h "left out: 3000$" "$work"/inputs/qc/*.restore.log
+grep -h "WARNING: .* 3000 are single reads" "$work"/inputs/logs/*
 check "$work/inputs" aligned_pairs:reverse unaligned_pairs:forward aligned_single:single given:forward:unstranded

@@ -4,6 +4,11 @@ Newest first.
 
 ## Unreleased
 
+- `rna`, `ends` and `methylation`: a BAM or CRAM file that mixes pairs and single reads was used without its single reads, and nothing said so. They are still left out, but the log now counts them and warns. Whether a file holds
+  pairs is now read from 10,000 reads and not from the first one, so a file of pairs that begins with single reads is not taken for single reads.
+
+- `init` writes the commit of the code into `commit.json`, and `results/SAMPLE.CpG.json` of `methylation` names it. Masked bases that were not measured are `null` there, no longer 0.
+
 - `dna`: the quality report says what is unusual about a library, such as few reads in DNA rich in A and T, a low depth, or reads joined from two places ([limits](../pipelines/dna/README.md#is-the-library-good-enough)). Results do not change.
 
 - `methylation` writes `results/SAMPLE.CpG.json` beside each table of calls: the reference with the MD5 of every sequence, strands, masked read ends, and the rules for duplicates and variants. Results made before do not have it.

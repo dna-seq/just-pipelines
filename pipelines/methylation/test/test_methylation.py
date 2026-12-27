@@ -80,11 +80,17 @@ def test_description_of_the_calls(tmp_path) -> None:
     )
     calls = tmp_path / "a.CpG.bedmethyl.gz"
     calls.write_bytes(b"x")
-    common = ("g", tmp_path, "0.25", "true", "lambda,pUC19", calls, tmp_path)
+    qc = tmp_path / "qc"
+    qc.mkdir()
+    for name in ("a.cpgs.tsv", "a.methylsieve.summary.tsv"):
+        (tmp_path / name).rename(qc / name)
+    common = ("g", tmp_path, "0.25", "true", "lambda,pUC19", calls, qc)
     about = describe_calls.describe("a", "emseq", *common)
     assert about["reference"]["sequences"]["1"] == {"length": 50, "md5": "abc"}
     assert about["positions"]["sequences_left_out"] == ["lambda"]
     assert about["reads"]["bases_not_counted"]["start_of_read_2"] == 3
+    assert about["reads"]["bases_not_counted"]["start_of_single_reads"] is None
+    assert about["made_by"]["commit"] is None and about["made_by"]["sha256_of_code"] is None
     assert (about["reads"]["duplicates"], about["variants"]["left_out"]) == ("left out", 2)
     assert "cannot be told apart" in describe_calls.describe("a", "rrbs", *common)["reads"]["duplicates"]
 
