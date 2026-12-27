@@ -800,6 +800,27 @@ GM12878, K562, urinary bladder, cerebellum and diencephalon, two replicates each
   The limit was found in these same results; batches 11 to 16 were its test, written down before they ran: all 14 pairs came out as expected, on the fixed windows 13 of 14. Seven of the 14 share two barcodes and few different ends, so which of the two is the cause is not known. A bad agreement does not mean that the strong starts are wrong. All pairs are in the [run log](RUN_LOG.md#rampage-replicates).
 - In tissues only 50 to 69 % of the starts lie near known starts, in the two cell lines 92 to 94 %. Why was not looked into.
 
+## ENCODE names the wrong sex for some donors
+
+2026-12-27, 377 human libraries of CAGE, RAMPAGE, PRO-cap and RNA-seq from our runs. `scripts/check_run.py` now compares RPS4Y1 (chromosome Y) and XIST (cells with two X) with the sex of ENCODE's donor.
+For the CAGE cells the last columns are a test that does not depend on us: ENCODE's own total RNA-seq of the same cells, by another laboratory, in TPM.
+
+| Library | Cells | Donor by ENCODE | RPS4Y1, XIST in ours, per million | RPS4Y1, XIST in ENCODE's RNA-seq | The reads say |
+|---|---|---|---|---|---|
+| ENCSR000CKK, 1 | osteoblast, ENCBS464ENC | female, 56 | 1,045 and 0.02 | 5.93 and 0.00 | male |
+| ENCSR000CKK, 2 | osteoblast, ENCBS463ENC | male, 62 | 0.15 and 16 | 0.00 and 3.99 | female |
+| ENCSR000CKF, 1 | aortic fibroblast, ENCBS487ENC | female, 24 | 1,403 and 0.13 | 19.44 and 0.22 | male |
+| ENCSR000CKF, 2 | aortic fibroblast, ENCBS486ENC | male, 47 | 0.06 and 15 | 0.02 and 11.76 | female |
+| ENCSR000CKQ, 2 | preadipocyte, ENCBS473ENC | male, 65 | 4.9 and 18 | 0.00 and 1.95 | female |
+| ENCSR419VNG, 1 | pericardium fibroblast, ENCBS824CUM | female, 20 weeks | 669 and 0 | not looked up | male |
+| ENCSR469ZUS, 1 | glomerular endothelium, ENCBS574ALN | male, 22 weeks | 0.03 and 54 | not looked up | female |
+
+- **The tracks are right, the donors are not.** So the verdict stays, with a note not to trust sex, age and donor. In the osteoblasts and aortic fibroblasts the two donors look exchanged; that is a guess, as sex alone does not name a donor.
+- **The same cells are in ENCODE's RNA-seq** ENCSR000CUF, ENCSR000CUJ and ENCSR000CUM, and in the small RNA-seq ENCSR000CUW, ENCSR000CUV and ENCSR000CVJ.
+- **Fibroblasts of the placenta, ENCSR000CKP replicate 1,** named male, are probably mostly cells of the mother: 72 and 16 per million, in ENCODE's RNA-seq 0.57 and 2.05 TPM. The script says nothing about such mixtures.
+- **No false alarm** in the male tumour lines without a Y chromosome (PC-3, Caco-2, Calu3). A library where neither gene is seen is not judged.
+- **Not a swap: the melanocytes ENCSR000CKY and ENCSR000CKZ.** Each library is most like one of the other experiment (rank correlation 0.95 and 0.91, with its own replicate 0.88 and 0.86). But the sexes fit in all four, and the like ones were made together: two in the pool CThi10102, two with neighbouring numbers. So the difference between the replicates is probably one of batches.
+
 ## `check_run.py`: verdicts for experiments of ENCODE
 
 2026-12-27, on 41 finished runs of `ends` and `rna` with 238 experiments: CAGE, RAMPAGE, PRO-cap, eCLIP and three of RNA-seq. `scripts/check_run.py RUN_DIR`, about a minute for ten libraries on 4 cores.

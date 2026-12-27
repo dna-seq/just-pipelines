@@ -32,6 +32,7 @@ WINDOW = 100  # bases, for the comparison of replicates
 STRONG = 10  # ends per million, in a window of at least one replicate
 AGREE = {"ends": 0.6, "rna": 0.9}  # rank correlation of replicates; rna: ENCODE's own standard
 FEW_ENDS, ALMOST_NONE = 2_000_000, 200_000
+SEX_GENES = ("RPS4Y1", "XIST")  # of the Y chromosome; of the silent X in cells with two
 OTHER_ORGAN = 0.01  # of the level in the organ itself; reads given to the wrong library of a lane made 0.002
 LOWEST_LEVEL = 5  # per million; also the limit for organs of which we have no sample
 CAPPED = ("cage", "rampage", "procap")
@@ -276,6 +277,24 @@ def organ_findings(levels: dict[str, float], experiment: dict, organs: dict[str,
     return found
 
 
+def sex_finding(levels: dict[str, float], experiment: dict, replicate: int) -> list[Finding]:
+    """The sex that the reads show beside the one of ENCODE's donor. Silent where the two genes do not decide it."""
+    named = {
+        ((library.get("biosample") or {}).get("donor") or {}).get("sex")
+        for entry in experiment["replicates"]
+        if entry.get("biological_replicate_number") == replicate and (library := entry.get("library"))
+    }
+    male, female = (levels.get(gene, 0) for gene in SEX_GENES)
+    if male >= 5 and male >= 30 * female and named == {"female"}:
+        seen, stated = "male", "female"
+    elif female >= 1 and male <= female / 2 and named == {"male"}:
+        seen, stated = "female", "male"
+    else:
+        return []
+    text = f"the reads are of {seen} cells, ENCODE's donor is {stated}: do not trust its sex, age and donor"
+    return [(USE, text)]  # the track itself is right
+
+
 def read_peaks(file: Path) -> pl.DataFrame:
     schema = {"contig": pl.String, "start": pl.Int64, "end": pl.Int64, "name": pl.String, "score": pl.String}
     schema |= {"strand": pl.String, "strength": pl.Float64, "p": pl.Float64, "q": pl.Float64}
@@ -369,7 +388,7 @@ def main(
         if match := re.fullmatch(r"(ENCSR\w{6})_rep\d+\w*", sample):
             experiments[match[1]].append(sample)
     human = config["genome"].startswith("human")
-    names = {gene for organ in organs.values() for gene in organ["genes"]}
+    names = {gene for organ in organs.values() for gene in organ["genes"]} | {*SEX_GENES}
     if pipeline == "ends":
         genes = wanted_genes(Path(config["reference"]) / "genes.gtf", names)
     elif pipeline == "rna":
@@ -377,6 +396,7 @@ def main(
         tpm = pl.read_csv(run / "results/gene_tpm.tsv", separator="\t", infer_schema=False).join(
             symbols.select("gene_id", "gene_name", "gene_type"), on="gene_id"
         )
+        wanted = tpm.filter(pl.col("gene_name").is_in(sorted(names)))  # XIST makes no protein
         tpm = tpm.filter(pl.col("gene_type") == "protein_coding")
 
     lines = []
@@ -399,8 +419,7 @@ def main(
                 found += compare_shares(own_share(run, row), theirs)
             if pipeline == "rna":
                 found += strand_finding(row, experiment)
-                own = tpm.select("gene_name", level=pl.col(sample).cast(pl.Float64))
-                levels = dict(own.filter(pl.col("gene_name").is_in(sorted(names))).rows())
+                levels = dict(wanted.select("gene_name", pl.col(sample).cast(pl.Float64)).rows())
                 compared[sample] = tpm.select("gene_id", level=pl.col(sample).cast(pl.Float64))
             else:
                 ends = read_ends(run / "coverage" / f"{sample}.tsv.gz")
@@ -408,6 +427,7 @@ def main(
                 levels = gene_levels(ends, genes) if assay in CAPPED else {}
             if human:
                 found += organ_findings(levels, experiment, organs)
+                found += sex_finding(levels, experiment, replicate)
             libraries[sample] = found
         together: list[Finding] = []
         agreements = []

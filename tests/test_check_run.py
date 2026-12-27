@@ -71,6 +71,23 @@ def test_genes_of_another_organ() -> None:
     assert verdicts(check_run.organ_findings(dict.fromkeys("wxy", 9.0), prostate, organs)) == [CARE]
 
 
+def test_sex_beside_the_donor_of_encode() -> None:
+    def of(sex: str) -> dict:
+        library = {"biosample": {"donor": {"sex": sex}}}
+        return {"replicates": [{"biological_replicate_number": 1, "library": library}]}
+
+    male, female = {"RPS4Y1": 1008.0, "XIST": 0.0}, {"RPS4Y1": 0.1, "XIST": 4.0}
+    assert "reads are of male cells" in check_run.sex_finding(male, of("female"), 1)[0][1]
+    assert "reads are of female cells" in check_run.sex_finding(female, of("male"), 1)[0][1]
+    assert verdicts(check_run.sex_finding(male, of("female"), 1)) == [check_run.USE]
+    assert check_run.sex_finding(male, of("male"), 1) == check_run.sex_finding(female, of("female"), 1) == []
+    assert check_run.sex_finding(male, of("female"), 2) == []  # nothing known about this replicate
+    assert check_run.sex_finding(male, of("unknown"), 1) == []
+    for mixed in ({"RPS4Y1": 69.0, "XIST": 5.0}, {"RPS4Y1": 174.0, "XIST": 182.0}):  # decides nothing
+        assert check_run.sex_finding(mixed, of("male"), 1) == []
+    assert check_run.sex_finding({"RPS4Y1": 0.0, "XIST": 0.0}, of("male"), 1) == []  # a lost Y chromosome
+
+
 def test_verdict_of_an_experiment() -> None:
     bad, good = [(NO, "bad")], []
     assert check_run.judge_experiment({"E_rep1": good, "E_rep2": good}, []) == (USE, "")
