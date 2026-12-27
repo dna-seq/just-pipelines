@@ -2,6 +2,71 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — RAMPAGE batches 9 and 10 (R24), 32 libraries: good, no wrong organ; bad agreement of replicates goes with few different starts, and with one pair of barcodes
+
+<a id="rampage-replicates"></a>
+Jobs 7045981 and 7045983, `ends` at `0a7cd53`, 12 and 11 experiments, 1 h 37 min each, 25 and 22 GB of memory. `linker_left` is 0 in all. Both shares in one place are counted from the raw reads, so here they can be compared. "Different ends" are the counted ends without the copies.
+
+| Library | Tissue or cells | Ends counted | In one place: ours | ENCODE's | Different ends | Within 50 bases of an annotated start | Ribosomal | Copies | Replicates agree |
+|---|---|---|---|---|---|---|---|---|---|
+| ENCSR464UVO, replicate 1 | heart left ventricle | 42.0 M | 92.6 % | 93.0 % | 8.4 M | 51 % | 19.9 % | 80 % |  |
+| ENCSR469ZUS, replicate 1 | glomerular endothelial cell | 34.3 M | 87.7 % | 93.5 % | 4.8 M | 76 % | 2.5 % | 86 % | 0.77 |
+| ENCSR469ZUS, replicate 2 | glomerular endothelial cell | 43.3 M | 89.7 % | 94.2 % | 6.1 M | 56 % | 10.6 % | 86 % | 0.77 |
+| ENCSR472PZH, replicate 1 | omental fat pad | 36.8 M | 91.8 % | 92.1 % | 4.0 M | 65 % | 19.1 % | 89 % |  |
+| ENCSR477JQM, replicate 1 | thyroid gland | 37.6 M | 92.3 % | 92.9 % | 7.1 M | 62 % | 14.3 % | 81 % |  |
+| ENCSR479BMI, replicate 1 | SK-N-DZ | 25.2 M | 86.5 % | 92.4 % | 5.3 M | 72 % | 1.2 % | 79 % | 0.47 |
+| ENCSR479BMI, replicate 2 | SK-N-DZ | 17.6 M | 88.2 % | 93.2 % | 1.6 M | 64 % | 5.9 % | 91 % | 0.47 |
+| ENCSR480WCN, replicate 1 | suprapubic skin | 44.2 M | 89.2 % | 89.0 % | 12.8 M | 25 % | 11.5 % | 71 % |  |
+| ENCSR497BYB, replicate 1 | stomach | 41.6 M | 81.3 % | 79.0 % | 5.4 M | 53 % | 12.2 % | 87 % |  |
+| ENCSR501EGS, replicate 1 | suprapubic skin | 30.0 M | 91.3 % | 92.2 % | 6.0 M | 59 % | 7.7 % | 80 % |  |
+| ENCSR502DKA, replicate 1 | uterus | 44.2 M | 91.6 % | 91.3 % | 7.1 M | 69 % | 6.4 % | 84 % |  |
+| ENCSR506WDZ, replicate 1 | SK-MEL-5 | 23.1 M | 74.2 % | 78.2 % | 6.2 M | 60 % | 1.2 % | 73 % | 0.47 |
+| ENCSR506WDZ, replicate 2 | SK-MEL-5 | 19.2 M | 86.9 % | 91.1 % | 1.7 M | 63 % | 2.4 % | 91 % | 0.47 |
+| ENCSR507GYW, replicate 1 | M059J | 10.9 M | 44.5 % | 75.3 % | 0.7 M | 88 % | 1.0 % | 94 % | 0.41 |
+| ENCSR507GYW, replicate 2 | M059J | 11.4 M | 49.8 % | 78.6 % | 0.2 M | 80 % | 5.3 % | 98 % | 0.41 |
+| ENCSR514XCC, replicate 1 | Peyer's patch | 41.6 M | 72.4 % | 70.1 % | 2.5 M | 30 % | 40.2 % | 94 % |  |
+| ENCSR540CRO, replicate 1 | bronchus fibroblast of lung | 41.2 M | 84.3 % | 90.0 % | 2.5 M | 90 % | 1.1 % | 94 % | 0.67 |
+| ENCSR540CRO, replicate 2 | bronchus fibroblast of lung | 34.5 M | 86.2 % | 90.6 % | 2.4 M | 88 % | 3.4 % | 93 % | 0.67 |
+| ENCSR540YVD, replicate 1 | SJCRH30 | 31.0 M | 82.7 % | 89.5 % | 4.7 M | 89 % | 0.6 % | 85 % | 0.54 |
+| ENCSR540YVD, replicate 2 | SJCRH30 | 16.2 M | 83.7 % | 89.7 % | 0.8 M | 81 % | 5.1 % | 95 % | 0.54 |
+| ENCSR543DIO, replicate 1 | right lobe of liver | 40.9 M | 87.9 % | 87.8 % | 10.2 M | 67 % | 3.7 % | 75 % |  |
+| ENCSR544IYF, replicate 1 | omental fat pad | 39.0 M | 86.1 % | 85.9 % | 3.5 M | 46 % | 8.9 % | 91 % |  |
+| ENCSR554TZR, replicate 1 | right atrium auricular region | 34.5 M | 92.5 % | 93.0 % | 6.9 M | 70 % | 11.1 % | 80 % |  |
+| ENCSR582BUX, replicate 1 | airway epithelial cell | 43.2 M | 85.2 % | 90.4 % | 6.0 M | 86 % | 1.5 % | 86 % | 0.73 |
+| ENCSR582BUX, replicate 2 | airway epithelial cell | 35.1 M | 84.7 % | 89.4 % | 2.8 M | 83 % | 5.4 % | 92 % | 0.73 |
+| ENCSR585QYX, replicate 1 | PC-3 | 29.3 M | 81.7 % | 88.4 % | 1.8 M | 76 % | 3.7 % | 94 % | 0.38 |
+| ENCSR585QYX, replicate 2 | PC-3 | 30.1 M | 78.4 % | 85.8 % | 0.9 M | 70 % | 10.0 % | 97 % | 0.38 |
+| ENCSR590VCR, replicate 1 | gastroesophageal sphincter | 35.0 M | 92.0 % | 91.7 % | 2.4 M | 70 % | 5.5 % | 93 % |  |
+| ENCSR598TAK, replicate 1 | breast epithelium | 36.3 M | 90.0 % | 89.6 % | 7.6 M | 73 % | 5.1 % | 79 % |  |
+| ENCSR601URL, replicate 1 | ovary | 39.8 M | 91.5 % | 91.4 % | 8.0 M | 74 % | 2.0 % | 80 % |  |
+| ENCSR602PHV, replicate 1 | neural progenitor cell | 16.1 M | 88.4 % | 93.2 % | 1.6 M | 87 % | 1.4 % | 90 % | 0.61 |
+| ENCSR602PHV, replicate 2 | neural progenitor cell | 24.5 M | 87.8 % | 93.0 % | 2.9 M | 83 % | 5.6 % | 88 % | 0.61 |
+
+- **No library shows genes of a wrong organ in a large amount.** Nine of the libraries have the barcode `AGCCTA`, which was found with stomach on the flowcell D2H2TACXX, but all are on other flowcells and none shows stomach.
+- **23 of 32 libraries have fewer reads in one place than at ENCODE.** The median is 87.3 %, at ENCODE 90.5 %.
+- **M059J (ENCSR507GYW) loses 53 and 48 % of its reads to our filter for low base quality,** like ENCSR108KHH in batch 5. In the other 30 libraries it is 3 to 15 %. Both were sequenced in the same lane, C4UKAACXX lane 7.
+- **Five of the nine experiments with two replicates agree badly (under 0.6):** PC-3 (0.38), M059J (0.41), SK-N-DZ and SK-MEL-5 (both 0.47) and SJCRH30 (0.54).
+
+**What goes with bad agreement, in all 45 pairs of batches 2 to 10** (`rampage-pairs.py` in `.cache/runs`, not in git). Agreement is the rank correlation on chromosome 1.
+
+| | Pairs | Agree under 0.6 | Median agreement | Different ends of the smaller replicate, median |
+|---|---|---|---|---|
+| Barcodes `AGCCTA` and `CCCTCT` | 20 | **19** | 0.46 | 1.6 M |
+| Other barcodes, nearly always `GGATAC` and `ATGCGT` | 25 | **5** | 0.71 | 3.9 M |
+
+- **The number of different ends in the smaller replicate describes the agreement best:** rank correlation 0.82. The share of copies, which the entries before this one named as the pattern, reaches 0.60, and the number of all ends 0.50. Of the 19 pairs with under 2 million different ends 18 agree badly, of the 26 others 6.
+- **The barcodes probably act mostly through the number of different ends.** Three cell lines were measured with both kinds of barcodes:
+
+| Cells | `AGCCTA` and `CCCTCT`: agreement, different ends | Other barcodes: agreement, different ends |
+|---|---|---|
+| SK-MEL-5 | 0.47, 1.7 M | 0.74, 3.5 M and 0.81, 4.9 M |
+| HT1080 | 0.36, 0.6 M | 0.76, 3.9 M |
+| NCI-H460 | 0.70, 2.7 M | 0.68, 2.6 M |
+
+- For SK-MEL-5 and HT1080 pairs of both kinds were sequenced in the same lane, so the lane is not the reason. Whether the barcodes also do harm beyond that is open: with 2 to 3 million different ends, four of five pairs with `AGCCTA` and `CCCTCT` agree badly, and one of the seven others. Why they give fewer different ends is not known.
+- **All of this was found by looking at the results, not predicted.** So the test is written down now, before batches 11 to 16 have run: of their pairs, those with under 2 million different ends in one replicate should mostly agree under 0.6, and most of the others not; and pairs with `AGCCTA` and `CCCTCT` should mostly agree under 0.6.
+- A bad agreement does not mean that the strong starts are wrong. It was not tested here.
+
 ## 2026-12-27 — a correction for RAMPAGE: per raw read, ENCODE has more reads in one place than we do, in 102 of 117 libraries
 
 <a id="rampage-correction"></a>
@@ -79,7 +144,7 @@ Job 7044982, commit `25e41d2`, 16 cores, 5 h 24 min, 96 GB of memory. HG005 is t
 - **Most of the misfits are variants that we missed in a parent, not false ones in the child.** On chromosome 4, in 1,179 of 2,859 misfits the child has a variant and neither parent has it. The truth set has a variant there for a parent in 1,104 of them (94 %). Compared by position only. The chromosomes with the worst fit are 13 and 4, those where HG007 missed the most.
 - DeepVariant was trained on several of these people, so these scores can be better than for a new person. The comparison of chromosome 20 alone for HG006 still waits for a node.
 
-## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first ten, and rules that were changed three times after results were seen
+## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 13, and rules that were changed three times after results were seen
 
 Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment. All reads are here (jobs 7044600 to 7044603, 572 GB). The verdict of each run is made by a script. Only a fault that can be ours stops the waiting runs: under 80 % of the reads aligned, a linker that is not named, or under 80 % of our 1,000 strongest peaks in ENCODE's strict set. Tasks 5, 6 and 7 of the first array ended as failed only by the older rules.
 
@@ -97,15 +162,20 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | **ENCSR278SKG, right atrium** | 101.5 M | 99.9 % | 4.8 | 521,262 | **32.3 %** | **58.6 %** | 14.6 % |
 | **ENCSR401ESD, tibial nerve** | 84.9 M | 99.9 % | 3.8 | 478,678 | **27.5 %** | **50.1 %** | 13.5 % |
 | **ENCSR944JCE, muscle layer of the esophagus** | 78.9 M | 99.9 % | 5.3 | 256,941 | **18.5 %** | **36.2 %** | 6.1 % |
+| **ENCSR362ZFC, beta cells of the pancreas** | 98.8 M | 99.9 % | 7.2 | 447,580 | **50.0 %** | 84.3 % | 12.8 % |
+| ENCSR092OFK, skin of an embryo | 27.7 M | 95.1 % | 7.7 | 81,309 | 95.5 % | 99.3 % | 2.1 % |
+| ENCSR000ENR, foreskin fibroblasts, replicate 1 | 24.0 M | 98.3 % | 11.3 | 139,823 | 97.4 % | 99.7 % | 4.3 % |
+| ENCSR000ENR, replicate 2 | 17.1 M | 98.5 % | 14.9 | 92,546 | 96.9 % | 99.7 % | 2.9 % |
 
 - **The rule was changed after ENCSR760QZM was seen, so its pass is no independent test.** The old rule asked for 80 % of all strict peaks. This run broke it and stopped the others. The lead then agreed to ask for 80 % of the stronger half, by ENCODE's own signal. The other 34 experiments are the test of the new rule; the first of them, the testis, fails it.
 - **ENCSR760QZM: use with care, only the strong peaks.** We miss ENCODE's weak peaks. In five equal groups from the weakest to the strongest we find 0.2, 6.5, 53.1, 95.7 and 99.8 %. In our own reads these groups have 1.2, 1.5, 2.1, 3.9 and 8.5 times the signal of the places 2,000 bases beside them.
 - **This is a difference between our method and ENCODE's:** its older set of peaks from the same reads has 93.1 % of the strict ones. The sample is deep and weakly enriched, and ENCODE's method then calls very small rises. Which of these are real is not known.
-- **ENCSR978QUT, testis: not worth using, a poor library.** Its enrichment at the starts of genes is 2.6, in the nine others 3.8 to 19.7. Of our 1,000 strongest peaks 88 % are ENCODE's, of the next 4,000 26 %, and after that about 4 %. So our 494,532 peaks are mostly not to be trusted. The lead lets the quality report of `chromatin` warn about such a library.
+- **ENCSR978QUT, testis: not worth using, a poor library.** Its enrichment at the starts of genes is 2.6, in the twelve others 3.8 to 19.7. Of our 1,000 strongest peaks 88 % are ENCODE's, of the next 4,000 26 %, and after that about 4 %. So our 494,532 peaks are mostly not to be trusted. The lead lets the quality report of `chromatin` warn about such a library.
 - **A second change, after the testis was seen:** a run that fails the peak rule is marked "not worth using" and does not stop the others, if its enrichment is under 3 and ENCODE gives the library its worst mark for signal ("extremely low spot score"). If only one is true, the waiting runs are held. The mark alone says little here, since 35 of these 40 experiments have it: they were chosen for their weak signal.
-- **A third change, after the right atrium was seen** (the lead agreed): ENCODE's share of peaks no longer stops anything, it only describes the sample. A deep, weakly enriched sample breaks such a rule without any fault in our steps. Of our 1,000 strongest peaks, 88 to 100 % are ENCODE's in all ten experiments.
+- **A third change, after the right atrium was seen** (the lead agreed): ENCODE's share of peaks no longer stops anything, it only describes the sample. A deep, weakly enriched sample breaks such a rule without any fault in our steps. Of our 1,000 strongest peaks, 88 to 100 % are ENCODE's in all 13 experiments.
 - **ENCSR401ESD, tibial nerve: use only the strongest peaks,** like the right atrium. 99.5 % of our 1,000 strongest are ENCODE's. It is the first result under the present rule. Its enrichment of 3.8 is above the limit of 3, below which a sample counts as not worth using.
 - **ENCSR944JCE, muscle layer of the esophagus: use only the strongest peaks.** It has the smallest share of ENCODE's strict peaks so far, 18.5 %, but 99.8 % of our 1,000 strongest are ENCODE's. The run took 57 min and 67 GB.
+- **ENCSR362ZFC, beta cells of the pancreas: use with care, only the strong peaks,** like the transverse colon. ENCSR092OFK and ENCSR000ENR are worth using.
 - **A counter-check of the present rule:** the peaks of a good sample, ENCSR813CKU, and of the right atrium, moved by 100,000 bases, are both stopped: 2.0 and 7.9 % of the 1,000 strongest are then ENCODE's.
 - **ENCSR278SKG, right atrium: use only the strongest peaks.** Our strongest 5,000 are all ENCODE's, down to 20,000 it is 74 %, down to 50,000 17 %, and after that about 11 %.
 - **How many peaks to trust, by our own q-value (column 9).** The lead found that of the peaks with a q-value of 20 or more, 85 to 100 % are in ENCODE's default set, in every sample. So this number is given for each sample, not a rank:
@@ -123,6 +193,10 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | ENCSR278SKG, right atrium | 521,262 | 30,503 |
 | ENCSR401ESD, tibial nerve | 478,678 | 15,393 |
 | ENCSR944JCE, muscle layer of the esophagus | 256,941 | 19,860 |
+| ENCSR362ZFC, beta cells of the pancreas | 447,580 | 36,145 |
+| ENCSR092OFK, skin of an embryo | 81,309 | 13,360 |
+| ENCSR000ENR, foreskin fibroblasts, replicate 1 | 139,823 | 55,581 |
+| ENCSR000ENR, replicate 2 | 92,546 | 36,573 |
 | ENCSR978QUT, testis | 494,532 | 5,766 |
 
 - **A peak with a lower q-value is not proven false.** In samples of normal depth many of them come back in the second replicate, see [VALIDATION.md](VALIDATION.md). For deep and weak samples this is open: twelve of the waiting experiments have two deep replicates, and part 3, which holds seven of them, was brought forward for this.
