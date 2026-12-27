@@ -2,10 +2,10 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-27 — two eCLIP libraries of 2015 without the filter for low base quality, and one with the linkers cut: with both changes HNRNPK has 96.5 % of ENCODE's places, before 93.1 %
+## 2026-12-27 — two eCLIP libraries of 2015 without the filter for low base quality, and one with the linkers cut: with both changes HNRNPK has 96.5 % of ENCODE's places, before 93.1 %, and TARDBP 96.1 %, before 92.1 %
 
 <a id="eclip-2015"></a>
-Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, linkers not cut). Without the filter: the same commit with `max_low_quality=100`, job 7055103, 21 min with 8 cores for both experiments with their inputs, compared by 7055104 and 7055105. With the linkers cut: `f036c25`, filter on, job 7055425, 11 min, compared by 7055426. With both: `505e89c`, where both are the default, job 7055953, 11 min, compared by 7055954. Shares over both replicates and strands of chromosome 1.
+Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, linkers not cut). Without the filter: the same commit with `max_low_quality=100`, job 7055103, 21 min with 8 cores for both experiments with their inputs, compared by 7055104 and 7055105. With the linkers cut: `f036c25`, filter on, job 7055425, 11 min, compared by 7055426. With both: `505e89c`, where both are the default, jobs 7055953 (HNRNPK, 11 min) and the workers' list (TARDBP, 15 min), compared by 7055954 and 7056162. Shares over both replicates and strands of chromosome 1.
 
 | Experiment | Run | ENCODE's places that we have | Our places that ENCODE has | Raw reads with one place, replicates 1 and 2 | Crosslinks counted |
 |---|---|---|---|---|---|
@@ -15,12 +15,13 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | **HNRNPK, ENCSR268ETU** | **both** | **96.5 %** | 85.6 % | 44.1 %, 47.0 % | 2.87 M, 4.43 M |
 | TARDBP, ENCSR584TCR | batch 1 | 92.1 % | 89.5 % | 36.8 %, 40.1 % | 3.17 M, 4.01 M |
 | TARDBP, ENCSR584TCR | without the filter | 94.8 % | 87.1 % | 39.1 %, 42.7 % | 3.38 M, 4.27 M |
+| **TARDBP, ENCSR584TCR** | **both** | **96.1 %** | 87.7 % | 39.6 %, 43.1 % | 3.42 M, 4.31 M |
 
 - **The places won without the filter look real.** On chromosome 1, those that only the run without it has lie near the motif of the protein nearly as often as those that both have: HNRNPK (`CCC`) 49 and 45 % against 47 and 44 %, input 20 %; TARDBP (`TGTGT`) 14 and 15 % against 17 and 18 %, input 5 %. No place is lost.
 - **The linkers cut:** the places won have the motif as often as the others (47 and 45 %), those that are gone less often (37 and 36 %). The input does not change (4.29 million crosslinks in both).
 - **Both together add up:** the two gains are 1.0 and 2.5 points alone, 3.4 together. The places won by cutting the linkers, after the filter is off, have the motif as often as the others (47 and 45 %). That is the level of the libraries of later years in batch 1, 96 to 98 %.
 - Fewer of our places are ENCODE's, since we now have more than it.
-- **Not tested:** libraries of later years without the filter, and TARDBP with the linkers cut.
+- **Not tested:** libraries of later years without the filter.
 
 ## 2026-12-27 — eCLIP for KronGenome, batch 1, ten of 246 experiments: 96 to 98 % of ENCODE's places in eight, 92 to 93 % in two libraries of 2015; linkers are left in the libraries with paired reads, so these will run again
 
