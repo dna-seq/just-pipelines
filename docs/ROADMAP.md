@@ -65,7 +65,7 @@ The option has not been run to the end; its last run was stopped halfway.
 
 `quality.tsv` of `ends` gives `unique` of the reads left after trimming; ENCODE counts from the raw reads ([issue 2](https://github.com/dna-seq/just-pipelines/issues/2)). Add the number of raw reads to the table, and see which other pipelines have the same gap.
 
-Warn in the quality report of `ends` about libraries of almost only copies: with 95 % or more, replicates of RAMPAGE did not agree (VALIDATION.md). Set the limit on RAMPAGE and check it on CAGE, where copies cannot be told from strong starts. The table of warnings is the same as in `dna`, so share it.
+Warn in the quality report of `ends` about libraries of almost only copies: with 95 % or more, replicates of RAMPAGE did not agree (VALIDATION.md). Set the limit on RAMPAGE and check it on CAGE, where copies cannot be told from strong starts. The table of warnings is the same as in `dna`, so share it. It will not name every bad library: in batch 9, two experiments agree badly (0.47) with at most 91 % copies.
 
 ## RM14 — public genomes called again on modern references, to test just-dna-lite
 
