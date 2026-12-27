@@ -49,7 +49,7 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 - In the other libraries the correlation is low on single strands only, 0.44 at the lowest. In earlier runs that came from small RNA genes; here it was not looked at.
 - QKI and PUM2 have many copies, up to 92 %; their crosslinks counted are still 2.4 to 6.2 million.
 
-## 2026-12-27 — RNA-seq for KronGenome, the first 27 of 232 experiments: 91 to 98 % of the expressed genes within a factor of 2 of ENCODE, except the umbilical cord ENCSR000AFM, whose replicate 2 is mostly DNA; of the brain ENCSR274JRR only the larger of two unlike libraries is used
+## 2026-12-27 — RNA-seq for KronGenome, the first 31 of 232 experiments: 91 to 98 % of the expressed genes within a factor of 2 of ENCODE, except the umbilical cord ENCSR000AFM, whose replicate 2 is mostly DNA; of the brain ENCSR274JRR only the larger of two unlike libraries is used
 
 <a id="rna-krongenome"></a>
 `rna` at `a279c26`, 8 cores and 64 GB for each experiment, jobs 7052589 and 7052590, one shared list. The verdict is that of `scripts/check_run.py`. "Expressed" means 1 TPM or more in one of the two. In brackets the control: the same table of ENCODE beside an unrelated RNA, the reference sample A of SEQC.
@@ -96,6 +96,14 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | ENCSR000CPP, HeLa-S3, replicate 2 | polyA, pairs | 104.5 M | 81.9 % | 2.1 % | reverse; reverse, 0.6 % forward | 95.0 % (41.0 %) | 133 min for both | use |
 | ENCSR292TAP, neural cell, replicate 1 | polyA, pairs | 41.6 M | 84.4 % | 0.0 % | reverse; reverse, 1.7 % forward | 96.3 % (34.2 %) | 53 min for both | use |
 | ENCSR292TAP, neural cell, replicate 2 | polyA, pairs | 38.3 M | 75.0 % | 0.0 % | reverse; reverse, 1.7 % forward | 95.9 % (34.8 %) | 53 min for both | use |
+| ENCSR000CTQ, IMR-90, replicate 1 | polyA, pairs | 108.7 M | 79.4 % | 0.4 % | reverse; reverse, 0.9 % forward | 96.7 % (48.9 %) | 171 min for both | use |
+| ENCSR000CTQ, IMR-90, replicate 2 | polyA, pairs | 73.7 M | 81.0 % | 0.4 % | reverse; reverse, 0.7 % forward | 96.3 % (45.8 %) | 171 min for both | use |
+| ENCSR000CTV, B cell, replicate 1 | polyA, pairs | 76.6 M | 78.7 % | 0.1 % | reverse; reverse, 1.9 % forward | 96.3 % (33.2 %) | 88 min for both | use |
+| ENCSR000CTV, B cell, replicate 2 | polyA, pairs | 93.1 M | 78.2 % | 0.1 % | reverse; reverse, 2.0 % forward | 96.1 % (32.3 %) | 88 min for both | use |
+| ENCSR000CUC, CD14-positive monocyte, replicate 1 | polyA, pairs | 119.1 M | 77.8 % | 0.1 % | reverse; reverse, 1.5 % forward | 96.4 % (30.7 %) | 142 min for both | use |
+| ENCSR000CUC, CD14-positive monocyte, replicate 2 | polyA, pairs | 83.9 M | 80.9 % | 0.1 % | reverse; reverse, 1.2 % forward | 94.6 % (24.2 %) | 142 min for both | use |
+| ENCSR067UNX, HT1080, replicate 1 | polyA, pairs | 100.0 M | 84.6 % | 0.0 % | reverse; reverse, 1.4 % forward | 96.4 % (45.1 %) | 97 min for both | use |
+| ENCSR067UNX, HT1080, replicate 2 | polyA, pairs | 100.4 M | 87.3 % | 0.0 % | reverse; reverse, 1.5 % forward | 97.0 % (45.6 %) | 97 min for both | use |
 
 - **Fibroblasts of the lung, ENCSR000CPM: use the reads, but not ENCODE's sex, age and donor for replicate 1.** Its reads are of female cells, while ENCODE names one man for both replicates. [VALIDATION.md](VALIDATION.md) has the genes that show it.
 - **All but Karpas-422 and the umbilical cord are worth using;** Karpas-422 with care, of the umbilical cord only replicate 1, of the brain the run with one library. They have single and paired reads, polyA and total RNA. Most have one replicate only, so nothing is known about their repeats. Where there are two, they agree at 0.93 to 0.99 by `check_run.py`, except in those two.
@@ -105,7 +113,7 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 - **The myotube ENCSR828TEI is a little lower, 91.4 %.** We join its two sequencing runs of 95 and 113 million pairs, ENCODE's table holds the second only; with ENCODE's table of the first it is 91.9 %. ENCODE's two tables are within a factor of 2 of each other for 89 %, so ours lies between them. Of its reads 89 % are copies. Worth using.
 - **The brain is the only one of its kind in the list:** 10 of the 232 experiments join several sequencing runs in one replicate, and only for the brain does ENCODE also warn that they disagree. ENCODE has this warning for 10 others, about their separate replicates or without saying which: ENCSR000AFM, ENCSR000AAG, ENCSR000AFK, ENCSR000CPY, ENCSR000CUJ, ENCSR233IJT, ENCSR244ISQ, ENCSR352JCY, ENCSR584JXD and ENCSR971KNW.
 - **Karpas-422, ENCSR314LXG: its two replicates differ, and they do so at ENCODE as well.** 74 % of the expressed genes are within a factor of 2 between our two replicates, 72 % between ENCODE's two. The rank correlation of the expressed genes is 0.91 and 0.90. The differences are largely the same genes (r 0.85 between ours and ENCODE's). So it is the libraries, not our run. Genes of B cells are high in both and no gene of the Y chromosome is seen, so nothing points to a wrong sample. Of the reads 83 and 85 % are copies. Use both replicates together, and no small differences between them.
-- **The strands are as ENCODE says in all twenty-seven.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
+- **The strands are as ENCODE says in all thirty-one.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
 - **Kidney ENCSR071ZMO:** ENCODE's table was made from only one of its two sequencing runs, 28.5 of 42.6 million pairs, so our counts are higher.
 - **Mesodermal cells ENCSR500UOD:** only 46 % of the raw reads have one place, and 46 % of the trimmed ones have several. The genes agree with ENCODE all the same. Which repeats these are was not looked up.
 - **Left out: 19 experiments, all of one laboratory (Costello, UCSF), since ENCODE has no released reads for them:** ENCSR148SUU, ENCSR176FKY, ENCSR192NBO, ENCSR224HFZ, ENCSR249CKG, ENCSR256YHI, ENCSR261ISO, ENCSR271DJJ, ENCSR282KJZ, ENCSR409JSP, ENCSR433YBD, ENCSR470JHE, ENCSR534UXT, ENCSR634LOX, ENCSR672JUF, ENCSR714QAF, ENCSR967BBU, ENCSR969JYY and ENCSR999CPT.
