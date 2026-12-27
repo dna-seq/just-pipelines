@@ -214,7 +214,8 @@ large differences would show a fault.
   The border lies just behind the gene SHROOM2, as in the dog. Beside it, at 7,093,000 to 7,093,100, about 75 reads of the male break off at one base and none of the female: the place where X and Y part. Two limits: it is one male,
   and from 6.8 million bases to the border he has more than two copies. Until now X of male cats was called with two copies.
 - **The alleles confirm this border** (2026-12-27, `dna` at commit `25e41d2`, jobs of the [run log](RUN_LOG.md)). Of the male's variants on X, 64 % have two different alleles in the last million bases before the border and 2.9 % just after it; in the female SAMD00621764 (DRR488561) it is 67 % on both sides.
-- **Three cats are finished and look plausible:** depth 27 to 43, 99.8 to 99.9 % of the reads aligned, the right sex, 2.20 to 2.22 transitions per transversion. This run did not know the border yet, so the genotypes of the male on X are not usable; he is being run again.
+- **Three cats are finished and look plausible:** depth 27 to 43, 99.8 to 99.9 % of the reads aligned, the right sex, 2.20 to 2.22 transitions per transversion. This run did not know the border yet, so its genotypes of the male on X are not usable; the next point has the new run.
+- **With the border, X of the male cat is called as it should be** (`dna` at commit `567de7a`, 2026-12-27). After the border the first run had 165,755 calls with two alleles, 6,678 of them with two different ones; now there are 162,764 calls, all with one allele. Before the border nothing changed, and all 12,547,772 other small variants are the same line by line. This was written down as the expectation before the run ended. It shows that the border works, not that each call is right.
 - **All five dogs are finished, four of them plausible** (the others: COL008_WGS, COL102_WGS, Dalmatian01, E419). E419 has a depth of only 7.9, and 23 % of its reads are not from the dog, probably from bacteria. Do not take its count of variants as typical.
 - **COL102_WGS has thousands of false structural variants.** 3.7 % of its reads are joined from two places, in the other dogs at most 1.0 %. It has 2,654 small inversions and 3,821 translocations; COL006_WGS and COL008_WGS have at most 114 and 69. The quality report now warns of such a library.
 - Not known: how many single calls are wrong. DeepVariant and the filter for structural variants were made for human genomes.
@@ -508,6 +509,7 @@ ENCODE's own for the same experiment. All numbers, jobs and files are in `docs/R
 | eCLIP, paired reads | ENCSR154HRN, ENCSR862QCH, ENCSR249ROI, ENCSR484LTQ | 96 to 98 % of the crosslinked bases on chromosome 1 | |
 | eCLIP, single reads | ENCSR321PWZ | 98 % of the crosslinked bases on chromosome 1 (commit `9990624`; before the second adapter was cut, 90 to 92 %) | |
 | RNA-seq, pairs | ENCSR527JGN, ENCSR701YIC | rank correlation of gene counts 0.995 and 0.976 | |
+| RNA-seq, pairs, `rna` on the list for KronGenome (2026-12-27) | ENCSR071ZMO, ENCSR916YUR | 95 and 96 % of the expressed genes within a factor of 2 in TPM; an unrelated RNA gives 45 and 23 % | |
 | RNA-seq, single reads | ENCSR619DQO | rank correlation of gene counts 0.992 | |
 | PRO-cap | ENCSR046BCI, ENCSR100LIJ, ENCSR799DGV, ENCSR935RNW | correlation of the starts at each base 0.91 to 0.98, chromosome 1 | |
 

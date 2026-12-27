@@ -40,7 +40,7 @@ and W. A `url` in a profile can already be a path.
 **State:** unattended · **Owner:** lead
 
 Compare the read depth of males and females along X. **The borders are done** (2026-12-26): the one of the dog holds, the one of the cat was
-measured, see VALIDATION.md. Left: `dna` on a male cat with the new border, and the same measurement in a second male.
+measured, and `dna` on the male cat with it gives one allele on X (2026-12-27), see VALIDATION.md. Left: the same measurement in a second male.
 
 ## RM9 — a mask for the mitochondrial sequence of the mouse
 

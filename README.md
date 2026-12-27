@@ -279,7 +279,7 @@ The DNA pipeline, on a tiny made-up genome with X, Y and a circular mitochondria
 
 - how accurate structural variants and variants on X, Y and in mitochondria of real samples are;
 - CUT&RUN and CUT&Tag on real data, and STARR-seq of mammals; `nanopore` beyond the small variants of one chromosome;
-- small variants on X of male cats with one copy: the border to the part shared with Y was measured in one male and no run has used it yet;
+- X of male cats in more than one animal: the border to the part shared with Y was measured in the same male that [the run with it](docs/VALIDATION.md#dna-dogs-and-cats) used;
 - `dna` with single reads of a real sample;
 - how accurate small variants in dogs and cats are: DeepVariant is trained on humans. The [first dog](docs/VALIDATION.md#dna-dogs-and-cats) looks plausible, but there is no truth set;
 - Docker and Podman as the engine that runs the steps, ARM processors, macOS and Windows.
