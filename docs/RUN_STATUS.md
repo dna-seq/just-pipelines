@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 16:49 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 16:52 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,7 +8,7 @@ Kept by the runner. As of 2026-12-27 16:49 CET, the clock of the scheduler.
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 27 have finished, parts 1 and 2 are complete; part 4 runs, part 3 waits for cores | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR154OUQ, ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR783OCW, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
 | the first ten of 246 eCLIP experiments of KronGenome's list, each with its input | download 7052453, then run 7052457 reached the limit of 3 h with all alignments done, goes on as 7054276 | `ends` at `2ce7b9e`; then compared with ENCODE; the other 236 come after RNA-seq and PRO-cap |
-| RNA-seq (232 experiments) and PRO-cap (214) of KronGenome's list | downloads 7052803 and 7052804 (40 parts, three at once); runs 7052589 (24 workers) and 7052590 (6 workers), 8 cores each | `rna` and `ends` at `a279c26`. The workers take one experiment after the other from one list, on every node without a GPU that has room. The first ten RNA-seq and seven PRO-cap experiments agree with ENCODE, so all are on the list since 16:11, without ENCSR796JNK, ENCSR149ZRX and ENCSR756TPG; they start as their reads arrive |
+| RNA-seq (232 experiments) and PRO-cap (214) of KronGenome's list | downloads 7052803 and 7052804 (40 parts, three at once); runs 7052589 (24 workers) and 7052590 (6 workers), 8 cores each | `rna` and `ends` at `a279c26`. The workers take one experiment after the other from one list, on every node without a GPU that has room. The first ten RNA-seq and nine PRO-cap experiments agree with ENCODE, so all are on the list since 16:11, without ENCSR796JNK, ENCSR149ZRX and ENCSR756TPG; they start as their reads arrive |
 
 ## Done
 

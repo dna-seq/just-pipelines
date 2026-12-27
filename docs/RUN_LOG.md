@@ -30,7 +30,7 @@ One entry per run, newest first. Kept by the runner.
 - **Left out: 19 experiments, all of one laboratory (Costello, UCSF), since ENCODE has no released reads for them:** ENCSR148SUU, ENCSR176FKY, ENCSR192NBO, ENCSR224HFZ, ENCSR249CKG, ENCSR256YHI, ENCSR261ISO, ENCSR271DJJ, ENCSR282KJZ, ENCSR409JSP, ENCSR433YBD, ENCSR470JHE, ENCSR534UXT, ENCSR634LOX, ENCSR672JUF, ENCSR714QAF, ENCSR967BBU, ENCSR969JYY and ENCSR999CPT.
 - **Speed: about 85 million fragments an hour with 8 cores,** 45 to 161 in the single runs.
 
-## 2026-12-27 — PRO-cap for KronGenome, the first 7 of 213 experiments: the starts lie on ENCODE's bases, but the omental fat is a nearly empty library
+## 2026-12-27 — PRO-cap for KronGenome, the first 9 of 213 experiments: the starts lie on ENCODE's bases; the omental fat and one replicate of K562 are weak libraries
 
 <a id="procap-krongenome"></a>
 `ends` at `57c1536`, 8 cores and 64 GB, from the same shared list. Correlation over all bases of chromosome 1 with a count in one of the two, plus and minus strand, beside ENCODE's tracks of unique reads of 2025:
@@ -45,8 +45,14 @@ One entry per run, newest first. Kept by the runner.
 | ENCSR124RWD, right ventricle myocardium | 119.2 M | 32.0 M | 42.4 % | 57.0 % | 86.0 % | 0.94, 0.98 | 0.24 | 100, of both sets | 31 min |
 | ENCSR359PWL, H9, replicate 1 | 71.7 M | 28.3 M | 46.6 % | 51.1 % | 88.2 % | 0.92, 0.98 | 0.34 | 97 | 36 min for both |
 | ENCSR359PWL, H9, replicate 2 | 58.7 M | 26.5 M | 40.5 % | 50.1 % | 88.2 % | 0.93, 0.98 | 0.31 | 97 | 36 min for both |
+| ENCSR261KBX, K562, replicate 1 | 4.7 M | 2.7 M | no barcode | 22.3 % | 87.2 % | 0.97, 0.97 | 0.12 | 95 | 7 min for both |
+| ENCSR261KBX, K562, replicate 2 | 24.0 M | 17.9 M | no barcode | 48.8 % | 85.4 % | 0.97, 0.98 | 0.16 | 96 | 7 min for both |
+| ENCSR604EBH, K562, replicate 1 | 3.0 M | 1.5 M | no barcode | 22.4 % | 87.6 % | 0.98, 0.96 | 0.10 | 96 | 6 min for both |
+| ENCSR604EBH, K562, replicate 2 | 18.0 M | 13.9 M | no barcode | 48.8 % | 85.6 % | 0.95, 0.97 | 0.17 | 96, of both sets | 6 min for both |
 
 - **The omental fat ENCSR926PFT: use with care.** 92 % of its reads are copies, only 0.73 million different molecules are left, and ENCODE's track is as thin. The places are right, the strength of a start is not to be trusted. `check_run.py` now says "with care", since the lead extended its limit for few different ends to PRO-cap.
+- **K562 of the Lis laboratory, ENCSR261KBX and ENCSR604EBH: use with care, best only replicate 2.** In both, replicate 1 has 22 % of its ends near a known start, replicate 2 has 49 %, and the two agree at only 0.53 and 0.49 by `check_run.py`. It is the libraries, not our run: base by base on chromosome 1 our two replicates correlate at 0.66 to 0.70, ENCODE's own two at 0.65 to 0.70. Between the two experiments replicate 2 agrees at 0.99, replicate 1 at 0.89 and 0.95. By ENCODE's description ENCSR604EBH was made without PCR. These libraries have no random barcode, so copies are not removed.
+- **ENCSR604EBH:** two tracks of ENCODE with about 200 ends are not in the comparison; they fit the file ENCFF188AKV, which we left out.
 - **H9, ENCSR359PWL, is the first of this list with two replicates:** they agree at 0.98 by `check_run.py`. The right ventricle has one replicate only.
 - **Uterus:** ENCODE has two sets of tracks, which together hold as many starts as ours. That fits one set for each sequencing; it was not looked up.
 - **The upper lobe of the lung, ENCSR347PQY, has more copies, 66 %.** ENCODE's two sets together hold more starts than ours. A molecule that was sequenced in both would be counted twice there; this was not tested.
