@@ -191,7 +191,18 @@ in `adapter1`. `just-pipelines fetch` does this for the two laboratories of ENCO
 if ENCODE names no adapter. The adapters that ENCODE does name are not filled in: in some files read 1 runs into the one that is listed for read 2. They are found from the reads.
 Of an adapter in the sheet the first 12 bases are looked for, and then reads are not thrown away for unread bases (N) behind the DNA.
 
-**The log warns** if less than half of the reads are left after trimming, or if less than half of those align. The column `aligned` of `quality.tsv` has the share.
+### Is the library good enough?
+
+Peaks are called in every library, also in one without open chromatin, and their number does not show it. The testis ENCSR978QUT (DNase-seq) has 494,532 peaks, about four times as many as a usual sample, but a signal at gene starts of only 2.6
+times the surroundings. 87 % of its strongest 1,000 peaks are in ENCODE's strict set, 26 % of the next 4,000, and about 4 % of the rest.
+
+**For few but sure peaks of DNase-seq, take those with 20 or more in column 9** (-log10 of the q-value). In all 15 samples that we compared, 85 to 100 % of them are in ENCODE's default set, but only 1 to 18 % of those under 5. The weak ones are not all noise: in five of seven pairs of replicates 28 to 51 % of the peaks from 3 to 5 come back in the other replicate, and 2 to 9 % by chance; in two pairs only 7 and 10 % in one direction
+([table](../../docs/VALIDATION.md#chromatin-how-far-down-our-dnase-seq-peaks-can-be-trusted)). `awk '$9 >= 20'` keeps only these. Deep libraries with a weak signal have the most weak peaks, and there it is not known how many are real.
+
+**For ATAC-seq and DNase-seq the log and the quality report warn if the signal at gene starts (`tss_enrichment`) is under 3.** All other DNase-seq samples so far have 4.8 or more, the ATAC-seq samples 8.2 or more. The limit was chosen after seeing these samples.
+There is no such warning for ChIP-seq, because many proteins and marks do not lie at gene starts.
+
+**The log also warns** if less than half of the reads are left after trimming, or if less than half of those align. The column `aligned` of `quality.tsv` has the share.
 
 **Old base qualities.** Until about 2011 Illumina wrote them on another scale (64 added instead of 33). All pipelines for short reads find this out from the reads and convert them, and the log says so.
 ENCODE's metadata does not name the scale. **One name for all reads**, as in some old files, is no problem either: each read gets a number.

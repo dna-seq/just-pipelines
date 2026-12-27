@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `chromatin`: the log and the quality report warn about ATAC-seq and DNase-seq libraries with almost no signal at gene starts, whose peaks are mostly noise ([why](../pipelines/chromatin/README.md#is-the-library-good-enough)). Results do not change.
+
 - `rna`, `ends` and `methylation`: a BAM or CRAM file that mixes pairs and single reads was used without its single reads, and nothing said so. They are still left out, but the log now counts them and warns. Whether a file holds
   pairs is now read from 10,000 reads and not from the first one, so a file of pairs that begins with single reads is not taken for single reads.
 

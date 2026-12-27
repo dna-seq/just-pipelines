@@ -27,6 +27,11 @@ COLUMNS = {
 }
 
 
+LOWEST_ENRICHMENT = (
+    3  # at gene starts, for open chromatin; how it was chosen: README, "Is the library good enough?"
+)
+
+
 def one_row(signal: dict, peaks: dict[str, str]) -> dict:
     strands = signal["strands"]
     # Pairs show their length themselves, and among them a control can have a high value.
@@ -50,6 +55,17 @@ def one_row(signal: dict, peaks: dict[str, str]) -> dict:
         **{name: int(peaks[name]) if name in peaks else None for name in ("peaks", "common_peaks")},
     }
     return {name: round(row[name], 4) if isinstance(row[name], float) else row[name] for name in COLUMNS}
+
+
+def warning(row: dict) -> str | None:
+    """Peaks are called in every library, also in one without open chromatin; their number does not show it."""
+    score = row["tss_enrichment"]
+    if row["assay"] not in ("atac", "dnase") or score is None or score >= LOWEST_ENRICHMENT:
+        return None
+    return (
+        f"almost no enrichment at gene starts ({score:.1f}, all others that we measured have 4.8 or more): most of its "
+        f"{row['peaks'] or 0:,} peaks are probably noise. Use only the strongest, or take another library"
+    )
 
 
 def section(name: str, title: str, text: str, kind: str, config: dict, data: dict) -> dict:
@@ -81,6 +97,10 @@ def main() -> None:
             [name, *("" if value is None else value for value in row.values())] for name, row in rows.items()
         )
 
+    warnings = {name: text for name, row in rows.items() if (text := warning(row))}
+    for name, text in warnings.items():
+        print(f"WARNING: {name}: {text}")
+
     table = section("quality", "Quality of the samples", "", "table", {"namespace": "chromatin"}, rows)
     table["headers"] = {
         name: {"title": name.replace("_", " "), "description": text} for name, text in COLUMNS.items()
@@ -92,7 +112,17 @@ def main() -> None:
             sizes[signal["sample"]] = {
                 size: sum(histogram[size : size + 5]) / 5 / signal["fragments"] for size in range(0, 1000, 5)
             }
+    looked_at = section(
+        "warnings",
+        "Libraries to look at",
+        "Samples whose peaks should not be used as they are.",
+        "table",
+        {"namespace": "chromatin"},
+        {name: {"warning": text} for name, text in warnings.items()},
+    )
+    (args.qc / "chromatin_warnings_mqc.json").unlink(missing_ok=True)  # of an earlier run
     sections = [
+        looked_at,
         table,
         section(
             "sizes",

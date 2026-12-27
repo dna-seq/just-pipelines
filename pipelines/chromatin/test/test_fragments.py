@@ -207,3 +207,11 @@ def test_peaks_of_cuts_look_at_both_sides_of_the_cut(tmp_path: Path, monkeypatch
     assert options[options.index("--extsize") + 1] == "150"
     starts = [int(line.split("\t")[1]) for line in (tmp_path / "cuts.bed").read_text().splitlines()]
     assert starts == [100, 135, 100, 135]
+
+
+def test_a_library_without_open_chromatin_gets_a_warning() -> None:
+    poor = {"assay": "dnase", "tss_enrichment": 2.59, "peaks": 494532}
+    assert "494,532 peaks" in str(chromatin_report.warning(poor))
+    assert chromatin_report.warning(poor | {"tss_enrichment": 4.99}) is None
+    assert chromatin_report.warning(poor | {"assay": "chip"}) is None
+    assert chromatin_report.warning(poor | {"tss_enrichment": None}) is None
