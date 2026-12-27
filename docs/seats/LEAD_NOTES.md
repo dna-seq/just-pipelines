@@ -11,7 +11,7 @@ As of 2026-12-27, 19:30 CET.
 - **The loop** (D7) is a scheduled prompt of this session, every two hours. It lives through a clear but not through a new session: look with `CronList` first, else
   start it again with `CronCreate`; the prompt text is in the last handoff under `.git/seats/handoffs/lead/delivered/`.
 - **Subagents** run on Opus 5.6 (D13), each in a worktree of its own from a brief that begins with `.cache/briefs/RULES.md` (not in git; its kit path is old,
-  the clone pins v0.8.19). I rebase the branch, run the tests, add the row to the joint table and push.
+  the clone pins v0.8.24). I rebase the branch, run the tests, add the row to the joint table and push.
 - **Duties given by the kit on 25 December:** ownership questions, and a daily check that every plan item has an owner and a date (done once, 25 December).
 
 ## Open, in this order
