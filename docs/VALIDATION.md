@@ -753,14 +753,25 @@ GM12878, K562, urinary bladder, cerebellum and diencephalon, two replicates each
 
 - **Nine of ten libraries are good.** In all ten, no linker is left.
 - **We place fewer reads at one place than ENCODE, not more** (corrected on 2026-12-27; this page said the opposite, because our share was counted after trimming). Counted from the raw reads it is so in 102 of the 117 libraries of batches 1 to 8, by 5.8 points in the median. Our filter for low quality
-  leaves out 10 % of the reads in the median library and half of them in ENCSR108KHH; ENCODE aligns them. Whether the starts get better without the filter (`max_low_quality=100`) is being tested.
+  leaves out 10 % of the reads in the median library and half of them in ENCSR108KHH; ENCODE aligns them.
 - **Replicate 1 of the cerebellum probably also holds stomach; do not use it.** It has as much signal at the gene NEUROD1 as replicate 2, but also a strong signal at the stomach genes TFF2, GKN1 and LIPF, where replicate 2 has none.
 - **ENCODE's own tracks show the same.** Its files of replicate 1 (ENCFF984CPA, ENCFF596GKR) have signal at all three stomach genes, its files of replicate 2 (ENCFF456RQJ, ENCFF238GKV) have none. So the mixture is in the reads, not from our steps. How large the part of the stomach is was not measured.
 - **Three more libraries show the same signal of stomach** (2026-12-27, batches 2 and 3, commit `0a7cd53`): replicate 1 of the frontal cortex (ENCSR000AGM), the skin (ENCSR000AGU) and the temporal lobe (ENCSR000AGX). All four share one barcode and one flowcell; libraries with only one
   of the two have no stomach. The temporal lobe was predicted from this before its result. ENCODE's own tracks of the three show the same signal at the three genes, 2,200 to 4,700 per million, as in replicate 2 of its stomach (ENCSR000AGW, 3,500 to 5,400).
 - **Three other libraries hold muscle**, perhaps cut out with the organ: replicate 2 of the metanephros (ENCSR000AGO), the skin and the thyroid gland (ENCSR000AGY).
 - **Later batches, 4 to 10: no gene of a wrong organ in a large amount.**
+- **Without this filter RAMPAGE gets better or stays the same** (`ends` at commit `6fb13bd`, `--set max_low_quality=100`, two experiments with two replicates each, [all numbers](RUN_LOG.md#rampage-quality)):
+
+| | SJSA1, ENCSR108KHH, where the filter took half of the reads | Endometrial cells, ENCSR171YRA, where it took 10 % |
+|---|---|---|
+| Different ends | 42 to 45 % more | 6 % more |
+| Agreement of the replicates, on the same windows | 0.64, without the filter 0.67 | 0.750, without the filter 0.755 |
+| Near annotated starts | 83 to 84 %, without the filter 86 % | 87 %, the same |
+| Ends without a clear start, left out | 0.7 to 0.8 %, without the filter 3 % | 0.6 %, without the filter 0.7 % |
+
+  The number of different ends can be a little too high, because a read with errors can be placed a few bases off. The default is still the filter; a third experiment is to decide.
 - **RAMPAGE libraries with few different molecules are not repeatable.** Different ends are the counted ends without copies. In 45 pairs of replicates (batches 2 to 10), 18 of the 19 with under 2 million different ends in one replicate agree badly (rank correlation under 0.6), and 6 of the 26 others.
+  Those agreements were measured on other windows in each batch. On one fixed set of windows the pattern is weaker but holds: the rank correlation of agreement and different ends is 0.69 instead of 0.82.
   The limit was found in these same results; batches 11 to 16 are its test. A bad agreement does not mean that the strong starts are wrong. All pairs are in the [run log](RUN_LOG.md#rampage-replicates).
 - In tissues only 50 to 69 % of the starts lie near known starts, in the two cell lines 92 to 94 %. Why was not looked into.
 
