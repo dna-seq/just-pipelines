@@ -759,8 +759,9 @@ GM12878, K562, urinary bladder, cerebellum and diencephalon, two replicates each
 - **Three more libraries show the same signal of stomach** (2026-12-27, batches 2 and 3, commit `0a7cd53`): replicate 1 of the frontal cortex (ENCSR000AGM), the skin (ENCSR000AGU) and the temporal lobe (ENCSR000AGX). All four share one barcode and one flowcell; libraries with only one
   of the two have no stomach. The temporal lobe was predicted from this before its result. ENCODE's own tracks of the three show the same signal at the three genes, 2,200 to 4,700 per million, as in replicate 2 of its stomach (ENCSR000AGW, 3,500 to 5,400).
 - **Three other libraries hold muscle**, perhaps cut out with the organ: replicate 2 of the metanephros (ENCSR000AGO), the skin and the thyroid gland (ENCSR000AGY).
-- **Later batches, 72 libraries (batches 4 to 8): no gene of a wrong organ in a large amount.**
-- **Libraries of almost only copies are not repeatable.** Of 20 experiments with two replicates in these batches, 8 have replicates that agree badly (rank correlation under 0.6). In six of the eight, one replicate has 95 % copies or more; no experiment that agrees well has more than 92 %. So look at `duplicates` in `quality.tsv` first.
+- **Later batches, 4 to 10: no gene of a wrong organ in a large amount.**
+- **RAMPAGE libraries with few different molecules are not repeatable.** Different ends are the counted ends without copies. In 45 pairs of replicates (batches 2 to 10), 18 of the 19 with under 2 million different ends in one replicate agree badly (rank correlation under 0.6), and 6 of the 26 others.
+  The limit was found in these same results; batches 11 to 16 are its test. A bad agreement does not mean that the strong starts are wrong. All pairs are in the [run log](RUN_LOG.md#rampage-replicates).
 - In tissues only 50 to 69 % of the starts lie near known starts, in the two cell lines 92 to 94 %. Why was not looked into.
 
 ## `ends`: results on eCLIP of RBFOX2
