@@ -735,6 +735,7 @@ Rank correlation of the two replicates in windows of 100 bases on chromosome 1, 
 | all | 0.69 | 0.94 | 0.82 | 0.91 |
 
 - **Under 2 million the agreement falls quickly,** so `ends` and `check_run.py` now warn there, as for RAMPAGE. The case that showed the gap: omental fat (ENCSR926PFT) with 0.73 million, as 92 % of its reads are copies.
+- **Under 0.3 million `check_run.py` says "do not use" for PRO-cap,** as no pair reached 0.6 with 0.25 million. The case: cerebral cortex (ENCSR675RBN), 0.24 million of 111 million read pairs.
 - **What this does not show:** a library that is poor from the start can have other faults than few molecules. One draw for each number, no repeats. The limit is a round number on a smooth curve, not a border in the data.
 - **CAGE has no such number:** its copies cannot be told from strong starts. `check_run.py` warns only if even the counted ends are under 2 million.
 
@@ -833,6 +834,7 @@ For 233 of them we had a verdict made by hand before, from the same tables and f
 | only one of the replicates | 7 |
 | do not use | 3 |
 
+- **Two unlike libraries in one replicate** (added 2026-12-27): brain RNA-seq ENCSR274JRR joins two whose tables at ENCODE have only 35 % of the expressed genes within a factor of 2 ([run log](RUN_LOG.md#rna-krongenome)). The script now says "with care" where a replicate of RNA-seq joins several libraries and ENCODE warns of low concordance.
 - **The same verdict as by hand in 205 of 233.** This is no independent test: most limits were found in these results, and some were changed after a first try, which agreed in 195.
 - **Found again:** genes of the stomach in one replicate of cerebellum, frontal cortex and temporal lobe, genes of the testis in a prostate (ENCSR655HUL), genes of muscle in a thyroid and a kidney, and CAGE without any signal at starts (ENCSR000CIY).
 - **Not taken for a mixture:** subcutaneous fat (ENCSR419MZM), which has pancreas genes at 0.2 % of their level in the pancreas. A pancreas was sequenced in the same lane, so these are probably reads given to the wrong library.

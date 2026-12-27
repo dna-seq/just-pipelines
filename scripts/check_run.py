@@ -31,7 +31,10 @@ MARKERS = Path(__file__).with_name("organ_markers.tsv")
 WINDOW = 100  # bases, for the comparison of replicates
 STRONG = 10  # ends per million, in a window of at least one replicate
 AGREE = {"ends": 0.6, "rna": 0.9}  # rank correlation of replicates; rna: ENCODE's own standard
-FEW_ENDS, ALMOST_NONE = 2_000_000, 200_000
+FEW_ENDS = 2_000_000
+ALMOST_NONE = {
+    "procap": 300_000
+}  # with 250,000 no pair of four good ones agreed at 0.6; for the others 200,000
 SEX_GENES = ("RPS4Y1", "XIST")  # of the Y chromosome; of the silent X in cells with two
 OTHER_ORGAN = 0.01  # of the level in the organ itself; reads given to the wrong library of a lane made 0.002
 LOWEST_LEVEL = 5  # per million; also the limit for organs of which we have no sample
@@ -121,7 +124,7 @@ def library_findings(row: dict[str, str], assay: str) -> list[Finding]:
         if different < FEW_ENDS:
             found.append(
                 (
-                    NO if different < ALMOST_NONE else CARE,
+                    NO if different < ALMOST_NONE.get(assay, 200_000) else CARE,
                     f"only {different / 1e6:.2f} million different ends",
                 )
             )
@@ -146,6 +149,24 @@ def strand_finding(row: dict[str, str], experiment: dict) -> list[Finding]:
         return [(USE, f"{seen}; ENCODE says nothing about strands")]
     if seen != stated:
         return [(USE, f"{seen}, although ENCODE calls it {stated}")]  # we measured it
+    return []
+
+
+def joined_libraries(experiment: dict, replicate: int) -> list[Finding]:
+    """Several libraries in one replicate of RNA-seq, where ENCODE warns that some of its tables disagree."""
+    libraries = {
+        entry["library"]["accession"]
+        for entry in experiment["replicates"]
+        if entry.get("biological_replicate_number") == replicate and entry.get("library")
+    }
+    warned = any(
+        entry.get("category") == "low replicate concordance"
+        for level in (experiment.get("audit") or {}).values()
+        for entry in level
+    )
+    if len(libraries) > 1 and warned:
+        text = f"joins {len(libraries)} libraries, and ENCODE warns of replicates that disagree: compare them"
+        return [(CARE, text)]
     return []
 
 
@@ -419,6 +440,7 @@ def main(
                 found += compare_shares(own_share(run, row), theirs)
             if pipeline == "rna":
                 found += strand_finding(row, experiment)
+                found += joined_libraries(experiment, replicate)
                 levels = dict(wanted.select("gene_name", pl.col(sample).cast(pl.Float64)).rows())
                 compared[sample] = tpm.select("gene_id", level=pl.col(sample).cast(pl.Float64))
             else:

@@ -31,6 +31,8 @@ def test_a_library_is_judged_by_its_own_numbers() -> None:
     assert check_run.library_findings(capped(duplicates="0.9"), "cage") == []
     assert verdicts(check_run.library_findings(capped(counted="900000"), "cage")) == [CARE]
     assert verdicts(check_run.library_findings(capped(different_ends="730449"), "procap")) == [CARE]
+    assert verdicts(check_run.library_findings(capped(different_ends="240000"), "procap")) == [check_run.NO]
+    assert verdicts(check_run.library_findings(capped(different_ends="240000"), "rampage")) == [CARE]
     assert verdicts(check_run.library_findings(capped(different_ends="50000"), "rampage")) == [NO]
     assert verdicts(check_run.library_findings(capped(unique="0.2"), "cage")) == [CARE]
     assert check_run.library_findings(capped(unique="0.2"), "eclip-paired") == []
@@ -69,6 +71,19 @@ def test_genes_of_another_organ() -> None:
         CARE
     ]
     assert verdicts(check_run.organ_findings(dict.fromkeys("wxy", 9.0), prostate, organs)) == [CARE]
+
+
+def test_unlike_libraries_in_one_replicate() -> None:
+    def of(libraries: str, category: str) -> dict:
+        replicates = [
+            {"biological_replicate_number": 1, "library": {"accession": name}} for name in libraries
+        ]
+        return {"replicates": replicates, "audit": {"WARNING": [{"category": category}]}}
+
+    assert verdicts(check_run.joined_libraries(of("AB", "low replicate concordance"), 1)) == [CARE]
+    assert check_run.joined_libraries(of("A", "low replicate concordance"), 1) == []
+    assert check_run.joined_libraries(of("AB", "low read depth"), 1) == []
+    assert check_run.joined_libraries({"replicates": []}, 1) == []
 
 
 def test_sex_beside_the_donor_of_encode() -> None:
