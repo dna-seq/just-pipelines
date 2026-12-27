@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `dna`: if `dysgu` stops without a result, the log says so. It can end with code 0 after an error; the run stopped before too, but with a message about a missing file.
+
 - `ends`: **RAMPAGE keeps reads of low quality.** Their start is good where their end is bad, and three experiments got better or stayed as good ([why](../pipelines/ends/README.md#steps-and-tools)). Counts of RAMPAGE rise, by 8 % in a normal library and to about double where the filter took half of the reads. The new setting `max_low_quality` changes
   the limit; all other assays leave out the same reads as before.
 

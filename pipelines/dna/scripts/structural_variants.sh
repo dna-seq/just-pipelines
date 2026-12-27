@@ -18,6 +18,8 @@ if (( pairs )); then
     awk -F'\t' -v OFS='\t' 'NR == FNR { nuclear[$1]; next } !($1 in nuclear) { print $1, 0, $2 }' \
         "$reference/nuclear.bed" "$reference/contigs.tsv" > "$WORK/exclude.bed"
     dysgu run -p "$THREADS" --clean --exclude "$WORK/exclude.bed" -o "$WORK/sv.vcf" "$reference/ref.fa" "$WORK/dysgu" "$cram"
+    # After an error in reading, dysgu can end with code 0.
+    if [[ ! -s $WORK/sv.vcf ]]; then echo "$sample: dysgu stopped without a result, see above. Try again, on another computer if you can." >&2; exit 1; fi
     bcftools sort -T "$WORK/sort" -Oz -o "$vcf" --write-index=tbi "$WORK/sv.vcf"
     state="called from pairs"
 else
