@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-26, 20:35 CET.
+As of 2026-12-27, 08:55 CET.
 
 ## Where things stand
 
@@ -16,17 +16,18 @@ As of 2026-12-26, 20:35 CET.
 
 ## Open, in this order
 
-1. **Many genomes** (D18, D19; Anton: no go needed, no fight for the small gap to Google's entry). The seven UK genomes are done. Running or queued with the runner: the trio HG005 to HG007 (HG006 again, its node was
-   too slow), PGA6 of Genom Austria, five dogs, three cats. If PGA6 is right: the other 22 Austrians, then more UK genomes. The trio has a truth set: write its accuracy into `docs/VALIDATION.md`.
-1b. **X and Y of dog and cat** (RM8): the dog's border holds, the cat's was measured in one male and is new (`3e9ec81`). Runner's R25 tests it. Y of male dogs is not usable with this reference.
+1. **Many genomes** (D18, D19; Anton: no go needed, no fight for the small gap to Google's entry). Done and on the validation page: seven UK genomes, two families with truth sets (HG002 to HG007), PGA6 of Genom Austria,
+   five dogs, three cats. Next with the runner: the other 22 Austrians, then more UK genomes.
+1b. **X of the male cat:** the border is confirmed by the alleles; he runs again with it (job 7049095). The first try failed on a bad node, which the runner leaves out.
 2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). Its 21 benchmark
    experiments are all handed over, in `#kron-fm > tracks from raw reads`. Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
-2b. **One file for KronGenome's builder, to be handed over on 27 December at 08:53 CET** (Anton, 26 December: all wrong tracks and all new tracks in one file, in 12 hours, as the builder is out of quota). It is
-   `.cache/kron-handoff/tracks-for-krongenome.md` in the main clone, made by `make.py` there from `text.md`, the run folders and `docs/RUN_LOG.md`. Before sending: take in what finished overnight (RAMPAGE, DNase-seq; give each a
-   verdict in `V` or `JUDGED`), build it again, read it, then `hand.sh --as lead FILE kron-fm/dna-builder --into` the clone of kron-fm. A one-time timer of this session does it; if the session is gone, do it by hand.
-   New in it: nine of the builder's DNase-seq files are from ENCODE's processing of 2017 and hold about 1 % of the reads; ENCODE's files of 2020 are good.
+2b. **The file for KronGenome's builder was handed over on 27 December, 08:53 CET** (256 experiments). **A second version is promised** when RAMPAGE batches 13 to 16 and the other weak DNase-seq runs are in the run log:
+   `.cache/kron-handoff/` in the main clone, `make.py RUN_LOG OUT` with verdicts by rule (`rules.py`) and by hand (`V`), passages in `text.md`; then `hand.sh --as lead FILE kron-fm/dna-builder --into` the clone `kron-fm`.
+2c. **RAMPAGE keeps reads of low quality by default** (`8b53ba8`). Batches 11 to 16 run with the old setting on purpose: they test the limit of 2 million different ends. Afterwards repeat only libraries that lose a quarter of their reads, and build the
+   warning in `ends` (RM26).
+2d. **Pull request 3** (a tool that compares CAGE yields, by kron-fm/astra) is checked and agrees with our count; auto mode refused the merge, so it waits for Anton's word. It closes issue 2.
 3. **Fragment length of single ChIP reads** landed (`96c3f68`); H3K36me3 in testis is weak all the same. **Old CAGE tracks of ENCODE hold almost no reads** (six of nine libraries looked at); KronGenome's
    builder was asked which of its stores use them.
 4. **Short reads landed** (`d9446d6`): under 40 bases a lower limit for bwa-mem3, adapter columns, old quality scale. The runner has ten weak experiments for it and reports the first linker DNase-seq before the
@@ -34,13 +35,13 @@ As of 2026-12-26, 20:35 CET.
    after `init`. CAGE and RAMPAGE linkers are landed (`33da3a7`), runs R24.
 4b. **Speed test of bwa-mem4 and minibwa**, for the record only (D20): jobs `jp-aligner-speed6248` and `jp-aligner-speed8360` wait for cores. The subagent is stopped (it kept the session from a
    reset), so read the logs in `.cache/validation/aligners/logs` and `scripts/speed.sbatch` there and write the table yourself. Then one table in `#just-pipelines > genomics` (Anton was promised it), and delete the big index folders `idx4` and `idxm` there.
-4a. **CAGE is done**: 61 experiments, in `docs/VALIDATION.md`, KronGenome's builder told. Now 155 RAMPAGE and 40 weak DNase-seq (runner). One of 34 read 1 files of paired eCLIP still holds a sample barcode (ENCFF603RJN), the
-   others were not surveyed. Reads of 20 bases with an unreadable base in the middle do not align (ENCSR000EJR, 10 % lost): find a way only if a second experiment has it.
+4a. **CAGE is done** (61 experiments). One of 34 read 1 files of paired eCLIP still holds a sample barcode (ENCFF603RJN), the others were not surveyed. Reads of 20 bases with an unreadable base in the middle do not align (ENCSR000EJR, 10 % lost): find a
+   way only if a second experiment has it. Weak peaks in deep, weak DNase-seq: seven waiting experiments have two deep replicates and can show how many are real.
 4c. **`fetch` warns** when an old sheet lacks a linker (`c80f101`).
 5. **Decisions left by the controls work**, none urgent: duplicates of pooled controls are looked for over all lanes, ENCODE does it per control; deep pools are not cut down;
    24 inputs with 1.6 billion reads shared by 304 samples, not known to fit; `init` could refuse `both-N` on single reads.
 6. **Worktrees:** `.worktrees/loop` is an old branch of mine, not looked at since 25 December. The big test folders below `.cache/validation/` (`short-reads` 28 GB, `cage-fetch` 11 GB) can go when nobody needs their runs.
-7. **Seven images are published** at version 0.1.0 (27 December, started on Anton's word); `dorado` is not: research use only, basecalling not tested. **When a recipe changes, raise its version in every `pipeline.toml`**, else users keep the old image.
+7. **Seven images are published** at version 0.1.0 (27 December, started on Anton's word); `dorado` is not: research use only, basecalling not tested. **When a recipe changes, raise its version in every `pipeline.toml`**, else users keep the old image. A fresh copy without local images passed the whole test of `dna`; of the other pipelines only the images were started.
 8. **just-dna-lite** has the trio and reports what its app does with it. Ukrainian trial files come about 27 December: `scripts/restore_pairs.py` on one person, and EG600036 as
    pairs and as single reads.
 9. **oxo-flow issues 1717 to 1721** (D10): read the answers. New, to be reported: a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is
