@@ -1,13 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 08:39 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 08:55 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 19 have finished, one runs | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR154OUQ, ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR783OCW, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
-| the other RAMPAGE experiments, batches 13 to 16 | downloads 7045984 to 7045994, runs 7045989 to 7045995; 13, 14 and 15 run, 16 is being downloaded | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
+| the other RAMPAGE experiments, batches 14 to 16 | all reads are here; runs 7045991, 7045993 and 7045995; 14 and 15 run, 16 waits for cores | R24, `ends` at `0a7cd53` |
 | the male cat FcatDNA1 again, with the border between X and Y | 7049095, runs since 05:40, about 9 h; before it 7048529 **failed** | R25, `dna` at `567de7a`: `dysgu` crashed on one node, on this alignment and on the first one too. On another node it finished (7048648). So that node is left out from now on |
 
 ## Done
@@ -39,6 +39,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R23 | the same on FOXP2 in SK-N-MC, ENCSR000BGB | finished at `d9446d6`: 3 and 46 peaks, as in the lead's earlier run; its control is too shallow; not worth using |
 | R24 | correction for RAMPAGE batches 1 to 8, no new run | per raw read, 102 of 117 libraries have fewer reads in one place than at ENCODE, because we remove reads of low base quality |
 | R24 | `ends` on three RAMPAGE experiments without the filter for low base quality, ENCSR108KHH, ENCSR171YRA and ENCSR507GYW | finished at `6fb13bd`: 36 to 45 % more different ends and better agreement where the filter took half of the reads; little change in the normal case |
+| R24 | `ends` on RAMPAGE batch 13, 12 experiments | finished at `0a7cd53`; no wrong organ; the replicates of the myoblasts, SK-N-DZ and Karpas-422 agree badly, as expected beforehand; replicate 2 of the myoblasts ENCSR765LMM is nearly empty: do not use it |
 | R24 | `ends` on RAMPAGE batches 11 and 12, 21 experiments | finished at `0a7cd53`; the prostate ENCSR655HUL probably also holds a little testis; the replicates of Daoy agree badly, as expected beforehand |
 | R24 | `ends` on RAMPAGE batches 9 and 10 | finished at `0a7cd53`; no wrong organ; five of nine pairs of replicates agree badly; over all batches this goes with few different ends and with the barcodes `AGCCTA` and `CCCTCT` |
 | R24 | `ends` on RAMPAGE batches 6, 7 and 8, 31 experiments | finished at `0a7cd53`; no wrong organ; the replicates of HT-29, HT1080 (ENCSR352ANU), the heart fibroblasts and GM23338 agree badly |

@@ -2,6 +2,44 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — RAMPAGE batch 13 (R24), 16 libraries: no wrong organ; three of four pairs agree badly, as expected beforehand; a lung leaves a tiny trace in the other libraries of its lane
+
+Job 7045989, `ends` at `0a7cd53`, 12 experiments, 1 h 38 min, 32 GB of memory. `linker_left` is 0 in all. Both shares in one place are counted from the raw reads.
+
+| Library | Tissue or cells | Ends counted | In one place: ours | ENCODE's | Different ends | Within 50 bases of an annotated start | Ribosomal | Copies | Replicates agree |
+|---|---|---|---|---|---|---|---|---|---|
+| ENCSR724SZY, replicate 1 | heart | 44.5 M | 56.0 % | 61.7 % | 8.0 M | 87 % | 1.1 % | 82 % |  |
+| ENCSR738HKC, replicate 1 | upper lobe of left lung | 32.1 M | 91.7 % | 91.4 % | 8.0 M | 69 % | 3.3 % | 75 % |  |
+| ENCSR743LXD, replicate 1 | adrenal gland | 43.3 M | 92.5 % | 92.3 % | 7.8 M | 71 % | 5.3 % | 82 % |  |
+| ENCSR765LMM, replicate 1 | skeletal muscle myoblast | 35.0 M | 85.1 % | 91.4 % | 0.7 M | 89 % | 1.6 % | 98 % | 0.36 |
+| ENCSR765LMM, replicate 2 | skeletal muscle myoblast | 5.7 M | 80.6 % | 87.9 % | 0.1 M | 80 % | 7.3 % | 99 % | 0.36 |
+| ENCSR779OWH, replicate 1 | gastroesophageal sphincter | 51.2 M | 93.1 % | 91.5 % | 10.8 M | 55 % | 10.9 % | 79 % |  |
+| ENCSR785OGK, replicate 1 | subcutaneous adipose tissue | 39.3 M | 90.2 % | 89.7 % | 7.1 M | 56 % | 4.8 % | 82 % |  |
+| ENCSR786DTS, replicate 1 | SK-N-DZ | 30.0 M | 79.6 % | 88.6 % | 3.9 M | 86 % | 0.8 % | 87 % | 0.54 |
+| ENCSR786DTS, replicate 2 | SK-N-DZ | 21.6 M | 77.3 % | 87.4 % | 1.3 M | 81 % | 4.0 % | 94 % | 0.54 |
+| ENCSR790PBX, replicate 1 | upper lobe of left lung | 36.5 M | 92.0 % | 91.3 % | 12.0 M | 56 % | 6.2 % | 67 % |  |
+| ENCSR792XFE, replicate 1 | stomach | 39.6 M | 85.3 % | 85.0 % | 12.7 M | 49 % | 5.3 % | 68 % |  |
+| ENCSR824YLV, replicate 1 | NCI-H460 | 27.3 M | 89.2 % | 93.0 % | 5.5 M | 91 % | 1.1 % | 80 % | 0.78 |
+| ENCSR824YLV, replicate 2 | NCI-H460 | 29.9 M | 87.9 % | 92.8 % | 5.7 M | 85 % | 5.1 % | 81 % | 0.78 |
+| ENCSR833XGD, replicate 1 | sigmoid colon | 29.9 M | 91.0 % | 90.8 % | 4.5 M | 76 % | 2.5 % | 85 % |  |
+| ENCSR836WAX, replicate 1 | Karpas-422 | 26.5 M | 79.7 % | 87.7 % | 1.9 M | 70 % | 5.8 % | 93 % | 0.43 |
+| ENCSR836WAX, replicate 2 | Karpas-422 | 24.1 M | 78.4 % | 87.7 % | 2.2 M | 72 % | 8.1 % | 91 % | 0.43 |
+
+- **The test written down in [the entry of batches 9 and 10](#rampage-replicates), four more pairs:**
+
+| Pair | Different ends of the smaller replicate | Barcodes | Expected | Agreement, limit 0.6 | On the fixed windows, limit 0.69 |
+|---|---|---|---|---|---|
+| myoblasts, ENCSR765LMM | 0.05 M | `AGCCTA`, `CCCTCT` | bad | 0.36 | 0.47 |
+| SK-N-DZ, ENCSR786DTS | 1.25 M | `AGCCTA`, `CCCTCT` | bad | 0.54 | 0.68 |
+| NCI-H460, ENCSR824YLV | 5.3 M | `GGATAC`, `ATGCGT` | good | 0.78 | 0.83 |
+| Karpas-422, ENCSR836WAX | 1.9 M | `GGATAC`, `ATGCGT` | bad | 0.43 | 0.76, good |
+
+  With batches 11 and 12, all eight pairs agree as expected by the batch's own limit, and seven of eight on the fixed windows. Karpas-422 is the exception: it is just under the limit of 2 M different ends, and on the fixed windows its replicates agree well.
+- **Replicate 2 of the myoblasts ENCSR765LMM is nearly empty:** 5.7 M counted ends, but only about 50,000 different ones. Do not use it.
+- **A lung leaves a tiny trace in the three other libraries of its lane.** The lung ENCSR738HKC has 36,790 ends per million at SFTPC and 16,197 at SFTPB, a ratio of 2.3. The sigmoid colon ENCSR698NAQ, the spleen ENCSR329YVA and the prostate ENCSR655HUL, from the same lane, have 25, 19 and 6 at SFTPC, and nearly the same ratio (2.1, 2.4 and 2.1). That is 0.02 to 0.07 % of the lung's level, so probably single reads given to the wrong library of the lane. It matters only for genes that are extremely strong in a neighbour. The lane is not proven as the cause: replicate 2 of the heart ENCSR000AGN and replicate 1 of the muscle ENCSR000AGT have 18 and 15 at SFTPC, and no lung of ours is in their lanes.
+- **9 of 16 libraries have fewer reads in one place than at ENCODE;** the medians are 86.6 % and 90.2 %.
+- The filter for low base quality takes 21 % of the reads of the heart ENCSR724SZY, 3 to 18 % of the others.
+
 ## 2026-12-27 — RAMPAGE batches 11 and 12 (R24), 25 libraries: good, but one prostate sample probably also holds a little testis; the four pairs agree as expected beforehand
 
 Jobs 7045985 and 7045987, `ends` at `0a7cd53`, 9 and 12 experiments, 1 h 26 min and 1 h 43 min, 27 and 25 GB of memory. `linker_left` is 0 in all. Both shares in one place are counted from the raw reads.
@@ -44,7 +82,7 @@ Jobs 7045985 and 7045987, `ends` at `0a7cd53`, 9 and 12 experiments, 1 h 26 min 
 | Daoy, ENCSR700NMZ | 0.5 M | `AGCCTA`, `CCCTCT` | bad | 0.52 | 0.62 |
 
 - **The prostate gland ENCSR655HUL probably also holds a little testis.** The testis gene PRM1 has 1,435 per million counted ends. DDX4, DAZL and SYCP3 of the germ cells and INSL3 of the hormone cells of the testis are there too, with 32 to 70 per million, so it is not only sperm. Of the other libraries of batches 3 and 6 to 11, none has PRM1 above 4. The genes of the prostate are strong as well (KLK3 8,977). How much testis it is, and whether it came from the same lane, can be told when the two testes of batch 14 have run. Do not use its starts at testis genes.
-- Two small traces of lung, not explained yet: SFTPB with 503 per million in the thyroid gland ENCSR700YLA, not seen above 20 in the thyroid ENCSR477JQM; and SFTPC with 25 in the sigmoid colon ENCSR698NAQ, which shares its lane with a lung of batch 13.
+- Two genes of the lung, looked at again with batch 13: SFTPC with 25 per million in the sigmoid colon ENCSR698NAQ comes probably from the lung in the same lane. SFTPB with 504 in the thyroid gland ENCSR700YLA is no trace of lung, since SFTPC is almost absent there (0.3); why it is high is not known.
 - **14 of 24 libraries have fewer reads in one place than at ENCODE;** the medians are 90.7 % and 91.7 %. The thoracic aorta ENCSR632GYF is not compared: our replicate joins two files with two barcodes, twice as many reads as in ENCODE's number.
 - The filter for low base quality takes 21 % of the reads of the neural cells ENCSR612EAO, 3 to 12 % of the others.
 - Few ends near annotated starts, 27 to 40 %, in the transverse colon ENCSR688YRV, Peyer's patch, the aorta and the tibial nerve ENCSR706VZW. The transverse colon also has 33 % ribosomal reads.
