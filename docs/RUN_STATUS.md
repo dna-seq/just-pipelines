@@ -1,15 +1,14 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 13:41 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 14:46 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 25 have finished, parts 1 and 2 are complete; part 4 runs, part 3 waits for cores | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR154OUQ, ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR783OCW, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
+| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 26 have finished, parts 1 and 2 are complete; part 4 runs, part 3 waits for cores | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR154OUQ, ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR783OCW, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
 | the first ten of 246 eCLIP experiments of KronGenome's list, each with its input | download 7052453, then run 7052457 | `ends` at `2ce7b9e`; then compared with ENCODE; the other 236 come after RNA-seq and PRO-cap |
-| RNA-seq (232 experiments) and PRO-cap (214) of KronGenome's list | downloads 7052803 and 7052804 (40 parts, three at once); runs 7052589 (24 workers) and 7052590 (6 workers), 8 cores each | `rna` and `ends` at `a279c26`. The workers take one experiment after the other from one list, on every node without a GPU that has room. The list holds the first ten of each kind; the others are added when these agree with ENCODE |
-| the male cat FcatDNA1 again, with the border between X and Y | 7049095, runs since 05:40, about 9 h; before it 7048529 **failed** | R25, `dna` at `567de7a`: `dysgu` crashed on one node, on this alignment and on the first one too. On another node it finished (7048648). So that node is left out from now on |
+| RNA-seq (232 experiments) and PRO-cap (214) of KronGenome's list | downloads 7052803 and 7052804 (40 parts, three at once); runs 7052589 (24 workers) and 7052590 (6 workers), 8 cores each | `rna` and `ends` at `a279c26`. The workers take one experiment after the other from one list, on every node without a GPU that has room. Two of the first ten RNA-seq experiments have finished. The list holds the first ten of each kind; the others are added when these agree with ENCODE |
 
 ## Done
 
@@ -50,7 +49,8 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R24 | `ends` on RAMPAGE batch 3, 10 experiments | finished at `0a7cd53`; replicate 1 of the temporal lobe, ENCSR000AGX, probably also holds stomach: do not use it |
 | R24 | `ends` on RAMPAGE batch 2, 9 experiments | finished at `0a7cd53`; replicate 1 of the frontal cortex and of the skin probably also hold stomach, as in the cerebellum: do not use them |
 | R24 | `ends` on the first five RAMPAGE experiments, ten libraries | finished at `c362a20`: no linker left; replicate 1 of the cerebellum, ENCSR000AGK, probably also holds stomach: do not use it |
-| R11 | `dna` on three cats, FcatDNA1, 5165_Toothless and SAMD00621764 | finished at `25e41d2`; plausible, no truth set; 8 to 9 h 24 min; the border between X and Y is confirmed; X of the male runs again |
+| R25 | `dna` on the male cat FcatDNA1 with the border between X and Y | finished at `567de7a`, 9 h 2 min: after the border every call on X has one allele; all other small variants as before. The first try failed on one bad node, which is left out from now on |
+| R11 | `dna` on three cats, FcatDNA1, 5165_Toothless and SAMD00621764 | finished at `25e41d2`; plausible, no truth set; 8 to 9 h 24 min; the border between X and Y is confirmed; for X of the male use the run R25 |
 | R17 | `dna` on PGA6 of Genom Austria, from its BAM file | finished at `f59c57a`; plausible, no truth set; 7 h 49 min; 23.8 % copies, so the depth is only 17.5 |
 | second trio | `dna` on HG005, HG006 and HG007 | finished at `25e41d2`: F1 0.9958, 0.9925 and 0.9939 for single bases, 0.9954, 0.9841 and 0.9874 for insertions and deletions; the parents are lower because their libraries have few reads where A and T are frequent; the child fits them at 99.44 % of the places |
 | R11 | `dna` on the dog E419, the last of five | finished at `25e41d2`; depth only 7.9, and 23 % of the reads are not from the dog, probably bacteria: do not compare its variants with the others |

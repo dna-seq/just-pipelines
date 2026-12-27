@@ -150,7 +150,23 @@ Jobs 7045985 and 7045987, `ends` at `0a7cd53`, 9 and 12 experiments, 1 h 26 min 
 - The filter for low base quality takes 21 % of the reads of the neural cells ENCSR612EAO, 3 to 12 % of the others.
 - Few ends near annotated starts, 27 to 40 %, in the transverse colon ENCSR688YRV, Peyer's patch, the aorta and the tibial nerve ENCSR706VZW. The transverse colon also has 33 % ribosomal reads.
 
-## 2026-12-27 — `dna` on the male cat FcatDNA1 with the border between X and Y (R25): the first try failed on a bad node, the second runs
+## 2026-12-27 — `dna` on the male cat FcatDNA1 with the border between X and Y (R25): X after the border has one allele in every call, nothing else has changed
+
+Job 7049095, `dna` at `567de7a`, 16 cores, 9 h 2 min, on the alignment of the first run. Compared with the first run (7041783, `25e41d2`), which knew no border:
+
+| Calls that pass on X | First run | With the border |
+|---|---|---|
+| to 7,092,000, with two alleles | 62,205 | 62,205 |
+| to 7,092,000, two different alleles | 42,190 | 42,190 |
+| after 7,092,000, with two alleles | 165,755 | **0** |
+| after 7,092,000, with one allele | 0 | **162,764** |
+| after 7,092,000, two different alleles | 6,678 | 0 |
+
+- **This is what a male should have.** The expectation was written down before the run ended.
+- **All 12,547,772 other small variants are the same line by line:** position, alleles, filter and genotype.
+- **Use this run for the genotypes of FcatDNA1 on X.** There is no truth set for this cat, so the accuracy of the calls was not tested. The structural variants were not compared.
+
+## 2026-12-27 — `dna` on the male cat FcatDNA1 with the border between X and Y (R25): the first try failed on a bad node, the second finished
 
 Commit `567de7a`. Job 7048529 failed after 18 min: `dysgu` crashed in its first stage with "Positional data is too large for BAM format" and a segmentation fault. The run began with the alignment of the first run, written anew by `reuse`. So the new file, the node and chance were tested, with `dysgu` alone, 8 cores:
 
@@ -163,7 +179,7 @@ Commit `567de7a`. Job 7048529 failed after 18 min: `dysgu` crashed in its first 
 
 - **The node is the cause, not our file and not our code.** What is wrong with it is not known. It is left out of all runs from now on.
 - `dysgu` ended with code 0 in both short tests although it had failed. Our step still stops, since `dysgu` then leaves no file. The lead searched the 30 logs of structural variants that we have: no other run has this error.
-- The run goes on as job 7049095 since 05:40, on another node. Its result gets an entry of its own.
+- The run went on as job 7049095 on another node and finished, see the entry above.
 
 ## 2026-12-27 — three RAMPAGE experiments without the filter for low base quality (R24): a clear gain where the filter took half of the reads, a small one elsewhere
 
@@ -311,7 +327,7 @@ Jobs 7041782 to 7041784, commit `25e41d2`, 16 cores each, on the reference F.cat
 | 8,000,001 to 20,000,000 | **4.6 %** | 61.2 % | 3.1 % |
 
 - 5165_Toothless says nothing about the border: she has two copies of X, but they are nearly the same here, also before the border. That fits her low 0.92 for all of A1, as in an inbred cat.
-- This run called X of the male with two copies everywhere, since the border was not known then. **Do not use the genotypes of FcatDNA1 on X from this run.** It runs again with the border (R25, job 7049095; the first try, 7048529, failed on a bad node).
+- This run called X of the male with two copies everywhere, since the border was not known then. **Do not use the genotypes of FcatDNA1 on X from this run.** The run with the border has the right ones (R25, job 7049095, entry above).
 - **Many deletions have one size:** 31 to 35 % of them have 200 to 249 bases. That suggests a short mobile element of the cat, as SINEC in the dog; the sequence was not checked. In 5165_Toothless and SAMD00621764, 19,096 deletions are the same.
 - Nothing points to a bad library: 0.4 to 1.2 % of the reads are chimeric, 224 to 625 translocations and 94 to 97 inversions pass, and few reads are lost where A and T are frequent (`at_dropout` 0.9 to 1.7 %).
 - The files also hold 21,000 to 28,000 translocations that do not pass the filter. Use only those with `PASS`.
@@ -349,7 +365,7 @@ Job 7044982, commit `25e41d2`, 16 cores, 5 h 24 min, 96 GB of memory. HG005 is t
 - DeepVariant was trained on several of these people, so these scores can be better than for a new person.
 - **On chromosome 20 alone the order is the same** (job 7047809 for HG006): F1 of HG005, HG007 and HG006 is 0.9979, 0.9974 and 0.9964 for single bases, and 0.9965, 0.9940 and 0.9908 for insertions and deletions.
 
-## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 25, and rules that were changed three times after results were seen
+## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 26, and rules that were changed three times after results were seen
 
 Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment. All reads are here (jobs 7044600 to 7044603, 572 GB). The verdict of each run is made by a script. Only a fault that can be ours stops the waiting runs: under 80 % of the reads aligned, a linker that is not named, or under 80 % of our 1,000 strongest peaks in ENCODE's strict set. Tasks 5, 6 and 7 of the first array ended as failed only by the older rules.
 
@@ -386,16 +402,18 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | ENCSR435NHO, face of an embryo, replicate 1 | 35.8 M | 99.6 % | 12.5 | 130,109 | 95.4 % | 99.2 % | 4.0 % |
 | ENCSR435NHO, face of an embryo, replicate 2 | 38.2 M | 99.0 % | 9.5 | 114,659 | 91.2 % | 98.9 % | 3.3 % |
 | ENCSR859CZM, occipital lobe of the brain | 98.5 M | 98.8 % | 10.5 | 242,309 | 90.2 % | 99.7 % | 7.1 % |
+| ENCSR785BDQ, podocytes of a child, replicate 1 | 119.6 M | 96.9 % | 17.5 | 157,661 | 88.7 % | 98.3 % | 5.8 % |
+| ENCSR785BDQ, podocytes of a child, replicate 3 | 98.0 M | 96.7 % | 10.0 | 162,179 | 95.2 % | 99.5 % | 5.1 % |
 
 - **The rule was changed after ENCSR760QZM was seen, so its pass is no independent test.** The old rule asked for 80 % of all strict peaks. This run broke it and stopped the others. The lead then agreed to ask for 80 % of the stronger half, by ENCODE's own signal. The other 34 experiments are the test of the new rule; the first of them, the testis, fails it.
 - **ENCSR760QZM: use with care, only the strong peaks.** We miss ENCODE's weak peaks. In five equal groups from the weakest to the strongest we find 0.2, 6.5, 53.1, 95.7 and 99.8 %. In our own reads these groups have 1.2, 1.5, 2.1, 3.9 and 8.5 times the signal of the places 2,000 bases beside them.
 - **This is a difference between our method and ENCODE's:** its older set of peaks from the same reads has 93.1 % of the strict ones. The sample is deep and weakly enriched, and ENCODE's method then calls very small rises. Which of these are real is not known.
-- **ENCSR978QUT, testis: not worth using, a poor library.** Its enrichment at the starts of genes is 2.6, in the 24 others 3.6 to 19.7. Of our 1,000 strongest peaks 88 % are ENCODE's, of the next 4,000 26 %, and after that about 4 %. So our 494,532 peaks are mostly not to be trusted. The lead lets the quality report of `chromatin` warn about such a library.
+- **ENCSR978QUT, testis: not worth using, a poor library.** Its enrichment at the starts of genes is 2.6, in the 25 others 3.6 to 19.7. Of our 1,000 strongest peaks 88 % are ENCODE's, of the next 4,000 26 %, and after that about 4 %. So our 494,532 peaks are mostly not to be trusted. The lead lets the quality report of `chromatin` warn about such a library.
 - **A second change, after the testis was seen:** a run that fails the peak rule is marked "not worth using" and does not stop the others, if its enrichment is under 3 and ENCODE gives the library its worst mark for signal ("extremely low spot score"). If only one is true, the waiting runs are held. The mark alone says little here, since 35 of these 40 experiments have it: they were chosen for their weak signal.
-- **A third change, after the right atrium was seen** (the lead agreed): ENCODE's share of peaks no longer stops anything, it only describes the sample. A deep, weakly enriched sample breaks such a rule without any fault in our steps. Of our 1,000 strongest peaks, 88 to 100 % are ENCODE's in all 25 experiments.
+- **A third change, after the right atrium was seen** (the lead agreed): ENCODE's share of peaks no longer stops anything, it only describes the sample. A deep, weakly enriched sample breaks such a rule without any fault in our steps. Of our 1,000 strongest peaks, 88 to 100 % are ENCODE's in all 26 experiments.
 - **ENCSR401ESD, tibial nerve: use only the strongest peaks,** like the right atrium. 99.5 % of our 1,000 strongest are ENCODE's. It is the first result under the present rule. Its enrichment of 3.8 is above the limit of 3, below which a sample counts as not worth using.
 - **ENCSR944JCE, muscle layer of the esophagus: use only the strongest peaks.** It has the smallest share of ENCODE's strict peaks so far, 18.5 %, but 99.8 % of our 1,000 strongest are ENCODE's. The run took 57 min and 67 GB.
-- **ENCSR362ZFC, beta cells of the pancreas: use with care, only the strong peaks,** like the transverse colon. ENCSR092OFK, ENCSR000ENR, ENCSR986YWZ, ENCSR257CIZ, ENCSR000EOI, ENCSR754LIN, ENCSR435NHO and ENCSR859CZM are worth using.
+- **ENCSR362ZFC, beta cells of the pancreas: use with care, only the strong peaks,** like the transverse colon. ENCSR092OFK, ENCSR000ENR, ENCSR986YWZ, ENCSR257CIZ, ENCSR000EOI, ENCSR754LIN, ENCSR435NHO, ENCSR859CZM and ENCSR785BDQ are worth using.
 - **Use only the strongest peaks of six more tissues:** ENCSR641ZPF, stomach, ENCSR437AYW, vagina, ENCSR999TSD, coronary artery, ENCSR391YAV, sigmoid colon, ENCSR783OCW, inner lining of the esophagus, and ENCSR154OUQ, fat of the omentum. In all six, 99.6 to 100 % of our 1,000 strongest are ENCODE's.
 - **A counter-check of the present rule:** the peaks of a good sample, ENCSR813CKU, and of the right atrium, moved by 100,000 bases, are both stopped: 2.0 and 7.9 % of the 1,000 strongest are then ENCODE's.
 - **ENCSR278SKG, right atrium: use only the strongest peaks.** Our strongest 5,000 are all ENCODE's, down to 20,000 it is 74 %, down to 50,000 17 %, and after that about 11 %.
@@ -433,6 +451,8 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | ENCSR435NHO, face of an embryo, replicate 1 | 130,109 | 38,009 |
 | ENCSR435NHO, face of an embryo, replicate 2 | 114,659 | 32,949 |
 | ENCSR859CZM, occipital lobe of the brain | 242,309 | 114,134 |
+| ENCSR785BDQ, podocytes of a child, replicate 1 | 157,661 | 117,737 |
+| ENCSR785BDQ, podocytes of a child, replicate 3 | 162,179 | 97,625 |
 | ENCSR978QUT, testis | 494,532 | 5,766 |
 
 - **A peak with a lower q-value is not proven false.** In samples of normal depth many of them come back in the second replicate, see [VALIDATION.md](VALIDATION.md). For deep and weak samples this is open: twelve of the experiments have two deep replicates, and part 3, which holds seven of them, was brought forward for this.
