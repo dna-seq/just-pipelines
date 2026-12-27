@@ -16,7 +16,7 @@ stage=${2:-first}
 shift $(( $# < 2 ? $# : 2 ))
 jp=(uv run --quiet just-pipelines)
 genome=$work/data/synthetic.toml
-tools() { apptainer exec --bind "$work" containers/tools.sif "$@"; }
+tools() { apptainer exec --bind "$work" "$(scripts/image.sh tools)" "$@"; }
 
 if [[ $stage == first ]]; then
     uv run --quiet python pipelines/dna/test/make_data.py "$work/data"

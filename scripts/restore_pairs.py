@@ -197,11 +197,11 @@ def pick(file: Path, places: Iterable[int]) -> dict[int, bytes]:
     return found
 
 
-def in_image(image: Path, *command: str, bind: Path | None = None) -> list[str]:
-    return ["apptainer", "exec", *(["--bind", str(bind)] if bind else []), str(image), *command]
+def in_image(image: str, *command: str, bind: Path | None = None) -> list[str]:
+    return ["apptainer", "exec", *(["--bind", str(bind)] if bind else []), image, *command]
 
 
-def bwa(image: Path, reference: Path, threads: int) -> Callable[[dict[int, bytes]], dict[int, Locus]]:
+def bwa(image: str, reference: Path, threads: int) -> Callable[[dict[int, bytes]], dict[int, Locus]]:
     """Align with bwa-mem3 from our image. Only sure alignments are returned."""
 
     def align(reads: dict[int, bytes]) -> dict[int, Locus]:
@@ -253,13 +253,11 @@ def search_lag(loci: dict[int, Locus], anchors: int, farthest: int) -> tuple[int
     return best[0][0], best[0][1], best[1][1]
 
 
-def write(file: Path, layout: Layout, out: Path, image: Path, threads: int) -> list[Path]:
+def write(file: Path, layout: Layout, out: Path, image: str | None, threads: int) -> list[Path]:
     """Write both mates in one pass. Mates get the same name, which the tools need."""
     paths = [Path(f"{out}_{mate}.fastq.gz") for mate in (1, 2)]
     parts = [path.with_name(path.name + ".part") for path in paths]
-    zipper = (
-        in_image(image, "bgzip", "-c", "-@", str(max(1, threads // 2))) if image.is_file() else ["gzip", "-c"]
-    )
+    zipper = in_image(image, "bgzip", "-c", "-@", str(max(1, threads // 2))) if image else ["gzip", "-c"]
     done = [0, 0]
     try:
         with lines_of(file) as lines, parts[0].open("wb") as one, parts[1].open("wb") as two:
@@ -369,18 +367,21 @@ def main(
         float, typer.Option(min=0.5, max=1, help="share of proper pairs that is needed")
     ] = 0.95,
     threads: Annotated[int, typer.Option(min=1)] = 8,
-    image: Annotated[Path, typer.Option(help="our image with bwa-mem3")] = REPO / "containers" / "tools.sif",
+    image: Annotated[
+        str,
+        typer.Option(help="our image with bwa-mem3; if left out, the one built here or the published one"),
+    ] = "",
 ) -> None:
     sys.stdout.reconfigure(line_buffering=True)  # it runs for an hour, also in the background
     try:
         if out is not None and reference is None:
             raise ValueError("--out needs --reference: pairs are written only after a test")
-        if reference is not None and not image.is_file():
-            raise ValueError(f"{image} is missing; containers/README.md tells how to build it")
+        if reference is not None and not image:
+            image = subprocess.check_output([REPO / "scripts" / "image.sh", "tools"], text=True).strip()
         for path in (Path(f"{out}_{mate}.fastq.gz") for mate in (1, 2) if out is not None):
             if path.exists():
                 raise ValueError(f"{path} exists already")
-        align = bwa(image.resolve(), reference.resolve(), threads) if reference else None
+        align = bwa(image, reference.resolve(), threads) if reference else None
         layout = restore(file, align, pairs, farthest, at_least)
         if align is None:
             return
@@ -388,7 +389,7 @@ def main(
             raise ValueError("No layout holds. Nothing was written; use the file as single reads")
         print(f"The layout is: {layout.name}")
         if out is not None:
-            print("Written: " + " and ".join(map(str, write(file, layout, out, image.resolve(), threads))))
+            print("Written: " + " and ".join(map(str, write(file, layout, out, image, threads))))
     except ValueError as error:
         typer.secho(str(error), fg="red", err=True)
         raise typer.Exit(1) from error

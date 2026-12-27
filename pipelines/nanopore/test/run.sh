@@ -17,7 +17,7 @@ shift $(( $# < 2 ? $# : 2 ))
 jp=(uv run --quiet just-pipelines)
 data=$work/data genome=$work/data/synthetic.toml
 start=(--genome "$genome" --references "$work/references")
-samtools() { apptainer exec --bind "$work" containers/nanopore.sif samtools "$@"; }
+samtools() { apptainer exec --bind "$work" "$(scripts/image.sh nanopore)" samtools "$@"; }
 check() { uv run --quiet python pipelines/nanopore/test/check.py "$data/truth.json" "$@"; }
 
 case $stage in

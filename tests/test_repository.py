@@ -1,6 +1,7 @@
 """Rules that every pipeline, module and genome profile of this repository must follow."""
 
 import re
+import shutil
 import subprocess
 import tomllib
 from collections import Counter
@@ -169,3 +170,18 @@ def test_images_of_a_run_folder_have_lasting_names(tmp_path, monkeypatch) -> Non
         texts.append((tmp_path / "ref" / "main.oxoflow").read_text())
         assert (tmp_path / "ref" / "images" / "tools-0.1.0.sif").resolve() == image
     assert texts[0] == texts[1] and 'singularity = "images/tools-0.1.0.sif"' in texts[0]
+
+
+def test_helpers_take_the_published_image_if_none_was_built(tmp_path: Path) -> None:
+    (tmp_path / "scripts").mkdir()
+    shutil.copy(REPO / "scripts" / "image.sh", tmp_path / "scripts")
+    for name in ("containers", "pipelines"):
+        (tmp_path / name).mkdir()
+    shutil.copytree(REPO / "pipelines" / "dna", tmp_path / "pipelines" / "dna")
+
+    def image(name: str) -> str:
+        return subprocess.check_output([tmp_path / "scripts" / "image.sh", name], text=True).strip()
+
+    assert re.fullmatch(r"docker://ghcr.io/dna-seq/just-pipelines-tools:[0-9.]+", image("tools"))
+    (tmp_path / "containers" / "tools.sif").touch()
+    assert image("tools") == str(tmp_path / "containers" / "tools.sif")

@@ -87,7 +87,7 @@ def test_each_layout_is_found_and_written(tmp_path: Path, name: str, blocks: lis
     file = _write(tmp_path / "merged.fastq.gz", _merge(pairs, blocks), marked)
     layout = tool.restore(file, _align, pairs=500)
     assert layout is not None and layout.name == name
-    paths = tool.write(file, layout, tmp_path / "out", tmp_path / "no.sif", 2)
+    paths = tool.write(file, layout, tmp_path / "out", None, 2)
     assert list(zip(_bases(paths[0]), _bases(paths[1]), strict=True)) == pairs
     assert _names(paths[0]) == _names(paths[1]) == [f"@RUN1.{n}" for n in range(1, PAIRS + 1)]
     assert sorted(p.name for p in tmp_path.iterdir()) == [
@@ -102,7 +102,7 @@ def test_second_mates_may_come_first(tmp_path: Path, blocks: list[int]) -> None:
     pairs = _pairs()
     file = _write(tmp_path / "merged.fastq.gz", _merge(pairs, blocks, swap=True), True)
     layout = tool.restore(file, _align, pairs=500)
-    paths = tool.write(file, layout, tmp_path / "out", tmp_path / "no.sif", 2)
+    paths = tool.write(file, layout, tmp_path / "out", None, 2)
     assert list(zip(_bases(paths[0]), _bases(paths[1]), strict=True)) == pairs
 
 
@@ -126,13 +126,10 @@ def test_without_an_order_nothing_is_written(
 ) -> None:
     file = _write(tmp_path / "merged.fastq.gz", spoil(_merge(_pairs(), [PAIRS])), marked)
     (tmp_path / "ref.fa").touch()
-    (tmp_path / "tools.sif").touch()
     monkeypatch.setattr(tool, "bwa", lambda *_: _align)
     before = sorted(tmp_path.iterdir())
     with pytest.raises(tool.typer.Exit) as stop:
-        tool.main(
-            file, reference=tmp_path / "ref.fa", out=tmp_path / "out", pairs=500, image=tmp_path / "tools.sif"
-        )
+        tool.main(file, reference=tmp_path / "ref.fa", out=tmp_path / "out", pairs=500, image="tools.sif")
     assert stop.value.exit_code == 1
     assert "Nothing was written" in capsys.readouterr().err
     assert sorted(tmp_path.iterdir()) == before

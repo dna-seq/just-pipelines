@@ -14,7 +14,7 @@ stage=${2:-first}
 shift $(( $# < 2 ? $# : 2 ))
 jp=(uv run --quiet just-pipelines)
 genome=$work/data/synthetic.toml data=$work/data
-tools() { apptainer exec --bind "$work" containers/methylation.sif "$@"; }
+tools() { apptainer exec --bind "$work" "$(scripts/image.sh methylation)" "$@"; }
 
 run() { # samples of the sheet; options for just-pipelines run
     "${jp[@]}" init methylation "$work/$stage" --samples "$data/$1.tsv" --genome "$genome" --references "$work/references"

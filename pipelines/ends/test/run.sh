@@ -17,7 +17,7 @@ jp=(uv run --quiet just-pipelines)
 data=$work/data
 genome=$data/synthetic.toml
 ref=$work/references/synthetic/ref.fa
-image() { apptainer exec --bind "$work" --bind "$PWD" "containers/$1.sif" "${@:2}"; }
+image() { apptainer exec --bind "$work" --bind "$PWD" "$(scripts/image.sh "$1")" "${@:2}"; }
 
 check() { # RUN_DIR SAMPLE...; first the tracks as text, and wrong ones: with the extra G of the cap or the copies of the PCR left in
     local run=$1 folder=$1/coverage_test file sample assay options wrong how half strand

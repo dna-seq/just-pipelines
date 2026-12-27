@@ -15,11 +15,11 @@ shift $(( $# < 2 ? $# : 2 ))
 jp=(uv run --quiet just-pipelines)
 data=$work/data
 genome=$data/synthetic.toml
-tools() { apptainer exec --bind "$work" containers/tools.sif "$@"; }
+tools() { apptainer exec --bind "$work" "$(scripts/image.sh tools)" "$@"; }
 raw_tracks() { # RUN_DIR: the bigWig files with raw counts as text
     mkdir -p "$1/coverage_test"
     for file in "$1"/results/coverage/*.raw*.bw; do
-        apptainer exec --bind "$work" containers/chromatin.sif \
+        apptainer exec --bind "$work" "$(scripts/image.sh chromatin)" \
             bigtools bigwigtobedgraph "$file" "$1/coverage_test/$(basename "$file").bedGraph"
     done
 }
@@ -81,13 +81,13 @@ if [[ $stage == first ]]; then
     for pair in atac_1:atac.narrow dnase_1:dnase.narrow dnase_single:dnase.narrow tf_1:chip.TF.narrow starr_1:starr.narrow; do
         table=$work/first/coverage_test/${pair%%:*}
         awk -v OFS='\t' '{ print $1, $2, $3, $1 "_" $2 "_" $3 }' "$work/first/results/consensus/${pair#*:}.bed" > "$table.bed"
-        apptainer exec --bind "$work" containers/chromatin.sif bigtools bigwigaverageoverbed \
+        apptainer exec --bind "$work" "$(scripts/image.sh chromatin)" bigtools bigwigaverageoverbed \
             "$work/first/results/coverage/${pair%%:*}.bw" "$table.bed" "$table.tsv"
     done
     raw_tracks "$work/first"
     # STARR-seq called without its input, as a counter-check.
     mkdir -p "$work/first/coverage_test/tmp"
-    (cd "$work/first" && apptainer exec --bind "$work" "$OLDPWD/containers/chromatin.sif" python3 scripts/peaks.py \
+    (cd "$work/first" && apptainer exec --bind "$work" "$("$OLDPWD/scripts/image.sh" chromatin)" python3 scripts/peaks.py \
         starr_1 - starr narrow 0.01 "$work/references/synthetic/contigs.tsv" 4 coverage_test/tmp \
         coverage_test/starr_without_input.narrowPeak coverage_test/tmp/table.xls coverage_test/tmp/signal.bw)
     uv run --quiet python pipelines/chromatin/test/check.py "$data" "$work/first"

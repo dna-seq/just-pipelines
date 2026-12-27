@@ -16,8 +16,8 @@ shift $(( $# < 2 ? $# : 2 ))
 jp=(uv run --quiet just-pipelines)
 data=$work/data
 genome=$data/synthetic.toml
-tools() { apptainer exec --bind "$work" containers/tools.sif "$@"; }
-contacts() { apptainer exec --bind "$work" containers/contacts.sif "$@"; }
+tools() { apptainer exec --bind "$work" "$(scripts/image.sh tools)" "$@"; }
+contacts() { apptainer exec --bind "$work" "$(scripts/image.sh contacts)" "$@"; }
 init() { "${jp[@]}" init contacts "$1" --samples "$2" --genome "$genome" --references "$work/references" "${@:3}"; }
 compare() { # RUN_DIR [SAMPLE ...]
     mkdir -p "$1/maps_as_text"

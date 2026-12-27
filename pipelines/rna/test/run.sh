@@ -19,7 +19,7 @@ check() { # RUN_DIR SAMPLE...; first the tracks and the alignments as text
     local run=$1 folder=$1/coverage_test file
     mkdir -p "$folder"
     for file in "$run"/results/coverage/*.bw; do
-        apptainer exec --bind "$work" containers/chromatin.sif \
+        apptainer exec --bind "$work" "$(scripts/image.sh chromatin)" \
             bigtools bigwigtobedgraph "$file" "$folder/$(basename "$file").bedGraph"
     done
     for file in "$run"/aligned/*.cram; do
@@ -29,7 +29,7 @@ check() { # RUN_DIR SAMPLE...; first the tracks and the alignments as text
     done
     uv run --quiet python pipelines/rna/test/check.py "$data" "$@"
 }
-tools() { apptainer exec --bind "$work" containers/tools.sif "$@"; }
+tools() { apptainer exec --bind "$work" "$(scripts/image.sh tools)" "$@"; }
 
 if [[ $stage == first ]]; then
     uv run --quiet python pipelines/rna/test/make_data.py "$data"

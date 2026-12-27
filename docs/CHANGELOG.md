@@ -6,6 +6,9 @@ Newest first.
 
 - `ends`: the new setting `max_low_quality` says how many percent of the bases of a read may be under quality 15 before the read is left out. It is 40, as before; 100 keeps all reads. In RAMPAGE the start of a read can be good where its end is bad.
 
+- **The images are published** ([list](https://github.com/orgs/dna-seq/packages?repo_name=just-pipelines)), except `dorado`. A run downloads them; nothing has to be built. `scripts/restore_pairs.py`, `scripts/validate_variants.py` and the simulated
+  tests now take the published images too, if none were built. Before, they stopped without `containers/tools.sif`.
+
 - `chromatin`: the log and the quality report warn about ATAC-seq and DNase-seq libraries with almost no signal at gene starts, whose peaks are mostly noise ([why](../pipelines/chromatin/README.md#is-the-library-good-enough)). Results do not change.
 
 - `rna`, `ends` and `methylation`: a BAM or CRAM file that mixes pairs and single reads was used without its single reads, and nothing said so. They are still left out, but the log now counts them and warns. Whether a file holds

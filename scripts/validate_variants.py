@@ -7,7 +7,7 @@
 
 Runs hap.py with vcfeval, the comparison that DeepVariant and most papers report, so the numbers can be set side by
 side. It counts only inside the trusted regions of the truth set, and only calls that passed the filters. Chromosome
-names are changed to those of the reference (1 or chr1) where needed. Needs Apptainer and containers/tools.sif. A whole
+names are changed to those of the reference (1 or chr1) where needed. Needs Apptainer. A whole
 genome takes long: run it in a job.
 """
 
@@ -73,7 +73,8 @@ def main(
         for file, name in ((calls, "calls"), (truth, "truth"))
     ]
     steps.append(f"sed -E 's/^(chr)?/{new}/' '{regions}' > {out}/regions.bed")
-    contained(str(REPO / "containers" / "tools.sif"), binds, "\n".join(steps))
+    tools = subprocess.check_output([REPO / "scripts" / "image.sh", "tools"], text=True).strip()
+    contained(tools, binds, "\n".join(steps))
     contained(
         HAPPY,
         binds,
