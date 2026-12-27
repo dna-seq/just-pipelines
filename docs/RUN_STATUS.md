@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 04:19 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 04:34 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -9,7 +9,8 @@ Kept by the runner. As of 2026-12-27 04:19 CET, the clock of the scheduler.
 | the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; nine have finished, the tenth runs, the others were released at 03:27 | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR760QZM, ENCSR278SKG and ENCSR401ESD: only the strong peaks; ENCSR978QUT: not worth using |
 | the other 79 RAMPAGE experiments, 102 libraries, batches 9 to 16 | downloads 7045984 to 7045994, runs 7045981 to 7045995; 9 and 10 run | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
 | comparison of HG006 with the truth set on chromosome 20 alone | 7047809, waits for a node | small; the whole genome is compared and logged |
-| the male cat FcatDNA1 again, with the border between X and Y | 7048529 **failed** after 18 min; four small tests of the cause, 7048648 to 7048651, wait for cores | R25, `dna` at `567de7a`: `dysgu` crashed (segmentation fault, "Positional data is too large for BAM format") on the reused alignment; six regions of it are the same as in the first file, where `dysgu` had worked |
+| the male cat FcatDNA1 again, with the border between X and Y | 7048529 **failed** after 18 min; tests 7048648, 7048651 and 7048720 wait for cores | R25, `dna` at `567de7a`: `dysgu` crashed ("Positional data is too large for BAM format"). On the same node it now crashes on the first file too (7048649 and 7048650), which it had read well on another node. So the new file is probably not the cause; the node is suspected, a test on another node decides |
+| two RAMPAGE experiments without the filter for low base quality, ENCSR108KHH and ENCSR171YRA | 7048721, waits for cores | R24, `ends` at `6fb13bd` with `max_low_quality=100` |
 
 ## Done
 
@@ -112,4 +113,4 @@ The other 22 of Genom Austria, when they are downloaded, and more of the Persona
 
 ## Waits on
 
-The lead: the setting `max_low_quality` on `main`, for a test of RAMPAGE without the filter for low base quality (ENCSR108KHH and ENCSR171YRA).
+Nobody.
