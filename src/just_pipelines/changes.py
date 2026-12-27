@@ -1,7 +1,8 @@
 """New code on an old run folder: which finished steps still have results of the old code.
 
 oxo-flow repeats a finished step if its rule, its image or its inputs change, but it does not look into the scripts that a
-rule calls. So `init` compares the new scripts with those in the run folder before it writes anything.
+rule calls, nor into the files that `init` writes from the genome profile. So `init` compares the new ones with those in the
+run folder before it writes anything.
 
 `run` looks for files of finished steps that were cut short, see `repeat_damaged`.
 """
@@ -28,28 +29,40 @@ CHECKPOINT = Path(".oxo-flow") / "checkpoint.json"
 # A change in one of these makes oxo-flow 0.38.1 repeat the step by itself; tried with small workflows.
 REPEATING = ("shell", "input", "expand_inputs", "output", "log", "benchmark", "when", "env_group")
 SHOWN = 20  # lines of a list
+# Files from the genome profile that rules read without naming them as inputs, and how a command names them.
+PROFILE = {"genome.toml": "genome.toml", "mito_mask.bed": "mito_mask.bed", "par.bed": "{config.par_bed}"}
+# All that scripts read from genome.toml. Its other parts belong to the reference, or are in the other two files.
+READ_FROM_GENOME = ("autosome_pattern", "mito_contig", "x_contig", "y_contig")
 
 
 @dataclass(frozen=True)
 class Code:
-    """The rule files and scripts of a run folder, by file name."""
+    """The rule files and scripts of a run folder and the files from its genome profile, by file name."""
 
     rule_files: dict[str, bytes]
     scripts: dict[str, bytes]
+    profile: dict[str, bytes] = field(default_factory=dict)
 
     @classmethod
-    def read(cls, rule_files: Iterable[Path], script_folders: Iterable[Path]) -> "Code":
+    def read(
+        cls,
+        rule_files: Iterable[Path],
+        script_folders: Iterable[Path],
+        profile: dict[str, bytes] | None = None,
+    ) -> "Code":
         scripts = {p.name: p.read_bytes() for folder in script_folders for p in sorted(folder.glob("*.*"))}
-        return cls({p.name: p.read_bytes() for p in rule_files}, scripts)
+        return cls({p.name: p.read_bytes() for p in rule_files}, scripts, profile or {})
 
     @classmethod
     def of_run(cls, run_dir: Path) -> "Code":
-        return cls.read(sorted((run_dir / "rules").glob("*.oxoflow")), [run_dir / "scripts"])
+        profile = {name: (run_dir / name).read_bytes() for name in PROFILE if (run_dir / name).is_file()}
+        return cls.read(sorted((run_dir / "rules").glob("*.oxoflow")), [run_dir / "scripts"], profile)
 
     @property
     def checksums(self) -> dict[str, str]:
         files = {f"rules/{n}": c for n, c in self.rule_files.items()}
         files |= {f"scripts/{n}": c for n, c in self.scripts.items()}
+        files |= {f"profile/{n}": _what_counts(n, c) for n, c in self.profile.items()}
         return {name: hashlib.sha256(content).hexdigest() for name, content in files.items()}
 
     @property
@@ -63,7 +76,11 @@ class Code:
         if name.endswith(".py"):
             modules = re.findall(r"^\s*(?:from|import)\s+(\w+)", text, re.MULTILINE)
             return {f"{module}.py" for module in modules} & set(self.scripts)
-        return self._mentioned(re.sub(r"^\s*#.*", "", text, flags=re.MULTILINE))
+        return self._mentioned(self._shell_text(name))
+
+    def _shell_text(self, name: str) -> str:
+        text = self.scripts[name].decode(errors="replace")
+        return re.sub(r"^\s*#.*", "", text, flags=re.MULTILINE)
 
     def _mentioned(self, text: str) -> set[str]:
         return set(re.findall(r"[\w-]+(?:\.[\w-]+)+", text)) & set(self.scripts)
@@ -77,6 +94,22 @@ class Code:
             found.add(name)
             waiting |= self._named_in(name) - found
         return found
+
+    def files_of(self, rule: dict[str, Any]) -> set[str]:
+        """The scripts of a rule, and the files from the genome profile that its command or its shell scripts name."""
+        scripts = self.scripts_of(rule)
+        texts = [self._shell_text(name) for name in scripts if name.endswith(".sh")]
+        text = "\n".join([rule.get("shell", ""), *texts])
+        # A file of the same name in the folder of the reference is another one.
+        return scripts | {n for n in self.profile if re.search(rf"(?<![\w./]){re.escape(PROFILE[n])}", text)}
+
+
+def _what_counts(name: str, content: bytes) -> bytes:
+    """The part of a file from the genome profile that a script can see."""
+    if name != "genome.toml":
+        return content
+    genome = tomllib.loads(content.decode())
+    return json.dumps([genome.get(key) for key in READ_FROM_GENOME]).encode()
 
 
 def declared_outputs(rule: dict[str, Any]) -> list[str]:
@@ -259,7 +292,7 @@ def settle_old_results(run_dir: Path, new: Code, samples: set[str], choice: OldR
     changed = {
         n for n in {*before, *record} if {before.get(n), record.get(n, before.get(n))} != {after.get(n)}
     }
-    scripts = {name.removeprefix("scripts/") for name in changed if name.startswith("scripts/")}
+    files = {name.partition("/")[2] for name in changed if name.startswith(("scripts/", "profile/"))}
     old_rules, new_rules = old.rules, new.rules
     other_rules = {
         name
@@ -277,7 +310,7 @@ def settle_old_results(run_dir: Path, new: Code, samples: set[str], choice: OldR
         elif rule in other_rules:
             kept.pop(step, None)
             repeated.append(step)
-        elif used := old.scripts_of(old_rules[rule]) & scripts:
+        elif used := old.files_of(old_rules[rule]) & files:
             fresh[step] = used
     stale = {step: kept.get(step, set()) | fresh.get(step, set()) for step in {*kept, *fresh}}
 
@@ -286,16 +319,18 @@ def settle_old_results(run_dir: Path, new: Code, samples: set[str], choice: OldR
             f"Rules changed: {', '.join(sorted(other_rules))}. oxo-flow runs their steps again:{_list(repeated)}"
         )
     if choice == "rerun" and stale:
-        files = finished.files_to_remove(stale, old_rules)
-        tell(f"Steps with results of old scripts, to run again:{_steps_and_scripts(stale)}")
-        tell("Deleting:" + "".join(f"\n  {file}" for file in files))
-        remove_files(run_dir, files)
+        old_files = finished.files_to_remove(stale, old_rules)
+        tell(
+            f"Steps with results of old scripts or an old genome profile, to run again:{_steps_and_scripts(stale)}"
+        )
+        tell("Deleting:" + "".join(f"\n  {file}" for file in old_files))
+        remove_files(run_dir, old_files)
         finished.mark_changed(list(stale))
         stale = {}
     elif choice == "stop" and fresh:
         named = {name for names in fresh.values() for name in names}
         raise SheetError(
-            f"{run_dir} has finished steps, and these scripts changed since: {', '.join(sorted(named))}\n"
+            f"{run_dir} has finished steps, and these scripts or files from the genome profile changed since: {', '.join(sorted(named))}\n"
             f"The steps below used them. They would not run again and keep their old results:"
             f"{_steps_and_scripts(fresh)}\n"
             "Nothing was changed yet. Repeat the command with one of these options:\n"
@@ -303,7 +338,9 @@ def settle_old_results(run_dir: Path, new: Code, samples: set[str], choice: OldR
             f"  --keep-results   keep the old results; {KEPT} in the run folder lists them"
         )
     elif stale:
-        tell(f"Kept from older scripts, see {run_dir / KEPT}:{_steps_and_scripts(stale)}")
+        tell(
+            f"Kept from older scripts or an older genome profile, see {run_dir / KEPT}:{_steps_and_scripts(stale)}"
+        )
     _write_kept(finished, stale)
 
 

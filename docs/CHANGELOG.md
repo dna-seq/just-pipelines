@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `init` on a folder with finished steps also notices a changed genome profile: another border between X and Y, another mask of the mitochondria, other names of the chromosomes. It names the steps that used it and stops, as with changed scripts. Before, their old results stayed without a word.
+
 - `ends` and `rna`: `quality.tsv` has the number of raw reads (`raw_reads`, in `rna` `raw_fragments`) and the share of them with one place (`unique_of_raw`), which can be compared with ENCODE's. `unique` counts from the trimmed reads, as before.
 
 - `ends`: `quality.tsv` has the number of different ends, and the log and the quality report warn about RAMPAGE libraries with under 2 million of them, whose weak starts are probably not repeatable ([why](../pipelines/ends/README.md#is-the-library-good-enough)). Tracks do not change.

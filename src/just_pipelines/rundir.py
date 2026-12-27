@@ -349,6 +349,15 @@ def _sheet_of_results(samples: dict[str, list[Row]], pipeline: Pipeline) -> str:
     return "".join("\t".join(line) + "\n" for line in lines)
 
 
+def _profile_files(genome: Genome, genome_file: Path) -> dict[str, bytes]:
+    """What a run folder gets from the genome profile. The masks may be newer than the reference."""
+    mask = [f"{genome.mito_contig}\t{p - 1}\t{p}\n" for p in genome.mito_mask_positions]
+    files = {"genome.toml": _genome_toml(genome).encode(), "mito_mask.bed": "".join(mask).encode()}
+    if genome.haploid_contigs and genome.par_bed:
+        files["par.bed"] = (genome_file.parent / genome.par_bed).read_bytes()
+    return files
+
+
 def init_run(
     pipeline: Pipeline,
     genome: Genome,
@@ -375,7 +384,8 @@ def init_run(
     for line in waived(samples, pipeline, settings):
         tell(line)
     script_folders = [pipeline.folder / "scripts"]
-    code = Code.read(files, [MODULES_DIR / "scripts", *script_folders])
+    profile = _profile_files(genome, genome_file)
+    code = Code.read(files, [MODULES_DIR / "scripts", *script_folders], profile)
     if (run_dir / "main.oxoflow").is_file():
         check_not_running(run_dir)
         old_rules = Code.of_run(run_dir).rules
@@ -391,13 +401,9 @@ def init_run(
     (run_dir / RECORD).write_text(json.dumps(code.checksums, indent=2) + "\n")
     (run_dir / "commit.json").write_text(json.dumps(_commit()) + "\n")
     (run_dir / "lanes").mkdir(exist_ok=True)
-    (run_dir / "genome.toml").write_text(_genome_toml(genome))  # the masks may be newer than the reference
-    par_bed = "-"
-    if genome.haploid_contigs and genome.par_bed:
-        par_bed = "par.bed"
-        shutil.copy2(genome_file.parent / genome.par_bed, run_dir / par_bed)
-    mask = [f"{genome.mito_contig}\t{p - 1}\t{p}\n" for p in genome.mito_mask_positions]
-    (run_dir / "mito_mask.bed").write_text("".join(mask))
+    for name, content in profile.items():
+        (run_dir / name).write_bytes(content)
+    par_bed = "par.bed" if "par.bed" in profile else "-"
 
     table = ["\t".join(["sample", "route", "sex", *pipeline.columns, "reason"]) + "\n"]
     for name, rows in samples.items():

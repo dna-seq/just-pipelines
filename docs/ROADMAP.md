@@ -179,7 +179,7 @@ issues 1717 to 1720 of Traitome/oxo-flow. Next: follow their answers, and offer 
 
 Done on 2026-12-25: `init` on a finished run folder names the changed scripts and the steps that used them (`--keep-results`, `--rerun-changed`); indexes carry
 the number of their recipe; `fetch` keeps a sample sheet that the user filled in; the downloader of references continues broken downloads; pytest and ruff run
-on GitHub. Left: a changed `genome.toml`, `mito_mask.bed` or `par.bed` on an old folder is not noticed, as no rule names them as inputs; no report shows
+on GitHub. Since 2026-12-27 it also names a changed genome profile. Left: no report shows
 `kept_results.tsv`; `--rerun-changed` edits the record of oxo-flow 0.38.1 and has to be checked with every new version of it.
 
 ## RM24 — tandem repeats of `nanopore` take too long

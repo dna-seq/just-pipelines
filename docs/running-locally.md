@@ -89,7 +89,7 @@ uv run just-pipelines run runs/family
 - **A result that was cut short** after its step had finished is noticed by its size when you repeat `run`:
   the file is named, and it is made again together with what depends on it. Damage that keeps the size of a file is not noticed for certain.
 - **After an update of this repository** a finished run keeps its results. To renew them, repeat `init` on the same folder. It names the finished
-  steps whose scripts changed, and `--rerun-changed` or `--keep-results` says what to do with them.
+  steps whose scripts or genome profile changed, and `--rerun-changed` or `--keep-results` says what to do with them.
 - Do **not** add `--max-threads` or `--max-memory`. Below the size a step asks for, oxo-flow refuses to start.
 
 ### Set limits

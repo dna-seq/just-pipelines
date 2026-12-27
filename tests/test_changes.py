@@ -2,6 +2,7 @@
 
 import fcntl
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -10,7 +11,16 @@ import pytest
 from test_inputs import _reference
 
 from just_pipelines import pipelines
-from just_pipelines.changes import KEPT, RECORD, Code, declared_outputs, remove_files, repeat_damaged
+from just_pipelines.changes import (
+    KEPT,
+    PROFILE,
+    READ_FROM_GENOME,
+    RECORD,
+    Code,
+    declared_outputs,
+    remove_files,
+    repeat_damaged,
+)
 from just_pipelines.genomes import REPO, load_genome
 from just_pipelines.pipelines import MODULES_DIR, Pipeline, known_pipelines, load_pipeline
 from just_pipelines.rundir import _commit, init_run
@@ -92,9 +102,10 @@ class Toy:
             (self.folder / f"{name}_2.fq").touch()
         (self.folder / "sheet.tsv").write_text("sample\treads1\treads2\n" + "".join(lines))
 
-    def init(self, old_results="stop") -> str:
+    def init(self, old_results="stop", **profile) -> str:
         self.told.clear()
         genome, file = load_genome("human")
+        genome = genome.model_copy(update=profile)
         toy = Pipeline(name="toy", title="", inputs={"paired"}, containers={})
         where = (self.folder / "sheet.tsv", self.reference, self.run_dir)
         init_run(toy, genome, file, *where, old_results=old_results, tell=self.told.append)
@@ -174,6 +185,32 @@ def test_a_script_changed_by_hand_in_the_run_folder_counts(toy: Toy) -> None:
     toy.run()
     with pytest.raises(SheetError, match=r"other_all_A \(other.sh\)"):
         toy.init()
+
+
+@needs_oxo_flow
+@pytest.mark.parametrize("record", [True, False], ids=["with checksums", "folder of an older version"])
+def test_results_of_an_old_genome_profile_are_never_kept_silently(toy: Toy, record: bool) -> None:
+    toy.rules(
+        RULES.replace("scripts/other.sh >", "scripts/other.sh {config.par_bed} >").replace(
+            "cat {input.text} >", "cat {input.text} mito_mask.bed >"
+        )
+    )
+    toy.init()
+    toy.run()
+    if not record:
+        (toy.run_dir / RECORD).unlink()
+    assert toy.init() == ""
+    assert toy.init(name="other") == ""  # no script reads this
+    with pytest.raises(SheetError, match=r"clean_all_A \(mito_mask.bed\)") as stopped:
+        toy.init(mito_mask=[7])
+    assert "other_all" not in str(stopped.value) and "draft_all" not in str(stopped.value)
+    borders = toy.folder / "new.bed"
+    borders.write_text("X\t0\t9\n")
+    with pytest.raises(SheetError, match=r"other_all_A \(par.bed\)") as stopped:
+        toy.init(par_bed=str(borders))
+    assert "clean_all" not in str(stopped.value)
+    assert "clean_all_A (mito_mask.bed)" in toy.init("rerun", mito_mask=[7])
+    assert "\t6\t7\n" in toy.run()
 
 
 @needs_oxo_flow
@@ -362,3 +399,39 @@ def test_the_commit_is_known_only_in_its_own_repository(tmp_path: Path) -> None:
     (tmp_path / "src" / "a.py").write_text("2")
     assert _commit(tmp_path)["changed_since"] is True
     assert _commit(tmp_path / "src")["commit"] is None
+
+
+def test_steps_that_read_the_genome_profile_are_known() -> None:
+    """A step that is missing here would keep old results without a word."""
+    calling = {"small_variants": {"par.bed"}, "final_vcf": {"par.bed"}}
+    mask, tracks = {"mito_mask.bed"}, {"tracks": {"genome.toml"}}
+    using = {
+        "dna": calling | {"copies": {"genome.toml"}, "mito_call": mask, "mito_call_mutect2": mask},
+        "nanopore": calling | {"long_coverage": {"genome.toml"}, "long_mito_call": mask},
+        "contacts": {"juicer_map": {"genome.toml"}},
+        "methylation": {},
+        **dict.fromkeys(("chromatin", "ends", "rna"), tracks),
+    }
+    for name in known_pipelines():
+        pipeline = load_pipeline(name)
+        folders = [MODULES_DIR / "scripts", pipeline.folder / "scripts"]
+        code = Code.read(pipeline.rule_files, folders, dict.fromkeys(PROFILE, b""))
+        found = {rule: code.files_of(table) & set(PROFILE) for rule, table in code.rules.items()}
+        assert {rule: files for rule, files in found.items() if files} == using[name], name
+
+
+def test_scripts_read_nothing_else_from_the_genome_profile() -> None:
+    scripts = [*(MODULES_DIR / "scripts").glob("*.py"), *(REPO / "pipelines").glob("*/scripts/*.py")]
+    readers = {
+        "copies.py": "profile",
+        "tracks_table.py": "genome",
+        "main_chromosomes.py": "genome",
+        "long_coverage.py": "profile",
+    }
+    others = {"fetch_reference.py"}  # builds the reference, not a run
+    loading = {p.name for p in scripts if "tomllib.loads" in p.read_text()} - others
+    assert loading == set(readers)
+    for script in scripts:
+        if script.name in readers:
+            keys = re.findall(rf'{readers[script.name]}(?:\.get\(|\[)"(\w+)"', script.read_text())
+            assert keys and set(keys) <= set(READ_FROM_GENOME), script.name
