@@ -211,5 +211,6 @@ and memory too. The result goes into `docs/VALIDATION.md` and the table of the R
 antonkulaga suggested on 2026-12-27 to run as much RNA-seq as possible of long-lived species and pets; KronGenome's builder asked for it, as input for the annotation of other species and as a judge
 of exon ends. Order: dog and cat (references are ready), the benchmark species of gene finding, then long-lived species. A few deep libraries of different healthy tissues each, with coverage and junctions.
 Counted at ENA on that day, paired runs with at least 30 million pairs of 150 bases: shrew 5, beluga 81, quail 273, lesser kestrel none, common lizard 12, túngara frog 7, guppy 96, whale shark 3 (blood only),
-silkworm 576, dog 3202, cat 825, naked mole-rat 101, bowhead whale 4, Brandt's bat 13, African elephant 19, Asian elephant 70. Next: choose the libraries of dog and cat; genome profiles for the other species
-from the accessions that the builder sends; check whether junctions must be called without the annotation, so that they can judge it.
+silkworm 576, dog 3202, cat 825, naked mole-rat 101, bowhead whale 4, Brandt's bat 13, African elephant 19, Asian elephant 70. Queued on 2026-12-28: 49 healthy dog tissues (PRJNA1376953) and 27 cat libraries (PRJNA312519, PRJNA882763), the deepest of each tissue.
+Next: genome profiles of the benchmark species, scored on RefSeq: shrew GCF_027595985.1, beluga GCF_002288925.2, quail GCF_054131305.1, kestrel GCF_017639655.2 (no reads), lizard GCF_965207765.1, frog GCF_040894005.1,
+guppy GCF_904066995.2, whale shark GCF_001642345.1, silkworm GCF_030269925.1. Then the 95 long-lived species of the builder's list. Check whether junctions must be called without the annotation, so that they can judge it.
