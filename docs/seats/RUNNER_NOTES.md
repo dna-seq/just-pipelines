@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 27 December, 19:45 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 27 December, 19:58 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
@@ -14,7 +14,7 @@ The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`, two so
 - **KronGenome's list, order since 27 December (the lead, message 655480718): RNA-seq and PRO-cap, then eCLIP.** Anton (655482099) wants it as fast as possible on every free node without a GPU; the lead (655482350): also `compute` with `itmz`, 8 cores, low priority.
   Lists, `table.tsv` (kind, reads, GB, million fragments, strand, sample, laboratory) and `todo.txt` in `data/encode-rna` and `data/encode-procap`. Run folders `.cache/runs/2026-12-27-RNA-EXPERIMENT` and `-PROcap-EXPERIMENT`. Log entries `rna-krongenome` and `procap-krongenome`.
   - **RNA-seq:** 232 of 251 can be made (19 have no released reads, logged), checkout `run-tracks-rna` (`a279c26`). Put the strand by ENCODE beside the measured one, the builder relies on it. ENCODE's tables: `rna-theirs.py EXPERIMENT...` (needs ENCODE's JSON in `.cache/runs/encode/json`), then `compare-encode-rna.py`; two replicates that disagree: `rna-pair.py EXPERIMENT`. `log-rna1.py` shows how the rows are made. ENCODE's table may come from only one of several technical replicates: look at its `derived_from` when the counts differ.
-    The brain ENCSR274JRR joins two unlike libraries: 7054910 runs it again with the larger one only, `2026-12-27-RNA-ENCSR274JRR-larger` (the lead, 655531254); then compare with ENCFF272FZL and correct its log entry. A small job behind one of ours that does not fit: give the large one `Nice=60`.
+    The brain ENCSR274JRR: use `2026-12-27-RNA-ENCSR274JRR-larger`, logged. A small job behind one of ours that does not fit: give the large one `Nice=60`.
   - **PRO-cap:** 215 of 218, checkout `run-pool` (`57c1536`). `procap-theirs.py EXPERIMENT...` fetches ENCODE's tracks, `compare-procap.sh EXPERIMENT RUN_DIR 1` compares. Left out by the lead (655512106): ENCSR149ZRX, ENCSR756TPG, and for now ENCSR796JNK (its run had begun: do not use it). ENCSR261KBX and ENCSR604EBH run with sheets of their own, `data/encode-procap/lis`. `data/encode-procap/starts.tsv`: base shares at the start of every file; many `GTGGAATTC` (ENCSR675RBN most) means empty inserts.
   - **The workers**, `.cache/runs/pool`: they take the first line of `queue.tsv` whose sheet is there and that nobody has. `claim/ID/job`, `done/ID` (million fragments, seconds, cores), `failed/ID` (not tried again until the file is removed), `logs/ID.log`; `touch STOP` ends each after its experiment. Job ids and the two kinds in `jobs.txt`: `worker.sbatch` on `test,requeue` (3 h, 24 tasks) and on `compute` (8 h, 6 tasks). **They end by themselves after their time or 10 minutes without work: submit new ones as long as the list has lines that are not done.**
     `fetch-parts.sbatch` (7052804, 40 parts of `parts.tsv`, three at once) downloads the others; each experiment gets its sheet as soon as its reads are whole. A part that hits 3 h: submit that task again.

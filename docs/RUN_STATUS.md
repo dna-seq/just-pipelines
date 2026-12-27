@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 19:45 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 19:58 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -10,8 +10,7 @@ Kept by the runner. As of 2026-12-27 19:45 CET, the clock of the scheduler.
 | the first ten of 246 eCLIP experiments of KronGenome's list, each with its input | runs 7052457 and 7054276 have finished and are logged, all ten are compared with ENCODE | `ends` at `2ce7b9e`; 96 to 98 % of ENCODE's places, 92 to 93 % in two libraries of 2015; causes found: the filter for low quality and linkers, which `ends` cuts since `f036c25`; both are tested; the lead switches the filter off for eCLIP, the commit is being tested |
 | the other 24 eCLIP experiments with single reads | download 7055427; they run with the lead's next commit | `ends`, the filter off |
 | the other 212 eCLIP experiments with paired reads | download 7055674, 18 parts, 716 GB, begins after the downloads of RNA-seq and PRO-cap | they and eight of batch 1 run with the lead's next commit |
-| the brain RNA-seq ENCSR274JRR again, only the larger library | 7054910 | `rna` at `a279c26` |
-| RNA-seq (232 experiments) and PRO-cap (215) of KronGenome's list | downloads 7052803 and 7052804 (40 parts, three at once); runs 7052589 (24 workers) and 7052590 (6 workers), 8 cores each | `rna` and `ends` at `a279c26`. The workers take one experiment after the other from one list, on every node without a GPU that has room. The first 18 RNA-seq and 16 PRO-cap experiments agree with ENCODE, three of them are of no or limited use for reasons in the libraries (ENCSR675RBN, ENCSR274JRR, ENCSR000AFM), so all are on the list since 16:11, without ENCSR796JNK, ENCSR149ZRX and ENCSR756TPG; they start as their reads arrive |
+| RNA-seq (232 experiments) and PRO-cap (215) of KronGenome's list | downloads 7052803 and 7052804 (40 parts, three at once); runs 7052589 (24 workers) and 7052590 (6 workers), 8 cores each | `rna` and `ends` at `a279c26`. The workers take one experiment after the other from one list, on every node without a GPU that has room. The first 23 RNA-seq and 19 PRO-cap experiments agree with ENCODE, three of them are of no or limited use for reasons in the libraries (ENCSR675RBN, ENCSR353JON, ENCSR000AFM), so all are on the list since 16:11, without ENCSR796JNK, ENCSR149ZRX and ENCSR756TPG; they start as their reads arrive |
 
 ## Done
 
