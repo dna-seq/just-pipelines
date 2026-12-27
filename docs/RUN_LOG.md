@@ -53,8 +53,8 @@ One entry per run, newest first. Kept by the runner.
 | ENCSR877FRY, glutamatergic neuron | total, single reads | 82.4 M | 84.1 % | 0.1 % | reverse; reverse, 2.7 % forward | 96.3 % (38.1 %) | 33 min | use |
 | ENCSR919MZM, endometrial microvascular endothelial cells, replicate 1 | total, pairs | 88.0 M | 86.4 % | 7.4 % | reverse; reverse, 0.6 % forward | 94.4 % (46.6 %) | 79 min for both | use |
 | ENCSR919MZM, endometrial microvascular endothelial cells, replicate 2 | total, pairs | 74.6 M | 84.6 % | 5.3 % | reverse; reverse, 0.6 % forward | 93.0 % (45.4 %) | 79 min for both | use |
-| ENCSR000AFM, umbilical cord, replicate 1 | total, pairs | 12.3 M | 63.4 % | 0.1 % | reverse; reverse, 1.1 % forward | 89.2 % (34.8 %) | 109 min for both | with care |
-| ENCSR000AFM, umbilical cord, replicate 2 | total, pairs | 171.1 M | 83.5 % | 0.0 % | reverse; reverse, 42.3 % forward | 88.2 % (33.2 %) | 109 min for both | with care |
+| ENCSR000AFM, umbilical cord, replicate 1 | total, pairs | 12.3 M | 63.4 % | 0.1 % | reverse; reverse, 1.1 % forward | 89.2 % (34.8 %) | 109 min for both | use only this one |
+| ENCSR000AFM, umbilical cord, replicate 2 | total, pairs | 171.1 M | 83.5 % | 0.0 % | reverse; reverse, 42.3 % forward | 88.2 % (33.2 %) | 109 min for both | **no**, mostly DNA |
 | ENCSR000COW, H1 | polyA, pairs | 104.1 M | 78.2 % | 1.1 % | reverse; reverse, 2.1 % forward | 95.4 % (39.1 %) | 66 min | use |
 
 - **Fifteen are worth using; Karpas-422, the brain and the umbilical cord with care.** They have single and paired reads, polyA and total RNA. Thirteen of the fifteen have one replicate only, so nothing is known about their repeats. The two replicates of SK-N-DZ, ENCSR255NYQ, agree at 0.97 by `check_run.py`, those of the endothelial cells ENCSR919MZM at 0.93.
