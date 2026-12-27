@@ -59,14 +59,6 @@ wrapper that solved both in small test workflows. The launcher does not use it y
 
 The option has not been run to the end; its last run was stopped halfway.
 
-## RM13 — publish the images
-
-**State:** waits until 2026-12-29 · **Owner:** lead
-
-**`tools` is published** (`ghcr.io/dna-seq/just-pipelines-tools:0.1.0`, run of 2026-12-25; anyone can download it, its recipe has not changed since). Left: `chromatin`, `contacts`, `deepvariant`,
-`methylation`, `nanopore` and `rna`. The maintainer agreed (D9), but the seats may not start the workflow. A maintainer starts it on GitHub (Actions, "image", Run workflow, `all`); versions that are
-published already are skipped. `all` leaves out `dorado`: it may be used for research only, and basecalling is not tested.
-
 ## RM14 — public genomes called again on modern references, to test just-dna-lite
 
 **State:** building · **Owner:** lead
@@ -136,8 +128,8 @@ D7. Every round: take in results and answers, fix, write numbers into VALIDATION
 
 **State:** building · **Owner:** lead
 
-D8. `scripts/check_downloads.py` shows whether every file of the genomes can still be fetched; on 2026-12-25 all could. What still stands in the way of a new
-user: the images have to be built (RM13), and the human index took 56 GB of memory.
+D8. `scripts/check_downloads.py` shows whether every file of the genomes can still be fetched; on 2026-12-25 all could. The images are published since
+2026-12-27. What still stands in the way of a new user: the human index took 56 GB of memory.
 
 ## RM20 — shared code, second round
 

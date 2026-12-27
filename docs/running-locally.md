@@ -74,9 +74,8 @@ Check it:
 apptainer exec docker://alpine:3 echo works
 ```
 
-Then follow the README. The image with our tools is published as `ghcr.io/dna-seq/just-pipelines-tools:0.1.0`. The other images are **not published yet**, so
-[build them](../containers/README.md) or copy `containers/tools.sif` from a computer that has it. GATK (2.5 GB) only if you choose
-Mutect2 for the mitochondria.
+Then follow the README. The images are published and are downloaded at the first run, except `dorado` for basecalling, which you have to
+[build](../containers/README.md). GATK (2.5 GB) is downloaded only if you choose Mutect2 for the mitochondria.
 
 ## Run
 
