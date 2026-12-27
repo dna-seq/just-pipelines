@@ -6,7 +6,7 @@ Kept by the runner. As of 2026-12-27 03:11 CET, the clock of the scheduler.
 
 | Run | Job | What |
 |---|---|---|
-| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; seven have finished | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken; ENCSR760QZM: only the strong peaks; ENCSR978QUT: not worth using |
+| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; eight have finished, the waiting ones are on hold until the lead decides on the rule | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken; ENCSR760QZM: only the strong peaks; ENCSR978QUT: not worth using |
 | the other 110 RAMPAGE experiments, 144 libraries, batches 6 to 16 | downloads 7045976 to 7045994, runs 7045975 to 7045995; 7, 8 and 9 run, 10 is downloaded and checked; 6 is finished and checked, not logged yet | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
 | comparison of HG006 with the truth set on chromosome 20 alone | 7047809, waits for a node | small; the whole genome is compared and logged |
 | the last of three cats | 7041783, FcatDNA1, runs; 7041782 and 7041784 are finished and checked, not logged yet | `dna` at `25e41d2`, 16 cores, on the reference of the cat; no truth set |
@@ -109,4 +109,4 @@ R25, the male cat FcatDNA1 again with the border between X and Y, when its first
 
 ## Waits on
 
-Nobody at the moment.
+The lead: whether a deep, weak DNase-seq sample shall stop the others (31 runs on hold).
