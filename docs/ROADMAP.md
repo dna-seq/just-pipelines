@@ -165,6 +165,10 @@ D12. Their training tracks come from files that ENCODE, FANTOM5 and GTEx process
   reads; and its quality checks of tracks are read for what our pipelines can report themselves. Asked of the builder the same day: the list of samples
   to align again, its weak tracks, and where its quality checks are.
 
+- **antonkulaga on 2026-12-27:** KronGenome has to move to training and validation data made by just-pipelines as soon as possible. Its 22 benchmark experiments are all made again, 21 can be used.
+  Order of the rest of its list, unless its builder wants another: eCLIP (246), RNA-seq (251), PRO-cap (218), ATAC-seq (98), DNase-seq (about 470), ChIP-seq (about 3,560). For ATAC-seq and ChIP-seq
+  no large fault of ENCODE's tracks was found, and nobody has shown yet that ours train a better model.
+
 ## RM22 — report what we found in oxo-flow
 
 **State:** building · **Owner:** lead
