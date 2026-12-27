@@ -1,13 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 06:20 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 07:15 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 15 have finished, two run | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF and ENCSR944JCE: only the strong peaks; ENCSR978QUT: not worth using |
-| the other RAMPAGE experiments, batches 11 to 16 | downloads 7045984 to 7045994, runs 7045985 to 7045995; 11 and 12 run, 13 waits for cores | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
+| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 17 have finished, two run | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
+| the other RAMPAGE experiments, batches 11 to 16 | downloads 7045984 to 7045994, runs 7045985 to 7045995; 11 has finished and is checked, it is logged together with 12, which runs; 13 waits for cores | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
 | the male cat FcatDNA1 again, with the border between X and Y | 7049095, runs since 05:40, about 9 h; before it 7048529 **failed** | R25, `dna` at `567de7a`: `dysgu` crashed on one node, on this alignment and on the first one too. On another node it finished (7048648). So that node is left out from now on |
 
 ## Done
