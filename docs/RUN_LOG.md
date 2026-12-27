@@ -2,6 +2,38 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — `dna` on HG006 and the whole second family: the prediction was right, both parents miss variants where the DNA is rich in A and T
+
+Job 7044982, commit `25e41d2`, 16 cores, 5 h 24 min, 96 GB of memory. HG005 is the child, HG006 the father, HG007 the mother; the first two of them are in the entry of 26 December.
+
+| | HG005 | HG006 | HG007 |
+|---|---|---|---|
+| Mean depth | 27.4 | 26.9 | 27.4 |
+| Aligned | 99.87 % | 99.28 % | 99.48 % |
+| Copies of X and Y | 0.98 and 0.92 | 0.94 and 0.86 | 1.90 and 0 |
+| Structural variants | 16,974 | 17,695 | 16,365 |
+| Reads lost where A and T are frequent (`at_dropout`) | 1.9 % | **11.0 %** | 8.6 % |
+| Depth where 25 % and 20 % of the bases are G or C, 1 is the mean | 0.95 and 1.03 | **0.45 and 0.32** | 0.53 and 0.38 |
+| **Single bases, F1** | **0.9958** | **0.9925** | **0.9939** |
+| missed, false | 22,155 and 5,078 | 39,314 and 9,556 of 3,269,860 | 32,078 and 7,573 |
+| **Insertions and deletions, F1** | **0.9954** | **0.9841** | **0.9874** |
+| missed, false | 2,884 and 998 | 10,741 and 2,852 of 428,237 | 8,540 and 2,265 |
+| Share of insertions and deletions missed | 0.7 % | **2.5 %** | 2.0 % |
+| Median depth at those missed and found, sample of chromosome 4 | 20 and 29 | 5 and 23 | 5 and 26 |
+
+- **The lead's prediction, written down before the result, was right:** HG006 has the highest `at_dropout` and misses at least as many insertions and deletions as HG007, about 2 %; it is 2.5 %. The order of the three is the same for `at_dropout`, single bases, and insertions and deletions. These are three genomes only.
+- **The child fits its parents at 99.44 % of the places** on the 22 autosomes, in the first family 99.85 % (job 7047810, only where the trusted regions of all three overlap):
+
+| | This family | The first family |
+|---|---|---|
+| Single bases | 99.51 % | 99.85 % |
+| Insertions and deletions | 98.78 % | 99.83 % |
+| All | 99.44 % | 99.85 % |
+| Counter-check: child and father swapped, all | 77.75 % | 76.68 % |
+
+- **Most of the misfits are variants that we missed in a parent, not false ones in the child.** On chromosome 4, in 1,179 of 2,859 misfits the child has a variant and neither parent has it. The truth set has a variant there for a parent in 1,104 of them (94 %). Compared by position only. The chromosomes with the worst fit are 13 and 4, those where HG007 missed the most.
+- DeepVariant was trained on several of these people, so these scores can be better than for a new person. The comparison of chromosome 20 alone for HG006 still waits for a node.
+
 ## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first seven, and rules that were changed after two of them were seen
 
 Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment. All reads are here (jobs 7044600 to 7044603, 572 GB). The verdict of each run is made by a script; under 80 % of reads aligned, a linker that is not named, or too few of ENCODE's peaks makes the run fail, and then the waiting runs are held.
@@ -206,7 +238,7 @@ Job 7041451, commit `f59c57a`, 16 cores, 7 h 49 min, 114 GB of memory, 46 GB on 
 
 ## 2026-12-26 — `dna` on HG005 and HG007 against the truth set: HG005 is good, HG007 misses more because its library has few reads where the DNA is rich in A and T
 
-Commit `25e41d2`, 16 cores each, Google's public reads without PCR at a depth of about 30, 151 bases. Compared with the truth set 4.2.1 of Genome in a Bottle, whole genome without X and Y. HG006, the third of this family, still runs (7044982). **Expected before its result, by the lead:** its reads are the most uneven of all (`at_dropout` 11.0), so it should miss at least as many insertions and deletions as HG007, about 2 %; how well the child fits its parents follows after it.
+Commit `25e41d2`, 16 cores each, Google's public reads without PCR at a depth of about 30, 151 bases. Compared with the truth set 4.2.1 of Genome in a Bottle, whole genome without X and Y. HG006, the third of this family, is in the entry of 27 December. **Expected before its result, by the lead:** its reads are the most uneven of all (`at_dropout` 11.0), so it should miss at least as many insertions and deletions as HG007, about 2 %; how well the child fits its parents follows after it.
 DeepVariant was trained on several of these people, so these scores can be better than for a new person.
 
 | | HG005 | HG007 |

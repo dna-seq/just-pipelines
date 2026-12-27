@@ -1,15 +1,15 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 02:33 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 03:11 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; seven have finished | R23, `chromatin` at `92477cf`, at most six at once; a run fails when one of the lead's three rules is broken; ENCSR760QZM: only the strong peaks; ENCSR978QUT: not worth using |
-| the other 110 RAMPAGE experiments, 144 libraries, batches 6 to 16 | downloads 7045976 to 7045994, runs 7045975 to 7045995; 7 and 8 run, 9 and 10 download now; 6 is finished and checked, not logged yet | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
-| HG006, third of the second trio of Genome in a Bottle, Google's public reads at a depth of 30 | 7044982, finished; comparisons 7047808 to 7047810 wait for a node | `dna` at `25e41d2`; its comparison with the truth set, and whether the child fits the parents |
-| three cats | 7041782 finished, 7041783 and 7041784 run | the same, on the reference of the cat; no truth set |
+| the other 110 RAMPAGE experiments, 144 libraries, batches 6 to 16 | downloads 7045976 to 7045994, runs 7045975 to 7045995; 7, 8 and 9 run, 10 is downloaded and checked; 6 is finished and checked, not logged yet | R24, `ends` at `0a7cd53`; two downloads at a time, each run starts after its download |
+| comparison of HG006 with the truth set on chromosome 20 alone | 7047809, waits for a node | small; the whole genome is compared and logged |
+| the last of three cats | 7041783, FcatDNA1, runs; 7041782 and 7041784 are finished and checked, not logged yet | `dna` at `25e41d2`, 16 cores, on the reference of the cat; no truth set |
 
 ## Done
 
@@ -43,7 +43,7 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 | R24 | `ends` on RAMPAGE batch 2, 9 experiments | finished at `0a7cd53`; replicate 1 of the frontal cortex and of the skin also hold stomach, as in the cerebellum: do not use them |
 | R24 | `ends` on the first five RAMPAGE experiments, ten libraries | finished at `c362a20`: no linker left, more reads in one place than at ENCODE; replicate 1 of the cerebellum, ENCSR000AGK, also holds stomach: do not use it |
 | R17 | `dna` on PGA6 of Genom Austria, from its BAM file | finished at `f59c57a`; plausible, no truth set; 7 h 49 min; 23.8 % copies, so the depth is only 17.5 |
-| second trio | `dna` on HG005 and HG007 | finished at `25e41d2`: F1 0.9958 and 0.9939 for single bases, 0.9954 and 0.9874 for insertions and deletions; HG007 is lower because its library has few reads where A and T are frequent |
+| second trio | `dna` on HG005, HG006 and HG007 | finished at `25e41d2`: F1 0.9958, 0.9925 and 0.9939 for single bases, 0.9954, 0.9841 and 0.9874 for insertions and deletions; the parents are lower because their libraries have few reads where A and T are frequent; the child fits them at 99.44 % of the places |
 | R11 | `dna` on the dog E419, the last of five | finished at `25e41d2`; depth only 7.9, and 23 % of the reads are not from the dog, probably bacteria: do not compare its variants with the others |
 | R11 | `dna` on the dog Dalmatian01 | finished at `25e41d2`; plausible, no truth set; 5 h 53 min |
 | R11 | `dna` on the dog COL102_WGS | finished at `25e41d2`; plausible, no truth set; its library has many chimeric reads, so thousands of false small inversions and translocations |
@@ -105,7 +105,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-R25, the male cat FcatDNA1 again with the border between X and Y, when its first run has finished. The comparison of HG006 with its truth set, then the family. Then the other 22 of Genom Austria, when they are downloaded, and more of the Personal Genome Project UK.
+R25, the male cat FcatDNA1 again with the border between X and Y, when its first run has finished. Then the other 22 of Genom Austria, when they are downloaded, and more of the Personal Genome Project UK.
 
 ## Waits on
 
