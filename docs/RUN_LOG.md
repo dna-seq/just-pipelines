@@ -2,7 +2,7 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-27 — RNA-seq for KronGenome, the first 8 of 232 experiments: 95 to 98 % of the expressed genes within a factor of 2 of ENCODE
+## 2026-12-27 — RNA-seq for KronGenome, the first 9 of 232 experiments: 94 to 98 % of the expressed genes within a factor of 2 of ENCODE
 
 <a id="rna-krongenome"></a>
 `rna` at `a279c26`, 8 cores and 64 GB for each experiment, jobs 7052589 and 7052590, one shared list. The verdict is that of `scripts/check_run.py`. "Expressed" means 1 TPM or more in one of the two. In brackets the control: the same table of ENCODE beside an unrelated RNA, the reference sample A of SEQC.
@@ -11,6 +11,8 @@ One entry per run, newest first. Kept by the runner.
 |---|---|---|---|---|---|---|---|---|
 | ENCSR071ZMO, kidney | polyA, pairs | 42.6 M | 81.2 % | 10.4 % | reverse; reverse, 1.3 % forward | 94.8 % (45.1 %) | 37 min | use |
 | ENCSR313COD, upper lobe of left lung | total, pairs | 46.1 M | 92.8 % | 12.1 % | reverse; reverse, 2.2 % forward | 95.7 % (44.6 %) | 31 min | use |
+| ENCSR314LXG, Karpas-422, replicate 1 | total, pairs | 69.3 M | 89.3 % | 6.0 % | reverse; reverse, 2.6 % forward | 94.2 % (40.7 %) | 77 min for both | with care |
+| ENCSR314LXG, Karpas-422, replicate 2 | total, pairs | 77.2 M | 91.9 % | 13.0 % | reverse; reverse, 2.2 % forward | 95.0 % (35.5 %) | 77 min for both | with care |
 | ENCSR357XTU, natural killer cell | total, pairs | 226.8 M | 79.1 % | 8.6 % | reverse; reverse, 2.1 % forward | 97.4 % (33.6 %) | 125 min | use |
 | ENCSR429EGC, endothelial cell | total, single reads | 87.0 M | 82.4 % | 0.1 % | reverse; reverse, 2.6 % forward | 96.8 % (44.7 %) | 32 min | use |
 | ENCSR500UOD, mesodermal cell | polyA, pairs | 67.1 M | 46.1 % | 10.5 % | reverse; reverse, 0.7 % forward | 97.6 % (58.1 %) | 82 min | use |
@@ -18,14 +20,15 @@ One entry per run, newest first. Kept by the runner.
 | ENCSR876TAN, left ventricle myocardium superior | total, single reads | 43.5 M | 84.7 % | 0.2 % | reverse; reverse, 1.8 % forward | 96.8 % (40.3 %) | 24 min | use |
 | ENCSR916YUR, dendritic cell | total, pairs | 28.3 M | 87.1 % | 1.2 % | forward; forward, 98.3 % forward | 95.9 % (23.3 %) | 38 min | use |
 
-- **All eight are worth using.** They come from seven laboratories, with single and paired reads, polyA and total RNA. Each has one replicate only, so nothing is known about repeats.
-- **The strands are as ENCODE says in all eight.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
+- **Eight are worth using, Karpas-422 with care.** They come from seven laboratories, with single and paired reads, polyA and total RNA. The eight have one replicate only, so nothing is known about repeats.
+- **Karpas-422, ENCSR314LXG: its two replicates differ, and they do so at ENCODE as well.** 74 % of the expressed genes are within a factor of 2 between our two replicates, 72 % between ENCODE's two. The rank correlation of the expressed genes is 0.91 and 0.90. The differences are largely the same genes (r 0.85 between ours and ENCODE's). So it is the libraries, not our run. Genes of B cells are high in both and no gene of the Y chromosome is seen, so nothing points to a wrong sample. Of the reads 83 and 85 % are copies. Use both replicates together, and no small differences between them.
+- **The strands are as ENCODE says in all nine.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
 - **Kidney ENCSR071ZMO:** ENCODE's table was made from only one of its two sequencing runs, 28.5 of 42.6 million pairs, so our counts are higher.
 - **Mesodermal cells ENCSR500UOD:** only 46 % of the raw reads have one place, and 46 % of the trimmed ones have several. The genes agree with ENCODE all the same. Which repeats these are was not looked up.
 - **Left out: 19 experiments, all of one laboratory (Costello, UCSF), since ENCODE has no released reads for them:** ENCSR148SUU, ENCSR176FKY, ENCSR192NBO, ENCSR224HFZ, ENCSR249CKG, ENCSR256YHI, ENCSR261ISO, ENCSR271DJJ, ENCSR282KJZ, ENCSR409JSP, ENCSR433YBD, ENCSR470JHE, ENCSR534UXT, ENCSR634LOX, ENCSR672JUF, ENCSR714QAF, ENCSR967BBU, ENCSR969JYY and ENCSR999CPT.
 - **Speed: about 85 million fragments an hour with 8 cores,** 45 to 161 in the single runs.
 
-## 2026-12-27 — PRO-cap for KronGenome, the first 2 of 214 experiments: the starts lie on ENCODE's bases, but the omental fat is a nearly empty library
+## 2026-12-27 — PRO-cap for KronGenome, the first 5 of 213 experiments: the starts lie on ENCODE's bases, but the omental fat is a nearly empty library
 
 <a id="procap-krongenome"></a>
 `ends` at `57c1536`, 8 cores and 64 GB, from the same shared list. Correlation over all bases of chromosome 1 with a count in one of the two, plus and minus strand, beside ENCODE's tracks of unique reads of 2025:
@@ -33,11 +36,16 @@ One entry per run, newest first. Kept by the runner.
 | Experiment | Raw read pairs | Starts counted | Copies by the barcode | Near known starts | On the right strand | Agrees with ENCODE | Highest when moved by 1 or 2 bases | Our starts for 100 of ENCODE's | Time |
 |---|---|---|---|---|---|---|---|---|---|
 | ENCSR657RPS, uterus | 76.5 M | 28.8 M | 20.1 % | 59.2 % | 89.0 % | 0.95, 0.98 | 0.23 | 98, of both sets | 17 min |
+| ENCSR122BHP, lymph node of the colon | 86.5 M | 32.5 M | 20.2 % | 58.5 % | 87.8 % | 0.97, 0.98 | 0.25 | 100, of both sets | 26 min |
+| ENCSR347PQY, upper lobe of the left lung | 103.2 M | 17.5 M | 66.0 % | 58.2 % | 89.2 % | 0.98, 0.98 | 0.13 | 85, of both sets | 31 min |
+| ENCSR472ETC, fallopian tube | 96.1 M | 46.4 M | 31.1 % | 56.0 % | 87.6 % | 0.97, 0.98 | 0.20 | 99, of both sets | 26 min |
 | ENCSR926PFT, omental fat pad | 24.5 M | **0.7 M** | **92.4 %** | 59.9 % | 90.3 % | 0.95, 0.99 | 0.18 | 97 | 8 min |
 
-- **The omental fat ENCSR926PFT: use with care.** 92 % of its reads are copies, only 0.73 million different molecules are left, and ENCODE's track is as thin. The places are right, the strength of a start is not to be trusted. `check_run.py` says "use", since its limit for few different ends is only for RAMPAGE; the lead was told.
+- **The omental fat ENCSR926PFT: use with care.** 92 % of its reads are copies, only 0.73 million different molecules are left, and ENCODE's track is as thin. The places are right, the strength of a start is not to be trusted. `check_run.py` says "use", since its limit for few different ends was only for RAMPAGE; the lead extends it to PRO-cap.
 - **Uterus:** ENCODE has two sets of tracks, which together hold as many starts as ours. That fits one set for each sequencing; it was not looked up.
-- **Held back: the four experiments of the Lis laboratory** (ENCSR149ZRX, ENCSR261KBX, ENCSR604EBH, ENCSR756TPG). Read 1 begins with a fixed barcode of 7 bases, which the sheet does not name.
+- **The upper lobe of the lung, ENCSR347PQY, has more copies, 66 %.** ENCODE's two sets together hold more starts than ours. A molecule that was sequenced in both would be counted twice there; this was not tested.
+- **Left out for now: ENCSR796JNK, LUHMES cells.** The lead found that 46 % of its reads begin with the barcode of a library without a cap, of another laboratory. Its run had begun before this was known: do not use it.
+- **Left out: ENCSR149ZRX and ENCSR756TPG of the Lis laboratory.** They hold RNA without a cap as well, so not all of their ends are starts (found by the lead). The other two of this laboratory, ENCSR261KBX and ENCSR604EBH, run with their fixed barcode of 7 bases named in the sheet, and without the file ENCFF188AKV, whose 45,959 reads do not begin with it.
 
 ## 2026-12-27 — RAMPAGE batches 14 and 15 (R24), 27 libraries, the last ones: no new wrong organ, but the prostate ENCSR655HUL holds a good deal of testis; the written test holds over all 14 pairs
 
@@ -402,7 +410,7 @@ Job 7044982, commit `25e41d2`, 16 cores, 5 h 24 min, 96 GB of memory. HG005 is t
 - DeepVariant was trained on several of these people, so these scores can be better than for a new person.
 - **On chromosome 20 alone the order is the same** (job 7047809 for HG006): F1 of HG005, HG007 and HG006 is 0.9979, 0.9974 and 0.9964 for single bases, and 0.9965, 0.9940 and 0.9908 for insertions and deletions.
 
-## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 26, and rules that were changed three times after results were seen
+## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 27, and rules that were changed three times after results were seen
 
 Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment. All reads are here (jobs 7044600 to 7044603, 572 GB). The verdict of each run is made by a script. Only a fault that can be ours stops the waiting runs: under 80 % of the reads aligned, a linker that is not named, or under 80 % of our 1,000 strongest peaks in ENCODE's strict set. Tasks 5, 6 and 7 of the first array ended as failed only by the older rules.
 
@@ -441,16 +449,17 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | ENCSR859CZM, occipital lobe of the brain | 98.5 M | 98.8 % | 10.5 | 242,309 | 90.2 % | 99.7 % | 7.1 % |
 | ENCSR785BDQ, podocytes of a child, replicate 1 | 119.6 M | 96.9 % | 17.5 | 157,661 | 88.7 % | 98.3 % | 5.8 % |
 | ENCSR785BDQ, podocytes of a child, replicate 3 | 98.0 M | 96.7 % | 10.0 | 162,179 | 95.2 % | 99.5 % | 5.1 % |
+| ENCSR382JUJ, superior temporal gyrus of the brain | 231.1 M | 98.8 % | 7.7 | 292,127 | 83.7 % | 97.9 % | 10.3 % |
 
 - **The rule was changed after ENCSR760QZM was seen, so its pass is no independent test.** The old rule asked for 80 % of all strict peaks. This run broke it and stopped the others. The lead then agreed to ask for 80 % of the stronger half, by ENCODE's own signal. The other 34 experiments are the test of the new rule; the first of them, the testis, fails it.
 - **ENCSR760QZM: use with care, only the strong peaks.** We miss ENCODE's weak peaks. In five equal groups from the weakest to the strongest we find 0.2, 6.5, 53.1, 95.7 and 99.8 %. In our own reads these groups have 1.2, 1.5, 2.1, 3.9 and 8.5 times the signal of the places 2,000 bases beside them.
 - **This is a difference between our method and ENCODE's:** its older set of peaks from the same reads has 93.1 % of the strict ones. The sample is deep and weakly enriched, and ENCODE's method then calls very small rises. Which of these are real is not known.
-- **ENCSR978QUT, testis: not worth using, a poor library.** Its enrichment at the starts of genes is 2.6, in the 25 others 3.6 to 19.7. Of our 1,000 strongest peaks 88 % are ENCODE's, of the next 4,000 26 %, and after that about 4 %. So our 494,532 peaks are mostly not to be trusted. The lead lets the quality report of `chromatin` warn about such a library.
+- **ENCSR978QUT, testis: not worth using, a poor library.** Its enrichment at the starts of genes is 2.6, in the 26 others 3.6 to 19.7. Of our 1,000 strongest peaks 88 % are ENCODE's, of the next 4,000 26 %, and after that about 4 %. So our 494,532 peaks are mostly not to be trusted. The lead lets the quality report of `chromatin` warn about such a library.
 - **A second change, after the testis was seen:** a run that fails the peak rule is marked "not worth using" and does not stop the others, if its enrichment is under 3 and ENCODE gives the library its worst mark for signal ("extremely low spot score"). If only one is true, the waiting runs are held. The mark alone says little here, since 35 of these 40 experiments have it: they were chosen for their weak signal.
-- **A third change, after the right atrium was seen** (the lead agreed): ENCODE's share of peaks no longer stops anything, it only describes the sample. A deep, weakly enriched sample breaks such a rule without any fault in our steps. Of our 1,000 strongest peaks, 88 to 100 % are ENCODE's in all 26 experiments.
+- **A third change, after the right atrium was seen** (the lead agreed): ENCODE's share of peaks no longer stops anything, it only describes the sample. A deep, weakly enriched sample breaks such a rule without any fault in our steps. Of our 1,000 strongest peaks, 88 to 100 % are ENCODE's in all 27 experiments.
 - **ENCSR401ESD, tibial nerve: use only the strongest peaks,** like the right atrium. 99.5 % of our 1,000 strongest are ENCODE's. It is the first result under the present rule. Its enrichment of 3.8 is above the limit of 3, below which a sample counts as not worth using.
 - **ENCSR944JCE, muscle layer of the esophagus: use only the strongest peaks.** It has the smallest share of ENCODE's strict peaks so far, 18.5 %, but 99.8 % of our 1,000 strongest are ENCODE's. The run took 57 min and 67 GB.
-- **ENCSR362ZFC, beta cells of the pancreas: use with care, only the strong peaks,** like the transverse colon. ENCSR092OFK, ENCSR000ENR, ENCSR986YWZ, ENCSR257CIZ, ENCSR000EOI, ENCSR754LIN, ENCSR435NHO, ENCSR859CZM and ENCSR785BDQ are worth using.
+- **ENCSR362ZFC, beta cells of the pancreas: use with care, only the strong peaks,** like the transverse colon. ENCSR092OFK, ENCSR000ENR, ENCSR986YWZ, ENCSR257CIZ, ENCSR000EOI, ENCSR754LIN, ENCSR435NHO, ENCSR859CZM, ENCSR785BDQ and ENCSR382JUJ are worth using.
 - **Use only the strongest peaks of six more tissues:** ENCSR641ZPF, stomach, ENCSR437AYW, vagina, ENCSR999TSD, coronary artery, ENCSR391YAV, sigmoid colon, ENCSR783OCW, inner lining of the esophagus, and ENCSR154OUQ, fat of the omentum. In all six, 99.6 to 100 % of our 1,000 strongest are ENCODE's.
 - **A counter-check of the present rule:** the peaks of a good sample, ENCSR813CKU, and of the right atrium, moved by 100,000 bases, are both stopped: 2.0 and 7.9 % of the 1,000 strongest are then ENCODE's.
 - **ENCSR278SKG, right atrium: use only the strongest peaks.** Our strongest 5,000 are all ENCODE's, down to 20,000 it is 74 %, down to 50,000 17 %, and after that about 11 %.
@@ -490,6 +499,7 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | ENCSR859CZM, occipital lobe of the brain | 242,309 | 114,134 |
 | ENCSR785BDQ, podocytes of a child, replicate 1 | 157,661 | 117,737 |
 | ENCSR785BDQ, podocytes of a child, replicate 3 | 162,179 | 97,625 |
+| ENCSR382JUJ, superior temporal gyrus of the brain | 292,127 | 101,563 |
 | ENCSR978QUT, testis | 494,532 | 5,766 |
 
 - **A peak with a lower q-value is not proven false.** In samples of normal depth many of them come back in the second replicate, see [VALIDATION.md](VALIDATION.md). For deep and weak samples this is open: twelve of the experiments have two deep replicates, and part 3, which holds seven of them, was brought forward for this.
