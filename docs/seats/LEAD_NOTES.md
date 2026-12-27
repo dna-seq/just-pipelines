@@ -23,10 +23,9 @@ As of 2026-12-27, 08:55 CET.
    experiments are all handed over, in `#kron-fm > tracks from raw reads`. Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
    It still owes: where its quality checks are, whether our tracks are enough for the fair test with two heads, a list of 91 stranded RNA-seq experiments.
-2b. **The file for KronGenome's builder was handed over on 27 December, 08:53 CET** (256 experiments). **A second version is promised** when RAMPAGE batches 13 to 16 and the other weak DNase-seq runs are in the run log:
+2b. **The file for KronGenome's builder was handed over on 27 December, 08:53 CET** (256 experiments). **A second version is promised** when the other weak DNase-seq runs are in the run log (a draft with all RAMPAGE is `second-version.md`):
    `.cache/kron-handoff/` in the main clone, `make.py RUN_LOG OUT` with verdicts by rule (`rules.py`) and by hand (`V`), passages in `text.md`; then `hand.sh --as lead FILE kron-fm/dna-builder --into` the clone `kron-fm`.
-2c. **RAMPAGE keeps reads of low quality by default** (`8b53ba8`). Batches 11 to 16 run with the old setting on purpose: they test the limit of 2 million different ends. Afterwards repeat only libraries that lose a quarter of their reads, and build the
-   warning in `ends` (RM26).
+2c. **RAMPAGE is finished**, all 155 experiments; the limit of 2 million different ends held in 14 new pairs, and `ends` warns below it. No library of batches 11 to 16 has to run again without the quality filter.
 2d. **Pull request 3** (a tool that compares CAGE yields, by kron-fm/astra) is checked and agrees with our count; auto mode refused the merge, so it waits for Anton's word. It closes issue 2.
 3. **Fragment length of single ChIP reads** landed (`96c3f68`); H3K36me3 in testis is weak all the same. **Old CAGE tracks of ENCODE hold almost no reads** (six of nine libraries looked at); KronGenome's
    builder was asked which of its stores use them.

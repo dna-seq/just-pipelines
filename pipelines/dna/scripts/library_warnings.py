@@ -5,9 +5,10 @@ The limits come from 27 libraries, few of them with a truth set (docs/VALIDATION
 a library to look at; they do not prove that its calls are wrong.
 """
 
-import json
 import sys
 from pathlib import Path
+
+from quality_table import write_warnings
 
 
 def last_row(path: Path) -> dict[str, str]:
@@ -43,27 +44,20 @@ def warnings(coverage: dict[str, str], alignment: dict[str, str], gc: dict[str, 
 
 def main() -> None:
     qc, out, samples = Path(sys.argv[1]), Path(sys.argv[2]), list(dict.fromkeys(sys.argv[3:]))
-    data = {}
-    for sample in samples:
-        found = warnings(
+    found = {
+        sample: warnings(
             *(
                 last_row(qc / f"{sample}.{name}.txt")
                 for name in ("wgs-metrics", "alignment-metrics", "gcbias-summary")
             )
         )
-        for text in found:
-            print(f"WARNING: {sample}: {text}")
-        data[sample] = {"warnings": "; ".join(found) or "nothing unusual"}
-    content = {
-        "id": "library_warnings",
-        "section_name": "What is unusual about the library",
-        "description": "Signs in the reads that variants are missing or false. The limits come from 27 libraries.",
-        "plot_type": "table",
-        "pconfig": {"id": "library_warnings_table", "title": "What is unusual about the library"},
-        "headers": {"warnings": {"title": "To look at"}},
-        "data": data,
+        for sample in samples
     }
-    out.write_text(json.dumps(content) + "\n")
+    write_warnings(
+        found,
+        "Signs in the reads that variants are missing or false. The limits come from 27 libraries.",
+        out,
+    )
 
 
 if __name__ == "__main__":

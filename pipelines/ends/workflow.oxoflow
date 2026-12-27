@@ -112,7 +112,7 @@ output = { report = "results/quality_report.html", numbers = "results/quality.ts
 log = "logs/report.log"
 env_group = "tools"
 shell = """
-{ python3 scripts/ends_numbers.py {config.reference}/genes.gtf {output.numbers} qc/ends_numbers_mqc.tsv {config.sample_names}
+{ python3 scripts/ends_numbers.py {config.reference}/genes.gtf {output.numbers} qc/ends_numbers_mqc.tsv qc/library_warnings_mqc.json {config.sample_names}
 multiqc --force --no-version-check --filename quality_report --outdir results qc
 } 2>&1 | tee {log}
 """

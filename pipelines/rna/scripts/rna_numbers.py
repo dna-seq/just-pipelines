@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import polars as pl
-from quality_table import share, star_log, write_tables
+from quality_table import raw_reads, share, star_log, write_tables
 
 STRANDS = {"SF": "forward", "SR": "reverse"}
 
@@ -18,8 +18,10 @@ COLUMNS = {
     "layout": "paired or single reads",
     "strandedness": "unstranded, forward or reverse; found from the reads unless given",
     "forward_share": "share of reads that fit a forward library: near 0 reverse, 0.5 unstranded, near 1 forward",
+    "raw_fragments": "read pairs or single reads in the files, before trimming",
     "fragments": "read pairs or single reads after trimming",
     "unique": "share of fragments with one place in the genome",
+    "unique_of_raw": "share of the raw fragments with one place in the genome; ENCODE counts in this way",
     "several_places": "share of fragments with 2 to 20 places",
     "assigned": "share of fragments that salmon gave to transcripts",
     "duplicates": "share of fragments that repeat another one; high for strongly expressed genes and single reads",
@@ -58,12 +60,15 @@ def numbers(sample: str, qc: Path, salmon: Path) -> dict:
     strands = (rustqc / "rseqc" / "infer_experiment" / f"{sample}.infer_experiment.txt").read_text()
     integrity = (rustqc / "rseqc" / "tin" / f"{sample}.summary.txt").read_text().splitlines()
     fragments = int(star["Number of input reads"])
+    raw = raw_reads(sample)
     return {
         "layout": "paired" if kind.startswith("I") else "single",
         "strandedness": STRANDS.get(kind[-2:], "unstranded"),
         "forward_share": forward_share(strands),
+        "raw_fragments": raw,
         "fragments": fragments,
         "unique": star["Uniquely mapped reads %"],
+        "unique_of_raw": share(star["Uniquely mapped reads number"], raw),
         "several_places": star["% of reads mapped to multiple loci"],
         "assigned": share(library["num_assigned_fragments"], fragments),
         "duplicates": round(float(duplicates["frac_duplicates"]), 4),

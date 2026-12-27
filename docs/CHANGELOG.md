@@ -4,6 +4,11 @@ Newest first.
 
 ## Unreleased
 
+- `ends` and `rna`: `quality.tsv` has the number of raw reads (`raw_reads`, in `rna` `raw_fragments`) and the share of them with one place (`unique_of_raw`), which can be compared with ENCODE's. `unique` counts from the trimmed reads, as before.
+
+- `ends`: `quality.tsv` has the number of different ends, and the log and the quality report warn about RAMPAGE libraries with under 2 million of them, whose weak starts are probably not repeatable ([why](../pipelines/ends/README.md#is-the-library-good-enough)). Tracks do not change.
+  The table of warnings is now the same in `dna`, `chromatin` and `ends`.
+
 - `dna`: if `dysgu` stops without a result, the log says so. It can end with code 0 after an error; the run stopped before too, but with a message about a missing file.
 
 - `ends`: **RAMPAGE keeps reads of low quality.** Their start is good where their end is bad, and three experiments got better or stayed as good ([why](../pipelines/ends/README.md#steps-and-tools)). Counts of RAMPAGE rise, by 8 % in a normal library and to about double where the filter took half of the reads. The new setting `max_low_quality` changes

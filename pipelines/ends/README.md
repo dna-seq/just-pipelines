@@ -156,6 +156,15 @@ track: a window with one read against none has a ratio too, so look at the count
 **Relatives**, not tested: iCLIP and irCLIP reads also begin just after the crosslink. With `assay` = `eclip` they should work if the random barcode is one piece at the start of the read, or in the name of the read; the barcode of the
 first iCLIP protocol is in two pieces and has to be moved to the names first. They often have no size-matched input. PAR-CLIP and HITS-CLIP show the crosslink in another way and do not belong here.
 
+## Is the library good enough?
+
+**RAMPAGE: look at `different_ends` in `quality.tsv`,** the counted ends without copies. Under 2 million, the log and the quality report warn: weak starts are then probably not repeatable, though the strongest ones can still be right.
+In 45 pairs of replicates of ENCODE, 18 of the 19 with fewer in one replicate agreed badly, and 6 of the 26 others. The limit was found there and then tested on 14 other pairs, which all came out as expected ([numbers](../../docs/VALIDATION.md#ends-the-first-five-rampage-experiments-and-one-library-with-two-tissues)).
+
+For PRO-cap and eCLIP the number is given without a warning, because no limit was tested. In single reads without a random barcode, as in CAGE, copies cannot be told from a strong start, so the number is `NA`.
+
+**To compare with ENCODE, use `unique_of_raw`.** It counts from the reads in the files, as ENCODE does; `unique` counts from those left after trimming and is higher.
+
 ## Details
 
 **The extra G.** Reverse transcription often adds a G opposite the cap, so the read begins one base before the RNA. If the first base of a read is a G and

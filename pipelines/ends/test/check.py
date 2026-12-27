@@ -232,6 +232,15 @@ def check(sample: str, truth_name: str, run: Path, data: Path) -> list[str]:
         wanted = "0.0" if truth_name == "seclip_input" else "NA"
         expect(f"share with a barcode of the sample is {wanted}", row["sample_barcode"] == wanted)
     expect("no linker is left on the reads", row["linker_left"] == "0")
+    lines = 0
+    for file in data.glob(f"{truth_name}_L?_R1.fastq.gz"):
+        with gzip.open(file) as stream:
+            lines += sum(1 for _ in stream)
+    expect(f"all {lines // 4} raw reads counted", int(row["raw_reads"]) == lines // 4)
+    if "umi" in truth_name or "both" in truth_name or "eclip" in truth_name:
+        between("different ends", int(row["different_ends"]) / summary["rnas"], 1 - MOST, 1.002)
+    elif truth_name in ("cage", "cage_linker"):
+        expect("different ends of single reads are not known", row["different_ends"] == "NA")
     copies = 1 - summary["rnas"] / summary["reads"]
     between("copies found by their UMI", float(row["umi_copies"]) - copies, -0.005, 0.005)
     return problems

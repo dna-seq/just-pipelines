@@ -1,6 +1,6 @@
 """The important numbers of each 5' end library in one table, for people and for MultiQC.
 
-ends_numbers.py GENES_GTF OUT_TSV OUT_MULTIQC SAMPLE...
+ends_numbers.py GENES_GTF OUT_TSV OUT_MULTIQC OUT_WARNINGS SAMPLE...
 
 Reads qc/SAMPLE.Log.final.out, qc/SAMPLE.ends.tsv, qc/SAMPLE.duplicate-metrics.tsv and coverage/SAMPLE.tsv.gz, and for
 single eCLIP reads the numbers of sample_barcode.py, qc/LANE.filter.tsv of each lane in lanes/SAMPLE.tsv. What start_bases.py
@@ -12,18 +12,22 @@ import sys
 from pathlib import Path
 
 import polars as pl
-from quality_table import share, star_log, write_tables
+from quality_table import lanes_of, raw_reads, share, star_log, write_tables, write_warnings
 from rna_genes import COLUMNS as GTF_COLUMNS
 
 NEAR = 50  # bases
+FEW_ENDS = 2_000_000  # different ones in RAMPAGE; how it was chosen: README, "Is the library good enough?"
 
 COLUMNS = {
+    "raw_reads": "read pairs or single reads in the files, before trimming",
     "reads": "read pairs or single reads after trimming",
     "linker_left": "bases that most reads still have in common at their start, after what was cut: a linker, by its look. Must be 0. Otherwise the starts are at wrong bases; logs/SAMPLE.align.log says what to set in the sample sheet",
     "sample_barcode": "share of single eCLIP reads, before trimming, that ran into a barcode of the sample, which was cut off. 0: no barcode found",
     "unique": "share of them with one place in the genome",
+    "unique_of_raw": "share of the raw reads with one place in the genome; ENCODE counts in this way",
     "several_places": "share of them with 2 to 20 places",
     "counted": "5' ends or crosslinks in the tracks, each read once: the library size",
+    "different_ends": "counted ends without copies: how many different molecules were seen, about. NA for single reads without a UMI, in which copies cannot be told from a strong start",
     "unclear_start": "share of aligned reads left out because more bases at their start do not fit the genome than allowed",
     "cap_g": "share of aligned reads whose first base was an extra G from the cap, which was taken off",
     "umi_copies": "share of aligned reads left out as copies with the same UMI",
@@ -122,10 +126,6 @@ def places(ends: pl.DataFrame, starts: pl.DataFrame) -> dict[str, float | None]:
     }
 
 
-def lanes_of(sample: str) -> list[str]:
-    return [line.split("\t")[1] for line in Path(f"lanes/{sample}.tsv").read_text().splitlines()]
-
-
 def linker_left(sample: str) -> int | None:
     """The longest linker that start_bases.py saw in a lane, or nothing if it did not look."""
     files = [Path(f"qc/{lane}.start{read}.tsv") for lane in lanes_of(sample) for read in (1, 2)]
@@ -139,7 +139,26 @@ def barcode_cut(sample: str) -> float | None:
     return share(sum(int(table["cut"]) for table in tables), sum(int(table["reads"]) for table in tables))
 
 
-def numbers(sample: str, starts: pl.DataFrame, genes: pl.DataFrame) -> dict[str, float | None]:
+def different_ends(counted: int, duplicates: float, paired: bool, umi: bool) -> int | None:
+    """With a UMI the copies are left out already."""
+    if umi:
+        return counted
+    return round(counted * (1 - duplicates)) if paired else None
+
+
+def warnings(assay: str, different: int | None) -> list[str]:
+    if assay != "rampage" or different is None or different >= FEW_ENDS:
+        return []
+    text = (
+        f"only {different / 1e6:.1f} million different ends: weak starts are probably not repeatable. "
+        "The strongest starts can still be right"
+    )
+    return [text]
+
+
+def numbers(
+    sample: str, sheet: dict[str, str], starts: pl.DataFrame, genes: pl.DataFrame
+) -> dict[str, float | None]:
     star = star_log(Path(f"qc/{sample}.Log.final.out").read_text())
     lines = Path(f"qc/{sample}.ends.tsv").read_text().splitlines()
     counts = {name: int(value) for name, value in (line.split("\t") for line in lines)}
@@ -149,13 +168,20 @@ def numbers(sample: str, starts: pl.DataFrame, genes: pl.DataFrame) -> dict[str,
         f"coverage/{sample}.tsv.gz", separator="\t", has_header=False,
         schema={"track": pl.String, "contig": pl.String, "at": pl.Int64, "end": pl.Int64, "count": pl.Int64},
     )  # fmt: skip
+    raw = raw_reads(sample)
+    paired = int(duplicates["mapped_pairs"]) > 0
     return {
+        "raw_reads": raw,
         "reads": int(star["Number of input reads"]),
         "linker_left": linker_left(sample),
         "sample_barcode": barcode_cut(sample),
         "unique": star["Uniquely mapped reads %"],
+        "unique_of_raw": share(star["Uniquely mapped reads number"], raw),
         "several_places": star["% of reads mapped to multiple loci"],
         "counted": counts["counted"],
+        "different_ends": different_ends(
+            counts["counted"], float(duplicates["frac_duplicates"]), paired, sheet["umi"] != "-"
+        ),
         "unclear_start": share(counts["unclear"], counts["reads"]),
         "cap_g": share(counts["cap_g"], counts["reads"]),
         "umi_copies": share(counts["copies"], counts["reads"]),
@@ -167,10 +193,21 @@ def numbers(sample: str, starts: pl.DataFrame, genes: pl.DataFrame) -> dict[str,
 
 
 def main() -> None:
-    annotation, out_tsv, out_multiqc = map(Path, sys.argv[1:4])
+    annotation, out_tsv, out_multiqc, out_warnings = map(Path, sys.argv[1:5])
     starts, genes = transcript_starts(annotation), gene_places(annotation)
-    samples = {sample: numbers(sample, starts, genes) for sample in sys.argv[4:]}
+    with Path("samples.tsv").open() as stream:
+        sheet = {row["sample"]: row for row in csv.DictReader(stream, delimiter="\t")}
+    samples = {sample: numbers(sample, sheet[sample], starts, genes) for sample in sys.argv[5:]}
     write_tables("ends_numbers", COLUMNS, samples, out_tsv, out_multiqc)
+    write_warnings(
+        {
+            sample: warnings(sheet[sample]["assay"], row["different_ends"])
+            for sample, row in samples.items()
+            if sheet[sample]["assay"] == "rampage"
+        },
+        "RAMPAGE libraries with few different molecules. The limit comes from 45 pairs of replicates and held in 14 others.",
+        out_warnings,
+    )
 
 
 if __name__ == "__main__":
