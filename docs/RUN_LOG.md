@@ -349,7 +349,7 @@ Job 7044982, commit `25e41d2`, 16 cores, 5 h 24 min, 96 GB of memory. HG005 is t
 - DeepVariant was trained on several of these people, so these scores can be better than for a new person.
 - **On chromosome 20 alone the order is the same** (job 7047809 for HG006): F1 of HG005, HG007 and HG006 is 0.9979, 0.9974 and 0.9964 for single bases, and 0.9965, 0.9940 and 0.9908 for insertions and deletions.
 
-## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 21, and rules that were changed three times after results were seen
+## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 24, and rules that were changed three times after results were seen
 
 Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment. All reads are here (jobs 7044600 to 7044603, 572 GB). The verdict of each run is made by a script. Only a fault that can be ours stops the waiting runs: under 80 % of the reads aligned, a linker that is not named, or under 80 % of our 1,000 strongest peaks in ENCODE's strict set. Tasks 5, 6 and 7 of the first array ended as failed only by the older rules.
 
@@ -379,16 +379,22 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | ENCSR000ENR, replicate 2 | 17.1 M | 98.5 % | 14.9 | 92,546 | 96.9 % | 99.7 % | 2.9 % |
 | ENCSR986YWZ, inferior parietal cortex | 134.2 M | 97.5 % | 8.3 | 258,624 | 94.6 % | 99.6 % | 8.5 % |
 | ENCSR257CIZ, kidney tubule cells with cisplatin | 122.9 M | 97.8 % | 9.8 | 182,667 | 94.0 % | 99.3 % | 5.9 % |
+| ENCSR000EOI, fibroblasts of the periodontal ligament, replicate 1 | 127.2 M | 98.9 % | 7.3 | 241,173 | 89.7 % | 98.8 % | 8.6 % |
+| ENCSR000EOI, fibroblasts of the periodontal ligament, replicate 2 | 15.3 M | 98.4 % | 16.9 | 110,542 | 96.9 % | 99.7 % | 3.3 % |
+| ENCSR754LIN, H9 stem cells in G1, replicate 1 | 69.4 M | 99.3 % | 12.3 | 198,921 | 94.6 % | 99.6 % | 6.0 % |
+| ENCSR754LIN, H9 stem cells in G1, replicate 2 | 74.7 M | 99.5 % | 5.9 | 219,290 | 98.6 % | 100.0 % | 5.7 % |
+| ENCSR435NHO, face of an embryo, replicate 1 | 35.8 M | 99.6 % | 12.5 | 130,109 | 95.4 % | 99.2 % | 4.0 % |
+| ENCSR435NHO, face of an embryo, replicate 2 | 38.2 M | 99.0 % | 9.5 | 114,659 | 91.2 % | 98.9 % | 3.3 % |
 
 - **The rule was changed after ENCSR760QZM was seen, so its pass is no independent test.** The old rule asked for 80 % of all strict peaks. This run broke it and stopped the others. The lead then agreed to ask for 80 % of the stronger half, by ENCODE's own signal. The other 34 experiments are the test of the new rule; the first of them, the testis, fails it.
 - **ENCSR760QZM: use with care, only the strong peaks.** We miss ENCODE's weak peaks. In five equal groups from the weakest to the strongest we find 0.2, 6.5, 53.1, 95.7 and 99.8 %. In our own reads these groups have 1.2, 1.5, 2.1, 3.9 and 8.5 times the signal of the places 2,000 bases beside them.
 - **This is a difference between our method and ENCODE's:** its older set of peaks from the same reads has 93.1 % of the strict ones. The sample is deep and weakly enriched, and ENCODE's method then calls very small rises. Which of these are real is not known.
-- **ENCSR978QUT, testis: not worth using, a poor library.** Its enrichment at the starts of genes is 2.6, in the 20 others 3.6 to 19.7. Of our 1,000 strongest peaks 88 % are ENCODE's, of the next 4,000 26 %, and after that about 4 %. So our 494,532 peaks are mostly not to be trusted. The lead lets the quality report of `chromatin` warn about such a library.
+- **ENCSR978QUT, testis: not worth using, a poor library.** Its enrichment at the starts of genes is 2.6, in the 23 others 3.6 to 19.7. Of our 1,000 strongest peaks 88 % are ENCODE's, of the next 4,000 26 %, and after that about 4 %. So our 494,532 peaks are mostly not to be trusted. The lead lets the quality report of `chromatin` warn about such a library.
 - **A second change, after the testis was seen:** a run that fails the peak rule is marked "not worth using" and does not stop the others, if its enrichment is under 3 and ENCODE gives the library its worst mark for signal ("extremely low spot score"). If only one is true, the waiting runs are held. The mark alone says little here, since 35 of these 40 experiments have it: they were chosen for their weak signal.
-- **A third change, after the right atrium was seen** (the lead agreed): ENCODE's share of peaks no longer stops anything, it only describes the sample. A deep, weakly enriched sample breaks such a rule without any fault in our steps. Of our 1,000 strongest peaks, 88 to 100 % are ENCODE's in all 21 experiments.
+- **A third change, after the right atrium was seen** (the lead agreed): ENCODE's share of peaks no longer stops anything, it only describes the sample. A deep, weakly enriched sample breaks such a rule without any fault in our steps. Of our 1,000 strongest peaks, 88 to 100 % are ENCODE's in all 24 experiments.
 - **ENCSR401ESD, tibial nerve: use only the strongest peaks,** like the right atrium. 99.5 % of our 1,000 strongest are ENCODE's. It is the first result under the present rule. Its enrichment of 3.8 is above the limit of 3, below which a sample counts as not worth using.
 - **ENCSR944JCE, muscle layer of the esophagus: use only the strongest peaks.** It has the smallest share of ENCODE's strict peaks so far, 18.5 %, but 99.8 % of our 1,000 strongest are ENCODE's. The run took 57 min and 67 GB.
-- **ENCSR362ZFC, beta cells of the pancreas: use with care, only the strong peaks,** like the transverse colon. ENCSR092OFK, ENCSR000ENR, ENCSR986YWZ and ENCSR257CIZ are worth using.
+- **ENCSR362ZFC, beta cells of the pancreas: use with care, only the strong peaks,** like the transverse colon. ENCSR092OFK, ENCSR000ENR, ENCSR986YWZ, ENCSR257CIZ, ENCSR000EOI, ENCSR754LIN and ENCSR435NHO are worth using.
 - **Use only the strongest peaks of six more tissues:** ENCSR641ZPF, stomach, ENCSR437AYW, vagina, ENCSR999TSD, coronary artery, ENCSR391YAV, sigmoid colon, ENCSR783OCW, inner lining of the esophagus, and ENCSR154OUQ, fat of the omentum. In all six, 99.6 to 100 % of our 1,000 strongest are ENCODE's.
 - **A counter-check of the present rule:** the peaks of a good sample, ENCSR813CKU, and of the right atrium, moved by 100,000 bases, are both stopped: 2.0 and 7.9 % of the 1,000 strongest are then ENCODE's.
 - **ENCSR278SKG, right atrium: use only the strongest peaks.** Our strongest 5,000 are all ENCODE's, down to 20,000 it is 74 %, down to 50,000 17 %, and after that about 11 %.
@@ -419,9 +425,25 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | ENCSR000ENR, replicate 2 | 92,546 | 36,573 |
 | ENCSR986YWZ, inferior parietal cortex | 258,624 | 83,842 |
 | ENCSR257CIZ, kidney tubule cells with cisplatin | 182,667 | 111,837 |
+| ENCSR000EOI, fibroblasts of the periodontal ligament, replicate 1 | 241,173 | 148,585 |
+| ENCSR000EOI, fibroblasts of the periodontal ligament, replicate 2 | 110,542 | 52,212 |
+| ENCSR754LIN, H9 stem cells in G1, replicate 1 | 198,921 | 89,245 |
+| ENCSR754LIN, H9 stem cells in G1, replicate 2 | 219,290 | 81,257 |
+| ENCSR435NHO, face of an embryo, replicate 1 | 130,109 | 38,009 |
+| ENCSR435NHO, face of an embryo, replicate 2 | 114,659 | 32,949 |
 | ENCSR978QUT, testis | 494,532 | 5,766 |
 
-- **A peak with a lower q-value is not proven false.** In samples of normal depth many of them come back in the second replicate, see [VALIDATION.md](VALIDATION.md). For deep and weak samples this is open: twelve of the waiting experiments have two deep replicates, and part 3, which holds seven of them, was brought forward for this.
+- **A peak with a lower q-value is not proven false.** In samples of normal depth many of them come back in the second replicate, see [VALIDATION.md](VALIDATION.md). For deep and weak samples this is open: twelve of the experiments have two deep replicates, and part 3, which holds seven of them, was brought forward for this.
+- **The first two of these twelve: weak peaks come back in the second replicate far more often than by chance.** Share of the peaks of one replicate that overlap a peak of the other, in brackets the same peaks moved by 100,000 bases:
+
+| Our q-value | ENCSR754LIN, H9 stem cells | ENCSR435NHO, face of two embryos |
+|---|---|---|
+| 3 to 5 | 33 and 26 % (5 %) | 23 and 35 % (3 %) |
+| 5 to 10 | 50 and 46 % (5 %) | 39 and 52 % (3 to 4 %) |
+| 10 to 20 | 74 and 77 % (6 %) | 67 and 78 % (4 %) |
+| 20 to 50 | 92 and 96 % (7 %) | 92 and 96 % (4 to 5 %) |
+
+  This is a little less than in the samples of normal depth in [VALIDATION.md](VALIDATION.md). **It does not answer the question yet:** these two have many reads, but their enrichment is 5.9 to 12.5 and we have 91 to 99 % of ENCODE's strict peaks. The weakly enriched tissues, such as the right atrium, are another case. In ENCSR435NHO 57 and 73 % of the reads are copies, so only 36 and 38 million fragments are left.
 
 ## 2026-12-27 — RAMPAGE batches 6, 7 and 8 (R24), 42 libraries: good, no wrong organ; a trace of pancreas in two samples of fat from the same lane
 

@@ -1,12 +1,13 @@
 # Run status
 
-Kept by the runner. As of 2026-12-27 10:15 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-27 12:56 CET, the clock of the scheduler.
 
 ## Runs now
 
 | Run | Job | What |
 |---|---|---|
-| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 21 have finished, parts 1 and 2 are complete; part 4 runs, part 3 waits for cores | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR154OUQ, ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR783OCW, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
+| the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 24 have finished, parts 1 and 2 are complete; part 4 runs, part 3 waits for cores | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR154OUQ, ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR783OCW, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
+| R26: the first ten of 246 eCLIP experiments of KronGenome's list, each with its input | download 7052453, then run 7052457 | `ends` at `2ce7b9e`; then compared with ENCODE; the other 236 follow if they are good |
 | the male cat FcatDNA1 again, with the border between X and Y | 7049095, runs since 05:40, about 9 h; before it 7048529 **failed** | R25, `dna` at `567de7a`: `dysgu` crashed on one node, on this alignment and on the first one too. On another node it finished (7048648). So that node is left out from now on |
 
 ## Done
@@ -112,7 +113,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 ## Next
 
-The other 22 of Genom Austria, when they are downloaded, and more of the Personal Genome Project UK.
+The other 236 eCLIP experiments, then RNA-seq (251) and PRO-cap (218) of KronGenome's list, asked for by the lead on 27 December. The other 22 of Genom Austria, when they are downloaded, and more of the Personal Genome Project UK.
 
 ## Waits on
 
