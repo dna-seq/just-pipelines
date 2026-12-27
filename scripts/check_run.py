@@ -155,6 +155,11 @@ def strand_finding(row: dict[str, str], experiment: dict) -> list[Finding]:
     return []
 
 
+def reads_of(run: Path, sample: str) -> set[str]:
+    """ENCODE's names of the files with reads of a sample."""
+    return set(re.findall(r"ENCFF\w{6}", (run / "lanes" / f"{sample}.tsv").read_text()))
+
+
 def dna_findings(row: dict[str, str]) -> list[Finding]:
     """DNA among the RNA: its reads lie on both strands alike, also between genes."""
     between = float(row["intergenic"]) if row.get("intergenic", "NA") not in ("NA", "") else 0.0
@@ -170,12 +175,14 @@ def dna_findings(row: dict[str, str]) -> list[Finding]:
     return []
 
 
-def joined_libraries(experiment: dict, replicate: int) -> list[Finding]:
-    """Several libraries in one replicate of RNA-seq, where ENCODE warns that some of its tables disagree."""
+def joined_libraries(experiment: dict, reads: set[str]) -> list[Finding]:
+    """Several libraries in one sample of RNA-seq, where ENCODE warns that some of its tables disagree. `reads` are
+    ENCODE's names of the files that the run took."""
     libraries = {
-        entry["library"]["accession"]
-        for entry in experiment["replicates"]
-        if entry.get("biological_replicate_number") == replicate and entry.get("library")
+        name
+        for file in experiment["files"]
+        if file.get("accession") in reads
+        for name in file.get("technical_replicates", [])
     }
     warned = any(
         entry.get("category") == "low replicate concordance"
@@ -314,11 +321,17 @@ def other_organs(
 def organ_findings(levels: dict[str, float], experiment: dict, organs: dict[str, dict]) -> list[Finding]:
     sample = experiment["biosample_ontology"]
     own = {*sample.get("organ_slims", []), sample["term_name"]}
+    tumour = re.search(
+        r"carcinoma|sarcoma|melanoma|glioma|tumou?r|cancer|metasta", sample["term_name"], re.IGNORECASE
+    )
+    if tumour:  # "Colon Carcinoma Metastatic in the Brain" is both
+        words = set(re.findall(r"\w+", sample["term_name"].lower()))
+        own |= {name for organ in organs.values() for name in organ["related"] if name in words}
     found = []
     for name, share, count in other_organs(levels, own, organs):
         genes = f"{count} of {len(organs[name]['genes'])} genes of the {name}"
         size = f", at {share:.0%} of its level there" if share else ""
-        if sample["classification"] in ("tissue", "organoid"):
+        if sample["classification"] in ("tissue", "organoid") and not tumour:
             verdict = NO if share >= 0.05 else CARE
             found.append((verdict, f"probably holds {name} too: {genes}{size}"))
         else:  # cells in culture and tumours can switch on genes of other organs themselves
@@ -468,7 +481,7 @@ def main(
                 found += compare_shares(own_share(run, row), theirs)
             if pipeline == "rna":
                 found += strand_finding(row, experiment)
-                found += joined_libraries(experiment, replicate)
+                found += joined_libraries(experiment, reads_of(run, sample))
                 found += dna_findings(row)
                 levels = dict(wanted.select("gene_name", pl.col(sample).cast(pl.Float64)).rows())
                 compared[sample] = tpm.select("gene_id", level=pl.col(sample).cast(pl.Float64))

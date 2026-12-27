@@ -98,16 +98,27 @@ def test_dna_among_the_rna() -> None:
 
 
 def test_unlike_libraries_in_one_replicate() -> None:
-    def of(libraries: str, category: str) -> dict:
-        replicates = [
-            {"biological_replicate_number": 1, "library": {"accession": name}} for name in libraries
+    def of(category: str) -> dict:
+        files = [
+            {"accession": "ENCFF000AAA", "technical_replicates": ["1_1"]},
+            {"accession": "ENCFF000BBB", "technical_replicates": ["1_2"]},
         ]
-        return {"replicates": replicates, "audit": {"WARNING": [{"category": category}]}}
+        return {"files": files, "audit": {"WARNING": [{"category": category}]}}
 
-    assert verdicts(check_run.joined_libraries(of("AB", "low replicate concordance"), 1)) == [CARE]
-    assert check_run.joined_libraries(of("A", "low replicate concordance"), 1) == []
-    assert check_run.joined_libraries(of("AB", "low read depth"), 1) == []
-    assert check_run.joined_libraries({"replicates": []}, 1) == []
+    both, warned = {"ENCFF000AAA", "ENCFF000BBB"}, of("low replicate concordance")
+    assert verdicts(check_run.joined_libraries(warned, both)) == [CARE]
+    assert check_run.joined_libraries(warned, {"ENCFF000BBB"}) == []  # the run took one of them only
+    assert check_run.joined_libraries(of("low read depth"), both) == []
+
+
+def test_a_tumour_has_the_genes_of_its_origin() -> None:
+    organs = check_run.markers()
+    intestine = {gene: usual or 100 for gene, usual in organs["intestine"]["genes"].items()}
+    assert check_run.organ_findings(intestine, experiment("spleen", "tissue", "spleen"), organs)[0][0] == NO
+    colon = experiment("Colon Carcinoma Metastatic in the Brain", "tissue")
+    assert "intestine" not in str(check_run.organ_findings(intestine, colon, organs))
+    lung = experiment("Metastatic Liver Carcinoma in the Lung", "tissue")
+    assert set(verdicts(check_run.organ_findings(intestine, lung, organs))) <= {CARE}
 
 
 def test_sex_beside_the_donor_of_encode() -> None:
