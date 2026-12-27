@@ -2,6 +2,31 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-27 — eCLIP for KronGenome, batch 1, ten of 246 experiments: 96 to 98 % of ENCODE's places in seven, 92 to 93 % in two libraries of 2015; linkers are left in the libraries with paired reads, so these will run again
+
+<a id="eclip-krongenome"></a>
+`ends` at `2ce7b9e`, ten experiments with their inputs in one run with 16 cores: 7052457 reached its limit of 3 h with all alignments done, 7054276 finished it in 1 h 40 min; 4 h 40 min together, 25 GB. Compared with ENCODE's BAM files by jobs 7054853 to 7054862. `check_run.py` says "use" for all.
+
+| Experiment | Crosslinks counted, replicates 1 and 2 | Input | Copies by the barcode | On the strand of the gene | ENCODE's places that we have | Our places that ENCODE has | Correlation, lowest and highest | Motif within 10 bases, places with 3 or more (input) | Strong places found again in the other replicate (control) |
+|---|---|---|---|---|---|---|---|---|---|
+| TARDBP, K562, ENCSR584TCR | 3.2 M, 4.0 M | 4.4 M | 4 %, 3 % | 98 %, 98 % | 92 to 92 % | 89 to 90 % | 0.93 to 1.00 | TGTGT: 47 % (3 %) | 97 %, 96 % (5 %) |
+| TARDBP, HepG2, ENCSR187VEQ | 20.9 M, 15.9 M | 17.8 M | 18 %, 10 % | 97 %, 96 % | 97 to 98 % | 87 to 89 % | 0.72 to 1.00 | TGTGT: 67 % (4 %) | 99 %, 98 % (1 %) |
+| HNRNPK, K562, ENCSR953ZOA | 10.1 M, 16.3 M | 16.1 M | 45 %, 17 % | 96 %, 97 % | 97 to 97 % | 93 to 94 % | 0.55 to 0.97 | CCC: 59 % (21 %) | 98 %, 95 % (9 %) |
+| HNRNPK, K562, ENCSR268ETU | 2.7 M, 4.1 M | 4.3 M | 1 %, 1 % | 96 %, 97 % | 93 to 93 % | 87 to 89 % | 0.44 to 0.68 | CCC: 73 % (21 %) | 94 %, 96 % (7 %) |
+| RBFOX2, K562, ENCSR756CKJ | 16.6 M, 9.2 M | 17.5 M | 14 %, 25 % | 98 %, 98 % | 97 to 98 % | 89 to 91 % | 0.60 to 0.99 | GCATG: 8 % (1 %) | 92 %, 92 % (54 %) |
+| QKI, K562, ENCSR366YOG | 2.6 M, 6.2 M | 20.4 M | 92 %, 68 % | 98 %, 98 % | 97 to 97 % | 91 to 92 % | 0.57 to 0.94 | ACTAA: 17 % (2 %) | 93 %, 91 % (28 %) |
+| PUM2, K562, ENCSR661ICQ | 2.4 M, 6.2 M | 26.7 M | 77 %, 47 % | 98 %, 97 % | 97 to 98 % | 89 to 90 % | 0.78 to 0.95 | TGTA: 32 % (10 %) | 88 %, 95 % (15 %) |
+| PTBP1, K562, ENCSR981WKN | 4.1 M, 6.8 M | 17.8 M | 2 %, 2 % | 98 %, 97 % | 96 to 96 % | 91 to 92 % | 0.93 to 0.97 | TTCTT: 20 % (6 %) | 96 %, 97 % (25 %) |
+| HNRNPL, HepG2, ENCSR724RDN | 16.0 M, 11.0 M | 22.4 M | 9 %, 11 % | 97 %, 97 % | 96 to 97 % | 87 to 88 % | 0.78 to 0.90 | ACACA: 30 % (1 %) | 78 %, 80 % (7 %) |
+| HNRNPU, adrenal gland, ENCSR368GER | 9.4 M, 9.7 M | 20.0 M | 7 %, 35 % | 98 %, 97 % | open, job 7054862 | open | open | no motif | 100 %, 81 %, few places (53 %) |
+
+- **Not the final tracks for the libraries with paired reads.** Every one of the 16 antibody libraries with paired reads has linkers that `ends` does not cut yet; the lead found them and counts 3 to 10 % of all their pairs as lost by this, in the nine inputs at most 0.07 %. The change is written and being tested. The two experiments with single reads, ENCSR187VEQ and ENCSR953ZOA, are not affected by it.
+- **The two with 92 to 93 % are ENCSR584TCR and ENCSR268ETU, libraries of 2015.** There the filter for low base quality removes 16 to 18 % of the reads; in ENCSR981WKN 8 %, in the other paired ones 1 to 3 %. In replicate 1 of ENCSR268ETU, of the reads that ENCODE has and we lack, 31 % fell to this filter, 11 % had more than 5 `N`, and 47 % were not aligned; a fifth of those keep a linker (job 7055102). A run without the filter waits (7055103).
+- **The motifs are there** in all nine experiments whose protein has one: at the strong places 8 to 24 times as often as in the input for TARDBP, RBFOX2, QKI and HNRNPL, about 3 times for HNRNPK, PUM2 and PTBP1.
+- **The replicates agree, although `replicates_agree` of `check_run.py` is low.** That number is a rank correlation over the windows of 100 bases on chromosome 1 with 10 crosslinks per million or more; an eCLIP library has only 37 to 994 of them, most just above the limit, so their order is mostly chance. It gives 0.17 for HNRNPL and nothing for HNRNPU. The last column asks instead: of the strong windows of one replicate, how many have at least half that level in the other? 78 to 100 %. In the control, the library of an unrelated protein, it is 1 to 54 %. HNRNPL is the lowest with 78 and 80 %, not looked at further. The controls of RBFOX2 and HNRNPU are high, so there the number says less.
+- The correlation with ENCODE is low on single strands of some libraries, 0.44 at the lowest. In earlier runs that came from small RNA genes; here it was not looked at.
+- QKI and PUM2 have many copies, up to 92 %; their crosslinks counted are still 2.4 to 6.2 million.
+
 ## 2026-12-27 — RNA-seq for KronGenome, the first 18 of 232 experiments: 93 to 98 % of the expressed genes within a factor of 2 of ENCODE, except the brain ENCSR274JRR, which joins two unlike libraries, and the umbilical cord ENCSR000AFM, whose replicate 2 is mostly DNA
 
 <a id="rna-krongenome"></a>
@@ -43,7 +68,7 @@ One entry per run, newest first. Kept by the runner.
 - **Left out: 19 experiments, all of one laboratory (Costello, UCSF), since ENCODE has no released reads for them:** ENCSR148SUU, ENCSR176FKY, ENCSR192NBO, ENCSR224HFZ, ENCSR249CKG, ENCSR256YHI, ENCSR261ISO, ENCSR271DJJ, ENCSR282KJZ, ENCSR409JSP, ENCSR433YBD, ENCSR470JHE, ENCSR534UXT, ENCSR634LOX, ENCSR672JUF, ENCSR714QAF, ENCSR967BBU, ENCSR969JYY and ENCSR999CPT.
 - **Speed: about 85 million fragments an hour with 8 cores,** 45 to 161 in the single runs.
 
-## 2026-12-27 — PRO-cap for KronGenome, the first 15 of 215 experiments: the starts lie on ENCODE's bases; the cerebral cortex is empty, the omental fat and one replicate of K562 are weak
+## 2026-12-27 — PRO-cap for KronGenome, the first 16 of 215 experiments: the starts lie on ENCODE's bases; the cerebral cortex is empty, the omental fat and one replicate of K562 are weak
 
 <a id="procap-krongenome"></a>
 `ends` at `57c1536`, 8 cores and 64 GB, from the same shared list. Correlation over all bases of chromosome 1 with a count in one of the two, plus and minus strand, beside ENCODE's tracks of unique reads of 2025:
@@ -68,6 +93,7 @@ One entry per run, newest first. Kept by the runner.
 | ENCSR118KGX, T-cell | 39.0 M | 18.1 M | 36.4 % | 61.4 % | 88.3 % | 0.91, 0.97 | 0.46 | 100 | 14 min |
 | ENCSR675RBN, cerebral cortex | 111.5 M | 0.2 M | 74.7 % | 49.0 % | 88.2 % | 0.82, 0.90 | -0.06 | 97, of both sets | 53 min |
 | ENCSR065NDB, T-cell | 49.4 M | 30.1 M | 22.8 % | 63.6 % | 88.7 % | 0.90, 0.97 | 0.45 | 101 | 16 min |
+| ENCSR104MSL, pancreas | 85.2 M | 16.9 M | 23.4 % | 46.2 % | 85.8 % | 0.97, 0.97 | 0.14 | 95, of both sets | 15 min |
 
 - **The cerebral cortex ENCSR675RBN: not worth using.** Of 111 million pairs of reads 0.8 % have one place, and 0.24 million different molecules are left. ENCODE's tracks are as thin (ours hold 97 starts for 100 of theirs). `check_run.py` says "with care" and names genes of the intestine as well, at 2 % of their level there; with so few molecules that is uncertain. The reads had been expected to be mostly empty inserts.
 - **The omental fat ENCSR926PFT: use with care.** 92 % of its reads are copies, only 0.73 million different molecules are left, and ENCODE's track is as thin. The places are right, the strength of a start is not to be trusted. `check_run.py` now says "with care", since the lead extended its limit for few different ends to PRO-cap.
