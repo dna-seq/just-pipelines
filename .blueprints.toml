@@ -29,6 +29,11 @@ cmd = "sh kit:bin/py.sh kit:drivers/github/watch-issues.py --origin"
 [seat.lead.watch.upstream-index]
 cmd = "sh kit:bin/py.sh kit:drivers/pypi/watch-pypi.py --upstream --final polars polars-bio multiqc"
 
+# Messages about finished runs that a scheduled job wrote while nobody was there. They lie beside the runs, not in git;
+# without that folder the watcher only sleeps.
+[seat.lead.watch.unattended]
+cmd = "bash -c 'f=$(git rev-parse --path-format=absolute --git-common-dir)/../.cache/unattended/send.sh; [ -f $f ] && exec bash $f; exec sleep infinity'"
+
 # The runner (docs/seats/RUNNER.md): keeps the runs of docs/RUNS.md going on the cluster, logs each one.
 [seat.runner]
 wake_from = "just-pipelines/lead */secretary"
