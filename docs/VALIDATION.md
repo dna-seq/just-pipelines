@@ -213,6 +213,8 @@ large differences would show a fault.
 - **The border of the cat is new, and measured by us.** In the male FcatDNA1 (ERR14064517) the depth on X is 58 on average from 6.7 million bases to 7,092,000, and 22 from there to 7.4 million. The female 5165_Toothless has 41 on both sides.
   The border lies just behind the gene SHROOM2, as in the dog. Beside it, at 7,093,000 to 7,093,100, about 75 reads of the male break off at one base and none of the female: the place where X and Y part. Two limits: it is one male,
   and from 6.8 million bases to the border he has more than two copies. Until now X of male cats was called with two copies.
+- **The alleles confirm this border** (2026-12-27, `dna` at commit `25e41d2`, jobs of the [run log](RUN_LOG.md)). Of the male's variants on X, 64 % have two different alleles in the last million bases before the border and 2.9 % just after it; in the female SAMD00621764 (DRR488561) it is 67 % on both sides.
+- **Three cats are finished and look plausible:** depth 27 to 43, 99.8 to 99.9 % of the reads aligned, the right sex, 2.20 to 2.22 transitions per transversion. This run did not know the border yet, so the genotypes of the male on X are not usable; he is being run again.
 - **All five dogs are finished, four of them plausible** (the others: COL008_WGS, COL102_WGS, Dalmatian01, E419). E419 has a depth of only 7.9, and 23 % of its reads are not from the dog, probably from bacteria. Do not take its count of variants as typical.
 - **COL102_WGS has thousands of false structural variants.** 3.7 % of its reads are joined from two places, in the other dogs at most 1.0 %. It has 2,654 small inversions and 3,821 translocations; COL006_WGS and COL008_WGS have at most 114 and 69. The quality report now warns of such a library.
 - Not known: how many single calls are wrong. DeepVariant and the filter for structural variants were made for human genomes.
@@ -749,12 +751,16 @@ Compared with ENCODE's signal of unique reads as for PRO-cap, on chromosome 1. E
 
 GM12878, K562, urinary bladder, cerebellum and diencephalon, two replicates each (ENCSR000AEI, ENCSR000AER, ENCSR000AGJ, ENCSR000AGK, ENCSR000AGL). Pipeline at commit `c362a20`, 2026-12-26; all numbers are in the [run log](RUN_LOG.md).
 
-- **Nine of ten libraries are good.** In all ten, no linker is left and more reads lie in one place than at ENCODE: 82 to 94 % beside 78 to 87 %. ENCODE counts before trimming and we after it, so the alignment is not the only reason.
-- **Replicate 1 of the cerebellum also holds stomach; do not use it.** It has as much signal at the gene NEUROD1 as replicate 2, but also a strong signal at the stomach genes TFF2, GKN1 and LIPF, where replicate 2 has none.
+- **Nine of ten libraries are good.** In all ten, no linker is left.
+- **We place fewer reads at one place than ENCODE, not more** (corrected on 2026-12-27; this page said the opposite, because our share was counted after trimming). Counted from the raw reads it is so in 102 of the 117 libraries of batches 1 to 8, by 5.8 points in the median. Our filter for low quality
+  leaves out 10 % of the reads in the median library and half of them in ENCSR108KHH; ENCODE aligns them. Whether the starts get better without the filter (`max_low_quality=100`) is being tested.
+- **Replicate 1 of the cerebellum probably also holds stomach; do not use it.** It has as much signal at the gene NEUROD1 as replicate 2, but also a strong signal at the stomach genes TFF2, GKN1 and LIPF, where replicate 2 has none.
 - **ENCODE's own tracks show the same.** Its files of replicate 1 (ENCFF984CPA, ENCFF596GKR) have signal at all three stomach genes, its files of replicate 2 (ENCFF456RQJ, ENCFF238GKV) have none. So the mixture is in the reads, not from our steps. How large the part of the stomach is was not measured.
-- **Three more libraries hold stomach** (2026-12-27, batches 2 and 3, commit `0a7cd53`): replicate 1 of the frontal cortex (ENCSR000AGM), the skin (ENCSR000AGU) and the temporal lobe (ENCSR000AGX). All four share one barcode and one flowcell; libraries with only one
+- **Three more libraries show the same signal of stomach** (2026-12-27, batches 2 and 3, commit `0a7cd53`): replicate 1 of the frontal cortex (ENCSR000AGM), the skin (ENCSR000AGU) and the temporal lobe (ENCSR000AGX). All four share one barcode and one flowcell; libraries with only one
   of the two have no stomach. The temporal lobe was predicted from this before its result. ENCODE's own tracks of the three show the same signal at the three genes, 2,200 to 4,700 per million, as in replicate 2 of its stomach (ENCSR000AGW, 3,500 to 5,400).
 - **Three other libraries hold muscle**, perhaps cut out with the organ: replicate 2 of the metanephros (ENCSR000AGO), the skin and the thyroid gland (ENCSR000AGY).
+- **Later batches, 72 libraries (batches 4 to 8): no gene of a wrong organ in a large amount.**
+- **Libraries of almost only copies are not repeatable.** Of 20 experiments with two replicates in these batches, 8 have replicates that agree badly (rank correlation under 0.6). In six of the eight, one replicate has 95 % copies or more; no experiment that agrees well has more than 92 %. So look at `duplicates` in `quality.tsv` first.
 - In tissues only 50 to 69 % of the starts lie near known starts, in the two cell lines 92 to 94 %. Why was not looked into.
 
 ## `ends`: results on eCLIP of RBFOX2
