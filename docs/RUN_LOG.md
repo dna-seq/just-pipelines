@@ -17,7 +17,7 @@ Commit `567de7a`. Job 7048529 failed after 18 min: `dysgu` crashed in its first 
 - `dysgu` ended with code 0 in both short tests although it had failed. Our step still stops, since `dysgu` then leaves no file. The lead searched the 30 logs of structural variants that we have: no other run has this error.
 - The run goes on as job 7049095 since 05:40, on another node. Its result gets an entry of its own.
 
-## 2026-12-27 — two RAMPAGE experiments without the filter for low base quality (R24): a clear gain where the filter took half of the reads, a small one elsewhere
+## 2026-12-27 — three RAMPAGE experiments without the filter for low base quality (R24): a clear gain where the filter took half of the reads, a small one elsewhere
 
 <a id="rampage-quality"></a>
 Job 7048721, `ends` at `6fb13bd` with `--set max_low_quality=100`, 28 min 40 s, 20 GB of memory, against the runs of batches 5 and 6 at `0a7cd53` with the usual 40. The other changes between the two commits do not touch these steps. The filter took 52 % of the reads of SJSA1 (ENCSR108KHH) and 10 % of those of the endometrial cells (ENCSR171YRA), the normal case.
@@ -43,8 +43,19 @@ Agreement of the two replicates on chromosome 1, with and without the filter:
 
 - **What the lead expected before the result came true for SJSA1:** more different ends (42 to 45 % more) and a better agreement of the replicates. The share near annotated starts rises as well, so the added reads do not look like noise.
 - **For the endometrial cells nothing gets worse, and little gets better:** 6 % more different ends.
-- The gain in different ends can be a little too high: a read with errors can be placed a few bases off and then counts as a new one. That was not tested. These are two experiments only.
-- M059J (ENCSR507GYW), from the same lane as SJSA1, loses as many reads to the filter and would be the next to run without it.
+- The gain in different ends can be a little too high: a read with errors can be placed a few bases off and then counts as a new one. That was not tested. These are three experiments only, two of them from one lane.
+
+**A third experiment, M059J (ENCSR507GYW),** job 7049212, same commit and setting, 13 min, 20 GB. It comes from the same lane as SJSA1, and the filter took 53 and 48 % of its reads. The lead wrote down before the result what to expect; all of it came true:
+
+| | Expected | Replicate 1: with, without | Replicate 2: with, without |
+|---|---|---|---|
+| Different ends | at least 30 % more | 0.65 M, 0.92 M: **42 % more** | 0.26 M, 0.36 M: **36 % more** |
+| Within 50 bases of an annotated start | at most one point lower | 87.7 %, **89.7 %** | 80.3 %, **83.3 %** |
+| Raw reads with one place (ENCODE 75 and 79 %) | | 45 %, 86 % | 50 %, 89 % |
+| Ends without a clear start, left out | | 1.5 %, 3.6 % | 0.6 %, 2.6 % |
+
+- The agreement of the replicates on the fixed windows was expected not to fall: it is 0.51 with and **0.54** without the filter.
+- **M059J stays a poor experiment.** Even now 96 and 98 % of its ends are copies, and in windows with 10 or more per million the replicates do not agree at all (0.08).
 
 ## 2026-12-27 — RAMPAGE batches 9 and 10 (R24), 32 libraries: good, no wrong organ; bad agreement of replicates goes with few different starts, and with one pair of barcodes
 
@@ -190,7 +201,7 @@ Job 7044982, commit `25e41d2`, 16 cores, 5 h 24 min, 96 GB of memory. HG005 is t
 - DeepVariant was trained on several of these people, so these scores can be better than for a new person.
 - **On chromosome 20 alone the order is the same** (job 7047809 for HG006): F1 of HG005, HG007 and HG006 is 0.9979, 0.9974 and 0.9964 for single bases, and 0.9965, 0.9940 and 0.9908 for insertions and deletions.
 
-## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 14, and rules that were changed three times after results were seen
+## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 15, and rules that were changed three times after results were seen
 
 Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment. All reads are here (jobs 7044600 to 7044603, 572 GB). The verdict of each run is made by a script. Only a fault that can be ours stops the waiting runs: under 80 % of the reads aligned, a linker that is not named, or under 80 % of our 1,000 strongest peaks in ENCODE's strict set. Tasks 5, 6 and 7 of the first array ended as failed only by the older rules.
 
@@ -210,6 +221,7 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | **ENCSR944JCE, muscle layer of the esophagus** | 78.9 M | 99.9 % | 5.3 | 256,941 | **18.5 %** | **36.2 %** | 6.1 % |
 | **ENCSR362ZFC, beta cells of the pancreas** | 98.8 M | 99.9 % | 7.2 | 447,580 | **50.0 %** | 84.3 % | 12.8 % |
 | **ENCSR641ZPF, stomach** | 94.2 M | 99.9 % | 4.6 | 424,711 | **37.1 %** | **66.2 %** | 12.3 % |
+| **ENCSR437AYW, vagina** | 88.9 M | 99.9 % | 3.6 | 426,916 | **30.9 %** | **56.3 %** | 11.6 % |
 | ENCSR092OFK, skin of an embryo | 27.7 M | 95.1 % | 7.7 | 81,309 | 95.5 % | 99.3 % | 2.1 % |
 | ENCSR000ENR, foreskin fibroblasts, replicate 1 | 24.0 M | 98.3 % | 11.3 | 139,823 | 97.4 % | 99.7 % | 4.3 % |
 | ENCSR000ENR, replicate 2 | 17.1 M | 98.5 % | 14.9 | 92,546 | 96.9 % | 99.7 % | 2.9 % |
@@ -217,13 +229,13 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 - **The rule was changed after ENCSR760QZM was seen, so its pass is no independent test.** The old rule asked for 80 % of all strict peaks. This run broke it and stopped the others. The lead then agreed to ask for 80 % of the stronger half, by ENCODE's own signal. The other 34 experiments are the test of the new rule; the first of them, the testis, fails it.
 - **ENCSR760QZM: use with care, only the strong peaks.** We miss ENCODE's weak peaks. In five equal groups from the weakest to the strongest we find 0.2, 6.5, 53.1, 95.7 and 99.8 %. In our own reads these groups have 1.2, 1.5, 2.1, 3.9 and 8.5 times the signal of the places 2,000 bases beside them.
 - **This is a difference between our method and ENCODE's:** its older set of peaks from the same reads has 93.1 % of the strict ones. The sample is deep and weakly enriched, and ENCODE's method then calls very small rises. Which of these are real is not known.
-- **ENCSR978QUT, testis: not worth using, a poor library.** Its enrichment at the starts of genes is 2.6, in the 13 others 3.8 to 19.7. Of our 1,000 strongest peaks 88 % are ENCODE's, of the next 4,000 26 %, and after that about 4 %. So our 494,532 peaks are mostly not to be trusted. The lead lets the quality report of `chromatin` warn about such a library.
+- **ENCSR978QUT, testis: not worth using, a poor library.** Its enrichment at the starts of genes is 2.6, in the 14 others 3.6 to 19.7. Of our 1,000 strongest peaks 88 % are ENCODE's, of the next 4,000 26 %, and after that about 4 %. So our 494,532 peaks are mostly not to be trusted. The lead lets the quality report of `chromatin` warn about such a library.
 - **A second change, after the testis was seen:** a run that fails the peak rule is marked "not worth using" and does not stop the others, if its enrichment is under 3 and ENCODE gives the library its worst mark for signal ("extremely low spot score"). If only one is true, the waiting runs are held. The mark alone says little here, since 35 of these 40 experiments have it: they were chosen for their weak signal.
-- **A third change, after the right atrium was seen** (the lead agreed): ENCODE's share of peaks no longer stops anything, it only describes the sample. A deep, weakly enriched sample breaks such a rule without any fault in our steps. Of our 1,000 strongest peaks, 88 to 100 % are ENCODE's in all 14 experiments.
+- **A third change, after the right atrium was seen** (the lead agreed): ENCODE's share of peaks no longer stops anything, it only describes the sample. A deep, weakly enriched sample breaks such a rule without any fault in our steps. Of our 1,000 strongest peaks, 88 to 100 % are ENCODE's in all 15 experiments.
 - **ENCSR401ESD, tibial nerve: use only the strongest peaks,** like the right atrium. 99.5 % of our 1,000 strongest are ENCODE's. It is the first result under the present rule. Its enrichment of 3.8 is above the limit of 3, below which a sample counts as not worth using.
 - **ENCSR944JCE, muscle layer of the esophagus: use only the strongest peaks.** It has the smallest share of ENCODE's strict peaks so far, 18.5 %, but 99.8 % of our 1,000 strongest are ENCODE's. The run took 57 min and 67 GB.
 - **ENCSR362ZFC, beta cells of the pancreas: use with care, only the strong peaks,** like the transverse colon. ENCSR092OFK and ENCSR000ENR are worth using.
-- **ENCSR641ZPF, stomach: use only the strongest peaks.** 99.9 % of our 1,000 strongest are ENCODE's.
+- **ENCSR641ZPF, stomach, and ENCSR437AYW, vagina: use only the strongest peaks.** In both, 99.9 % of our 1,000 strongest are ENCODE's.
 - **A counter-check of the present rule:** the peaks of a good sample, ENCSR813CKU, and of the right atrium, moved by 100,000 bases, are both stopped: 2.0 and 7.9 % of the 1,000 strongest are then ENCODE's.
 - **ENCSR278SKG, right atrium: use only the strongest peaks.** Our strongest 5,000 are all ENCODE's, down to 20,000 it is 74 %, down to 50,000 17 %, and after that about 11 %.
 - **How many peaks to trust, by our own q-value (column 9).** The lead found that of the peaks with a q-value of 20 or more, 85 to 100 % are in ENCODE's default set, in every sample. So this number is given for each sample, not a rank:
@@ -243,6 +255,7 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | ENCSR944JCE, muscle layer of the esophagus | 256,941 | 19,860 |
 | ENCSR362ZFC, beta cells of the pancreas | 447,580 | 36,145 |
 | ENCSR641ZPF, stomach | 424,711 | 22,840 |
+| ENCSR437AYW, vagina | 426,916 | 19,695 |
 | ENCSR092OFK, skin of an embryo | 81,309 | 13,360 |
 | ENCSR000ENR, foreskin fibroblasts, replicate 1 | 139,823 | 55,581 |
 | ENCSR000ENR, replicate 2 | 92,546 | 36,573 |
