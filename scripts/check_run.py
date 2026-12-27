@@ -152,6 +152,21 @@ def strand_finding(row: dict[str, str], experiment: dict) -> list[Finding]:
     return []
 
 
+def dna_findings(row: dict[str, str]) -> list[Finding]:
+    """DNA among the RNA: its reads lie on both strands alike, also between genes."""
+    between = float(row["intergenic"]) if row.get("intergenic", "NA") not in ("NA", "") else 0.0
+    wrong = 0.0
+    if row["strandedness"] in ("forward", "reverse") and row.get("forward_share", "NA") not in ("NA", ""):
+        forward = float(row["forward_share"])
+        wrong = 1 - forward if row["strandedness"] == "forward" else forward
+    seen = f"{wrong:.0%} of the reads in genes on the wrong strand, {between:.0%} between genes"
+    if wrong > 0.2 and between > 0.15:
+        return [(NO, f"probably mostly DNA: {seen}")]
+    if wrong > 0.1 or between > 0.15:  # 6 and 5 % at most in 25 good libraries
+        return [(CARE, f"perhaps DNA among the RNA: {seen}")]
+    return []
+
+
 def joined_libraries(experiment: dict, replicate: int) -> list[Finding]:
     """Several libraries in one replicate of RNA-seq, where ENCODE warns that some of its tables disagree."""
     libraries = {
@@ -441,6 +456,7 @@ def main(
             if pipeline == "rna":
                 found += strand_finding(row, experiment)
                 found += joined_libraries(experiment, replicate)
+                found += dna_findings(row)
                 levels = dict(wanted.select("gene_name", pl.col(sample).cast(pl.Float64)).rows())
                 compared[sample] = tpm.select("gene_id", level=pl.col(sample).cast(pl.Float64))
             else:

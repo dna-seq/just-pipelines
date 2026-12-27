@@ -73,6 +73,17 @@ def test_genes_of_another_organ() -> None:
     assert verdicts(check_run.organ_findings(dict.fromkeys("wxy", 9.0), prostate, organs)) == [CARE]
 
 
+def test_dna_among_the_rna() -> None:
+    def of(strandedness: str, forward: str, between: str) -> list[str]:
+        row = {"strandedness": strandedness, "forward_share": forward, "intergenic": between}
+        return verdicts(check_run.dna_findings(row))
+
+    assert of("reverse", "0.4234", "0.2551") == [check_run.NO]  # umbilical cord ENCSR000AFM, replicate 2
+    assert of("reverse", "0.0115", "0.0135") == of("forward", "0.9832", "0.0244") == []
+    assert of("forward", "0.85", "0.02") == of("unstranded", "0.5", "0.2") == [CARE]
+    assert of("unstranded", "0.5", "0.02") == []
+
+
 def test_unlike_libraries_in_one_replicate() -> None:
     def of(libraries: str, category: str) -> dict:
         replicates = [
