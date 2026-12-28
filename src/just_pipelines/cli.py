@@ -12,7 +12,7 @@ from typing import Annotated
 import typer
 from dotenv import load_dotenv
 
-from just_pipelines import ena, encode
+from just_pipelines import ena, encode, ncbi
 from just_pipelines import ui as web
 from just_pipelines.changes import check_not_running, remove_files, repeat_damaged
 from just_pipelines.genomes import REPO, known_genomes, load_genome
@@ -157,6 +157,29 @@ def reference(
         typer.echo(f"{target} is ready. To build an index again, add --rebuild NAME")
         return
     start(target, profile, jobs, dry_run, [])
+
+
+@app.command("profile")
+def new_profile(
+    accession: Annotated[str, typer.Argument(help="Assembly of RefSeq, such as GCF_011762595.2")],
+    name: Annotated[str, typer.Argument(help="Name of the genome, such as dolphin")],
+    directory: Annotated[Path, typer.Option("--dir", help="Folder for the profile")] = Path("."),
+    mito: Annotated[
+        str | None,
+        typer.Option(help="Mitochondrial sequence at NCBI to use, for example of a close relative"),
+    ] = None,
+) -> None:
+    """Write the genome profile of another species from its RefSeq assembly. For RNA-seq; nothing large is downloaded."""
+    file = directory / f"{name}.toml"
+    with explained():
+        if file.exists():
+            raise ValueError(f"{file} is there already")
+        text = ncbi.fetch_profile(accession, name, mito)
+        directory.mkdir(parents=True, exist_ok=True)
+        file.write_text(text)
+        genome, _ = load_genome(str(file))
+    typer.echo(f"{file}: {genome.scientific_name}, {genome.assembly}, mitochondrion {genome.mito_contig}")
+    typer.echo(f"\nNext: just-pipelines reference {file} rna")
 
 
 @app.command()

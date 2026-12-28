@@ -146,6 +146,15 @@ A genome is one small file in [`genomes/`](genomes). To use another reference or
 uv run just-pipelines reference my_ferret.toml dna
 ```
 
+For a species with an assembly in RefSeq, one command writes the file. It takes the links and checksums from NCBI, tells chromosomes from sex chromosomes and adds a mitochondrial sequence if the assembly has none:
+
+```bash
+uv run just-pipelines profile GCF_011762595.2 dolphin
+uv run just-pipelines reference dolphin.toml rna
+```
+
+Such a profile is for RNA-seq. For variants, the parts that a sex has only once must be added by hand. A sex chromosome that the assembly only numbers, such as chromosome 1 of the silkworm, is taken for an ordinary one.
+
 Eight more profiles are for RNA-seq only: shrew, beluga, quail, common lizard, túngara frog, guppy, whale shark and silkworm, all from RefSeq. They are new and no run with them has finished yet.
 
 Settings are changed with `--set`, for example `init ... --set mito_min_fraction=0.05`.

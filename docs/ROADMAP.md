@@ -31,9 +31,10 @@ Checked 2026-12-25: small variants of chromosome 20 are measured; the run with t
 
 **State:** unattended · **Owner:** lead
 
-`--files FOLDER` for `just-pipelines reference`, which looks for the files there first and checks their MD5; and a command that writes a profile from an
-NCBI folder. Most such folders hold no assembly report, so species, X, Y and mitochondria must come from the FASTA headers. Birds have Z
-and W. A `url` in a profile can already be a path.
+`--files FOLDER` for `just-pipelines reference`, which looks for the files there first and checks their MD5. A `url` in a profile can already be a path.
+
+Done on 2026-12-28: `just-pipelines profile ACCESSION NAME` writes a profile from a RefSeq accession, by the assembly report that NCBI publishes; a folder without a report is not read. It agrees with the eight profiles made by hand,
+except the Z of the silkworm, which NCBI numbers as chromosome 1. It wrote one for each of the 95 long-lived species of the builder's list; no index was built with those yet.
 
 ## RM8 — the border between X and Y of dog and cat
 
