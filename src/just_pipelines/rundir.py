@@ -187,13 +187,21 @@ def rebuild_files(reference_dir: Path, pipelines: list[Pipeline], names: list[st
 
 
 def init_reference(
-    genome: Genome, pipelines: list[Pipeline], run_dir: Path, engine: str = "apptainer"
+    genome: Genome,
+    pipelines: list[Pipeline],
+    run_dir: Path,
+    engine: str = "apptainer",
+    files_dir: Path | None = None,
 ) -> tuple[list[str], list[str]]:
     """Prepare the download of a genome and the indexes that the pipelines need. Returns what is missing, and what is there.
 
     Finished parts are left out of the workflow. oxo-flow would build them again after changes that do not touch
     them, such as another path of the same image, while runs are reading them.
+    Files of the profile that lie in `files_dir` are taken from there and not downloaded.
     """
+    if files_dir and not files_dir.is_dir():
+        raise ValueError(f"{files_dir} is not a folder")
+    local = str(files_dir.resolve()) if files_dir else ""
     # oxo-flow would see finished files and keep them, so the genes or sequences would be the old ones.
     if (run_dir / "ref.fa").is_file() and _built_from(run_dir) != _parts(_genome_toml(genome)):
         raise ValueError(_other_version(run_dir, genome))
@@ -218,7 +226,8 @@ def init_reference(
         "scientific_name": genome.scientific_name,
         "mito_contig": genome.mito_contig,
         "tmp": "tmp",
-        "binds": sorted(genome.local_folders),
+        "files": local,
+        "binds": sorted(genome.local_folders | ({local} if local else set())),
     }
     main = _main_file(
         f"reference-{genome.name}",

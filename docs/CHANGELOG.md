@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `just-pipelines reference GENOME PIPELINE --files FOLDER` takes files of the genome profile from a folder if name and MD5 fit, and downloads only the rest. The log of the step `fetch` names each file and says why one was not used.
+
 - `ends`, eCLIP and its input: reads with many bases of low quality are kept, as in RAMPAGE (`max_low_quality` `auto` is 100). Two experiments of 2015 find 95 to 96 % of ENCODE's places instead of 92 to 93 %. **Counts change;** `--set max_low_quality=40` gives the old way.
 - `ends`, paired eCLIP: linkers of the protocol that are left at the start of read 1 are cut off. Before, such pairs did not align: 3 to 10 % of the pairs of a sample, none of its input ([numbers](VALIDATION.md#ends-linkers-left-in-paired-eclip)). **Counts change;** run paired eCLIP again.
 - `ends`: the warning about libraries with under 2 million different molecules now covers PRO-cap too, not only RAMPAGE ([why](VALIDATION.md#ends-how-many-molecules-pro-cap-needs)). Tracks do not change.

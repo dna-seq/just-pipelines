@@ -31,7 +31,8 @@ Checked 2026-12-25: small variants of chromosome 20 are measured; the run with t
 
 **State:** unattended · **Owner:** lead
 
-`--files FOLDER` for `just-pipelines reference`, which looks for the files there first and checks their MD5. A `url` in a profile can already be a path.
+`--files FOLDER` for `just-pipelines reference`: done on 2026-12-29. A file is taken if its name and MD5 are those of the profile. Tried with yeast: the sequences came from the folder, a gene file with a wrong MD5 was refused and downloaded.
+Left: a file without an MD5 in its profile, such as the mitochondria from NCBI, is always downloaded.
 
 Done on 2026-12-28: `just-pipelines profile ACCESSION NAME` writes a profile from a RefSeq accession, by the assembly report that NCBI publishes; a folder without a report is not read. It agrees with the eight profiles made by hand,
 except the Z of the silkworm, which NCBI numbers as chromosome 1. It wrote one for each of the 95 long-lived species of the builder's list; no index was built with those yet.

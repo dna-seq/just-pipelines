@@ -70,7 +70,8 @@ to be downloaded by hand. `just-pipelines list` shows the genomes:
 uv run just-pipelines reference human dna
 ```
 
-If the download is interrupted, repeat the command: it goes on where it stopped.
+If the download is interrupted, repeat the command: it goes on where it stopped. If you have some of the files already, add `--files FOLDER`: a file there with
+the name and the MD5 of the genome profile is used, everything else is downloaded.
 
 Finished indexes are never built again unasked. If a corrected recipe would build one in another way, `reference` and `init` say so in one line and go on with
 the index that is there. `--rebuild NAME`, for example `--rebuild mito`, deletes that index and builds it again; do this only when no run is using it.

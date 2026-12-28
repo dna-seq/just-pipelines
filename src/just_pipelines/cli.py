@@ -126,6 +126,12 @@ def reference(
     engine: EngineOption = "apptainer",
     jobs: Annotated[int, typer.Option("-j", help="Steps at the same time")] = 2,
     dry_run: Annotated[bool, typer.Option(help="Only show the plan")] = False,
+    files: Annotated[
+        Path | None,
+        typer.Option(
+            help="Folder with files you have already; those with the right name and MD5 are not downloaded"
+        ),
+    ] = None,
     rebuild: Annotated[
         list[str] | None,
         typer.Option(help="Index to delete and build again, may be repeated. Not while runs are using it"),
@@ -146,7 +152,7 @@ def reference(
                 return
             check_not_running(target)
             remove_files(target, old)
-        missing, there = init_reference(chosen, wanted, target, engine)
+        missing, there = init_reference(chosen, wanted, target, engine, files)
         warning = outdated_warning(target, chosen, wanted)
     names = {"base": "sequences and genes"}
     if there:

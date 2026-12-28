@@ -11,7 +11,7 @@ description = "Download, check and join the sequences (mitochondria included), g
 output = { fasta = "ref.fa", record = "sources.json", contigs = "contigs.tsv", nuclear = "nuclear.bed", mito = "mito.bed", genes = "genes.gtf", blacklist = "blacklist.bed" }
 log = "logs/fetch.log"
 env_group = "tools"
-shell = "python3 scripts/fetch_reference.py genome.toml . 2>&1 | tee {log}"
+shell = "python3 scripts/fetch_reference.py genome.toml . --files '{config.files}' 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 1

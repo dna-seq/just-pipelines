@@ -223,6 +223,53 @@ def test_the_step_works_as_a_script_in_the_folder_of_a_reference(server: _Server
     assert not (folder / "downloads").exists()
 
 
+def test_files_that_are_there_already_are_not_downloaded(server: _Server, tmp_path: Path) -> None:
+    """Only with the name and the MD5 of the profile; anything else is downloaded, and the log says why."""
+    server.content = b">1\n" + b"ACGT" * 50 + b"\n>MT\nACGTACGT\n"
+    mine = tmp_path / "my files"
+    mine.mkdir()
+    profile = MINIMAL | {"sources": [{"url": _url(server), "md5": _md5(server.content)}]}
+    folder = tmp_path / "ref"
+    init_reference(Genome.model_validate(profile), [load_pipeline("dna")], folder, files_dir=mine)
+    config = tomllib.loads((folder / "main.oxoflow").read_text())["config"]
+    assert config["files"] == str(mine) and str(mine) in config["binds"]
+
+    def fetch() -> str:
+        command = [
+            sys.executable,
+            "-S",
+            "scripts/fetch_reference.py",
+            "genome.toml",
+            ".",
+            "--files",
+            str(mine),
+        ]
+        done = subprocess.run(command, cwd=folder, check=True, capture_output=True, text=True)
+        assert (folder / "contigs.tsv").read_text() == "1\t200\t200\nMT\t8\t8\n"
+        return done.stdout
+
+    assert "Downloading" in fetch() and server.asked
+    (mine / "x").write_bytes(b">1\nAC\n")
+    assert "is not used: its MD5" in fetch()
+    server.asked.clear()
+    (mine / "x").write_bytes(server.content)
+    assert "Taking" in fetch() and not server.asked
+    assert (mine / "x").read_bytes() == server.content
+
+
+def test_a_folder_of_files_must_exist(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="is not a folder"):
+        init_reference(Genome.model_validate(MINIMAL), [], tmp_path / "ref", files_dir=tmp_path / "none")
+
+
 def test_a_missing_local_file_is_named_at_once(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="does not exist"):
         fetch_reference.download(str(tmp_path / "none.fa"), tmp_path)
+
+
+def test_the_name_of_a_file_comes_from_the_address(tmp_path: Path) -> None:
+    (tmp_path / "a+b.fa").write_bytes(b">1\nAC\n")
+    md5 = _md5(b">1\nAC\n")
+    assert fetch_reference.on_disk("https://x.org/y/a%2Bb.fa?z=1", md5, tmp_path) == tmp_path / "a+b.fa"
+    assert fetch_reference.on_disk("https://x.org/y/a%2Bb.fa", None, tmp_path) is None
+    assert fetch_reference.on_disk("https://x.org/", md5, tmp_path) is None
