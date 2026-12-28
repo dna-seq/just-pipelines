@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-27, 19:30 CET.
+As of 2026-12-28, 15:40 CET.
 
 ## Where things stand
 
@@ -54,11 +54,14 @@ As of 2026-12-27, 19:30 CET.
    `logs/keeper.log`, `logs/sent.txt`, `state.json`, `refused/`. A file `STOP` there ends it; `submit.sh "DATE TIME"` submits more looks after changing the two end dates. What it reported has not been judged by anyone.
 8c. **RNA-seq of other species** (28 December): 122 libraries, one a line in `.cache/other-species/list.tsv` (dog 1 to 49, cat 50 to 76, then eight benchmark species), each behind its index. The eight run from `.worktrees/run-species`; leave it at its commit.
    The keeper repeats a library but not an index. An index takes 2 to 3 hours with 16 cores: give it `--partition=requeue --time=08:00:00`, since `test` ends at 3 hours. Profiles of the 95 long-lived species are in `.cache/other-species/long-lived`,
-   written by `just-pipelines profile`; nothing was built with them yet. No result of another species has been looked at: check strand, share of placed reads and junctions of the first ones by hand.
-9. **oxo-flow** (D10): the five issues 1717 to 1721 are fixed by their pull request 1795, in no release yet. Anton wants pull requests from us (27 December). The first is written: only idle time counts for the watchdog that cancels a step.
-   It is commit `3e6f990` in `.cache/oxo-flow-src`, branch `fix/watchdog-counts-pool-wait`; program in `.cache/rust/target/release`. All tests pass but two, which fail without our change too: `modules_probe` (no module path) and
-   `plan_alias` (under a memory limit of Slurm a warning with the time is printed, so two outputs differ; an easy second pull request). The runner tries it on three real experiments (`jp-oxo-trial-*`); if they are clean, open the pull request.
-   Then, to be reported: a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is kept (small workflows in `.cache/briefs/robust-report.md`).
+   written by `just-pipelines profile`; nothing was built with them yet. The first two dogs were checked by hand (`VALIDATION.md`): good, but without a strand; KronGenome's builder knows. The first result of each other species still needs that look: strand, share of placed reads, junctions, genes of the tissue.
+9. **oxo-flow** (D10): our first pull request is open, https://github.com/Traitome/oxo-flow/pull/1846 (only idle time counts for the watchdog that cancels a step). Watch it for questions. The runner compares the third real run
+   (job 7057704, ENCSR291DJH); add its result there, also a bad one. Branch `fix/watchdog-counts-pool-wait` in `.cache/oxo-flow-src`, remote `fork`; commit there with the no-reply address of GitHub. Build and test by `.cache/rust/ci.sbatch`.
+   Eight of their tests fail on this cluster without our change too. Anton (28 December): where we can fix a fault, send a pull request and not only a report. **Next one:** `plan_alias` (under a memory limit of Slurm a warning with the time is
+   printed, so two outputs differ). Then: "benign wait" is printed every 30 seconds; a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is kept (`.cache/briefs/robust-report.md`).
+9b. **PRO-cap, two faults corrected on 28 December:** pairs without RNA (`fa77410`; tracks stay the same) and starts just before a variant (1 to 4 % more starts, tracks change). When the PRO-cap list is through, the runner counts the finished
+   runs again from their alignments, so that the whole list has one version; `.cache/runs/recount.sbatch` did it for five samples. Then rebuild the handover list and tell KronGenome's builder. CAGE and RAMPAGE use the same rule and were not counted
+   again. Still open: in A549 (ENCSR219IHS) many starts lie one base from ENCODE's, and one read in ten has a long foreign start.
 10. **Asked of Anton, open:** which chat should be public, and for whom.
 11. **Not started:** Clair3 v2 for the insertions and deletions of `nanopore` (0.93); CUT&RUN and CUT&Tag on real data; the pattern of single
     molecules of methylation (entropy-age; the file that describes a result is done, they were asked if a field is missing); typer and polars in old scripts.
