@@ -59,6 +59,8 @@ As of 2026-12-28, 15:40 CET.
    `.cache/rust/ci.sbatch`. Eight of their tests fail on this cluster without our change too. Changed guide pages must be recorded with their `translate_docs.py record-direct`. Anton (28 December): where we can fix a fault, send a pull request and not only a report.
    **The second is open:** https://github.com/Traitome/oxo-flow/pull/1871, decimal numbers in conditions; only the eight known tests fail. Answer its review.
    **The third, told to Anton:** planning slows down with about the square of the number of samples (four small steps each, plan alone: 100 samples 0.2 s, 500 3 s, 2,000 44 s). Find the cause; propose it if the fix is small.
+   **Recomputing, tested with 0.38.1 (three samples):** changes of content, setting and command run only what they affect. Three faults to report: deleting one sample's intermediate file repeats that step for all samples; a damaged intermediate file is used without a warning
+   unless `--verify-outputs` is given; an unchanged result still repeats the later steps. Asked Anton whether to try Dagster above oxo-flow for the list of experiments; wait for the answer.
    The runner's idea after that: tell oxo-flow how much time is left, so that it starts no step that cannot finish; ask the makers first. Also to try: `[types]` for sort order and genome build in one pipeline.
    **Then:** `plan_alias` (under a memory limit of Slurm a warning with
    the time is printed, so two outputs differ); "benign wait" is printed every 30 seconds; a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is kept (`.cache/briefs/robust-report.md`).
