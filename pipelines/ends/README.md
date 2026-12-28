@@ -210,7 +210,8 @@ aligner left out exactly 6 bases at the start of 66 % of read 1 and 60 % of read
 then takes the first bases of the adapter, and the trimmer does not know the rest. Until 28 December 2026 these pairs went to the aligner, which could not
 place them: in the sigmoid colon (ENCSR179FHG) they were 88 % of the reads without a place. They did not make false starts: in a part of the genome of four such experiments,
 61 of 4 million placed reads begin with the adapter. But they cost time, and the share of reads with one place looked too low.
-Now a pair is left out if both of its reads begin within their adapter (`pair_ends.py`). The adapters must be in the sample sheet.
+Now a pair is left out if both of its reads begin within their adapter (`pair_ends.py`). The adapters must be in the sample sheet. In that sample the share of reads with one
+place rises from 44 to 85 %, and the number of these reads and all tracks stay the same ([numbers](../../docs/VALIDATION.md)).
 
 **Related assays**, not tested: GRO-cap and csRNA-seq with single reads should work as `procap`, STRIPE-seq as `cage` with its barcode in `umi` and the
 bases of its linker in `trim1`. PRO-seq and GRO-seq do not read the start of the RNA and do not belong here.

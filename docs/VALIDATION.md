@@ -720,6 +720,28 @@ scripts/compare_ends.py ours.txt theirs.txt
 - **ENCSR114HGS hardly shows starts of genes:** 4 % of its ends lie near one, against 49 % in the library with a cap. This fits its description. For a signal of starts, ENCSR261KBX is the better choice.
 - **Not measured:** other chromosomes, the tracks with several places and other cells.
 
+## `ends`: pairs without RNA in PRO-cap
+
+2026-12-28. In many PRO-cap libraries adapters are joined to each other with only a part of the six random bases. The cut of these bases takes the
+start of the adapter, so the trimmer does not find the rest, and until `fa77410` such pairs went to the aligner. Now they are left out before it.
+
+The sigmoid colon ENCSR179FHG, replicate 1, `just-pipelines run` with the sheet of `fetch` (`umi` both-6 and both adapters), human reference from Ensembl 116:
+
+| | Before | Now |
+|---|---|---|
+| Pairs that go to the aligner | 60,311,988 | 31,523,795 |
+| Pairs with one place | 26,749,527 | 26,749,527 |
+| Their share | 44.4 % | 84.9 % |
+| Pairs with several places | 2,162,199 | 2,162,199 |
+| Reads with the same "random" bases | 22.1 % | 2.7 % |
+| Verdict of `scripts/check_run.py` | with care | use |
+
+- **All four tracks are the same, byte for byte** (`cmp`).
+- **How common it is:** we looked at up to 100,000 unplaced reads 1 of each of about 80 finished PRO-cap samples of ENCODE. In about half of them, half or more begin with the adapter; the most is 98 %, in ENCSR675RBN.
+- **No false starts before either, as far as we looked:** in the first 120 million bases of chromosome 1 and in chromosome 21 of four such samples (ENCSR179FHG, ENCSR675RBN, ENCSR273ORE replicate 2, ENCSR353JON), 61 of 4.1 million placed reads 1 begin with the adapter.
+- **The simulated test** (`pipelines/ends/test/run.sh`) passes. It has no such pairs; a unit test has.
+- **Not tested:** other experiments with the new version, and libraries with `trim1` or `trim2`, where the filter is off.
+
 ## `ends`: how many molecules PRO-cap needs
 
 2026-12-27. Four pairs of replicates of ENCODE with 11 to 46 million different molecules at one place, from our runs at commit `bffb1ba`. Molecules were drawn at random from both replicates until each had the number in the first column.
