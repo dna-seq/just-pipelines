@@ -1,6 +1,6 @@
 # Run status
 
-Kept by the runner. As of 2026-12-28 14:15 CET, the clock of the scheduler.
+Kept by the runner. As of 2026-12-28 15:25 CET, the clock of the scheduler.
 
 ## Runs now
 
@@ -8,7 +8,7 @@ Kept by the runner. As of 2026-12-28 14:15 CET, the clock of the scheduler.
 |---|---|---|
 | the other 40 weak DNase-seq experiments, in four parts of ten | arrays 7044604 to 7044607; all reads are here; 27 have finished, parts 1 and 2 are complete; the last three of part 4 and all of part 3 wait for cores | R23, `chromatin` at `92477cf`, at most six at once; a run fails only for a fault that can be ours; ENCSR154OUQ, ENCSR760QZM, ENCSR362ZFC, ENCSR278SKG, ENCSR391YAV, ENCSR401ESD, ENCSR437AYW, ENCSR641ZPF, ENCSR783OCW, ENCSR944JCE and ENCSR999TSD: only the strong peaks; ENCSR978QUT: not worth using |
 | the other 243 eCLIP experiments: seven of batch 1 again (TARDBP, ENCSR584TCR, has finished), 24 with single reads, 212 with paired reads | downloads 7055427 and 7055674 (the second begins after those of RNA-seq and PRO-cap); then the workers | `ends` at `505e89c`; at the end of the workers' list, but each can start as soon as nothing before it is ready. ENCSR187VEQ and ENCSR953ZOA stay as they are |
-| RNA-seq (232 experiments) and PRO-cap (215) of KronGenome's list | downloads 7052803 and 7052804 (40 parts, three at once); runs 7056158 (72 short workers) and 7056157 (24 long ones, six at once), 8 cores each; 7052589 and 7052590 have ended | `rna` at `a279c26`, `ends` at `57c1536`, and at `fa77410` for the 144 PRO-cap experiments that had not begun on 28 December, 11:37. The workers take one experiment after the other from one list, on every node without a GPU that has room. The first 60 RNA-seq and 82 PRO-cap experiments agree with ENCODE, four of them are of no or limited use for reasons in the libraries (ENCSR675RBN, ENCSR353JON, ENCSR000AFM, ENCSR686JJB), so all are on the list since 16:11, without ENCSR796JNK, ENCSR149ZRX and ENCSR756TPG; they start as their reads arrive |
+| RNA-seq (232 experiments) and PRO-cap (215) of KronGenome's list | downloads 7052803 and 7052804 (40 parts, three at once); runs 7056158 (72 short workers) and 7056157 (24 long ones, six at once), 8 cores each; 7052589 and 7052590 have ended | `rna` at `a279c26`, `ends` at `57c1536`, at `fa77410` for 12 PRO-cap experiments and at `6a19280` for the 132 that had not begun on 28 December, 15:25. The workers take one experiment after the other from one list, on every node without a GPU that has room. The first 60 RNA-seq and 82 PRO-cap experiments agree with ENCODE, four of them are of no or limited use for reasons in the libraries (ENCSR675RBN, ENCSR353JON, ENCSR000AFM, ENCSR686JJB), so all are on the list since 16:11, without ENCSR796JNK, ENCSR149ZRX and ENCSR756TPG; they start as their reads arrive |
 
 ## Done
 
@@ -113,6 +113,8 @@ At commit `9c01ee3`; the details are in [RUN_LOG.md](RUN_LOG.md).
 That `tools`, `rna` and `nanopore` match the present recipes was the note at adoption (`docs/next-steps.md`, now gone). The runner has not checked it.
 
 ## Next
+
+When the PRO-cap list is through: count the finished PRO-cap runs again from their alignments, so that all have the version `6a19280`.
 
 PRO-cap (218 experiments), the other RNA-seq (222) and then the other eCLIP (236) of KronGenome's list; this order was asked for by the lead on 27 December. Left out: 19 RNA-seq experiments of one laboratory, for which ENCODE has no released reads. The other 22 of Genom Austria, when they are downloaded, and more of the Personal Genome Project UK.
 
