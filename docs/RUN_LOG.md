@@ -161,7 +161,7 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 ## 2026-12-27 — PRO-cap for KronGenome, the first 66 of 215 experiments: the starts lie on ENCODE's bases; the cerebral cortex and the spinal cord are nearly empty, the omental fat and one replicate of K562 are weak, and HCT116 cells treated to remove RAD21 have few ends near known starts
 
 <a id="procap-krongenome"></a>
-`ends` at `57c1536`, 8 cores and 64 GB, from the same shared list. Correlation over all bases of chromosome 1 with a count in one of the two, plus and minus strand, beside ENCODE's tracks of unique reads of 2025:
+`ends` at `57c1536`, 8 cores and 64 GB, from the same shared list. From 28 December, 11:37, experiments that begin run at `fa77410`, which leaves out the pairs without RNA before the alignment; their last column says so. The counts and tracks stay the same (tested on ENCSR179FHG), but the share of read pairs with one place cannot be compared between the two commits. Correlation over all bases of chromosome 1 with a count in one of the two, plus and minus strand, beside ENCODE's tracks of unique reads of 2025:
 
 | Experiment | Raw read pairs | Starts counted | Copies by the barcode | Near known starts | On the right strand | Agrees with ENCODE | Highest when moved by 1 or 2 bases | Our starts for 100 of ENCODE's | Time |
 |---|---|---|---|---|---|---|---|---|---|
