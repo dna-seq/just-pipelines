@@ -321,7 +321,7 @@ HG002 is a man with one X and one Y. The first real run (commit `65e3de4`, 45x) 
 
 The variants of that run are not affected: the sex was found rightly before, too. Counting takes 2 minutes on 8 cores. The same change in `nanopore` has only been tried on simulated reads.
 
-## `rna`: the first twelve samples of dogs
+## `rna`: the first fifteen samples of dogs
 
 2026-12-28, `rna` at `58b4680`, `just-pipelines fetch SRR...`, then `init` with `--genome dog` (ROS_Cfam_1.0) and `run`, 8 cores, 2 hours each. Both are of the project PRJNA1376953.
 
@@ -339,7 +339,7 @@ The variants of that run are not affected: the sex was found rightly before, too
 - **The adrenal sample is named "cortex and medulla", but is mostly medulla:** the genes of the cortex are weak, STAR 33 and CYP17A1 29. It also has some fat (ADIPOQ 368, against 4,730 in the fat).
 - **New junctions:** the adrenal sample has 285,330 junctions, of them 117,184 not in the annotation. These carry 3 % of the junction reads, and 13,411 of them have 10 or more.
 
-Ten more libraries of the same project, run the same way:
+Thirteen more libraries of the same project, run the same way:
 
 | Tissue | Pairs sequenced | One place | Several places | Copies | Forward | Genes that fit the tissue (TPM) |
 |---|---|---|---|---|---|---|
@@ -353,10 +353,13 @@ Ten more libraries of the same project, run the same way:
 | Cervix, SRR36422714 | 51.0 M | 93.7 % | 3.5 % | 40.7 % | **43.0 %** | ACTA2 1,449, ESR1 93, PGR 18 |
 | Lining of the esophagus, SRR36422689 | 72.4 M | 92.8 % | 3.8 % | 47.0 % | 50.0 % | S100A2 9,570, TGM3 858 |
 | Head of the epididymis, SRR36422955 | 63.4 M | 94.1 % | 3.7 % | 45.3 % | 50.1 % | LCN8 46,340, GPX5 42,132 |
+| Cornea, SRR36422937 | 65.9 M | 92.0 % | 5.8 % | 46.2 % | 50.0 % | ALDH3A1 52,755, KRT12 38,410 |
+| Retina, SRR36422390 | 73.1 M | 92.2 % | 2.2 % | 44.8 % | 50.0 % | RHO 24,108, GNAT1 9,965 |
+| Gallbladder, SRR36422478 | 64.8 M | 92.4 % | 5.4 % | 44.8 % | 50.0 % | TFF3 21,344, MUC1 765 |
 
 - **The cervix leans to one strand.** On chromosome 5 the share is 43 % in the typical gene, and between 39 and 49 % in nine of ten genes; in the hippocampus it is 50 %. So it belongs to the library and not to a few genes. It would fit a library with about one
   stranded read in seven, but the cause is not known. The pipeline calls it unstranded, which is right for the tracks: neither strand can be read alone.
-- **Sex by genes of the Y chromosome:** the frontal cortex and the cervix have no DDX3Y or EIF1AY, so they are of females; the other ten are of males. The sheets give no sex.
+- **Sex by genes of the Y chromosome:** the frontal cortex, the cervix and the cornea have no DDX3Y or EIF1AY, so they are of females; the other twelve are of males. The sheets give no sex.
 - **Not tested:** there is no independent result for these samples to compare with, and no cat has finished yet.
 
 ## `rna`: results on SEQC
