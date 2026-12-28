@@ -1,0 +1,15 @@
+name = "beluga"
+scientific_name = "Delphinapterus leucas"
+assembly = "ASM228892v3"
+mito_contig = "NC_034236.1"
+# The assembly is in scaffolds, so sex chromosomes are not told apart.
+autosome_pattern = '^NW_'
+
+# Made for RNA-seq. The parts that sexes have once are not described, so do not call variants with it.
+[[sources]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/002/288/925/GCF_002288925.2_ASM228892v3/GCF_002288925.2_ASM228892v3_genomic.fna.gz"
+md5 = "b5d4c2edcaadc75103127e06cc2d761a"
+
+[[annotation]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/002/288/925/GCF_002288925.2_ASM228892v3/GCF_002288925.2_ASM228892v3_genomic.gtf.gz"
+md5 = "eb29ecf0c12a543ce27416df07e9df74"

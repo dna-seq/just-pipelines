@@ -1,0 +1,21 @@
+name = "shrew"
+scientific_name = "Sorex araneus"
+assembly = "mSorAra2.pri"
+mito_contig = "CM050753.1"
+x_contig = "NC_073313.1"
+# The Y chromosomes lie in scaffolds without a place.
+autosome_pattern = '^NC_0733(0[2-9]|1[0-2])\.1$'
+
+# Made for RNA-seq. The parts that sexes have once are not described, so do not call variants with it.
+[[sources]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/027/595/985/GCF_027595985.1_mSorAra2.pri/GCF_027595985.1_mSorAra2.pri_genomic.fna.gz"
+md5 = "340678b0c3b3f7cce6244a80ca5beaf6"
+
+# RefSeq leaves out the mitochondrial sequence of this animal, so it is added from GenBank. RefSeq has no genes for it.
+[[sources]]
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=CM050753.1&rettype=fasta&retmode=text"
+length = 17325
+
+[[annotation]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/027/595/985/GCF_027595985.1_mSorAra2.pri/GCF_027595985.1_mSorAra2.pri_genomic.gtf.gz"
+md5 = "cedfaa12de97e989bb8c94d0731a3253"

@@ -1,0 +1,20 @@
+name = "lizard"
+scientific_name = "Zootoca vivipara"
+assembly = "rZooViv2.hap1.1"
+mito_contig = "OZ242433.1"
+# Sex chromosomes: Z1 NC_142583.1, Z2 NC_142585.1.
+autosome_pattern = '^NC_1425(82|84|8[6-9]|9[0-9])\.1$'
+
+# Made for RNA-seq. The parts that sexes have once are not described, so do not call variants with it.
+[[sources]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/965/207/765/GCF_965207765.1_rZooViv2.hap1.1/GCF_965207765.1_rZooViv2.hap1.1_genomic.fna.gz"
+md5 = "c2c4518f82d549fd15b202cf27fe373b"
+
+# RefSeq leaves out the mitochondrial sequence of this animal, so it is added from ENA. RefSeq has no genes for it.
+[[sources]]
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=OZ242433.1&rettype=fasta&retmode=text"
+length = 17086
+
+[[annotation]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/965/207/765/GCF_965207765.1_rZooViv2.hap1.1/GCF_965207765.1_rZooViv2.hap1.1_genomic.gtf.gz"
+md5 = "29f133fbfc31cef4c8aac7d9b6f17c09"

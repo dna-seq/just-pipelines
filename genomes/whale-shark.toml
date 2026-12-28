@@ -1,0 +1,15 @@
+name = "whale-shark"
+scientific_name = "Rhincodon typus"
+assembly = "ASM164234v2"
+mito_contig = "NC_023455.1"
+# The assembly is in scaffolds, so sex chromosomes are not told apart.
+autosome_pattern = '^NW_'
+
+# Made for RNA-seq. The parts that sexes have once are not described, so do not call variants with it.
+[[sources]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/001/642/345/GCF_001642345.1_ASM164234v2/GCF_001642345.1_ASM164234v2_genomic.fna.gz"
+md5 = "94cfbd61ee7bb9c4dd21bb372620e0df"
+
+[[annotation]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/001/642/345/GCF_001642345.1_ASM164234v2/GCF_001642345.1_ASM164234v2_genomic.gtf.gz"
+md5 = "6ab7fa94a7ae1cbec6a198cb0f1a181f"

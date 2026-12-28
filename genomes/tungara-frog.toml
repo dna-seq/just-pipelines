@@ -1,0 +1,20 @@
+name = "tungara-frog"
+scientific_name = "Engystomops pustulosus"
+assembly = "aEngPut4.maternal"
+mito_contig = "OR416197.1"
+autosome_pattern = '^NC_0924(1[1-9]|2[01])\.1$'
+
+# Made for RNA-seq. The parts that sexes have once are not described, so do not call variants with it.
+[[sources]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/040/894/005/GCF_040894005.1_aEngPut4.maternal/GCF_040894005.1_aEngPut4.maternal_genomic.fna.gz"
+md5 = "a73efddda520bfea702d346ac21c7724"
+
+# No mitochondrial sequence of this species is published. This one is of an unnamed species of the same genus, marked as unverified by GenBank:
+# it takes most mitochondrial reads, but the mitochondrial share comes out too low. It has no genes here.
+[[sources]]
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=OR416197.1&rettype=fasta&retmode=text"
+length = 15094
+
+[[annotation]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/040/894/005/GCF_040894005.1_aEngPut4.maternal/GCF_040894005.1_aEngPut4.maternal_genomic.gtf.gz"
+md5 = "7b428c6b3bc6514f9cc9eaa55c74c987"

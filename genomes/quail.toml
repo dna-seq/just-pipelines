@@ -1,0 +1,15 @@
+name = "quail"
+scientific_name = "Coturnix japonica"
+assembly = "WE-NBRP24"
+mito_contig = "NC_003408.1"
+# Sex chromosomes: Z NC_140702.1, W NC_140701.1.
+autosome_pattern = '^NC_140(6[6-9][0-9]|700)\.1$'
+
+# Made for RNA-seq. The parts that sexes have once are not described, so do not call variants with it.
+[[sources]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/054/131/305/GCF_054131305.1_WE-NBRP24/GCF_054131305.1_WE-NBRP24_genomic.fna.gz"
+md5 = "5deb94e0bb77cebdffe56efea90d3778"
+
+[[annotation]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/054/131/305/GCF_054131305.1_WE-NBRP24/GCF_054131305.1_WE-NBRP24_genomic.gtf.gz"
+md5 = "eb19e6a2f87d2c446744da0d60c86453"

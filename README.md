@@ -146,6 +146,8 @@ A genome is one small file in [`genomes/`](genomes). To use another reference or
 uv run just-pipelines reference my_ferret.toml dna
 ```
 
+Eight more profiles are for RNA-seq only: shrew, beluga, quail, common lizard, túngara frog, guppy, whale shark and silkworm, all from RefSeq. They are new and no run with them has finished yet.
+
 Settings are changed with `--set`, for example `init ... --set mito_min_fraction=0.05`.
 
 ### On a cluster

@@ -1,0 +1,15 @@
+name = "guppy"
+scientific_name = "Poecilia reticulata"
+assembly = "P_reticulata-male-v2"
+mito_contig = "NC_024238.1"
+# Chromosome 12 (NC_088841.1) is the sex chromosome; X and Y are not told apart.
+autosome_pattern = '^NC_0888[345][0-9]\.1$'
+
+# Made for RNA-seq. The parts that sexes have once are not described, so do not call variants with it.
+[[sources]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/904/066/995/GCF_904066995.2_P_reticulata-male-v2/GCF_904066995.2_P_reticulata-male-v2_genomic.fna.gz"
+md5 = "b378850e1347ffa0b5c16aff9d6eafb8"
+
+[[annotation]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/904/066/995/GCF_904066995.2_P_reticulata-male-v2/GCF_904066995.2_P_reticulata-male-v2_genomic.gtf.gz"
+md5 = "113dc0dcd7d40ee76f3426ff0cb7d143"

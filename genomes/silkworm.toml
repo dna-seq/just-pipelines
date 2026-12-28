@@ -1,0 +1,15 @@
+name = "silkworm"
+scientific_name = "Bombyx mori"
+assembly = "ASM3026992v2"
+mito_contig = "NC_002355.1"
+# Sex chromosomes: Z NC_085107.1 (chromosome 1), W NC_085135.1.
+autosome_pattern = '^NC_0851(0[8-9]|[12][0-9]|3[0-4])\.1$'
+
+# Made for RNA-seq. The parts that sexes have once are not described, so do not call variants with it.
+[[sources]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/030/269/925/GCF_030269925.1_ASM3026992v2/GCF_030269925.1_ASM3026992v2_genomic.fna.gz"
+md5 = "0a6581d4503dfb3157b36fa925812603"
+
+[[annotation]]
+url = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/030/269/925/GCF_030269925.1_ASM3026992v2/GCF_030269925.1_ASM3026992v2_genomic.gtf.gz"
+md5 = "ec6731415b39047dd88c7a214ef30b3e"
