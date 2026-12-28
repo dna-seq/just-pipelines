@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 import math
 import re
 import sys
@@ -270,8 +271,13 @@ def main() -> None:
         problems += check(sample, truth, strandedness, args.run / "results", args.data)
         problems += check_tracks(sample, truth, strandedness, args.run, args.data)
     problems += [f"{name} has results on the decoy" for name in results_on_decoy(args.run / "results")]
-    if not (args.run / "results" / "quality_report.html").is_file():
+    report = args.run / "results" / "quality_report_data" / "multiqc_data.json"
+    if not report.is_file() or not (args.run / "results" / "quality_report.html").is_file():
         problems.append("no quality report")
+    else:
+        plotted = json.loads(report.read_text())["report_saved_raw_data"]["qualimap_rnaseq_cov_hist"]
+        if missing := {entry.split(":")[0] for entry in args.samples} - set(plotted):
+            problems.append(f"the plot of the coverage along the genes lacks {', '.join(sorted(missing))}")
     print("FAILED: " + "; ".join(problems) if problems else "All checks passed")
     sys.exit(bool(problems))
 

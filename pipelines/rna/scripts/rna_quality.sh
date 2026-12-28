@@ -19,6 +19,9 @@ echo "RustQC options: ${options[*]}"
 rustqc rna "$cram" --gtf "$reference/genes.gtf" --reference "$reference/ref.fa" "${options[@]}" --quiet \
     --threads "$THREADS" --outdir "$outdir" --sample-name "$sample" \
     --tools dupradar,featurecounts,qualimap,infer_experiment,read_distribution,gene_body_coverage,tin,junction_saturation,idxstats
+# MultiQC names the plot of the coverage along the genes after this folder, so it cannot have the same name for all samples.
+rm -rf "${outdir:?}/$sample"
+mv "$outdir/qualimap" "$outdir/$sample"
 
 # Reads on a decoy, such as a virus, are not part of the library.
 chromosomes_only "$reference" "$reference/contigs.tsv" | awk -F'\t' -v OFS='\t' '{ print $1, 0, $2 }' > "$WORK/chromosomes.bed"

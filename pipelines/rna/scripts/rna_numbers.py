@@ -56,7 +56,7 @@ def numbers(sample: str, qc: Path, salmon: Path) -> dict:
     lines = (qc / f"{sample}.shares.tsv").read_text().splitlines()
     reads = {name: int(value) for name, value in (line.split("\t") for line in lines)}
     rustqc = qc / "rustqc" / sample
-    origin = (rustqc / "qualimap" / "rnaseq_qc_results.txt").read_text()
+    origin = (rustqc / sample / "rnaseq_qc_results.txt").read_text()
     strands = (rustqc / "rseqc" / "infer_experiment" / f"{sample}.infer_experiment.txt").read_text()
     integrity = (rustqc / "rseqc" / "tin" / f"{sample}.summary.txt").read_text().splitlines()
     fragments = int(star["Number of input reads"])
