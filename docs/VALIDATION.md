@@ -321,7 +321,7 @@ HG002 is a man with one X and one Y. The first real run (commit `65e3de4`, 45x) 
 
 The variants of that run are not affected: the sex was found rightly before, too. Counting takes 2 minutes on 8 cores. The same change in `nanopore` has only been tried on simulated reads.
 
-## `rna`: the first two samples of a dog
+## `rna`: the first ten samples of dogs
 
 2026-12-28, `rna` at `58b4680`, `just-pipelines fetch SRR...`, then `init` with `--genome dog` (ROS_Cfam_1.0) and `run`, 8 cores, 2 hours each. Both are of the project PRJNA1376953.
 
@@ -338,7 +338,24 @@ The variants of that run are not affected: the sex was found rightly before, too
 - **The tissues, by their genes (TPM).** Fat: FABP4 11,890, CIDEC 7,750, ADIPOQ 4,730. Adrenal gland: DBH 4,404 and TH 1,514, the genes of the medulla.
 - **The adrenal sample is named "cortex and medulla", but is mostly medulla:** the genes of the cortex are weak, STAR 33 and CYP17A1 29. It also has some fat (ADIPOQ 368, against 4,730 in the fat).
 - **New junctions:** the adrenal sample has 285,330 junctions, of them 117,184 not in the annotation. These carry 3 % of the junction reads, and 13,411 of them have 10 or more.
-- **Not tested:** there is no independent result for these samples to compare with, and the other dog and cat samples were not looked at yet.
+
+Eight more libraries of the same project, run the same way:
+
+| Tissue | Pairs sequenced | One place | Several places | Copies | Forward | Genes that fit the tissue (TPM) |
+|---|---|---|---|---|---|---|
+| Aorta, SRR36422931 | 59.7 M | 91.3 % | 6.2 % | 51.7 % | 50.0 % | ACTA2 10,784, MYH11 5,084, ELN 1,724 |
+| Bone marrow, SRR36422745 | 70.1 M | 82.7 % | 14.5 % | 45.3 % | 50.1 % | MPO 974 |
+| Cerebellum, SRR36423023 | 55.0 M | 94.8 % | 3.6 % | 24.7 % | 50.0 % | PCP2 622, CBLN1 486 |
+| Frontal cortex, SRR36422413 | 61.0 M | 94.1 % | 4.0 % | 25.8 % | 50.0 % | SNAP25 3,309, NEUROD6 91, SATB2 29 |
+| Hippocampus, SRR36422405 | 72.8 M | 93.9 % | 3.4 % | 31.9 % | 50.0 % | NEUROD6 207, PROX1 22 |
+| Hypothalamus, SRR36422398 | 78.0 M | 93.5 % | 3.5 % | 38.6 % | 50.0 % | PMCH 19, AVP 18 |
+| Striatum, SRR36422994 | 54.1 M | 93.5 % | 4.6 % | 29.8 % | 50.0 % | PPP1R1B 3,130, DRD2 57 |
+| Cervix, SRR36422714 | 51.0 M | 93.7 % | 3.5 % | 40.7 % | **43.0 %** | ACTA2 1,449, ESR1 93, PGR 18 |
+
+- **The cervix leans to one strand.** On chromosome 5 the share is 43 % in the typical gene, and between 39 and 49 % in nine of ten genes; in the hippocampus it is 50 %. So it belongs to the library and not to a few genes. It would fit a library with about one
+  stranded read in seven, but the cause is not known. The pipeline calls it unstranded, which is right for the tracks: neither strand can be read alone.
+- **Sex by genes of the Y chromosome:** the frontal cortex and the cervix have no DDX3Y or EIF1AY, so they are of females; the other eight are of males. The sheets give no sex.
+- **Not tested:** there is no independent result for these samples to compare with, and no cat has finished yet.
 
 ## `rna`: results on SEQC
 
