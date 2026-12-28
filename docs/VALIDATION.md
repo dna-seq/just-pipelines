@@ -321,6 +321,25 @@ HG002 is a man with one X and one Y. The first real run (commit `65e3de4`, 45x) 
 
 The variants of that run are not affected: the sex was found rightly before, too. Counting takes 2 minutes on 8 cores. The same change in `nanopore` has only been tried on simulated reads.
 
+## `rna`: the first two samples of a dog
+
+2026-12-28, `rna` at `58b4680`, `just-pipelines fetch SRR...`, then `init` with `--genome dog` (ROS_Cfam_1.0) and `run`, 8 cores, 2 hours each. Both are of the project PRJNA1376953.
+
+| | Fat of the armpit, SRR36422667 | Adrenal gland, SRR36422787 |
+|---|---|---|
+| Pairs sequenced | 57.6 M | 69.2 M |
+| One place | 93.6 % | 93.0 % |
+| Splices in the annotation | 96.8 % | 96.7 % |
+| Copies | 42.0 % | 37.7 % |
+| Ribosomal | 0.3 % | 0.1 % |
+| Strandedness found | unstranded (50.0 % forward) | unstranded (50.0 % forward) |
+| Genes detected | 15,800 | 17,123 |
+
+- **The tissues, by their genes (TPM).** Fat: FABP4 11,890, CIDEC 7,750, ADIPOQ 4,730. Adrenal gland: DBH 4,404 and TH 1,514, the genes of the medulla.
+- **The adrenal sample is named "cortex and medulla", but is mostly medulla:** the genes of the cortex are weak, STAR 33 and CYP17A1 29. It also has some fat (ADIPOQ 368, against 4,730 in the fat).
+- **New junctions:** the adrenal sample has 285,330 junctions, of them 117,184 not in the annotation. These carry 3 % of the junction reads, and 13,411 of them have 10 or more.
+- **Not tested:** there is no independent result for these samples to compare with, and the other dog and cat samples were not looked at yet.
+
 ## `rna`: results on SEQC
 
 Pipeline at commit `5218a9a`, 2026-12-25, one library of each sample, 16 to 31 million read pairs, human reference from Ensembl 116. The run took 39 minutes on 20 cores.
