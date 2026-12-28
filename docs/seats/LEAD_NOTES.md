@@ -52,9 +52,13 @@ As of 2026-12-27, 19:30 CET.
    in advance. It refills the workers, repeats downloads and weak DNase-seq (three times) and failed experiments (once), compares finished eCLIP, builds the handover list, and starts genomes, four at once, when under 40 worker hours are
    left: the two Ukrainian people (one also as single reads, one after `restore_pairs.py`), then UK genomes. Messages go to `outbox/`; the watcher `unattended` of this seat sends them, so it needs this session open, not working. Look at
    `logs/keeper.log`, `logs/sent.txt`, `state.json`, `refused/`. A file `STOP` there ends it; `submit.sh "DATE TIME"` submits more looks after changing the two end dates. What it reported has not been judged by anyone.
-9. **oxo-flow** (D10): the five issues 1717 to 1721 are fixed by their pull request 1795, in no release yet. Anton wants pull requests from us (27 December). First: a step that waited long for cores and is being closed is
-   cancelled and run again, both cases add to `watchdog_fires` in `scheduler_loop.rs` (the runner found it; log of ENCSR291DJH, lines 244 to 255). Then, to be reported: a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is
-   kept (small workflows in `.cache/briefs/robust-report.md`).
+8c. **RNA-seq of other species** (28 December): 122 libraries, one a line in `.cache/other-species/list.tsv` (dog 1 to 49, cat 50 to 76, then eight benchmark species), each behind its index. The eight run from `.worktrees/run-species`; leave it at its commit.
+   The keeper repeats a library but not an index. An index takes 2 to 3 hours with 16 cores: give it `--partition=requeue --time=08:00:00`, since `test` ends at 3 hours. Profiles of the 95 long-lived species are in `.cache/other-species/long-lived`,
+   written by `just-pipelines profile`; nothing was built with them yet. No result of another species has been looked at: check strand, share of placed reads and junctions of the first ones by hand.
+9. **oxo-flow** (D10): the five issues 1717 to 1721 are fixed by their pull request 1795, in no release yet. Anton wants pull requests from us (27 December). The first is written: only idle time counts for the watchdog that cancels a step.
+   It is commit `3e6f990` in `.cache/oxo-flow-src`, branch `fix/watchdog-counts-pool-wait`; program in `.cache/rust/target/release`. All tests pass but two, which fail without our change too: `modules_probe` (no module path) and
+   `plan_alias` (under a memory limit of Slurm a warning with the time is printed, so two outputs differ; an easy second pull request). The runner tries it on three real experiments (`jp-oxo-trial-*`); if they are clean, open the pull request.
+   Then, to be reported: a deleted temporary file is planned before damage is noticed; a damaged result over 64 MiB is kept (small workflows in `.cache/briefs/robust-report.md`).
 10. **Asked of Anton, open:** which chat should be public, and for whom.
 11. **Not started:** Clair3 v2 for the insertions and deletions of `nanopore` (0.93); CUT&RUN and CUT&Tag on real data; the pattern of single
     molecules of methylation (entropy-age; the file that describes a result is done, they were asked if a field is missing); typer and polars in old scripts.
@@ -62,6 +66,7 @@ As of 2026-12-27, 19:30 CET.
 ## Things that cost time
 
 - `git merge --ff-only` is refused when the runner pushed in between. Check that `main` equals `origin/main` and holds the change before telling anyone a commit (a wrong one was named on 26 December).
+- In job scripts load `~/.bashrc` before `set -u`, or the script ends at once without a message (28 December; it would have stopped 122 runs). Slurm keeps the script as it was when submitted: after a fix, submit again.
 - A fix goes through the simulated test before it lands: it caught a wrong first fix of TPM.
 - The names of the group's large graphics cards never go into this public repository or a public channel (Anton, 26 December). Our jobs never go there.
 
