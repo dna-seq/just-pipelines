@@ -18,6 +18,7 @@ from pathlib import Path
 import polars as pl
 
 NOT_ABOUT_THE_SAMPLE = ["reads1", "reads2", "alignment", "signal", "reference"]  # its files
+ACCESSION = re.compile(r"[A-Z]+_?[0-9]{5,}\.[0-9]+$")  # NC_073302.1, CM050753.1
 
 
 def read(path: Path) -> pl.DataFrame:
@@ -44,8 +45,11 @@ def describe(parts: list[pl.DataFrame], samples: pl.DataFrame) -> pl.DataFrame:
 
 
 def ucsc_name(contig: str, genome: dict) -> str:
-    """Chromosomes get `chr`. The names of other sequences cannot be worked out, so they stay."""
-    if contig.startswith("chr"):
+    """Chromosomes get `chr`. The names of other sequences cannot be worked out, so they stay.
+
+    A genome whose chromosomes have accessions for names has the same names at UCSC.
+    """
+    if contig.startswith("chr") or ACCESSION.match(contig):
         return contig
     if contig == genome["mito_contig"]:
         return "chrM"

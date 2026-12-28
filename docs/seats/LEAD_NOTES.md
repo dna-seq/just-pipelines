@@ -70,6 +70,7 @@ As of 2026-12-28, 15:40 CET.
 
 - `git merge --ff-only` is refused when the runner pushed in between. Check that `main` equals `origin/main` and holds the change before telling anyone a commit (a wrong one was named on 26 December).
 - In job scripts load `~/.bashrc` before `set -u`, or the script ends at once without a message (28 December; it would have stopped 122 runs). Slurm keeps the script as it was when submitted: after a fix, submit again.
+- A new genome file is code too: run all tests, not only those of the changed files (28 December: 16 tests failed on `main` for a day, and the names for UCSC were wrong).
 - A fix goes through the simulated test before it lands: it caught a wrong first fix of TPM.
 - The names of the group's large graphics cards never go into this public repository or a public channel (Anton, 26 December). Our jobs never go there.
 

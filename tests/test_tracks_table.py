@@ -1,6 +1,7 @@
 import polars as pl
 import pytest
 import tracks_table
+from synthetic import ACCESSIONS, a_chromosome
 
 from just_pipelines.genomes import known_genomes, load_genome
 
@@ -81,10 +82,11 @@ def test_two_tracks_of_dnase_stand_beside_a_sample_with_a_control() -> None:
 @pytest.mark.parametrize("name", known_genomes())
 def test_names_of_ucsc(name: str) -> None:
     genome = load_genome(name)[0].model_dump()
-    assert tracks_table.ucsc_name(genome["mito_contig"], genome) == "chrM"
-    assert tracks_table.ucsc_name(genome["x_contig"], genome) == "chrX"
-    first = "A1" if name == "cat" else "1"
-    given = f"chr{first}" if genome["x_contig"].startswith("chr") else first
-    assert tracks_table.ucsc_name(given, genome) == f"chr{first}"
-    for other in ("KI270728.1", "JAAUVH010000259.1", "chrUn_X"):
-        assert tracks_table.ucsc_name(other, genome) == other
+    chromosome = a_chromosome(name)
+    named = {genome["mito_contig"]: "chrM", chromosome: f"chr{chromosome.removeprefix('chr')}"}
+    if name in ACCESSIONS:  # UCSC keeps these names
+        named = {contig: contig for contig in named}
+    if genome["x_contig"]:
+        named[genome["x_contig"]] = genome["x_contig"] if name in ACCESSIONS else "chrX"
+    named |= {other: other for other in ("KI270728.1", "JAAUVH010000259.1", "chrUn_X")}
+    assert {contig: tracks_table.ucsc_name(contig, genome) for contig in named} == named

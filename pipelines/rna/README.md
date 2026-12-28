@@ -55,6 +55,7 @@ bigWig files with whole numbers, not divided by anything, one value per base:
 - Decoy sequences are left out, as everywhere. A track without any read holds a single 0 on the first base, because a bigWig file cannot be empty.
 - The contigs have the names of our reference. `ucsc_names.tsv` translates chromosomes and mitochondria, `1` to `chr1` and `MT` to `chrM`;
   the names of unplaced sequences are left as they are, although UCSC may call them differently.
+  Where chromosomes have accessions for names (`NC_073302.1` of the shrew), UCSC uses the same names, and so does the table.
 
 `coverage/SAMPLE.tsv.gz` in the run folder, next to `results/`, holds the same numbers as text. It can be deleted when the run is finished; a later `run` in the same folder may then make it again.
 

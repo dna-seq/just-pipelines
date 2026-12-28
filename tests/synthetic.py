@@ -156,3 +156,24 @@ def results_on_decoy(folder: Path) -> list[str]:
             if any(line.startswith(f"{DECOY}\t".encode()) for line in stream):
                 found.append(str(path.relative_to(folder)))
     return found
+
+
+# One chromosome (or scaffold, where there are no chromosomes) of each genome whose sequences have accessions for names.
+ACCESSIONS = {
+    "beluga": "NW_022097992.1",
+    "guppy": "NC_088830.1",
+    "lizard": "NC_142582.1",
+    "quail": "NC_140663.1",
+    "shrew": "NC_073302.1",
+    "silkworm": "NC_085108.1",
+    "tungara-frog": "NC_092411.1",
+    "whale-shark": "NW_018027331.1",
+}
+
+
+def a_chromosome(genome: str) -> str:
+    if genome in ACCESSIONS:
+        return ACCESSIONS[genome]
+    if genome == "cat":
+        return "A1"
+    return "chr1" if genome in ("mouse", "human-t2t", "dog-canfam4") else "1"
