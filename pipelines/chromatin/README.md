@@ -88,6 +88,8 @@ different fragment once, without mitochondria, low mapping quality, blacklist an
 - **Smoothed cuts** (`SAMPLE.raw.smoothed.bw`, ATAC-seq and DNase-seq): each cut of `SAMPLE.raw.bw` adds 1 to each of the 150 bases around it, 75 before the cut, the cut itself and 74 after it.
   Still raw counts: the sum is 150 times the number of cuts, less what would lie outside of the chromosomes. In `tracks.tsv` such a track is `smoothed cuts`, `reads_extended_to` has the window, and
   `library_size` is still the number of cuts. Change the window with `--set cut_window=100`. Single cuts are sparse, so use this one to compare with smoothed files.
+  Divide it by the window before a logarithm such as log(1 + x): else a single cut already gives a large value, and the track agrees badly with `SAMPLE.raw.bw`
+  (ENCSR628PLS, cells of 32 bases: correlation 0.59 as it is, 0.88 after division by 150).
   [ENCODE's pipeline for ATAC-seq](https://github.com/ENCODE-DCC/atac-seq-pipeline/blob/47ba8dff9c332e24b48e767303e9fcac98589cf2/src/encode_task_macs2_signal_track_atac.py) begins its signal files in the same way
   (`smooth_win` 150: MACS2 with `--shift -75 --extsize 150`). It then scales to a million and divides by a background that MACS2 works out from the same sample. We do neither.
   ENCODE's signal of DNase-seq also counts cuts in 150 bases, but in steps of 20 bases ([Hotspot2](https://github.com/Altius/hotspot2/blob/v2.1/scripts/density-peaks.bash)).
