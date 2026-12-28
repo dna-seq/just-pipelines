@@ -761,6 +761,38 @@ The sigmoid colon ENCSR179FHG, replicate 1, `just-pipelines run` with the sheet 
 - **The simulated test** (`pipelines/ends/test/run.sh`) passes. It has no such pairs; a unit test has.
 - **Not tested:** other experiments with the new version, and libraries with `trim1` or `trim2`, where the filter is off.
 
+## `ends`: starts just before a variant
+
+2026-12-28. If one base near the start of a read differs from the genome, the aligner can leave out all bases before it. Until now `ends` did not count a read that lost more than three
+bases (`max_clip`). ENCODE's signal lies where the aligned part begins, so some of its starts are several bases too far in. Now such a read counts at its first base if all lost bases but one are those of the genome.
+
+**Found in** HCT116 without MED14, ENCSR718AQM: ENCODE has 6,571 and 6,686 ends at base 16,727,288 of chromosome 1, we had 2 and 1. The reads begin nine bases before it, in a gene of a transfer RNA, and differ from the genome at place 9.
+
+**Which base is right?** Chromosome 19; the judges are the reads of the same sample that fit from their first base on. How many of the places with a recovered read also have the start of such an ordinary read:
+
+| Sample | Places | At our base | Where the aligned part begins | Five bases before ours, for comparison |
+|---|---|---|---|---|
+| HCT116 without MED14, ENCSR718AQM replicate 1 | 4,332 | 29 % | 12 % | 10 % |
+| A549, ENCSR219IHS replicate 1 | 4,600 | 50 % | 20 % | 20 % |
+| A549, ENCSR219IHS replicate 2 | 5,706 | 51 % | 21 % | 21 % |
+| Breast epithelium, ENCSR393PGX replicate 1 | 2,045 | 47 % | 35 % | 27 % |
+| Sigmoid colon, ENCSR179FHG replicate 1 | 469 | 39 % | 28 % | 16 % |
+
+**What it changes,** counted again from the same alignments:
+
+| Sample | Counted before | Now | Correlation with ENCODE before, plus and minus | Now |
+|---|---|---|---|---|
+| ENCSR718AQM replicate 1 | 7,257,848 | 7,485,252 (+3.1 %) | 0.62, 0.95 | 0.48, 0.94 |
+| ENCSR718AQM replicate 2 | 9,148,988 | 9,405,642 (+2.8 %) | 0.67, 0.94 | 0.55, 0.93 |
+| ENCSR219IHS replicate 1 | 4,043,501 | 4,191,014 (+3.6 %) | 0.782, 0.697 | 0.781, 0.695 |
+| ENCSR219IHS replicate 2 | 5,810,408 | 6,007,613 (+3.4 %) | 0.797, 0.709 | 0.796, 0.708 |
+| ENCSR393PGX replicate 1 | 15,150,045 | 15,317,402 (+1.1 %) | 0.986, 0.987 | 0.986, 0.987 |
+
+- **The agreement with ENCODE falls a little, as it must:** the recovered reads now count at a base where ENCODE does not have them. In ENCSR718AQM the transfer RNA from above makes the whole difference on the plus strand: without it the correlation is 0.98 before and now, in both replicates.
+- **Not explained by this:** in A549 many of our starts lie one base from ENCODE's.
+- **Simulated reads:** `pipelines/ends/test/run.sh` passes.
+- **Not tested on real data:** CAGE and RAMPAGE, which use the same rule. eCLIP reads align in full length, so nothing changes there.
+
 ## `ends`: how many molecules PRO-cap needs
 
 2026-12-27. Four pairs of replicates of ENCODE with 11 to 46 million different molecules at one place, from our runs at commit `bffb1ba`. Molecules were drawn at random from both replicates until each had the number in the first column.

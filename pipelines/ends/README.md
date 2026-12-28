@@ -185,7 +185,8 @@ start stays: some RNAs are then counted one base too early. CAGEr can also estim
 enzyme removes the cap and an adapter is joined to the RNA itself, so a G is a G.
 
 **Other differences at the start.** The aligner leaves out first bases that do not fit. The start is still the first base of the read, so a wrong
-base there does not move it. With more than three such bases (`max_clip`) the start is not known, and the read is not counted.
+base there does not move it. With more than three such bases (`max_clip`) the start is not known, and the read is not counted, unless all of them but one are those of the genome:
+the aligner also leaves out nine bases for a single variant of the person among them.
 
 **Known junctions need 5 bases on both sides** in this pipeline, 1 in `rna`. Otherwise a read that starts a few bases before an exon can be put at the end of the
 exon before it, hundreds of bases away. On our simulated CAGE and RAMPAGE reads, up to 5 % of the starts were wrong with 1 base, and 0.2 % with 5. The price: an RNA

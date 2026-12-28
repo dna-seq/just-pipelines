@@ -6,7 +6,8 @@ Reads SAM lines without a header: only the read that begins at the 5' end of the
 Writes OUTDIR/SAMPLE.{unique,multi}.{plus,minus}.bw.tsv, the lines of a bedGraph, and OUTDIR/SAMPLE.counts.tsv.
 
 The start is the first base of the read, also if the aligner left it out (soft clip) because it differs from the genome.
-More than MAX_CLIP such bases mean that nobody knows where the RNA began: the read is not counted.
+More than MAX_CLIP such bases mean that nobody knows where the RNA began: the read is not counted. But if all of them but one
+are those of the genome, the RNA began there. The aligner leaves out nine bases for one variant of the person among them.
 
 --cap-g  Reverse transcription adds a G opposite the cap. If the first base of the read is a G and the genome has
          another base there, the RNA starts one base later. If the genome has a G there as well, nothing can be seen,
@@ -62,6 +63,16 @@ def first_base(position: int, cigar: str, reverse: bool) -> tuple[int, int]:
     return position - 1 + covered - 1 + clipped, clipped
 
 
+def fits(bases: str, sequence: bytes, at: int, clipped: int, reverse: bool) -> bool:
+    """Whether the clipped bases of a read that begins at `at` are those of the genome, with one exception at most."""
+    start = at - clipped + 1 if reverse else at
+    read = bases[-clipped:] if reverse else bases[:clipped]
+    there = sequence[max(start, 0) : start + clipped]
+    if not len(read) == len(there) == clipped:
+        return False
+    return sum(one != two for one, two in zip(read.encode(), there, strict=True)) <= 1
+
+
 def other_end(flag: int, position: str, length: str, tags: list[str]) -> int | str:
     """What tells the other end of the fragment: the first base of the mate, clipped or not. The length alone would
     change if the aligner leaves out bases because of an error near an end, and the copy would count again."""
@@ -105,9 +116,10 @@ def count(
         reverse, once = bool(flag & REVERSE), not flag & SECONDARY
         at, clipped = first_base(int(position), cigar, reverse)
         numbers["reads"] += once
+        known = clipped <= max_clip or fits(bases, sequence, at, clipped, reverse)
         if crosslink:
             at += 1 if reverse else -1
-        if clipped > max_clip or not 0 <= at < len(sequence):
+        if not known or not 0 <= at < len(sequence):
             numbers["unclear"] += once
             continue
         if cap_g and clipped:

@@ -108,6 +108,26 @@ def test_places_strands_and_unclear_starts(tmp_path) -> None:
     assert (numbers["reads"], numbers["unclear"], numbers["counted"]) == (4, 2, 2)
 
 
+def test_a_start_before_a_variant_is_known(tmp_path) -> None:
+    other = {"A": "C", "C": "G", "G": "T", "T": "A"}
+
+    def read(
+        places: tuple[int, ...],
+    ) -> str:  # 12 bases of the contig from base 5 on, with other bases at these places
+        return "".join(other[base] if at in places else base for at, base in enumerate(CONTIG[4:16]))
+
+    def starts(flag: int, cigar: str, position: int, bases: str) -> tuple[dict, int]:
+        tracks, numbers = counted(tmp_path, [line(flag, position, cigar, bases)], cap_g=False)
+        return tracks, numbers["unclear"]
+
+    assert starts(0, "6S6M", 11, read((5,))) == ({("one", "unique.plus", 4): 1}, 0)
+    assert starts(0, "6S6M", 11, read((2, 5))) == ({}, 1)
+    assert starts(16, "6M6S", 5, read((6,))) == ({("one", "unique.minus", 15): 1}, 0)
+    assert starts(16, "6M6S", 5, read((6, 9))) == ({}, 1)
+    assert starts(0, "6S6M", 4, read((5,))) == ({}, 1)  # before the first base of the contig
+    assert starts(0, "6S6M", 11, "*") == ({}, 1)
+
+
 def test_copies_with_one_barcode_count_once(tmp_path) -> None:
     lines = [line(0, 11, "5M", "AAAAA", name=name) for name in ("a:AC", "b:AC", "c:GT")]
     lines += [line(16, 7, "5M", "AAAAA", name="d:AC")]
