@@ -1,11 +1,13 @@
 """Warn when most reads still begin with the same bases: a linker or a barcode that should have been cut.
 
-start_bases.py COLUMN CUT CAP RANDOM NUMBERS_TSV < READS
+start_bases.py COLUMN CUT CAP RANDOM NUMBERS_TSV [ADAPTER] < READS
 
 READS are the first reads of a file as FASTQ, before anything was cut. CUT is how many bases the sample sheet cuts from
 their start, the random barcode included, COLUMN the column that cuts them, trim1 or trim2, and what it cuts now, as
 trim1=0. CAP is yes for an assay whose reads can begin with an extra G from the cap.
 RANDOM is how many random bases (UMI) the sheet expects at the very start. If many reads have the same ones, they are not random.
+ADAPTER is what the read runs into behind its fragment, or - if that is not known. If it begins within the
+random bases, the read has neither a fragment nor all random bases. It is removed later, so it does not count here.
 
 A place in the read counts as fixed if FIXED of the reads have the same base there. RNAs start at many places, so their reads
 have at most one such place, the G of the cap. A linker has several, also if the barcode before it differs between reads.
@@ -24,6 +26,7 @@ FIXED = 0.8  # share of the reads with the same base
 FEWEST = 3  # fixed places in a row that make a linker
 LESS = 0.02  # by which the share of a G of the cap is below that of the G before it
 NOT_RANDOM = 0.25  # share of the reads with the same "random" bases; how it was chosen: README, "The warning"
+OF_ADAPTER = 10  # first bases of the adapter that tell a read without a fragment
 SAME_RNA = 20  # with so many the reads are pieces of one RNA
 
 
@@ -53,8 +56,11 @@ def left_over(reads: Iterable[bytes], cut: int, cap: bool) -> tuple[str, int, fl
     return text, end + 1, min(fixed.values())
 
 
-def most_frequent(reads: Iterable[bytes], size: int) -> tuple[str, float]:
+def most_frequent(reads: Iterable[bytes], size: int, adapter: str = "-") -> tuple[str, float]:
     """The most frequent first bases and the share of the reads that have them, or nothing if there are too few reads."""
+    empty = adapter[:OF_ADAPTER].encode()
+    if len(empty) == OF_ADAPTER:  # often one base is before it, so look at each place of the random bases
+        reads = (read for read in reads if empty not in read[: size - 1 + OF_ADAPTER])
     seen = Counter(read[:size] for read in reads)
     if not size or seen.total() < ENOUGH:
         return "", 0.0
@@ -72,7 +78,7 @@ def main() -> None:
             f"This looks like a linker, not like RNA, and puts the starts {size} bases off or loses the reads. "
             f"Look at the reads. If it is a linker, set the column {column} to {int(now) + size}"
         )
-    bases, same = most_frequent(reads, int(sys.argv[4]))
+    bases, same = most_frequent(reads, int(sys.argv[4]), *sys.argv[6:7])
     if same > NOT_RANDOM:
         print(
             f"WARNING: {same:.0%} of the reads begin with {bases}, where the column umi expects random bases. Different molecules then "

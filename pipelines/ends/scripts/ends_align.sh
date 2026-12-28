@@ -80,8 +80,8 @@ if [[ $assay == cage || $assay == rampage ]]; then cap=yes; else cap=no; fi
 checks=$(dirname "$8")
 while IFS=$'\t' read -r kind lane file other; do
     first_reads 1 "$kind" "$file" "$other" | python3 "$(dirname "$0")/start_bases.py" \
-        "trim1=$trim1" "$(( random1 + trim1 ))" "$cap" "$random1" "$checks/$lane.start1.tsv"
+        "trim1=$trim1" "$(( random1 + trim1 ))" "$cap" "$random1" "$checks/$lane.start1.tsv" "$adapter1"
     first_reads 2 "$kind" "$file" "$other" | python3 "$(dirname "$0")/start_bases.py" \
-        "trim2=$trim2" "$(( random2 + trim2 ))" no "$random2" "$checks/$lane.start2.tsv"
+        "trim2=$trim2" "$(( random2 + trim2 ))" no "$random2" "$checks/$lane.start2.tsv" "$adapter2"
 done < "$2"
 exec bash "$(dirname "$0")/rna_align.sh" "$@"

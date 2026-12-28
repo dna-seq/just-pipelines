@@ -505,6 +505,26 @@ def test_random_bases_that_are_not_random_give_a_warning(tmp_path, monkeypatch) 
     assert ends_numbers.same_umi("a") is None
 
 
+@pytest.mark.parametrize(
+    "before", ["", "G"]
+)  # in PRO-cap of ENCODE there is often one base before the adapter
+def test_reads_without_a_fragment_do_not_count_as_a_barcode(before: str) -> None:
+    adapter = "TGGAATTCTCGGGTGCCAAGG"
+    empty = (before + adapter).encode()
+    reads = [empty + read if at % 2 else read for at, read in enumerate(rnas("", barcode=6))]
+    assert start_bases.most_frequent(reads, 6)[1] >= 0.5
+    assert start_bases.most_frequent(reads, 6, "-")[1] >= 0.5
+    assert start_bases.most_frequent(reads, 6, adapter)[1] < 0.05
+    fixed = [
+        empty[:6] + read[6:] for read in rnas("", barcode=6)
+    ]  # a barcode that only begins like the adapter
+    assert start_bases.most_frequent(fixed, 6, adapter)[1] == 1
+    behind = [
+        read[:6] + adapter.encode() for read in rnas("", barcode=6)
+    ]  # all random bases, then the adapter
+    assert start_bases.most_frequent([b"ACGTAC" + read[6:] for read in behind], 6, adapter)[1] == 1
+
+
 def test_the_longest_linker_of_all_lanes_is_in_the_table(tmp_path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
     (tmp_path / "lanes").mkdir()

@@ -88,7 +88,9 @@ with only 6 cut, 55 % of the ends were not counted, and the correlation with ENC
 among the first 25, have the same base in 80 % of the reads, the log says `WARNING`, names the bases, and says what to put into `trim1` or `trim2`. The number of bases is also in the column `linker_left` of `quality.tsv`, which must be 0.
 
 **Random bases that are not random.** If the sheet expects a UMI and more than a quarter of these reads begin with the same bases, the log warns too, and `same_umi` in `quality.tsv` has the share. Different molecules then look like copies and are lost.
-In the first reads of 214 PRO-cap experiments of ENCODE the median is 2 %, and three are over the limit: ENCSR796JNK (`ATTGGC`, 33 %), ENCSR526QVD and ENCSR077MAX. The limit was chosen from these numbers. Four more experiments have a fixed barcode of 7 bases instead, which belongs into `trim1`.
+In the first reads of 214 PRO-cap experiments of ENCODE the median is 2 %, and three were over the limit: ENCSR796JNK (`ATTGGC`, 33 %), ENCSR526QVD and ENCSR077MAX. The limit was chosen from these numbers.
+In the last two the cause was reads without RNA, in which the adapter begins at the first or second base. They are removed anyway, so since 28 December 2026 reads whose adapter begins within the random bases do not count here, if the sheet names the adapter.
+Without them the share falls from 27 % to 5 to 7 % in the four files concerned, and there is no warning. Four more experiments have a fixed barcode of 7 bases instead, which belongs into `trim1`.
 
 - **No false alarm** in the first reads of any file of ENCODE that we tried with the right bases cut: 210 of CAGE, 251 pairs of RAMPAGE, 104 files of PRO-cap and 124 of eCLIP, a part of what there is.
 - **It misses some.** Without a cut it named the linker in 201 of the 205 CAGE files with `CAGCAG`. In the four others up to half of the reads have other bases there, mostly linkers without RNA. In three it named only the first 3 or 4 of the 9 bases, so look at the reads
