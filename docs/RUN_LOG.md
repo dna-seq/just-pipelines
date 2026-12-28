@@ -2,6 +2,24 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-28 — `rna` on SK-MEL-5 cells with the lead's changed oxo-flow, ENCSR291DJH: no false error, no step put back by mistake, the same results
+
+`rna` at `a279c26`, 8 cores, job 7057704, beside the run of 27 December with the released oxo-flow at the same commit. This is the run in which the released version took waiting steps for stuck ones. The change is offered to its makers as [pull request 1846](https://github.com/Traitome/oxo-flow/pull/1846).
+
+| | Released oxo-flow | Changed oxo-flow |
+|---|---|---|
+| False errors "never spawned a child process" | 3 | 0 |
+| Steps put back into the queue by mistake | 1 | 0 |
+| Longest wait of the step `matrix` | put back after 1,024 s | 2,050 s, left alone |
+| Messages about a harmless wait | 234 | 451 |
+| Time | 2 h 25 min | 3 h 53 min |
+
+- **All 23 tables and tracks are the same, byte for byte.** Only the quality report and the logs and run information of `salmon` differ.
+- **The times say nothing about the change:** most of the difference is `salmon`, which read its file slowly on that node.
+- **Two smaller trials before it,** `rna` on ENCSR071ZMO and `ends` on ENCSR472ETC, had no false error and the same results either.
+- **Not tested:** no step really got stuck, so whether such a step is still found is not known from these runs.
+- **A fault in the quality report of `rna`, found here:** the plot of the coverage along the genes shows only one library of a run, by chance, under the name `qualimap`, since the files of all libraries lie in folders of that name. The lead knows it. No table, track or verdict is affected.
+
 ## 2026-12-27 — two eCLIP libraries of 2015 without the filter for low base quality, and one with the linkers cut: with both changes HNRNPK has 96.5 % of ENCODE's places, before 93.1 %, and TARDBP 96.1 %, before 92.1 %
 
 <a id="eclip-2015"></a>
@@ -49,7 +67,7 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 - In the other libraries the correlation is low on single strands only, 0.44 at the lowest. In earlier runs that came from small RNA genes; here it was not looked at.
 - QKI and PUM2 have many copies, up to 92 %; their crosslinks counted are still 2.4 to 6.2 million.
 
-## 2026-12-27 — RNA-seq for KronGenome, the first 61 of 232 experiments: 91 to 98 % of the expressed genes within a factor of 2 of ENCODE, except the umbilical cord ENCSR000AFM, whose replicate 2 is mostly DNA; of the brain ENCSR274JRR only the larger of two unlike libraries is used; the fat ENCSR686JJB also holds stomach
+## 2026-12-27 — RNA-seq for KronGenome, the first 62 of 232 experiments: 91 to 98 % of the expressed genes within a factor of 2 of ENCODE, except the umbilical cord ENCSR000AFM, whose replicate 2 is mostly DNA; of the brain ENCSR274JRR only the larger of two unlike libraries is used; the fat ENCSR686JJB also holds stomach
 
 <a id="rna-krongenome"></a>
 `rna` at `a279c26`, 8 cores and 64 GB for each experiment, jobs 7052589 and 7052590, one shared list. The verdict is that of `scripts/check_run.py`. "Expressed" means 1 TPM or more in one of the two. In brackets the control: the same table of ENCODE beside an unrelated RNA, the reference sample A of SEQC.
@@ -145,6 +163,8 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | ENCSR000AEZ, heart, replicate 2 | total, pairs | 77.2 M | 83.0 % | 0.0 % | reverse; reverse, 1.5 % forward | 96.3 % (31.7 %) | 96 min for both | use |
 | ENCSR000AAD, bronchial epithelial cell, replicate 1 | total, pairs | 180.1 M | 69.2 % | 0.1 % | reverse; reverse, 1.1 % forward | 93.7 % (39.2 %) | 132 min after a restart for both | with care |
 | ENCSR000AAD, bronchial epithelial cell, replicate 2 | total, pairs | 144.7 M | 81.8 % | 0.1 % | reverse; reverse, 1.5 % forward | 94.5 % (39.5 %) | 132 min after a restart for both | with care |
+| ENCSR000AEX, diencephalon, replicate 1 | total, pairs | 67.5 M | 88.6 % | 0.0 % | reverse; reverse, 1.4 % forward | 95.4 % (32.1 %) | 67 min after a restart for both | use |
+| ENCSR000AEX, diencephalon, replicate 2 | total, pairs | 78.3 M | 88.1 % | 0.0 % | reverse; reverse, 1.7 % forward | 95.6 % (32.9 %) | 67 min after a restart for both | use |
 
 - **Fibroblasts of the lung, ENCSR000CPM: use the reads, but not ENCODE's sex, age and donor for replicate 1.** Its reads are of female cells, while ENCODE names one man for both replicates. [VALIDATION.md](VALIDATION.md) has the genes that show it.
 - **All but Karpas-422, the endothelial cells of the bladder, the epithelial cells of the bronchi, HUES64, BLaER1, the umbilical cord and the fat ENCSR686JJB are worth using without reserve;** Karpas-422 with care, of the umbilical cord only replicate 1, of the brain the run with one library. They have single and paired reads, polyA and total RNA. Most have one replicate only, so nothing is known about their repeats. Where there are two, they agree at 0.93 to 0.99 by `check_run.py`, except in those named here.
@@ -157,7 +177,7 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 - **Epithelial cells of the bronchi, ENCSR000AAD: use each replicate alone, do not join them; they are cells of two people.** ENCODE names a man of 68 years for replicate 1 and a woman of 40 for replicate 2, and the genes of the Y chromosome fit that (RPS4Y1 851 and 0.8 TPM). 84 % of the expressed genes are within a factor of 2 between our two replicates, 83 % between ENCODE's two, and it is largely the same genes that differ (r 0.90). Replicate 1 has much more of genes of connective tissue (COL1A2, COL3A1, COL6A3, LUM), replicate 2 of genes of maturing squamous cells (KLK11, SPINK5, SERPINB4) and 114 times as much TXNIP. Some fibroblasts in replicate 1 and another state of the culture in replicate 2 would explain this; that is a guess. Against ENCODE's table of the same replicate 94 % are within a factor of 2 in both, so our run is right.
 - **Endothelial cells of the bladder, ENCSR000AAB: use each replicate alone, do not join them.** 70 % of the expressed genes are within a factor of 2 between our two replicates, 71 % between ENCODE's two, and it is the same genes that differ (r 0.93). Genes of the lymph vessels (PROX1, PDPN, RELN) are 80 to 270 times as strong in replicate 1. So replicate 1 probably holds many cells of lymph vessels and replicate 2 few; LYVE1, another such gene, does not fit, it is low in both and higher in replicate 2. Against ENCODE's table of the same replicate 96 and 93 % are within a factor of 2, so our run is right.
 - **Karpas-422, ENCSR314LXG: its two replicates differ, and they do so at ENCODE as well.** 74 % of the expressed genes are within a factor of 2 between our two replicates, 72 % between ENCODE's two. The rank correlation of the expressed genes is 0.91 and 0.90. The differences are largely the same genes (r 0.85 between ours and ENCODE's). So it is the libraries, not our run. Genes of B cells are high in both and no gene of the Y chromosome is seen, so nothing points to a wrong sample. Of the reads 83 and 85 % are copies. Use both replicates together, and no small differences between them.
-- **The strands are as ENCODE says in all 61.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
+- **The strands are as ENCODE says in all 62.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
 - **Kidney ENCSR071ZMO:** ENCODE's table was made from only one of its two sequencing runs, 28.5 of 42.6 million pairs, so our counts are higher.
 - **Mesodermal cells ENCSR500UOD:** only 46 % of the raw reads have one place, and 46 % of the trimmed ones have several. The genes agree with ENCODE all the same. Which repeats these are was not looked up.
 - **Pancreas ENCSR629VMZ: use, although only 48 % of the raw reads have one place.** 46 % of the trimmed ones have several. The strongest gene is RN7SL2, a small RNA of the cell with many copies in the genome; together with RN7SL1 it has 18 % of all TPM, which can explain much of this (the reads themselves were not looked up). The genes of the pancreas are strong (INS, REG1A, PRSS1, CELA3A), and 96.6 % of the expressed genes agree with ENCODE.
