@@ -49,7 +49,7 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 - In the other libraries the correlation is low on single strands only, 0.44 at the lowest. In earlier runs that came from small RNA genes; here it was not looked at.
 - QKI and PUM2 have many copies, up to 92 %; their crosslinks counted are still 2.4 to 6.2 million.
 
-## 2026-12-27 — RNA-seq for KronGenome, the first 49 of 232 experiments: 91 to 98 % of the expressed genes within a factor of 2 of ENCODE, except the umbilical cord ENCSR000AFM, whose replicate 2 is mostly DNA; of the brain ENCSR274JRR only the larger of two unlike libraries is used; the fat ENCSR686JJB also holds stomach
+## 2026-12-27 — RNA-seq for KronGenome, the first 50 of 232 experiments: 91 to 98 % of the expressed genes within a factor of 2 of ENCODE, except the umbilical cord ENCSR000AFM, whose replicate 2 is mostly DNA; of the brain ENCSR274JRR only the larger of two unlike libraries is used; the fat ENCSR686JJB also holds stomach
 
 <a id="rna-krongenome"></a>
 `rna` at `a279c26`, 8 cores and 64 GB for each experiment, jobs 7052589 and 7052590, one shared list. The verdict is that of `scripts/check_run.py`. "Expressed" means 1 TPM or more in one of the two. In brackets the control: the same table of ENCODE beside an unrelated RNA, the reference sample A of SEQC.
@@ -127,6 +127,8 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | ENCSR625QJI, NCI-H460, replicate 2 | polyA, pairs | 89.7 M | 75.5 % | 0.1 % | reverse; reverse, 1.3 % forward | 94.1 % (44.5 %) | 221 min for both | use |
 | ENCSR663WGC, mesenchymal stem cell | polyA, pairs | 203.8 M | 88.9 % | 1.3 % | reverse; reverse, 0.6 % forward | 97.5 % (47.2 %) | 38 min after a restart | use |
 | ENCSR700BEW, mesendoderm | polyA, pairs | 211.1 M | 87.2 % | 2.7 % | reverse; reverse, 1.7 % forward | 97.4 % (48.1 %) | 181 min | use |
+| ENCSR762CJN, trophoblast cell, replicate 1 | polyA, pairs | 174.0 M | 88.8 % | 1.2 % | reverse; reverse, 0.9 % forward | 97.3 % (48.6 %) | 186 min for both | use |
+| ENCSR762CJN, trophoblast cell, replicate 2 | polyA, pairs | 201.0 M | 88.5 % | 1.2 % | reverse; reverse, 0.9 % forward | 97.4 % (49.0 %) | 186 min for both | use |
 
 - **Fibroblasts of the lung, ENCSR000CPM: use the reads, but not ENCODE's sex, age and donor for replicate 1.** Its reads are of female cells, while ENCODE names one man for both replicates. [VALIDATION.md](VALIDATION.md) has the genes that show it.
 - **All but Karpas-422, the umbilical cord and the fat ENCSR686JJB are worth using;** Karpas-422 with care, of the umbilical cord only replicate 1, of the brain the run with one library. They have single and paired reads, polyA and total RNA. Most have one replicate only, so nothing is known about their repeats. Where there are two, they agree at 0.93 to 0.99 by `check_run.py`, except in those two.
@@ -136,7 +138,7 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 - **The myotube ENCSR828TEI is a little lower, 91.4 %.** We join its two sequencing runs of 95 and 113 million pairs, ENCODE's table holds the second only; with ENCODE's table of the first it is 91.9 %. ENCODE's two tables are within a factor of 2 of each other for 89 %, so ours lies between them. Of its reads 89 % are copies. Worth using.
 - **The brain is the only one of its kind in the list:** 10 of the 232 experiments join several sequencing runs in one replicate, and only for the brain does ENCODE also warn that they disagree. ENCODE has this warning for 10 others, about their separate replicates or without saying which: ENCSR000AFM, ENCSR000AAG, ENCSR000AFK, ENCSR000CPY, ENCSR000CUJ, ENCSR233IJT, ENCSR244ISQ, ENCSR352JCY, ENCSR584JXD and ENCSR971KNW.
 - **Karpas-422, ENCSR314LXG: its two replicates differ, and they do so at ENCODE as well.** 74 % of the expressed genes are within a factor of 2 between our two replicates, 72 % between ENCODE's two. The rank correlation of the expressed genes is 0.91 and 0.90. The differences are largely the same genes (r 0.85 between ours and ENCODE's). So it is the libraries, not our run. Genes of B cells are high in both and no gene of the Y chromosome is seen, so nothing points to a wrong sample. Of the reads 83 and 85 % are copies. Use both replicates together, and no small differences between them.
-- **The strands are as ENCODE says in all forty-nine.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
+- **The strands are as ENCODE says in all fifty.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
 - **Kidney ENCSR071ZMO:** ENCODE's table was made from only one of its two sequencing runs, 28.5 of 42.6 million pairs, so our counts are higher.
 - **Mesodermal cells ENCSR500UOD:** only 46 % of the raw reads have one place, and 46 % of the trimmed ones have several. The genes agree with ENCODE all the same. Which repeats these are was not looked up.
 - **Pancreas ENCSR629VMZ: use, although only 48 % of the raw reads have one place.** 46 % of the trimmed ones have several. The strongest gene is RN7SL2, a small RNA of the cell with many copies in the genome; together with RN7SL1 it has 18 % of all TPM, which can explain much of this (the reads themselves were not looked up). The genes of the pancreas are strong (INS, REG1A, PRSS1, CELA3A), and 96.6 % of the expressed genes agree with ENCODE.
@@ -145,7 +147,7 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 - **Left out: 19 experiments, all of one laboratory (Costello, UCSF), since ENCODE has no released reads for them:** ENCSR148SUU, ENCSR176FKY, ENCSR192NBO, ENCSR224HFZ, ENCSR249CKG, ENCSR256YHI, ENCSR261ISO, ENCSR271DJJ, ENCSR282KJZ, ENCSR409JSP, ENCSR433YBD, ENCSR470JHE, ENCSR534UXT, ENCSR634LOX, ENCSR672JUF, ENCSR714QAF, ENCSR967BBU, ENCSR969JYY and ENCSR999CPT.
 - **Speed: about 85 million fragments an hour with 8 cores,** 45 to 161 in the single runs.
 
-## 2026-12-27 — PRO-cap for KronGenome, the first 25 of 215 experiments: the starts lie on ENCODE's bases; the cerebral cortex and the spinal cord are nearly empty, the omental fat and one replicate of K562 are weak, and HCT116 cells treated to remove RAD21 have few ends near known starts
+## 2026-12-27 — PRO-cap for KronGenome, the first 28 of 215 experiments: the starts lie on ENCODE's bases; the cerebral cortex and the spinal cord are nearly empty, the omental fat and one replicate of K562 are weak, and HCT116 cells treated to remove RAD21 have few ends near known starts
 
 <a id="procap-krongenome"></a>
 `ends` at `57c1536`, 8 cores and 64 GB, from the same shared list. Correlation over all bases of chromosome 1 with a count in one of the two, plus and minus strand, beside ENCODE's tracks of unique reads of 2025:
@@ -183,8 +185,13 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | ENCSR197JLW, HCT116, replicate 1 | 13.1 M | 8.8 M | 7.6 % | 49.1 % | 86.2 % | 0.95, 0.94 | 0.32 | 95, of each of 2 sets | 15 min for both |
 | ENCSR197JLW, HCT116, replicate 2 | 39.7 M | 16.7 M | 20.5 % | 48.9 % | 86.2 % | 0.94, 0.97 | 0.30 | 96, of each of 2 sets | 15 min for both |
 | ENCSR300AAD, Metastatic Liver Carcinoma in the Adrenal Gland | 34.4 M | 12.3 M | 24.1 % | 55.3 % | 89.4 % | 0.94, 0.98 | 0.20 | 101 | 12 min |
+| ENCSR219IHS, A549, replicate 1 | 33.0 M | 4.0 M | 52.7 % | 48.8 % | 84.8 % | 0.78, 0.70 | 0.50 | 95 | 16 min for both |
+| ENCSR219IHS, A549, replicate 2 | 34.5 M | 5.8 M | 57.1 % | 47.6 % | 85.5 % | 0.80, 0.71 | 0.51 | 98 | 16 min for both |
+| ENCSR220XSM, K562 | 124.5 M | 47.6 M | 22.4 % | 58.5 % | 86.6 % | 0.96, 0.97 | 0.27 | 98, of both sets | 41 min |
+| ENCSR644TYW, Colon Carcinoma Metastatic in the Brain | 33.9 M | 9.6 M | 20.4 % | 56.5 % | 87.7 % | 0.96, 0.99 | 0.29 | 99 | 8 min |
 
 - **HCT116 with the protein RAD21 removed by a drug, ENCSR100EDZ: use with care.** Only 30 and 31 % of its ends lie near a known start. In two other experiments with HCT116 it is 49 to 56 %. Both replicates show it, and they agree at 0.87. Our starts lie on the same bases as ENCODE's, so it is the library and not our run. Whether the missing RAD21 causes it is not known; the untreated cells, ENCSR635SXX, are still to run.
+- **A549, ENCSR219IHS: use; at many starts ENCODE's ends lie one base or more in front of ours.** The numbers of starts are alike (95 and 98 for 100 of ENCODE's), but base by base the two agree at only 0.70 to 0.80. On chromosome 1, at about 600 of ENCODE's 2,000 strongest bases of each strand, we have under a third of its ends; one base further into the RNA we have twice as many as ENCODE. So one start of ours is spread there over two bases or more. Ours repeat better: the two replicates correlate at 0.94 and 0.92 (plus and minus strand), ENCODE's two at 0.91 and 0.89. In 10 to 11 % of the reads the first base is unclear, against 1 to 7 % in the other experiments; that fits additional bases in front of the RNA, but the reads themselves were not looked at.
 - **HCT116, three experiments: ENCODE published the same reads twice,** in 2022 and in 2025, so the column "for 100 of ENCODE's" compares with each set alone.
 - **The spinal cord ENCSR353JON: not worth using.** 91 % of its reads are copies and 0.25 million different molecules are left, under the limit of 0.3 million. ENCODE's track is as thin; the places are right.
 - **The colon carcinoma ENCSR074XYR, from a metastasis in the brain: use it.** 6 of 8 genes of the intestine are there, at 8 % of their level in the intestine, as can be expected of a tumour of the colon. `check_run.py` said "do not use" for this until `ff4928e`.
