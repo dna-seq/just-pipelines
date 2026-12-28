@@ -10,6 +10,11 @@ and the aligner refuses the pair. Here the first bases of each read are looked f
 Read 1 can also begin with the end of an adapter that was joined twice. It is cut off, as in the pipeline of ENCODE.
 With PAIR_LINKERS=eclip in the environment, the linker of the paired eCLIP protocol behind it is cut off as well.
 Pairs with fewer than 18 bases left in one of the reads are left out.
+
+Two adapters can be joined with no RNA between them and with only a part of the random bases. The cut of the random bases then
+takes the first bases of the adapter, and fasterp does not find the rest. EMPTY_PAIR in the environment has what tells
+such pairs: ADAPTER1 RANDOM1 ADAPTER2 RANDOM2, the adapters and how many random bases were cut from each read. A pair is left
+out if both reads begin within their adapter.
 """
 
 import os
@@ -31,6 +36,7 @@ LINKERS = [
 # Before the linker: all of the adapter, as many of its last bases as are left, or nothing.
 BEFORE = [b".{0,30}?" + ADAPTER, *(ADAPTER[left:] for left in range(1, len(ADAPTER))), b""]
 LINKED = re.compile(b"(?:" + b"|".join(BEFORE) + b")(?:" + b"|".join(LINKERS) + b")")
+OF_ADAPTER = 10  # bases of it that have to be there
 COMPLEMENT = bytes.maketrans(b"ACGTN", b"TGCAN")
 
 
@@ -54,11 +60,25 @@ def trim(read1: bytes, read2: bytes, linkers: bool = False) -> tuple[int, int, i
     return start, min(start + end1, len(read1)), min(end2, len(read2))
 
 
-def trimmed(lines: Iterable[bytes], numbers: dict[str, int], linkers: bool = False) -> Iterator[bytes]:
+def rests(adapter: str, random: int) -> tuple[bytes, ...]:
+    """How a read can begin if its adapter lost some of its first bases with the random ones."""
+    parts = (adapter[lost : lost + OF_ADAPTER].encode() for lost in range(1, random + 1))
+    return tuple(part for part in parts if len(part) == OF_ADAPTER)
+
+
+def trimmed(
+    lines: Iterable[bytes],
+    numbers: dict[str, int],
+    linkers: bool = False,
+    empty: tuple[tuple[bytes, ...], tuple[bytes, ...]] = ((), ()),
+) -> Iterator[bytes]:
     for pair in batched(lines, 8, strict=True):
         name1, read1, plus1, quality1, name2, read2, plus2, quality2 = (line.rstrip(b"\n") for line in pair)
         start, end1, end2 = trim(read1, read2, linkers)
         numbers["pairs"] += 1
+        if read1.startswith(empty[0]) and read2.startswith(empty[1]):
+            numbers["without RNA"] += 1
+            continue
         if min(end1 - start, end2) < SHORTEST:
             numbers["too short"] += 1
             continue
@@ -68,9 +88,11 @@ def trimmed(lines: Iterable[bytes], numbers: dict[str, int], linkers: bool = Fal
 
 
 def main() -> None:
-    numbers = {"pairs": 0, "cut": 0, "too short": 0}
+    numbers = {"pairs": 0, "cut": 0, "too short": 0, "without RNA": 0}
+    adapter1, random1, adapter2, random2 = os.environ.get("EMPTY_PAIR", "- 0 - 0").split()
+    empty = rests(adapter1, int(random1)), rests(adapter2, int(random2))
     sys.stdout.buffer.writelines(
-        trimmed(sys.stdin.buffer, numbers, os.environ.get("PAIR_LINKERS") == "eclip")
+        trimmed(sys.stdin.buffer, numbers, os.environ.get("PAIR_LINKERS") == "eclip", empty)
     )
     print("ends of pairs:", ", ".join(f"{value} {name}" for name, value in numbers.items()), file=sys.stderr)
 

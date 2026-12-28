@@ -41,6 +41,8 @@ if [[ $assay == eclip* ]]; then
     if [[ $adapter2 == - ]]; then adapter2=AGATCGGAAGAGCGTCGTGTAG; fi
     trim+=(--length_required 18 --overlap_len_require 18)
 fi
+# For pair_ends.py: what the reads of a pair without RNA begin with. The trim behind the random bases would move this place.
+if (( trim1 + trim2 == 0 )); then export EMPTY_PAIR="$adapter1 $random1 $adapter2 $random2"; fi
 if [[ $adapter1 != - ]]; then trim+=(--adapter_sequence "$adapter1"); fi
 if [[ $adapter2 != - ]]; then trim+=(--adapter_sequence_r2 "$adapter2"); fi
 

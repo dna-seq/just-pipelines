@@ -89,7 +89,7 @@ among the first 25, have the same base in 80 % of the reads, the log says `WARNI
 
 **Random bases that are not random.** If the sheet expects a UMI and more than a quarter of these reads begin with the same bases, the log warns too, and `same_umi` in `quality.tsv` has the share. Different molecules then look like copies and are lost.
 In the first reads of 214 PRO-cap experiments of ENCODE the median is 2 %, and three were over the limit: ENCSR796JNK (`ATTGGC`, 33 %), ENCSR526QVD and ENCSR077MAX. The limit was chosen from these numbers.
-In the last two the cause was reads without RNA, in which the adapter begins at the first or second base. They are removed anyway, so since 28 December 2026 reads whose adapter begins within the random bases do not count here, if the sheet names the adapter.
+In the last two the cause was reads without RNA, in which the adapter begins at the first or second base. They are removed, so since 28 December 2026 reads whose adapter begins within the random bases do not count here, if the sheet names the adapter.
 Without them the share falls from 27 % to 5 to 7 % in the four files concerned, and there is no warning. Four more experiments have a fixed barcode of 7 bases instead, which belongs into `trim1`.
 
 - **No false alarm** in the first reads of any file of ENCODE that we tried with the right bases cut: 210 of CAGE, 251 pairs of RAMPAGE, 104 files of PRO-cap and 124 of eCLIP, a part of what there is.
@@ -205,6 +205,12 @@ ENCSR100LIJ (605,000 after trimming), 60 % had one place in the genome without t
 aligner left out exactly 6 bases at the start of 66 % of read 1 and 60 % of read 2. Three more experiments of the same laboratory have them too, so `fetch` sets this and the adapters for that laboratory, which made 218 of ENCODE's 224 PRO-cap experiments. Look at your files too, others can differ. Give both halves: 6 bases make only 4,096 barcodes, 12 make
 16.8 million. With one half, different molecules that start at the same strong base and have the same length are taken for copies. In the first 20 million pairs of ENCSR100LIJ (replicate 1), the 20 strongest starts have 82,426 pairs:
 68,574 molecules with 12 bases, 42,626 with the 6 of read 1, so 38 % would have been lost. Part of the difference are errors in the barcode: 7 % of the 68,574 differ from a more frequent one by one base of read 2. Over all starts the loss is 4 %. Single reads with `both-6` are refused when the run begins to align.
+
+**Pairs without RNA.** In many PRO-cap libraries adapters were also joined to each other, with a part of the random bases or none. Cutting six bases
+then takes the first bases of the adapter, and the trimmer does not know the rest. Until 28 December 2026 these pairs went to the aligner, which could not
+place them: in the sigmoid colon (ENCSR179FHG) they were 88 % of the reads without a place. They did not make false starts: in a part of the genome of four such experiments,
+61 of 4 million placed reads begin with the adapter. But they cost time, and the share of reads with one place looked too low.
+Now a pair is left out if both of its reads begin within their adapter (`pair_ends.py`). The adapters must be in the sample sheet.
 
 **Related assays**, not tested: GRO-cap and csRNA-seq with single reads should work as `procap`, STRIPE-seq as `cage` with its barcode in `umi` and the
 bases of its linker in `trim1`. PRO-seq and GRO-seq do not read the start of the RNA and do not belong here.

@@ -537,6 +537,27 @@ def test_the_longest_linker_of_all_lanes_is_in_the_table(tmp_path, monkeypatch) 
     assert ends_numbers.linker_left("a") == 3
 
 
+def test_pairs_without_rna_are_left_out() -> None:
+    adapter1, adapter2 = "TGGAATTCTCGGGTGCCAAGG", "GATCGTCGGACTGTAGAACTCTGAACG"
+    empty = pair_ends.rests(adapter1, 6), pair_ends.rests(adapter2, 6)
+    behind = "AACTCCAGTCACCGCTATTA" * 3
+
+    def kept(read1: str, read2: str, empty: tuple = empty) -> tuple[int, int]:
+        numbers = {"pairs": 0, "cut": 0, "too short": 0, "without RNA": 0}
+        lines = [
+            f"{line}\n".encode() for read in (read1, read2) for line in ("@a", read, "+", "I" * len(read))
+        ]
+        return len(list(pair_ends.trimmed(lines, numbers, False, empty))), numbers["without RNA"]
+
+    for lost in range(1, 7):  # so many bases of the adapter were cut as random bases
+        assert kept(adapter1[lost:] + behind, adapter2[lost:] + behind) == (0, 1)
+    rna = CDNA.decode()
+    assert kept(adapter1[5:] + behind, rna) == (2, 0)  # an RNA can begin like that; both reads have to
+    assert kept(rna, adapter2[5:] + behind) == (2, 0)
+    assert kept(adapter1[5:] + behind, adapter2[5:] + behind, ((), ())) == (2, 0)
+    assert pair_ends.rests("-", 6) == pair_ends.rests(adapter1, 0) == ()
+
+
 def test_different_ends_are_known_for_pairs_and_umis_only() -> None:
     assert ends_numbers.different_ends(1000, 0.4, paired=True, umi=False) == 600
     assert ends_numbers.different_ends(1000, 0.4, paired=False, umi=True) == 1000
