@@ -77,6 +77,7 @@ The lead has the tracks of all finished ENCODE runs.
 
 ## Decided by Anton
 
+- 28 December (655786552): keep several days of work in the queue, in case our quota runs out; the runner may rearrange it. So a job somebody waits for goes first: look whether it has started, and move it if not.
 - 26 December: do not fight for the very small gap to Google's published numbers, which may be Google's own mistake; process many genomes for validation now. The lead was asked to write it into the decisions.
 - Never a job on the group's own GPU nodes, processors included, and do not name them in this public repository. On the small cards never disturb the jobs of the KronGenome agents (`kron-*`).
 - Many genomes: processor nodes, one genome per job, 16 cores, the default mode, no card. No limit on cores but the group's 320, always with `--nice` (100 for normal work, 300 for the genomes).
