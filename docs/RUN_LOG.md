@@ -151,7 +151,7 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 - **Left out: 19 experiments, all of one laboratory (Costello, UCSF), since ENCODE has no released reads for them:** ENCSR148SUU, ENCSR176FKY, ENCSR192NBO, ENCSR224HFZ, ENCSR249CKG, ENCSR256YHI, ENCSR261ISO, ENCSR271DJJ, ENCSR282KJZ, ENCSR409JSP, ENCSR433YBD, ENCSR470JHE, ENCSR534UXT, ENCSR634LOX, ENCSR672JUF, ENCSR714QAF, ENCSR967BBU, ENCSR969JYY and ENCSR999CPT.
 - **Speed: about 85 million fragments an hour with 8 cores,** 45 to 161 in the single runs.
 
-## 2026-12-27 — PRO-cap for KronGenome, the first 36 of 215 experiments: the starts lie on ENCODE's bases; the cerebral cortex and the spinal cord are nearly empty, the omental fat and one replicate of K562 are weak, and HCT116 cells treated to remove RAD21 have few ends near known starts
+## 2026-12-27 — PRO-cap for KronGenome, the first 40 of 215 experiments: the starts lie on ENCODE's bases; the cerebral cortex and the spinal cord are nearly empty, the omental fat and one replicate of K562 are weak, and HCT116 cells treated to remove RAD21 have few ends near known starts
 
 <a id="procap-krongenome"></a>
 `ends` at `57c1536`, 8 cores and 64 GB, from the same shared list. Correlation over all bases of chromosome 1 with a count in one of the two, plus and minus strand, beside ENCODE's tracks of unique reads of 2025:
@@ -202,6 +202,10 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | ENCSR235BZZ, gastrocnemius medialis | 79.0 M | 30.3 M | 32.8 % | 59.8 % | 88.6 % | 0.96, 0.98 | 0.19 | 101, of both sets | 25 min |
 | ENCSR520PUD, HEK293 | 149.0 M | 57.3 M | 26.8 % | 57.1 % | 87.3 % | 0.94, 0.97 | 0.34 | 98, of both sets | 38 min |
 | ENCSR701MOE, T-cell | 35.3 M | 19.4 M | 30.1 % | 62.5 % | 90.0 % | 0.91, 0.97 | 0.43 | 101 | 16 min |
+| ENCSR023NXW, right common carotid artery plus branches | 121.3 M | 50.1 M | 26.8 % | 64.2 % | 89.1 % | 0.95, 0.98 | 0.21 | 100, of both sets | 34 min |
+| ENCSR045XAW, urinary bladder | 123.9 M | 28.8 M | 32.9 % | 57.5 % | 88.3 % | 0.97, 0.97 | 0.14 | 99, of both sets | 28 min |
+| ENCSR065QHA, left lobe of liver | 94.5 M | 33.2 M | 28.3 % | 53.6 % | 90.3 % | 0.95, 0.98 | 0.19 | 100, of both sets | 25 min |
+| ENCSR744JVA, pancreas | 208.0 M | 38.6 M | 54.2 % | 52.2 % | 87.4 % | 0.96, 0.98 | 0.17 | 99, of both sets | 44 min |
 
 - **HCT116 with the protein RAD21 removed by a drug, ENCSR100EDZ: use with care.** Only 30 and 31 % of its ends lie near a known start. In three other experiments with HCT116 it is 49 to 56 %. Both replicates show it, and they agree at 0.87. Our starts lie on the same bases as ENCODE's, so it is the library and not our run. Whether the missing RAD21 causes it is not known; the untreated cells, ENCSR635SXX, are still to run.
 - **A549, ENCSR219IHS: use; at many starts ENCODE's ends lie one base or more in front of ours.** The numbers of starts are alike (95 and 98 for 100 of ENCODE's), but base by base the two agree at only 0.70 to 0.80. On chromosome 1, at about 600 of ENCODE's 2,000 strongest bases of each strand, we have under a third of its ends; one base further into the RNA we have twice as many as ENCODE. So one start of ours is spread there over two bases or more. Ours repeat better: the two replicates correlate at 0.94 and 0.92 (plus and minus strand), ENCODE's two at 0.91 and 0.89. In 10 to 11 % of the reads the first base is unclear, against 1 to 7 % in the other experiments; that fits additional bases in front of the RNA, but the reads themselves were not looked at.
