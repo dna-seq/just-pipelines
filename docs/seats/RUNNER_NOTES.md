@@ -49,6 +49,7 @@ The host names to leave out (`--exclude`) are in `.cache/runs/BAD_NODES`, two so
 ## Decided, nothing to do
 
 - **The lead's keeper** (27 December, message 655594838): a small job every two hours until 1 January, folder `.cache/unattended`, a file `STOP` there ends it. It submits more workers, repeats downloads and weak DNase-seq that stopped early, tries a failed experiment once more, runs `eclip-new.py` without writing the log, and starts genomes when the list is nearly empty. So look in the queue before submitting any of these by hand. Logging stays with me.
+- **The lead's RNA-seq of other species** (28 December, message 655617483): eight more species, 46 libraries, from `.worktrees/run-species`; leave that checkout at its commit. The keeper repeats a library up to three times. If an index job `jp-ref-rna-NAME` fails, nothing repeats it: tell the lead.
 - **The lead, 26 December:** the filter for low base quality stays, but since 27 December not for RAMPAGE; the sorter waits 30 minutes since `74736ca`: every new run starts from a checkout of `main` at that commit or later, those running or submitted stay as they are; KronGenome was told to leave out ENCSR000CIR and ENCSR000CIY.
 - **Aligners**: decided by Anton on 26 December, we stay with bwa-mem3; the lead only posts a short table of speed. Nothing for me.
 - The two SRSF1 folders of 26 December without `-cut` are not for KronGenome.
