@@ -34,12 +34,6 @@ Checked 2026-12-25: small variants of chromosome 20 are measured; the run with t
 Compare the read depth of males and females along X. **The borders are done** (2026-12-26): the one of the dog holds, the one of the cat was
 measured, and `dna` on the male cat with it gives one allele on X (2026-12-27), see VALIDATION.md. Left: the same measurement in a second male.
 
-## RM9 — a mask for the mitochondrial sequence of the mouse
-
-**State:** done in 5276279, residuals: none · **Owner:** lead
-
-Measured in reads and in 150 other mitochondria, see VALIDATION.md. Not run: `dna` on a mouse.
-
 ## RM11 — `--engine docker`
 
 **State:** unattended · **Owner:** lead
