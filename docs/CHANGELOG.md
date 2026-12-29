@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `rna`: the step `quality` asks for 64 GB instead of 32. One deep human library ran out of memory at 45 GB. On a smaller computer the step runs alone with what there is. Results do not change.
+
 - `just-pipelines reference GENOME PIPELINE --files FOLDER` takes files of the genome profile from a folder if name and MD5 fit, and downloads only the rest. The log of the step `fetch` names each file and says why one was not used.
 
 - `ends`, eCLIP and its input: reads with many bases of low quality are kept, as in RAMPAGE (`max_low_quality` `auto` is 100). Two experiments of 2015 find 95 to 96 % of ENCODE's places instead of 92 to 93 %. **Counts change;** `--set max_low_quality=40` gives the old way.

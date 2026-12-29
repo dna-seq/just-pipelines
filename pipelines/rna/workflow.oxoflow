@@ -128,7 +128,7 @@ shell = "bash scripts/rna_quality.sh {sample} {input.cram} {config.reference} {c
 
 [rules.resources]
 threads = 16
-memory = "32G"
+memory = "64G"  # RustQC: 19 GB in the middle of 128 human libraries, but over 32 in three, and 45 in one that was stopped
 time_limit = "6h"
 
 [[rules]]
