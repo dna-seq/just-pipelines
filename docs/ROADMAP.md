@@ -36,7 +36,9 @@ measured, and `dna` on the male cat with it gives one allele on X (2026-12-27), 
 
 ## RM9 — a mask for the mitochondrial sequence of the mouse
 
-**State:** unattended · **Owner:** lead
+**State:** done in 5276279, residuals: none · **Owner:** lead
+
+Measured in reads and in 150 other mitochondria, see VALIDATION.md. Not run: `dna` on a mouse.
 
 ## RM11 — `--engine docker`
 
