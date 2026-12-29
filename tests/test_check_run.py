@@ -107,6 +107,24 @@ def test_sites_of_eclip_that_the_other_replicate_has() -> None:
     assert sorted(check_run.windows(ends, None)["level"]) == [250_000, 750_000]
 
 
+def test_the_name_says_which_part_of_the_cell() -> None:
+    nucleus = {"library": {"biosample": {"subcellular_fraction_term_name": "nucleus"}}}
+    assert (
+        check_run.sample_name(experiment("K562", "cell line") | {"replicates": [nucleus]})
+        == "K562, nucleus only"
+    )
+    assert check_run.sample_name(experiment("K562", "cell line")) == "K562"
+
+
+def test_small_rna_genes_do_not_hide_the_others() -> None:
+    names = {"gene_name": ["RN7SL1", "GENE", "OTHER"], "gene_type": ["misc_RNA", *["protein_coding"] * 2]}
+    tpm = pl.DataFrame({**names, "a": [980_000.0, 5_000.0, 15_000.0]})
+    assert check_run.among_coding(tpm, ["a"])["a"].to_list()[1:] == [250_000, 750_000]
+    counts = pl.DataFrame({**names, "a": [60.0, 20.0, 20.0], "b": [10.0, 45.0, 45.0]})
+    assert verdicts(check_run.small_rna_finding(counts, "a")) == [USE]
+    assert check_run.small_rna_finding(counts, "b") == []
+
+
 def test_dna_among_the_rna() -> None:
     def of(strandedness: str, forward: str, between: str) -> list[str]:
         row = {"strandedness": strandedness, "forward_share": forward, "intergenic": between}

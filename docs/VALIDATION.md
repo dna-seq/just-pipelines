@@ -1034,6 +1034,19 @@ In our finished RNA-seq and RAMPAGE runs, 60 experiments are of primary cells or
 The limits and the epithelial genes were chosen on these same samples, so this is no independent test. With "fewer than half" two good epithelial samples got a false alarm, at three of eight genes. **Smooth muscle cells are not checked:** in culture their genes are hardly
 different from those of fibroblasts. Cell lines and tissues are not checked for kinds of cells, nor are T cells, bone and cartilage as mixtures.
 
+**Small RNA genes hid the others** (corrected on 2026-12-29). In total RNA a few genes of small RNA (RN7SL1, RN7SL2, RN7SK, RMRP, RPPH1) can hold most of a library. In the embryonic temporal lobe ENCSR000AFJ, replicate 1, they have 72 % of the counted reads,
+and all protein-coding genes together have 1 % of all TPM. So every other gene looked weak, and genes fell under the limits. For RNA-seq the script now measures levels among the protein-coding genes only, and says when small RNA genes have 25 % of the counted reads or more (26 of 101 experiments).
+
+Nine of the 101 finished RNA-seq experiments get another verdict:
+
+- **"With care" becomes "use" in six:** their replicates agree with 0.90 to 0.95, not 0.86 to 0.89: ENCSR000AAB, ENCSR000AAD, ENCSR000AAL, ENCSR000AAP, ENCSR000AFJ and ENCSR314LXG (Karpas-422). Their low agreement came mostly from different shares of small RNA.
+- **"With care" becomes "only replicate 1" in three:** replicate 2 holds muscle, at 6 to 7 % of the level in muscle: metanephros ENCSR000AFA and skin ENCSR000AFG, known from RAMPAGE, and urinary bladder ENCSR000AEV, which is new.
+- **For whoever uses the tracks:** these libraries have the depth of their name only on paper. Scale them by the reads outside the small RNA genes, not by the library size.
+
+**The filter for low base quality in `rna` stays at 40 %** (2026-12-29). Two experiments were made with it and with all reads (`--set max_low_quality=100`; [run log](RUN_LOG.md)). Without it the tongue ENCSR000AFL comes 2 to 3 points nearer to ENCODE's table and the fibroblasts AG04450 ENCSR000COO do not.
+But ENCODE does not filter either, so that shows likeness of method, not truth. The agreement of our own replicates, which does not depend on ENCODE, gets no better: 0.981 and 0.979 in AG04450, where the genes within a factor of 1.25 fall from 54.5 to 51.6 %.
+The tongue decides little: small RNA genes have 58 % of the counted reads of its replicate 1. Without the filter, genes of ribosomal proteins and histones are higher; which of the two levels is right is not known.
+
 ## `ends`: results on eCLIP of RBFOX2
 
 The example of the [eCLIP paper](https://doi.org/10.1038/nmeth.3810), 2026-12-25, human reference from Ensembl 116, scripts as in commit `b91d488`. The run took 27 minutes on 8 cores, with 52 GB of memory.

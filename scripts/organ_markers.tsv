@@ -69,14 +69,14 @@ intestine	VIL1	255	intestine;colon;large intestine;small intestine;liver;stomach
 intestine	LGALS4	488	intestine;colon;large intestine;small intestine;liver;stomach
 intestine	PHGR1	1524	intestine;colon;large intestine;small intestine;liver;stomach
 intestine	CDX2	127	intestine;colon;large intestine;small intestine;liver;stomach
-brain	GFAP	172	brain;spinal cord;nerve;eye
-brain	SNAP25	96	brain;spinal cord;nerve;eye
-brain	SYT1	946	brain;spinal cord;nerve;eye
-brain	GRIN1	19	brain;spinal cord;nerve;eye
-brain	CAMK2A	13	brain;spinal cord;nerve;eye
-brain	MBP	11	brain;spinal cord;nerve;eye
-brain	OLIG2	10	brain;spinal cord;nerve;eye
-brain	NEUROD6	744	brain;spinal cord;nerve;eye
+brain	GFAP	172	brain;spinal cord;nerve;eye;neural cell;glutamatergic neuron;bipolar neuron;motor neuron
+brain	SNAP25	96	brain;spinal cord;nerve;eye;neural cell;glutamatergic neuron;bipolar neuron;motor neuron
+brain	SYT1	946	brain;spinal cord;nerve;eye;neural cell;glutamatergic neuron;bipolar neuron;motor neuron
+brain	GRIN1	19	brain;spinal cord;nerve;eye;neural cell;glutamatergic neuron;bipolar neuron;motor neuron
+brain	CAMK2A	13	brain;spinal cord;nerve;eye;neural cell;glutamatergic neuron;bipolar neuron;motor neuron
+brain	MBP	11	brain;spinal cord;nerve;eye;neural cell;glutamatergic neuron;bipolar neuron;motor neuron
+brain	OLIG2	10	brain;spinal cord;nerve;eye;neural cell;glutamatergic neuron;bipolar neuron;motor neuron
+brain	NEUROD6	744	brain;spinal cord;nerve;eye;neural cell;glutamatergic neuron;bipolar neuron;motor neuron
 thyroid	TG	28397	thyroid gland
 thyroid	TPO	5440	thyroid gland
 thyroid	TSHR	1463	thyroid gland

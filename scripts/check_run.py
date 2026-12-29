@@ -41,6 +41,8 @@ SEX_GENES = ("RPS4Y1", "XIST")  # of the Y chromosome; of the silent X in cells 
 OTHER_ORGAN = 0.01  # of the level in the organ itself; reads given to the wrong library of a lane made 0.002
 MIXED_LEVEL = 10  # per million, for genes of a kind of cell that the name does not say
 LATE_ORGANS = ("testis",)  # its genes here are of sperm, which a child does not have
+SMALL_RNA = r"^(RN7SL\d+|RN7SK|RMRP|RPPH1)$"  # up to 72 % of the reads of total RNA
+MANY_SMALL = 0.25
 LOWEST_LEVEL = 5  # per million; also the limit for organs of which we have no sample
 CAPPED = ("cage", "rampage", "procap")
 
@@ -82,6 +84,14 @@ def record(accession: str, folder: Path) -> dict:
         folder.mkdir(parents=True, exist_ok=True)
         file.write_bytes(text)
     return json.loads(file.read_text())
+
+
+def sample_name(experiment: dict) -> str:
+    """The cells or the tissue, and the part of the cell if it is not the whole one."""
+    replicates = experiment.get("replicates") or [{}]
+    biosample = replicates[0].get("library", {}).get("biosample", {})
+    part = biosample.get("subcellular_fraction_term_name") if isinstance(biosample, dict) else None
+    return experiment["biosample_ontology"]["term_name"] + (f", {part} only" if part else "")
 
 
 def their_share(experiment: dict, replicate: int) -> float | None:
@@ -177,6 +187,21 @@ def dna_findings(row: dict[str, str]) -> list[Finding]:
     if wrong > 0.1 or between > 0.15:  # 6 and 5 % at most in 25 good libraries
         return [(CARE, f"perhaps DNA among the RNA: {seen}")]
     return []
+
+
+def among_coding(tpm: pl.DataFrame, samples: list[str]) -> pl.DataFrame:
+    """Levels per million of the RNA of protein-coding genes. A few small RNA genes can hold nearly all TPM of a library and
+    make every other gene look weak."""
+    coding = tpm.filter(pl.col("gene_type") == "protein_coding")
+    return tpm.with_columns(pl.col(s) * 1e6 / max(coding[s].sum(), 1e-9) for s in samples)
+
+
+def small_rna_finding(counts: pl.DataFrame, sample: str) -> list[Finding]:
+    small = counts.filter(pl.col("gene_name").str.contains(SMALL_RNA))[sample].sum()
+    share = small / max(counts[sample].sum(), 1)
+    if share < MANY_SMALL:
+        return []
+    return [(USE, f"{share:.0%} of the counted reads are of a few small RNA genes: scale by the other genes")]
 
 
 def joined_libraries(experiment: dict, reads: set[str]) -> list[Finding]:
@@ -513,9 +538,14 @@ def main(
         genes = wanted_genes(Path(config["reference"]) / "genes.gtf", names)
     elif pipeline == "rna":
         symbols = pl.read_csv(run / "results/genes.tsv", separator="\t", infer_schema=False)
-        tpm = pl.read_csv(run / "results/gene_tpm.tsv", separator="\t", infer_schema=False).join(
-            symbols.select("gene_id", "gene_name", "gene_type"), on="gene_id"
+        symbols = symbols.select("gene_id", "gene_name", "gene_type")
+        tpm, counts = (
+            pl.read_csv(run / "results" / file, separator="\t", infer_schema=False)
+            .with_columns(pl.col(list(table)).cast(pl.Float64))
+            .join(symbols, on="gene_id")
+            for file in ("gene_tpm.tsv", "gene_counts.tsv")
         )
+        tpm = among_coding(tpm, list(table))
         wanted = tpm.filter(pl.col("gene_name").is_in(sorted(names)))  # XIST makes no protein
         tpm = tpm.filter(pl.col("gene_type") == "protein_coding")
 
@@ -541,8 +571,9 @@ def main(
                 found += strand_finding(row, experiment)
                 found += joined_libraries(experiment, reads_of(run, sample))
                 found += dna_findings(row)
-                levels = dict(wanted.select("gene_name", pl.col(sample).cast(pl.Float64)).rows())
-                compared[sample] = tpm.select("gene_id", level=pl.col(sample).cast(pl.Float64))
+                levels = dict(wanted.select("gene_name", sample).rows())
+                found += small_rna_finding(counts, sample)
+                compared[sample] = tpm.select("gene_id", level=pl.col(sample))
             else:
                 ends = read_ends(run / "coverage" / f"{sample}.tsv.gz")
                 compared[sample] = windows(ends, None if assay.startswith("eclip") else "1")
@@ -584,7 +615,7 @@ def main(
             together.append((USE, "one replicate, so its repeatability is not known"))
         verdict, why = judge_experiment(libraries, together)
         agreement = f"{min(agreements):.3f}" if agreements else "NA"
-        name = experiment["biosample_ontology"]["term_name"]
+        name = sample_name(experiment)
         lines.append([accession, name, str(len(samples)), verdict, agreement, why or "-"])
         print(*lines[-1], sep="\t", flush=True)
     head = ["experiment", "biosample", "replicates", "verdict", "replicates_agree", "why"]

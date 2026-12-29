@@ -4,6 +4,7 @@ Newest first.
 
 ## Unreleased
 
+- `scripts/check_run.py`, RNA-seq: levels are measured among the protein-coding genes. Before, a few small RNA genes with most of the reads made replicates look unlike and hid RNA of other organs; nine of 101 verdicts change ([numbers](VALIDATION.md#check_runpy-verdicts-for-experiments-of-encode)). It also says when such genes have a quarter of the reads, and names the part of the cell, such as "K562, nucleus only".
 - `scripts/check_run.py` also compares primary cells with the kind of cell that ENCODE names ([four faults found](VALIDATION.md#check_runpy-verdicts-for-experiments-of-encode)), and no longer looks for genes of organs in eCLIP, where it has no gene levels.
 - `rna`: salmon keeps its large temporary file in the temporary folder (`--tmp`) and not in the run folder. On a slow shared storage reading it back took up to 2.5 hours for one library. Its tables do not change. The temporary folder needs more space.
 - `rna`: new setting `max_low_quality`, as in `ends`: reads with more than this percent of bases under quality 15 are left out. It is 40, as before; `--set max_low_quality=100` keeps all. Results do not change by themselves.
