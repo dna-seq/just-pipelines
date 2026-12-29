@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-29, 10:45 CET.
+As of 2026-12-29, 15:35 CET.
 
 ## Where things stand
 
@@ -27,6 +27,7 @@ As of 2026-12-29, 10:45 CET.
    `make.py RUN_LOG OUT`, then `table.py`; verdicts by rule (`rules.py`) and by hand (`V`), passages in `text.md`. Tell the builder when a verdict changes and when the weak DNase-seq are complete.
    Since 29 December `table.py` also writes the columns `action` and `new_name` and `corrections-for-krongenome.tsv` (`RENAME`, `MASK` and `OTHERS` at its top), and `parts.py` writes `parts-of-cells-for-krongenome.tsv` (54 experiments with RNA of a part of the cell).
    Folders that end in `-no-filter` are trials and are left out. **Next:** when the runner has checked all RNA-seq again with `51d3937`, rebuild with `make.py` and `table.py`: replicate 2 of ENCSR000AEV, ENCSR000AFA and ENCSR000AFG becomes `mask`.
+   Before `table.py`, submit `small-rna/job.sbatch` in the same folder: it counts the reads on small RNA genes for libraries not counted yet (columns `reads_outside_small_rna_genes` and `..._and_copies`; KronGenome scales RNA-seq by them).
 2c. **Automatic verdicts** (Anton asked on 27 December): `scripts/check_run.py` for `ends`, `rna` and `chromatin`; the runner runs it after each experiment of the shared list. Added on 27 December: few molecules in PRO-cap,
    the other sex than ENCODE's donor, two unlike libraries in one replicate, RNA-seq that is mostly DNA, replicates of eCLIP by strong sites. Limits were set on the runs they judge, so new batches are the test: read where the runner
    decides differently. `make.py` of the handover file takes its verdicts for new runs; `V` (by hand) and `rules.py` come before it. Not covered: ENCODE's own peaks, mixtures in `chromatin`.
