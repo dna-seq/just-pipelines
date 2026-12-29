@@ -1110,3 +1110,22 @@ scripts/motif_at_crosslinks.py 1.fa ip.plus.txt ip.minus.txt input.plus.txt inpu
 ```
 
 with `theirs.txt` as bedGraph lines of the base before the first base of each read 2 of ENCODE's BAM file.
+
+## The mitochondrial mask of the mouse
+
+2026-12-29. Two questions: does the reference mitochondrion of the mouse (NC_005089.1, the same record as AY172335.1, C57BL/6J) have errors, and where can the length of a repeat not be read? **Not tested:** the `dna` pipeline itself on a mouse.
+
+- **No sign of errors.** We aligned 150 other complete mouse mitochondria from ENA. At no position do 80 % or more of them have another base. The cat's reference, in contrast, has dozens of such places.
+- **Repeats of one base, in raw reads.** The first 1.0 to 2.4 million reads of one run each from five studies, mice given as C57BL/6J. Counted are reads with 14 fitting bases on both sides:
+
+| Run, tissue | Eleven A at 5172-5182: reads | Other length | Eight A at 9821-9828: reads | Most common length | Reads with it |
+|---|---|---|---|---|---|
+| SRR10338063, liver | 64 | 4.7 % | 84 | 8 | 100 % |
+| SRR32914375, liver | 16 | 50 % | 49 | 9 | 96 % |
+| SRR32111965, forebrain | 41 | 2.4 % | 59 | 8 | 100 % |
+| SRR33811100, brain | 32 | 47 % | 81 | 9 | 96 % |
+| DRR412405, tail | 5 | 20 % | 2 | 8 | too few |
+
+- **Masked: 5171 to 5182.** Whether the lengths there vary in the mouse or arise while the library is made or read cannot be told from this; either way a call there is not safe. 5171 is included because insertions and deletions are written at the base before the repeat.
+- **Not masked: 9821 to 9828.** The two runs with nine A agree in nearly all reads, and among the 150 mitochondria 76 have nine and 35 have ten. It is a real difference between mice. It also shows that a mouse called C57BL/6J may differ from the reference.
+- The 13 other repeats (seven A or more, six or more of another base) had another length in at most 2.7 % of the reads.
