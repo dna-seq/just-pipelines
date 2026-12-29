@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-29, 15:35 CET.
+As of 2026-12-29, 17:15 CET.
 
 ## Where things stand
 
@@ -27,6 +27,7 @@ As of 2026-12-29, 15:35 CET.
    `make.py RUN_LOG OUT`, then `table.py`; verdicts by rule (`rules.py`) and by hand (`V`), passages in `text.md`. Tell the builder when a verdict changes and when the weak DNase-seq are complete.
    Since 29 December `table.py` also writes the columns `action` and `new_name` and `corrections-for-krongenome.tsv` (`RENAME`, `MASK` and `OTHERS` at its top), and `parts.py` writes `parts-of-cells-for-krongenome.tsv` (54 experiments with RNA of a part of the cell).
    Folders that end in `-no-filter` are trials and are left out. **Next:** when the runner has checked all RNA-seq again with `51d3937`, rebuild with `make.py` and `table.py`: replicate 2 of ENCSR000AEV, ENCSR000AFA and ENCSR000AFG becomes `mask`.
+   **To test next:** `.cache/validation/prostate-testis/yard2.py` tells whether foreign tissue came in as a copy of another library or before the library was made. Try it on the stomach in the brain and skin samples (RAMPAGE with the barcode AGCCTA) and in the fat ENCSR686JJB.
    Before `table.py`, submit `small-rna/job.sbatch` in the same folder: it counts the reads on small RNA genes for libraries not counted yet (columns `reads_outside_small_rna_genes` and `..._and_copies`; KronGenome scales RNA-seq by them).
 2c. **Automatic verdicts** (Anton asked on 27 December): `scripts/check_run.py` for `ends`, `rna` and `chromatin`; the runner runs it after each experiment of the shared list. Added on 27 December: few molecules in PRO-cap,
    the other sex than ENCODE's donor, two unlike libraries in one replicate, RNA-seq that is mostly DNA, replicates of eCLIP by strong sites. Limits were set on the runs they judge, so new batches are the test: read where the runner
@@ -68,6 +69,7 @@ As of 2026-12-29, 15:35 CET.
    **Recomputing, tested with 0.38.1 (three samples):** changes of content, setting and command run only what they affect. Three faults to report: deleting one sample's intermediate file repeats that step for all samples; a damaged intermediate file is used without a warning
    unless `--verify-outputs` is given; an unchanged result still repeats the later steps. Asked Anton whether to try Dagster above oxo-flow for the list of experiments; wait for the answer.
    **Told to Anton on 2026-12-28:** `json_value(file, field)` in conditions as a small pull request: 1871 is merged, so it can start, after the one below (same files); skipping later steps when a result is unchanged: **the maintainer agreed** (https://github.com/Traitome/oxo-flow/issues/1873, his notes are the contract: opt-in `[engine] content_aware_cutoff`). **Open since 2026-12-29:** https://github.com/Traitome/oxo-flow/pull/1879. Answer its review; after the merge add the key to the `[engine]` table of `workflow-format.md`. The tested version on the newer base is the local branch `cutoff-tested`. It is in
+   On 29 December main had moved and the pull request 1879 had a conflict; its guide text now stands on the page `reference/dag-engine.md`, pushed, no conflict. The merge with main is tested in `.cache/oxo-flow-merged` (`.cache/rust/ci-merged.sbatch`, job 7061512, results in `.cache/rust/merged`).
    `.cache/oxo-flow-cutoff`, branch `feat/content-aware-cutoff`; review it before pushing. `gh` here may not push workflow files nor sync the fork: base a branch on a6f3da7, which the fork has, and avoid files that changed since. Do not ask Anton for the click.
    "Continue only if the metric improves" works today: a step compares with the best value so far and writes `keep 1` or `keep 0`, the later steps have that as condition.
    The runner's idea after that: tell oxo-flow how much time is left, so that it starts no step that cannot finish; ask the makers first. Also to try: `[types]` for sort order and genome build in one pipeline.
