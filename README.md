@@ -133,7 +133,7 @@ uv run just-pipelines fetch ENCSR863PSM ENCSR154HRN --dir data/encode --dry-run
 scripts/check_run.py RUN_DIR    # writes RUN_DIR/results/checks.tsv
 ```
 
-It adds what no single library shows: whether the replicates agree, whether a tissue holds genes of another organ, whether we placed far fewer reads than ENCODE or far more, and whether the strands are as ENCODE says.
+It adds what no single library shows: whether the replicates agree, whether a tissue holds genes of another organ, whether cells have the genes of the kind that ENCODE names, whether we placed far fewer reads than ENCODE or far more, and whether the strands are as ENCODE says.
 For `chromatin` it looks at the enrichment, the number of different fragments, weak peaks in deep libraries, and whether the replicates share their strongest peaks.
 The limits come from ENCODE's own experiments, mostly found in the same results that they judge, so read the reasons and not only the verdict ([how it did](docs/VALIDATION.md#check_runpy-verdicts-for-experiments-of-encode)).
 

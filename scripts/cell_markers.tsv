@@ -1,0 +1,14 @@
+# Genes that a kind of human cell makes and others hardly do, for check_run.py. name: a pattern for ENCODE's name of the sample.
+# mixed: a pattern for samples that may hold these cells too; a dash where the genes of this kind do not tell a mixture.
+cell	name	genes	mixed
+heart muscle	cardiac (muscle cell|myocyte)	TNNT2 MYH6 MYH7 TNNI3 RYR2 ACTN2 NPPA NKX2-5	heart
+endothelial	endothelial	PECAM1 CDH5 VWF TIE1 ROBO4 EMCN ESAM EGFL7	mononuclear
+epithelial	(?<!pigment )epithelial cell|keratinocyte	EPCAM CDH1 CLDN4 CLDN7 GRHL2 ESRP1 RAB25 ELF3	-
+fibroblast	fibroblast	COL1A1 COL1A2 COL3A1 DCN LUM PDGFRB	-
+skeletal muscle	skeletal muscle (myoblast|satellite)|myotube	MYOD1 MYF5 DES CHRNA1 MYOG	-
+melanocyte	melanocyte	MLANA PMEL TYR DCT TYRP1	epidermis
+hepatocyte	hepatocyte	ALB APOA1 APOB TTR SERPINA1	liver
+B	\bB cell	CD19 MS4A1 CD79A CD79B PAX5	mononuclear|leukocyte
+T	\bT[- ](cell|helper)	CD3D CD3E CD3G CD2 TRAT1	-
+natural killer	natural killer	NKG7 GNLY KLRD1 KLRF1 NCAM1	-
+monocyte	monocyte	CD14 LYZ CSF1R FCN1 CD68	-

@@ -6,7 +6,7 @@
 """Judge the ENCODE experiments of a finished run of `ends`, `rna` or `chromatin`: use, with care, or do not use, and why.
 
 `quality.tsv` says how each library looks. This adds what only a comparison shows: ENCODE's own number of placed reads, whether the
-replicates agree, whether genes of another organ are there or those of the named one are missing, and whether the strands are as
+replicates agree, whether genes of another organ or cell are there or those of the named one are missing, and whether the strands are as
 ENCODE says.
 Samples must be named as `fetch` names them, ENCSR..._rep1. Writes results/checks.tsv in the run folder.
 
@@ -29,6 +29,7 @@ import typer
 
 USE, CARE, NO = "use", "with care", "do not use"
 MARKERS = Path(__file__).with_name("organ_markers.tsv")
+CELLS = Path(__file__).with_name("cell_markers.tsv")
 WINDOW = 100  # bases, for the comparison of replicates
 STRONG = 10  # ends per million, in a window of at least one replicate
 AGREE = {"ends": 0.6, "rna": 0.9}  # rank correlation of replicates; rna: ENCODE's own standard
@@ -38,6 +39,7 @@ ALMOST_NONE = {
 }  # with 250,000 no pair of four good ones agreed at 0.6; for the others 200,000
 SEX_GENES = ("RPS4Y1", "XIST")  # of the Y chromosome; of the silent X in cells with two
 OTHER_ORGAN = 0.01  # of the level in the organ itself; reads given to the wrong library of a lane made 0.002
+MIXED_LEVEL = 10  # per million, for genes of a kind of cell that the name does not say
 LATE_ORGANS = ("testis",)  # its genes here are of sperm, which a child does not have
 LOWEST_LEVEL = 5  # per million; also the limit for organs of which we have no sample
 CAPPED = ("cage", "rampage", "procap")
@@ -363,6 +365,37 @@ def organ_findings(levels: dict[str, float], experiment: dict, organs: dict[str,
     return found
 
 
+def cell_markers() -> dict[str, dict]:
+    """By kind of cell: its genes, and patterns for the names of samples that are, or may hold, such cells."""
+    with CELLS.open() as stream:
+        rows = csv.DictReader((line for line in stream if line[0] != "#"), delimiter="\t")
+        return {row["cell"]: {**row, "genes": row["genes"].split()} for row in rows}
+
+
+def cell_findings(levels: dict[str, float], experiment: dict, cells: dict[str, dict]) -> list[Finding]:
+    """Cells without the genes of the kind that ENCODE names, or with nearly all genes of another kind."""
+    sample = experiment["biosample_ontology"]
+    if sample["classification"] not in ("primary cell", "in vitro differentiated cells"):
+        return []  # cell lines may have lost them, and a tissue holds many kinds
+    found = []
+    for name, cell in cells.items():
+        genes = cell["genes"]
+        named = re.search(cell["name"], sample["term_name"])
+        there = sum(levels.get(gene, 0) >= (LOWEST_LEVEL if named else MIXED_LEVEL) for gene in genes)
+        if named:
+            if there <= len(genes) / 4:
+                text = f"only {there} of {len(genes)} genes of {name} cells: probably not such cells"
+                found.append((NO, text))
+        elif (
+            cell["mixed"] != "-"
+            and sample["classification"] == "primary cell"
+            and there >= 0.75 * len(genes)
+            and not re.search(cell["mixed"], sample["term_name"])
+        ):
+            found.append((CARE, f"{there} of {len(genes)} genes of {name} cells: probably holds such cells"))
+    return found
+
+
 def sex_finding(levels: dict[str, float], experiment: dict, replicate: int) -> list[Finding]:
     """The sex that the reads show beside the one of ENCODE's donor. Silent where the two genes do not decide it."""
     named = {
@@ -457,7 +490,7 @@ def main(
         Path | None, typer.Option(help="Folder for ENCODE's descriptions; default: encode/ in the run folder")
     ] = None,
 ) -> None:
-    config, organs = settings(run), markers()
+    config, organs, cells = settings(run), markers(), cell_markers()
     pipeline = config["pipeline"]
     if pipeline not in (*AGREE, "chromatin"):
         raise typer.BadParameter(
@@ -475,6 +508,7 @@ def main(
             experiments[match[1]].append(sample)
     human = config["genome"].startswith("human")
     names = {gene for organ in organs.values() for gene in organ["genes"]} | {*SEX_GENES}
+    names |= {gene for cell in cells.values() for gene in cell["genes"]}
     if pipeline == "ends":
         genes = wanted_genes(Path(config["reference"]) / "genes.gtf", names)
     elif pipeline == "rna":
@@ -513,8 +547,9 @@ def main(
                 ends = read_ends(run / "coverage" / f"{sample}.tsv.gz")
                 compared[sample] = windows(ends, None if assay.startswith("eclip") else "1")
                 levels = gene_levels(ends, genes) if assay in CAPPED else {}
-            if human:
+            if human and levels:  # none for eCLIP
                 found += organ_findings(levels, experiment, organs)
+                found += cell_findings(levels, experiment, cells)
                 found += sex_finding(levels, experiment, replicate)
             libraries[sample] = found
         together: list[Finding] = []

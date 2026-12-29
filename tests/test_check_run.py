@@ -1,5 +1,6 @@
 import gzip
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -173,6 +174,35 @@ def test_strands() -> None:
     assert check_run.strand_finding({"strandedness": "reverse"}, stated("reverse")) == []
     assert verdicts(check_run.strand_finding({"strandedness": "reverse"}, stated("unstranded"))) == [USE]
     assert verdicts(check_run.strand_finding({"strandedness": "reverse"}, stated(None))) == [USE]
+
+
+def test_cells_that_are_not_what_the_name_says() -> None:
+    cells = check_run.cell_markers()
+    found = lambda levels, name, kind="primary cell": check_run.cell_findings(
+        levels, experiment(name, kind), cells
+    )
+    vessel = dict.fromkeys(cells["endothelial"]["genes"], 40.0)
+    assert verdicts(found({}, "regular cardiac myocyte")) == [NO]
+    assert sorted(verdicts(found(vessel, "epithelial cell of umbilical artery"))) == sorted([NO, CARE])
+    assert found(vessel, "endothelial cell of umbilical vein") == []
+    # Traces of other cells, a poor library with 3 of 8 genes, and samples that hold several kinds are no reason to warn.
+    collagen = dict.fromkeys(cells["fibroblast"]["genes"], 900.0)
+    assert found(collagen | dict.fromkeys(vessel, 7.0), "cardiac atrium fibroblast") == []
+    assert found({"EPCAM": 6.0, "CDH1": 12.0, "CLDN7": 31.0}, "bronchial epithelial cell") == []
+    blood = {gene: 90.0 for kind in ("B", "T", "natural killer") for gene in cells[kind]["genes"]}
+    assert found(blood, "peripheral blood mononuclear cell") == []
+    assert verdicts(found(blood, "natural killer cell")) == [CARE]
+    assert found({}, "HepG2", "cell line") == found({}, "heart left ventricle", "tissue") == []
+
+
+def test_names_of_cells_find_their_genes() -> None:
+    cells = check_run.cell_markers()
+    named = lambda name: {kind for kind, cell in cells.items() if re.search(cell["name"], name)}
+    assert named("cardiac ventricle fibroblast") == {"fibroblast"}
+    assert named("CD4-positive, alpha-beta T cell") == named("T-helper 17 cell") == named("T-cell") == {"T"}
+    assert named("activated B cell") == {"B"}
+    assert named("type B pancreatic cell") == named("retinal pigment epithelial cell") == set()
+    assert named("aortic smooth muscle cell") == set()  # in culture its genes are those of fibroblasts
 
 
 def test_every_marker_belongs_to_one_organ() -> None:

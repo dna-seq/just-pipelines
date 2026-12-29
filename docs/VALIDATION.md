@@ -1004,7 +1004,7 @@ For 233 of them we had a verdict made by hand before, from the same tables and f
 Over 105 finished RAMPAGE and RNA-seq runs this changes two verdicts, both of a "thyroid gland" without thyroid, ENCSR000AGY and ENCSR000AFK. In 28 other RAMPAGE libraries named as such an organ, five or more of the genes are there.
 The first version also asked this of parts of organs. It was wrong there: "sigmoid colon", "gastroesophageal sphincter" and "esophagus muscularis mucosa" can be the muscle of the wall alone. So parts of organs are not checked, nor is the testis, whose genes in our table come with puberty, nor organs without genes in the table, such as the uterus.
 
-**Heart muscle cells that are none** (2026-12-29). The script does not see this fault, since it asks for the genes of whole organs, not of cell types.
+**Heart muscle cells that are none** (2026-12-29). The script sees this since the same day, see below.
 
 - **RNA-seq of "regular cardiac myocyte", ENCSR000AAH** (cells from PromoCell): TNNT2, TNNI3, MYH6, MYH7 and RYR2 are under 0.03 TPM in both replicates, COL1A2 is at 411 and 292 TPM. Do not use it as heart muscle.
 - **"Cardiac muscle cell" from the company ScienCell** (DNase-seq ENCSR000ENJ, H3K4me3 ENCSR000DTK, CTCF ENCSR000DTI and others) is probably no heart muscle either. We compared the strongest DNase-seq peak of ENCODE within 1,000 bases of the start of a gene. The values are signal values of ENCODE's peak files; compare them within a column only:
@@ -1021,6 +1021,18 @@ The first version also asked this of parts of organs. It was wrong there: "sigmo
   In H3K4me3 the same cells have no peak at NKX2-5 and TNNI3, and the left ventricle ENCSR359HLC has strong ones. We did not look at the CTCF data themselves, which cannot show the type of a cell well.
 - **Good:** the "cardiac muscle cell" of RAMPAGE, ENCSR613JNT, has 8,856 and 6,227 ends per million at TNNT2, and 21 and 13 at COL1A2.
 - **Not checked:** why the genes of muscle are missing. Such cells may lose them in culture.
+
+**Genes of the named kind of cell** (2026-12-29). For eleven kinds of cells, `scripts/cell_markers.tsv` holds five to eight genes each. The script says "do not use" if at most a quarter of the genes
+of the named kind are there (5 TPM, or 5 ends per million), and "with care" if at least three quarters of the genes of heart muscle, endothelial, B, liver or pigment cells are there (10) and the name does not say so.
+In our finished RNA-seq and RAMPAGE runs, 60 experiments are of primary cells or of cells differentiated in culture, and for 38 of them we have genes of the named kind. Four get a new verdict. We looked at all four by hand:
+
+- **"Epithelial cell of umbilical artery" ENCSR000AAT** (RNA-seq) are endothelial cells: PECAM1, CDH5, VWF and TIE1 at 16 to 156 TPM, EPCAM and CDH1 at 0.1 or less, in ENCODE's tables too. The record of ENCODE itself links to the supplier's page of the endothelial cells. The data are good under the right name.
+- **"Epithelial cell of alveolus of lung" ENCSR376IXU** (RAMPAGE, cells of ScienCell): none and two of eight epithelial genes, and COL1A1 at 6,333 and 5,583 ends per million, as in fibroblasts. The RNA-seq of the same product, ENCSR897KTO, is not made yet.
+- **"Natural killer cell" ENCSR357XTU** (RNA-seq): the genes of natural killer cells are there, and those of B cells too: MS4A1 297 TPM, CD79A 132, CD19 36. That is 9 to 22 % of their level in the B cells ENCSR000CTV; ENCODE's table has the same genes. Probably about a tenth to a fifth of the RNA is of B cells.
+- **"Regular cardiac myocyte" ENCSR000AAH,** as above.
+
+The limits and the epithelial genes were chosen on these same samples, so this is no independent test. With "fewer than half" two good epithelial samples got a false alarm, at three of eight genes. **Smooth muscle cells are not checked:** in culture their genes are hardly
+different from those of fibroblasts. Cell lines and tissues are not checked for kinds of cells, nor are T cells, bone and cartilage as mixtures.
 
 ## `ends`: results on eCLIP of RBFOX2
 
