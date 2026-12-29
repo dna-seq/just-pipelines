@@ -6,7 +6,8 @@
 """Judge the ENCODE experiments of a finished run of `ends`, `rna` or `chromatin`: use, with care, or do not use, and why.
 
 `quality.tsv` says how each library looks. This adds what only a comparison shows: ENCODE's own number of placed reads, whether the
-replicates agree, whether genes of another organ are there, and whether the strands are as ENCODE says.
+replicates agree, whether genes of another organ are there or those of the named one are missing, and whether the strands are as
+ENCODE says.
 Samples must be named as `fetch` names them, ENCSR..._rep1. Writes results/checks.tsv in the run folder.
 
 The limits come from ENCODE's experiments with CAGE, RAMPAGE, DNase-seq, ATAC-seq and ChIP-seq and were chosen after seeing their results; see docs/VALIDATION.md.
@@ -37,6 +38,7 @@ ALMOST_NONE = {
 }  # with 250,000 no pair of four good ones agreed at 0.6; for the others 200,000
 SEX_GENES = ("RPS4Y1", "XIST")  # of the Y chromosome; of the silent X in cells with two
 OTHER_ORGAN = 0.01  # of the level in the organ itself; reads given to the wrong library of a lane made 0.002
+LATE_ORGANS = ("testis",)  # its genes here are of sperm, which a child does not have
 LOWEST_LEVEL = 5  # per million; also the limit for organs of which we have no sample
 CAPPED = ("cage", "rampage", "procap")
 
@@ -291,11 +293,14 @@ def gene_levels(ends: pl.DataFrame, genes: pl.DataFrame) -> dict[str, float]:
 
 
 def markers() -> dict[str, dict]:
-    """By organ: its genes with their level in the organ, and the names that ENCODE gives to it and to its relatives."""
+    """By organ: its genes with their level in the organ, the names that ENCODE gives to it and to its relatives, and its own."""
     organs: dict[str, dict] = {}
     with MARKERS.open() as stream:
         for row in csv.DictReader((line for line in stream if line[0] != "#"), delimiter="\t"):
-            organ = organs.setdefault(row["organ"], {"genes": {}, "related": set(row["related"].split(";"))})
+            related = row["related"].split(";")
+            organ = organs.setdefault(
+                row["organ"], {"genes": {}, "related": set(related), "itself": related[0]}
+            )
             organ["genes"][row["gene"]] = float(row["level"] or 0)
     return organs
 
@@ -318,6 +323,21 @@ def other_organs(
     return found
 
 
+def missing_organ(levels: dict[str, float], term: str, organs: dict[str, dict]) -> list[Finding]:
+    """A tissue without the genes of the organ that ENCODE names. One may be there by chance. Only for whole organs: a part,
+    such as the muscle around the gut, need not have them."""
+    found = []
+    for name, organ in organs.items():
+        if organ["itself"] != term or name in LATE_ORGANS:
+            continue
+        genes = organ["genes"]
+        there = sum(levels.get(g, 0) >= max(LOWEST_LEVEL, OTHER_ORGAN * usual) for g, usual in genes.items())
+        if there < 2:
+            text = f"only {there} of {len(genes)} genes of the {name}: probably not this organ"
+            found.append((NO, text))
+    return found
+
+
 def organ_findings(levels: dict[str, float], experiment: dict, organs: dict[str, dict]) -> list[Finding]:
     sample = experiment["biosample_ontology"]
     own = {*sample.get("organ_slims", []), sample["term_name"]}
@@ -327,7 +347,11 @@ def organ_findings(levels: dict[str, float], experiment: dict, organs: dict[str,
     if tumour:  # "Colon Carcinoma Metastatic in the Brain" is both
         words = set(re.findall(r"\w+", sample["term_name"].lower()))
         own |= {name for organ in organs.values() for name in organ["related"] if name in words}
-    found = []
+    found = (
+        missing_organ(levels, sample["term_name"], organs)
+        if sample["classification"] == "tissue" and not tumour
+        else []
+    )
     for name, share, count in other_organs(levels, own, organs):
         genes = f"{count} of {len(organs[name]['genes'])} genes of the {name}"
         size = f", at {share:.0%} of its level there" if share else ""

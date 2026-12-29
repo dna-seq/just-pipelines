@@ -1000,6 +1000,10 @@ For 233 of them we had a verdict made by hand before, from the same tables and f
 - **The agreement of replicates hardly tells good from very good:** of the 20,000 strongest peaks, 96 to 100 % are in the other replicate in all pairs where both have peaks, except ENCSR000ARO with 56 %. A lower limit of 80 % finds failures only.
 - **Not looked at:** ENCODE's own peaks, mixtures of organs, and marks with very broad regions.
 
+**Genes of the named organ that are missing** (2026-12-29). Where ENCODE names a whole organ of which we have marker genes, the script says "do not use" if at most one of these genes is there.
+Over 105 finished RAMPAGE and RNA-seq runs this changes two verdicts, both of a "thyroid gland" without thyroid, ENCSR000AGY and ENCSR000AFK. In 28 other RAMPAGE libraries named as such an organ, five or more of the genes are there.
+The first version also asked this of parts of organs. It was wrong there: "sigmoid colon", "gastroesophageal sphincter" and "esophagus muscularis mucosa" can be the muscle of the wall alone. So parts of organs are not checked, nor is the testis, whose genes in our table come with puberty, nor organs without genes in the table, such as the uterus.
+
 ## `ends`: results on eCLIP of RBFOX2
 
 The example of the [eCLIP paper](https://doi.org/10.1038/nmeth.3810), 2026-12-25, human reference from Ensembl 116, scripts as in commit `b91d488`. The run took 27 minutes on 8 cores, with 52 GB of memory.

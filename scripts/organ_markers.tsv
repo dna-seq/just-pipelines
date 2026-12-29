@@ -1,5 +1,6 @@
 # Genes that are strong in one human organ, for check_run.py. level: median per million 5' ends in the RAMPAGE libraries of that
-# organ at ENCODE, our own runs; empty: no such library. related: names in ENCODE's records whose own cells make these genes.
+# organ at ENCODE, our own runs; empty: no such library. related: names in ENCODE's records whose own cells make these genes;
+# the first is the organ itself.
 organ	gene	level	related
 stomach	TFF2	1915	stomach
 stomach	GKN1	619	stomach

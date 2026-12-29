@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- `rna`: salmon keeps its large temporary file in the temporary folder (`--tmp`) and not in the run folder. On a slow shared storage reading it back took up to 2.5 hours for one library. Its tables do not change. The temporary folder needs more space.
+- `rna`: new setting `max_low_quality`, as in `ends`: reads with more than this percent of bases under quality 15 are left out. It is 40, as before; `--set max_low_quality=100` keeps all. Results do not change by themselves.
+- `scripts/check_run.py` says "do not use" for a tissue that ENCODE names as a whole organ, but in which at most one of our genes of that organ is there. ENCODE's "thyroid gland" ENCSR000AFK and ENCSR000AGY hold no thyroid.
+
 - `rna`: the step `quality` asks for 64 GB instead of 32. One deep human library ran out of memory at 45 GB. On a smaller computer the step runs alone with what there is. Results do not change.
 
 - `just-pipelines reference GENOME PIPELINE --files FOLDER` takes files of the genome profile from a folder if name and MD5 fit, and downloads only the rest. The log of the step `fetch` names each file and says why one was not used.

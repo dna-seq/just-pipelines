@@ -16,6 +16,10 @@ case $strandedness in
     *) echo "strandedness $strandedness: use auto, unstranded, forward or reverse" >&2; exit 1 ;;
 esac
 
+# salmon writes a large temporary file into its output folder and reads it back. On a slow shared storage this took hours.
 samtools collate -O -u -@ "$(( THREADS < 8 ? THREADS : 8 ))" --reference "$reference/ref.fa" "$cram" "$WORK/collate" \
     | salmon quant --alignments /dev/stdin --annotation "$reference/genes.gtf" --genome "$reference/ref.fa" \
-        --libType "$library" --threads "$THREADS" --output "$outdir"
+        --libType "$library" --threads "$THREADS" --output "$WORK/salmon"
+rm -rf "${outdir:?}"
+mkdir -p "$(dirname "$outdir")"
+cp -r "$WORK/salmon" "$outdir"

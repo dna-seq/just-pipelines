@@ -5,6 +5,10 @@
 name = "rna"
 version = "0.1.0"
 
+# Settings. Change them with `just-pipelines init --set NAME=VALUE`.
+[config]
+max_low_quality = 40   # leave out reads with more than this percent of bases under quality 15; 100 keeps all
+
 # -------------------------------------------------------------------------------------- alignment
 
 [[rules]]
@@ -15,7 +19,7 @@ output = { cram = "aligned/{sample}.cram", index = "aligned/{sample}.cram.crai",
 log = "logs/{sample}.align.log"
 benchmark = "benchmarks/{sample}.align.json"
 env_group = "rna"
-shell = "bash scripts/rna_align.sh {sample} {input.lanes} {config.reference} {threads} {config.tmp} {output.cram} {output.junctions} qc/{sample} 2>&1 | tee {log}"
+shell = "TRIM_OPTIONS='--unqualified_percent_limit {config.max_low_quality}' bash scripts/rna_align.sh {sample} {input.lanes} {config.reference} {threads} {config.tmp} {output.cram} {output.junctions} qc/{sample} 2>&1 | tee {log}"
 
 [rules.resources]
 threads = 20

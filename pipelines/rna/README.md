@@ -91,6 +91,8 @@ Looked at and not taken:
   libraries. Counts are not touched.
 - The ribosomal share counts reads in genes that the annotation calls rRNA. Copies missing in the reference are missed.
 - Single reads that start at the same base count as duplicates, so this share is high in deep libraries with single reads.
+- **Reads of low quality.** A read is left out if more than `max_low_quality` percent of its bases (40) have a quality under 15. In 149 libraries of ENCODE this took 6.6 % of the reads in the middle and 28 % at most.
+  `--set max_low_quality=100` keeps all. What that does to the counts was not measured yet.
 - No second pass of alignment, no correction for GC content.
 
 ## Memory

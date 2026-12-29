@@ -53,8 +53,8 @@ def experiment(term: str, kind: str, *organs: str) -> dict:
 
 def test_genes_of_another_organ() -> None:
     organs = {
-        "testis": {"genes": dict.fromkeys("abcd", 1000.0), "related": {"testis"}},
-        "placenta": {"genes": dict.fromkeys("wxyz", 0.0), "related": {"placenta"}},
+        "testis": {"genes": dict.fromkeys("abcd", 1000.0), "related": {"testis"}, "itself": "testis"},
+        "placenta": {"genes": dict.fromkeys("wxyz", 0.0), "related": {"placenta"}, "itself": "placenta"},
     }
     prostate = experiment("prostate gland", "tissue", "prostate gland")
     much, little = dict.fromkeys("abc", 100.0), dict.fromkeys("abc", 20.0)
@@ -71,6 +71,26 @@ def test_genes_of_another_organ() -> None:
         CARE
     ]
     assert verdicts(check_run.organ_findings(dict.fromkeys("wxy", 9.0), prostate, organs)) == [CARE]
+
+
+def test_genes_of_the_named_organ_are_missing() -> None:
+    organs = check_run.markers()
+    assert {organ["itself"] for organ in organs.values()} >= {"thyroid gland", "musculature of body", "brain"}
+    thyroid = experiment("thyroid gland", "tissue", "endocrine gland", "thyroid gland")
+    # Levels of ENCSR000AGY, replicate 1, which holds no thyroid.
+    assert check_run.organ_findings({"TG": 5.0, "TPO": 16.0, "SLC26A7": 49.0}, thyroid, organs) == [
+        (NO, "only 1 of 5 genes of the thyroid: probably not this organ")
+    ]
+    assert check_run.organ_findings({"TG": 900.0, "TPO": 90.0}, thyroid, organs) == []
+    # A part of an organ, a relative, an organ whose genes come late, cells and tumours need not have them.
+    for name, kind, organ in (
+        ("sigmoid colon", "tissue", "intestine"),
+        ("esophagus", "tissue", "esophagus"),
+        ("testis", "tissue", "testis"),
+        ("thyroid epithelial cell", "primary cell", "thyroid gland"),
+        ("thyroid carcinoma", "tissue", "thyroid gland"),
+    ):
+        assert check_run.organ_findings({}, experiment(name, kind, organ), organs) == []
 
 
 def test_sites_of_eclip_that_the_other_replicate_has() -> None:
@@ -220,8 +240,8 @@ def test_whole_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
             for index in range(200):
                 count = (index if order > 0 else 200 - index) + 1
                 stream.write(f"{name}.unique.plus.bw\t1\t{index * 100}\t{index * 100 + 1}\t{count}\n")
-    description = experiment("lung", "tissue", "lung") | {"files": [], "replicates": []}
+    description = experiment("spleen", "tissue", "spleen") | {"files": [], "replicates": []}
     (run / "encode/ENCSR000AAA.json").write_text(json.dumps(description))
     check_run.main(run, None)
     line = (run / "results/checks.tsv").read_text().splitlines()[1].split("\t")
-    assert line[:5] == ["ENCSR000AAA", "lung", "2", CARE, "-1.000"]
+    assert line[:5] == ["ENCSR000AAA", "spleen", "2", CARE, "-1.000"]
