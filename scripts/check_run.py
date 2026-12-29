@@ -33,6 +33,7 @@ CELLS = Path(__file__).with_name("cell_markers.tsv")
 WINDOW = 100  # bases, for the comparison of replicates
 STRONG = 10  # ends per million, in a window of at least one replicate
 AGREE = {"ends": 0.6, "rna": 0.9}  # rank correlation of replicates; rna: ENCODE's own standard
+NOWHERE = 0.4  # of the reads of `rna`; at most 30 % in 150 other experiments of ENCODE
 FEW_ENDS = 2_000_000
 ALMOST_NONE = {
     "procap": 300_000
@@ -149,6 +150,10 @@ def library_findings(row: dict[str, str], assay: str) -> list[Finding]:
     # Many proteins bind repeats, so eCLIP has many such reads by nature.
     if unique is not None and unique < 0.5 and not assay.startswith("eclip"):
         found.append((CARE, f"only {unique:.0%} of the reads have one place"))
+    several = number("several_places")
+    if assay == "rna" and None not in (unique, several) and (nowhere := 1 - unique - several) >= NOWHERE:
+        text = f"{nowhere:.0%} of the reads fit nowhere in the genome: perhaps of another species, such as bacteria"
+        found.append((CARE, text))
     ribosomal = number("ribosomal")
     if ribosomal is not None and ribosomal > 0.3:
         found.append((CARE, f"{ribosomal:.0%} of the reads are ribosomal RNA"))

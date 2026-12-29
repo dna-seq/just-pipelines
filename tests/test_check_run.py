@@ -40,6 +40,16 @@ def test_a_library_is_judged_by_its_own_numbers() -> None:
     assert verdicts(check_run.library_findings(capped(different_ends="1000000"), "rampage")) == [CARE]
 
 
+def test_many_reads_that_fit_nowhere_are_told() -> None:
+    found = check_run.library_findings({"unique": "0.55", "several_places": "0.02"}, "rna")
+    assert verdicts(found) == [CARE]
+    assert "43% of the reads fit nowhere" in found[0][1]
+    assert check_run.library_findings({"unique": "0.67", "several_places": "0.03"}, "rna") == []
+    # Many reads with several places are another matter.
+    several = check_run.library_findings({"unique": "0.36", "several_places": "0.62"}, "rna")
+    assert [text for _, text in several] == ["only 36% of the reads have one place"]
+
+
 def test_shares_are_compared_with_encode() -> None:
     assert check_run.compare_shares(0.8, 0.82) == []
     assert verdicts(check_run.compare_shares(0.5, 0.8)) == [CARE]
