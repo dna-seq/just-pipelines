@@ -80,7 +80,7 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 - In the other libraries the correlation is low on single strands only, 0.44 at the lowest. In earlier runs that came from small RNA genes; here it was not looked at.
 - QKI and PUM2 have many copies, up to 92 %; their crosslinks counted are still 2.4 to 6.2 million.
 
-## 2026-12-27 — RNA-seq for KronGenome, the first 93 of 232 experiments: 87 to 98 % of the expressed genes within a factor of 2 of ENCODE, except the umbilical cord ENCSR000AFM, whose replicate 2 is mostly DNA; of the brain ENCSR274JRR only the larger of two unlike libraries is used; the fat ENCSR686JJB also holds stomach; the "thyroid gland" ENCSR000AFK is no thyroid, and the "cardiac myocytes" ENCSR000AAH have no genes of heart muscle
+## 2026-12-27 — RNA-seq for KronGenome, the first 97 of 232 experiments: 87 to 98 % of the expressed genes within a factor of 2 of ENCODE, except the umbilical cord ENCSR000AFM, whose replicate 2 is mostly DNA; of the brain ENCSR274JRR only the larger of two unlike libraries is used; the fat ENCSR686JJB also holds stomach; the "thyroid gland" ENCSR000AFK is no thyroid, and the "cardiac myocytes" ENCSR000AAH have no genes of heart muscle
 
 <a id="rna-krongenome"></a>
 `rna` at `a279c26`, 8 cores and 64 GB for each experiment, jobs 7052589 and 7052590, one shared list. The verdict is that of `scripts/check_run.py`. "Expressed" means 1 TPM or more in one of the two. In brackets the control: the same table of ENCODE beside an unrelated RNA, the reference sample A of SEQC.
@@ -97,8 +97,8 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | ENCSR725TPW, ovary | polyA, pairs | 100.2 M | 81.4 % | 0.3 % | reverse; reverse, 4.6 % forward | 97.8 % (45.5 %) | 82 min | use |
 | ENCSR876TAN, left ventricle myocardium superior | total, single reads | 43.5 M | 84.7 % | 0.2 % | reverse; reverse, 1.8 % forward | 96.8 % (40.3 %) | 24 min | use |
 | ENCSR916YUR, dendritic cell | total, pairs | 28.3 M | 87.1 % | 1.2 % | forward; forward, 98.3 % forward | 95.9 % (23.3 %) | 38 min | use |
-| ENCSR255NYQ, SK-N-DZ, replicate 1 | polyA, pairs | 78.4 M | 62.0 % | 0.1 % | reverse; reverse, 1.7 % forward | 95.9 % (40.5 %) | 122 min for both | use |
-| ENCSR255NYQ, SK-N-DZ, replicate 2 | polyA, pairs | 88.1 M | 76.3 % | 0.2 % | reverse; reverse, 2.0 % forward | 95.7 % (40.1 %) | 122 min for both | use |
+| ENCSR255NYQ, SK-N-DZ (nuclear fraction), replicate 1 | polyA, pairs | 78.4 M | 62.0 % | 0.1 % | reverse; reverse, 1.7 % forward | 95.9 % (40.5 %) | 122 min for both | use |
+| ENCSR255NYQ, SK-N-DZ (nuclear fraction), replicate 2 | polyA, pairs | 88.1 M | 76.3 % | 0.2 % | reverse; reverse, 2.0 % forward | 95.7 % (40.1 %) | 122 min for both | use |
 | ENCSR128CYL, Panc1 | total, single reads | 68.6 M | 71.8 % | 0.3 % | reverse; reverse, 2.1 % forward | 96.9 % (51.4 %) | 43 min | use |
 | ENCSR274JRR, brain | polyA, pairs | 44.2 M | 90.5 % | 4.6 % | reverse; reverse, 1.0 % forward | 86.9 % (45.6 %) | 30 min | no, use the next row |
 | ENCSR274JRR, brain, only the larger library | polyA, pairs | 28.5 M | 89.4 % | 3.2 % | reverse; reverse, 0.9 % forward | 97.7 % (45.6 %) | 24 min | use |
@@ -109,22 +109,22 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | ENCSR919MZM, endometrial microvascular endothelial cells, replicate 2 | total, pairs | 74.6 M | 84.6 % | 5.3 % | reverse; reverse, 0.6 % forward | 93.0 % (45.4 %) | 79 min for both | use |
 | ENCSR000AFM, umbilical cord, replicate 1 | total, pairs | 12.3 M | 63.4 % | 0.1 % | reverse; reverse, 1.1 % forward | 89.2 % (34.8 %) | 109 min for both | use only this one |
 | ENCSR000AFM, umbilical cord, replicate 2 | total, pairs | 171.1 M | 83.5 % | 0.0 % | reverse; reverse, 42.3 % forward | 88.2 % (33.2 %) | 109 min for both | **no**, mostly DNA |
-| ENCSR000COW, H1 | polyA, pairs | 104.1 M | 78.2 % | 1.1 % | reverse; reverse, 2.1 % forward | 95.4 % (39.1 %) | 66 min | use |
+| ENCSR000COW, H1 (nuclear fraction) | polyA, pairs | 104.1 M | 78.2 % | 1.1 % | reverse; reverse, 2.1 % forward | 95.4 % (39.1 %) | 66 min | use |
 | ENCSR000COP, BJ, replicate 1 | polyA, pairs | 107.4 M | 81.5 % | 2.1 % | reverse; reverse, 0.7 % forward | 97.1 % (43.6 %) | 117 min for both | use |
 | ENCSR000COP, BJ, replicate 2 | polyA, pairs | 106.6 M | 77.0 % | 1.2 % | reverse; reverse, 0.6 % forward | 96.3 % (41.4 %) | 117 min for both | use |
-| ENCSR000CPB, endothelial cell of umbilical vein, replicate 3 | polyA, pairs | 118.1 M | 81.2 % | 1.0 % | reverse; reverse, 1.7 % forward | 96.7 % (36.5 %) | 113 min for both | use |
-| ENCSR000CPB, endothelial cell of umbilical vein, replicate 4 | polyA, pairs | 111.7 M | 84.4 % | 1.1 % | reverse; reverse, 1.6 % forward | 96.9 % (37.5 %) | 113 min for both | use |
+| ENCSR000CPB, endothelial cell of umbilical vein (nuclear fraction), replicate 3 | polyA, pairs | 118.1 M | 81.2 % | 1.0 % | reverse; reverse, 1.7 % forward | 96.7 % (36.5 %) | 113 min for both | use |
+| ENCSR000CPB, endothelial cell of umbilical vein (nuclear fraction), replicate 4 | polyA, pairs | 111.7 M | 84.4 % | 1.1 % | reverse; reverse, 1.6 % forward | 96.9 % (37.5 %) | 113 min for both | use |
 | ENCSR000CPE, HepG2, replicate 1 | polyA, pairs | 124.2 M | 82.5 % | 4.3 % | reverse; reverse, 1.3 % forward | 97.3 % (43.6 %) | 125 min for both | use |
 | ENCSR000CPE, HepG2, replicate 2 | polyA, pairs | 121.2 M | 83.5 % | 4.0 % | reverse; reverse, 1.4 % forward | 97.4 % (43.3 %) | 125 min for both | use |
-| ENCSR000CPJ, keratinocyte, replicate 3 | polyA, pairs | 103.9 M | 74.1 % | 2.5 % | reverse; reverse, 1.7 % forward | 97.0 % (41.1 %) | 121 min for both | use |
-| ENCSR000CPJ, keratinocyte, replicate 4 | polyA, pairs | 120.0 M | 80.3 % | 2.2 % | reverse; reverse, 1.5 % forward | 97.2 % (39.8 %) | 121 min for both | use |
+| ENCSR000CPJ, keratinocyte (nuclear fraction), replicate 3 | polyA, pairs | 103.9 M | 74.1 % | 2.5 % | reverse; reverse, 1.7 % forward | 97.0 % (41.1 %) | 121 min for both | use |
+| ENCSR000CPJ, keratinocyte (nuclear fraction), replicate 4 | polyA, pairs | 120.0 M | 80.3 % | 2.2 % | reverse; reverse, 1.5 % forward | 97.2 % (39.8 %) | 121 min for both | use |
 | ENCSR828TEI, myotube | total, pairs | 208.5 M | 74.4 % | 11.2 % | reverse; reverse, 2.0 % forward | 91.4 % (43.6 %) | 144 min | use |
 | ENCSR000COO, AG04450, replicate 1 | polyA, pairs | 117.9 M | 79.4 % | 3.4 % | reverse; reverse, 0.9 % forward | 97.5 % (42.7 %) | 156 min for both | use |
 | ENCSR000COO, AG04450, replicate 2 | polyA, pairs | 119.4 M | 65.3 % | 2.7 % | reverse; reverse, 0.8 % forward | 97.3 % (45.5 %) | 156 min for both | use |
 | ENCSR000CPM, fibroblast of lung, replicate 1 | polyA, pairs | 132.1 M | 84.8 % | 0.7 % | reverse; reverse, 0.3 % forward | 96.9 % (46.0 %) | 128 min for both | use |
 | ENCSR000CPM, fibroblast of lung, replicate 2 | polyA, pairs | 135.6 M | 83.6 % | 0.7 % | reverse; reverse, 0.4 % forward | 97.1 % (40.7 %) | 128 min for both | use |
-| ENCSR000CPP, HeLa-S3, replicate 1 | polyA, pairs | 121.1 M | 80.1 % | 3.3 % | reverse; reverse, 0.8 % forward | 96.4 % (43.2 %) | 133 min for both | use |
-| ENCSR000CPP, HeLa-S3, replicate 2 | polyA, pairs | 104.5 M | 81.9 % | 2.1 % | reverse; reverse, 0.6 % forward | 95.0 % (41.0 %) | 133 min for both | use |
+| ENCSR000CPP, HeLa-S3 (cytosolic fraction), replicate 1 | polyA, pairs | 121.1 M | 80.1 % | 3.3 % | reverse; reverse, 0.8 % forward | 96.4 % (43.2 %) | 133 min for both | use |
+| ENCSR000CPP, HeLa-S3 (cytosolic fraction), replicate 2 | polyA, pairs | 104.5 M | 81.9 % | 2.1 % | reverse; reverse, 0.6 % forward | 95.0 % (41.0 %) | 133 min for both | use |
 | ENCSR292TAP, neural cell, replicate 1 | polyA, pairs | 41.6 M | 84.4 % | 0.0 % | reverse; reverse, 1.7 % forward | 96.3 % (34.2 %) | 53 min for both | use |
 | ENCSR292TAP, neural cell, replicate 2 | polyA, pairs | 38.3 M | 75.0 % | 0.0 % | reverse; reverse, 1.7 % forward | 95.9 % (34.8 %) | 53 min for both | use |
 | ENCSR000CTQ, IMR-90, replicate 1 | polyA, pairs | 108.7 M | 79.4 % | 0.4 % | reverse; reverse, 0.9 % forward | 96.7 % (48.9 %) | 171 min for both | use |
@@ -133,14 +133,14 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | ENCSR000CTV, B cell, replicate 2 | polyA, pairs | 93.1 M | 78.2 % | 0.1 % | reverse; reverse, 2.0 % forward | 96.1 % (32.3 %) | 88 min for both | use |
 | ENCSR000CUC, CD14-positive monocyte, replicate 1 | polyA, pairs | 119.1 M | 77.8 % | 0.1 % | reverse; reverse, 1.5 % forward | 96.4 % (30.7 %) | 142 min for both | use |
 | ENCSR000CUC, CD14-positive monocyte, replicate 2 | polyA, pairs | 83.9 M | 80.9 % | 0.1 % | reverse; reverse, 1.2 % forward | 94.6 % (24.2 %) | 142 min for both | use |
-| ENCSR067UNX, HT1080, replicate 1 | polyA, pairs | 100.0 M | 84.6 % | 0.0 % | reverse; reverse, 1.4 % forward | 96.4 % (45.1 %) | 97 min for both | use |
-| ENCSR067UNX, HT1080, replicate 2 | polyA, pairs | 100.4 M | 87.3 % | 0.0 % | reverse; reverse, 1.5 % forward | 97.0 % (45.6 %) | 97 min for both | use |
-| ENCSR000CTO, MCF-7, replicate 3 | polyA, pairs | 148.4 M | 86.0 % | 0.1 % | reverse; reverse, 2.5 % forward | 97.2 % (36.0 %) | 32 min after a restart for both | use |
-| ENCSR000CTO, MCF-7, replicate 4 | polyA, pairs | 141.7 M | 85.7 % | 0.2 % | reverse; reverse, 2.5 % forward | 97.3 % (36.5 %) | 32 min after a restart for both | use |
-| ENCSR291DJH, SK-MEL-5, replicate 1 | polyA, pairs | 95.2 M | 86.6 % | 0.0 % | reverse; reverse, 0.6 % forward | 96.0 % (51.7 %) | 146 min for both | use |
-| ENCSR291DJH, SK-MEL-5, replicate 2 | polyA, pairs | 86.8 M | 87.8 % | 0.1 % | reverse; reverse, 0.6 % forward | 96.1 % (53.1 %) | 146 min for both | use |
-| ENCSR000CTM, A549, replicate 3 | polyA, pairs | 184.5 M | 90.0 % | 0.1 % | reverse; reverse, 1.4 % forward | 94.7 % (33.0 %) | 88 min after a restart for both | use |
-| ENCSR000CTM, A549, replicate 4 | polyA, pairs | 101.9 M | 88.6 % | 0.1 % | reverse; reverse, 1.6 % forward | 95.4 % (38.6 %) | 88 min after a restart for both | use |
+| ENCSR067UNX, HT1080 (nuclear fraction), replicate 1 | polyA, pairs | 100.0 M | 84.6 % | 0.0 % | reverse; reverse, 1.4 % forward | 96.4 % (45.1 %) | 97 min for both | use |
+| ENCSR067UNX, HT1080 (nuclear fraction), replicate 2 | polyA, pairs | 100.4 M | 87.3 % | 0.0 % | reverse; reverse, 1.5 % forward | 97.0 % (45.6 %) | 97 min for both | use |
+| ENCSR000CTO, MCF-7 (nuclear fraction), replicate 3 | polyA, pairs | 148.4 M | 86.0 % | 0.1 % | reverse; reverse, 2.5 % forward | 97.2 % (36.0 %) | 32 min after a restart for both | use |
+| ENCSR000CTO, MCF-7 (nuclear fraction), replicate 4 | polyA, pairs | 141.7 M | 85.7 % | 0.2 % | reverse; reverse, 2.5 % forward | 97.3 % (36.5 %) | 32 min after a restart for both | use |
+| ENCSR291DJH, SK-MEL-5 (cytosolic fraction), replicate 1 | polyA, pairs | 95.2 M | 86.6 % | 0.0 % | reverse; reverse, 0.6 % forward | 96.0 % (51.7 %) | 146 min for both | use |
+| ENCSR291DJH, SK-MEL-5 (cytosolic fraction), replicate 2 | polyA, pairs | 86.8 M | 87.8 % | 0.1 % | reverse; reverse, 0.6 % forward | 96.1 % (53.1 %) | 146 min for both | use |
+| ENCSR000CTM, A549 (nuclear fraction), replicate 3 | polyA, pairs | 184.5 M | 90.0 % | 0.1 % | reverse; reverse, 1.4 % forward | 94.7 % (33.0 %) | 88 min after a restart for both | use |
+| ENCSR000CTM, A549 (nuclear fraction), replicate 4 | polyA, pairs | 101.9 M | 88.6 % | 0.1 % | reverse; reverse, 1.6 % forward | 95.4 % (38.6 %) | 88 min after a restart for both | use |
 | ENCSR102TQN, esophagus | polyA, pairs | 162.3 M | 65.7 % | 2.1 % | reverse; reverse, 6.4 % forward | 96.9 % (33.4 %) | 53 min after a restart | use |
 | ENCSR146ZKR, adrenal gland | polyA, pairs | 220.3 M | 64.4 % | 6.5 % | reverse; reverse, 6.1 % forward | 96.1 % (41.6 %) | 68 min after a restart | use |
 | ENCSR278UYN, lung | polyA, pairs | 213.0 M | 79.2 % | 0.2 % | reverse; reverse, 5.7 % forward | 97.5 % (48.4 %) | 254 min | use |
@@ -151,11 +151,11 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | ENCSR675YAS, right cardiac atrium | polyA, pairs | 173.8 M | 74.4 % | 2.9 % | reverse; reverse, 6.7 % forward | 97.4 % (38.6 %) | 156 min | use |
 | ENCSR686JJB, adipose tissue | polyA, pairs | 130.9 M | 80.2 % | 1.1 % | reverse; reverse, 8.7 % forward | 97.4 % (43.9 %) | 150 min | do not use |
 | ENCSR910QOX, spleen | polyA, pairs | 110.7 M | 74.1 % | 4.5 % | reverse; reverse, 6.7 % forward | 96.9 % (45.3 %) | 98 min | use |
-| ENCSR000CTR, SK-N-SH, replicate 3 | polyA, pairs | 241.1 M | 79.9 % | 0.8 % | reverse; reverse, 0.9 % forward | 96.5 % (46.8 %) | 454 min for both | use |
-| ENCSR000CTR, SK-N-SH, replicate 4 | polyA, pairs | 231.0 M | 79.5 % | 1.0 % | reverse; reverse, 0.9 % forward | 96.8 % (43.0 %) | 454 min for both | use |
+| ENCSR000CTR, SK-N-SH (cytosolic fraction), replicate 3 | polyA, pairs | 241.1 M | 79.9 % | 0.8 % | reverse; reverse, 0.9 % forward | 96.5 % (46.8 %) | 454 min for both | use |
+| ENCSR000CTR, SK-N-SH (cytosolic fraction), replicate 4 | polyA, pairs | 231.0 M | 79.5 % | 1.0 % | reverse; reverse, 0.9 % forward | 96.8 % (43.0 %) | 454 min for both | use |
 | ENCSR572EET, neuronal stem cell | polyA, pairs | 209.6 M | 90.2 % | 1.9 % | reverse; reverse, 1.1 % forward | 97.8 % (49.1 %) | 39 min after a restart | use |
-| ENCSR625QJI, NCI-H460, replicate 1 | polyA, pairs | 117.8 M | 69.2 % | 0.1 % | reverse; reverse, 1.2 % forward | 92.9 % (45.3 %) | 221 min for both | use |
-| ENCSR625QJI, NCI-H460, replicate 2 | polyA, pairs | 89.7 M | 75.5 % | 0.1 % | reverse; reverse, 1.3 % forward | 94.1 % (44.5 %) | 221 min for both | use |
+| ENCSR625QJI, NCI-H460 (nuclear fraction), replicate 1 | polyA, pairs | 117.8 M | 69.2 % | 0.1 % | reverse; reverse, 1.2 % forward | 92.9 % (45.3 %) | 221 min for both | use |
+| ENCSR625QJI, NCI-H460 (nuclear fraction), replicate 2 | polyA, pairs | 89.7 M | 75.5 % | 0.1 % | reverse; reverse, 1.3 % forward | 94.1 % (44.5 %) | 221 min for both | use |
 | ENCSR663WGC, mesenchymal stem cell | polyA, pairs | 203.8 M | 88.9 % | 1.3 % | reverse; reverse, 0.6 % forward | 97.5 % (47.2 %) | 38 min after a restart | use |
 | ENCSR700BEW, mesendoderm | polyA, pairs | 211.1 M | 87.2 % | 2.7 % | reverse; reverse, 1.7 % forward | 97.4 % (48.1 %) | 181 min | use |
 | ENCSR762CJN, trophoblast cell, replicate 1 | polyA, pairs | 174.0 M | 88.8 % | 1.2 % | reverse; reverse, 0.9 % forward | 97.3 % (48.6 %) | 186 min for both | use |
@@ -166,8 +166,8 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | ENCSR738PHQ, HUES64 | polyA, pairs | 100.7 M | 33.1 % | 15.7 % | reverse; reverse, 0.8 % forward | 97.5 % (55.0 %) | 220 min after a restart | with care |
 | ENCSR843HXR, psoas muscle | polyA, pairs | 365.2 M | 84.1 % | 0.6 % | reverse; reverse, 5.9 % forward | 97.7 % (38.3 %) | 244 min | use |
 | ENCSR775KCE, thymus | polyA, pairs | 417.5 M | 78.8 % | 3.6 % | reverse; reverse, 7.2 % forward | 96.9 % (49.4 %) | 308 min | use |
-| ENCSR995VZR, BLaER1, replicate 1 | polyA, pairs | 242.2 M | 93.2 % | 0.1 % | reverse; reverse, 2.4 % forward | 97.5 % (36.1 %) | 335 min for both | with care |
-| ENCSR995VZR, BLaER1, replicate 2 | polyA, pairs | 236.2 M | 92.8 % | 0.1 % | reverse; reverse, 1.7 % forward | 97.7 % (43.3 %) | 335 min for both | with care |
+| ENCSR995VZR, BLaER1 (nuclear fraction), replicate 1 | polyA, pairs | 242.2 M | 93.2 % | 0.1 % | reverse; reverse, 2.4 % forward | 97.5 % (36.1 %) | 335 min for both | with care |
+| ENCSR995VZR, BLaER1 (nuclear fraction), replicate 2 | polyA, pairs | 236.2 M | 92.8 % | 0.1 % | reverse; reverse, 1.7 % forward | 97.7 % (43.3 %) | 335 min for both | with care |
 | ENCSR000AAB, bladder microvascular endothelial cell, replicate 1 | total, pairs | 191.5 M | 84.8 % | 0.0 % | reverse; reverse, 1.1 % forward | 96.0 % (39.7 %) | 356 min for both | with care |
 | ENCSR000AAB, bladder microvascular endothelial cell, replicate 2 | total, pairs | 173.7 M | 77.7 % | 0.1 % | reverse; reverse, 1.1 % forward | 93.3 % (41.7 %) | 356 min for both | with care |
 | ENCSR000AAA, aortic smooth muscle cell, replicate 1 | total, pairs | 194.1 M | 79.2 % | 0.0 % | reverse; reverse, 1.3 % forward | 95.9 % (39.9 %) | 441 min for both | use |
@@ -237,6 +237,14 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 | ENCSR000CUB, hair follicle dermal papilla cell, replicate 1 | total, pairs | 118.6 M | 85.6 % | 6.6 % | reverse; reverse, 1.4 % forward | 95.6 % (39.1 %) | 166 min for both | use |
 | ENCSR000CUB, hair follicle dermal papilla cell, replicate 2 | total, pairs | 163.9 M | 87.2 % | 6.2 % | reverse; reverse, 1.5 % forward | 95.7 % (38.0 %) | 166 min for both | use |
 | ENCSR816IZA, upper lobe of right lung | total, single reads | 35.1 M | 82.3 % | 0.1 % | reverse; reverse, 2.4 % forward | 96.7 % (44.0 %) | 21 min | use |
+| ENCSR000AAJ, dermis lymphatic vessel endothelial cell, replicate 1 | total, pairs | 200.0 M | 81.9 % | 0.0 % | reverse; reverse, 1.1 % forward | 95.2 % (38.1 %) | 276 min after a restart for both | use |
+| ENCSR000AAJ, dermis lymphatic vessel endothelial cell, replicate 2 | total, pairs | 220.9 M | 75.0 % | 0.1 % | reverse; reverse, 1.1 % forward | 94.7 % (37.3 %) | 276 min after a restart for both | use |
+| ENCSR000AAU, smooth muscle cell of the umbilical artery, replicate 1 | total, pairs | 129.4 M | 67.2 % | 0.2 % | reverse; reverse, 1.1 % forward | 94.8 % (39.3 %) | 88 min after a restart for both | use |
+| ENCSR000AAU, smooth muscle cell of the umbilical artery, replicate 2 | total, pairs | 175.4 M | 74.6 % | 0.1 % | reverse; reverse, 1.2 % forward | 96.5 % (40.1 %) | 88 min after a restart for both | use |
+| ENCSR000CPY, K562 (chromatin fraction), replicate 3 | total, pairs | 133.5 M | 78.9 % | 0.4 % | reverse; reverse, 1.9 % forward | 93.8 % (27.1 %) | 86 min after a restart for both | with care |
+| ENCSR000CPY, K562 (chromatin fraction), replicate 4 | total, pairs | 128.3 M | 70.7 % | 0.3 % | reverse; reverse, 2.1 % forward | 93.9 % (30.2 %) | 86 min after a restart for both | with care |
+| ENCSR020YQE, mammary epithelial cell, replicate 1 | total, single reads | 42.5 M | 79.8 % | 0.1 % | reverse; reverse, 2.2 % forward | 96.8 % (50.7 %) | 52 min for both | use |
+| ENCSR020YQE, mammary epithelial cell, replicate 2 | total, single reads | 39.8 M | 76.0 % | 0.2 % | reverse; reverse, 2.3 % forward | 96.3 % (47.0 %) | 52 min for both | use |
 
 - **Fibroblasts of the lung, ENCSR000CPM: use the reads, but not ENCODE's sex, age and donor for replicate 1.** Its reads are of female cells, while ENCODE names one man for both replicates. [VALIDATION.md](VALIDATION.md) has the genes that show it.
 - **All but Karpas-422, the endothelial cells of the bladder, the epithelial cells of the bronchi, the smooth muscle cells of the coronary artery, the embryonic kidney ENCSR000AFA, the embryonic muscle ENCSR000AFF, the embryonic skin ENCSR000AFG, the embryonic tongue ENCSR000AFL, the embryonic temporal lobe ENCSR000AFJ, the "thyroid gland" ENCSR000AFK, the embryonic uterus ENCSR000AFN, the "cardiac myocytes" ENCSR000AAH, the epithelial cells of the kidney ENCSR000AAQ, the stem cells from fat ENCSR000CTZ, the "epithelial cells of the umbilical artery" ENCSR000AAT, the natural killer cells ENCSR357XTU, the epithelial cells of the nose, the urinary bladder ENCSR000AEV, HUES64, BLaER1, the umbilical cord and the fat ENCSR686JJB are worth using without reserve;** Karpas-422 with care, of the umbilical cord only replicate 1, of the brain the run with one library. They have single and paired reads, polyA and total RNA. Most have one replicate only, so nothing is known about their repeats. Where there are two, they agree at 0.93 to 0.99 by `check_run.py`, except in those named here.
@@ -267,7 +275,11 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 - **The upper lobe of the lung ENCSR816IZA** has the genes of the lung (SFTPC 12,000 TPM, SFTPB, AGER).
 - **Endothelial cells of the bladder, ENCSR000AAB: use each replicate alone, do not join them.** 70 % of the expressed genes are within a factor of 2 between our two replicates, 71 % between ENCODE's two, and it is the same genes that differ (r 0.93). Genes of the lymph vessels (PROX1, PDPN, RELN) are 80 to 270 times as strong in replicate 1. So replicate 1 probably holds many cells of lymph vessels and replicate 2 few; LYVE1, another such gene, does not fit, it is low in both and higher in replicate 2. Against ENCODE's table of the same replicate 96 and 93 % are within a factor of 2, so our run is right.
 - **Karpas-422, ENCSR314LXG: its two replicates differ, and they do so at ENCODE as well.** 74 % of the expressed genes are within a factor of 2 between our two replicates, 72 % between ENCODE's two. The rank correlation of the expressed genes is 0.91 and 0.90. The differences are largely the same genes (r 0.85 between ours and ENCODE's). So it is the libraries, not our run. Genes of B cells are high in both and no gene of the Y chromosome is seen, so nothing points to a wrong sample. Of the reads 83 and 85 % are copies. Use both replicates together, and no small differences between them.
-- **The strands are as ENCODE says in all 93.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
+- **K562, ENCSR000CPY: use with care, and only as RNA of the chromatin, not of the whole cell.** ENCODE names the chromatin fraction; 76 and 69 % of the reads lie in introns, as one expects of RNA that is still being made. 50 % of the expressed genes are within a factor of 2 between our two replicates, 49 % between ENCODE's two, and it is the same genes that differ (r 0.96). Replicate 3 has three to four times as much of the genes of dividing cells (TOP2A, MKI67). Against ENCODE's table of the same replicate both have 94 % within a factor of 2, so our run is right. Both have the genes of K562 (HBG1, HBE1, GATA1) and none of the Y chromosome.
+- **Fourteen of the 232 experiments hold RNA of a part of the cell:** nine of the nucleus, three of the cytosol, one of the chromatin, one of the nucleolus (ENCSR000CVT, not run yet). The table names the part since 29 December; before, 12 finished ones stood there like whole cells. `checks.tsv` still names only the cells.
+- **Smooth muscle cells of the umbilical artery ENCSR000AAU: use, but better each replicate alone; they are cells of two newborns.** 80 % of the expressed genes are within a factor of 2 between our two replicates, 79 % between ENCODE's two, and it is largely the same genes that differ (r 0.93). Both have genes of smooth muscle (ACTA2, TAGLN, CALD1, MYLK), but no MYH11, a gene of mature smooth muscle. Of replicate 1 only 7 % by TPM is from protein coding genes, of replicate 2 31 %; the rest is mostly RN7SL1 and RN7SL2. The sexes fit.
+- **Cells of lymph vessels ENCSR000AAJ and of the breast ENCSR020YQE hold what their names say:** PROX1, LYVE1 and FLT4 with PECAM1, and KRT5, KRT14 and TP63. The first are cells of a woman of 45 years and a boy of 6, the reads fit that, and 91 % of the expressed genes are within a factor of 2 between the two; of the second it is 88 %.
+- **The strands are as ENCODE says in all 97.** ENCODE names a strand for every one of the 232 experiments that can be made, none is called unstranded.
 - **Kidney ENCSR071ZMO:** ENCODE's table was made from only one of its two sequencing runs, 28.5 of 42.6 million pairs, so our counts are higher.
 - **Mesodermal cells ENCSR500UOD:** only 46 % of the raw reads have one place, and 46 % of the trimmed ones have several. The genes agree with ENCODE all the same. Which repeats these are was not looked up.
 - **Pancreas ENCSR629VMZ: use, although only 48 % of the raw reads have one place.** 46 % of the trimmed ones have several. The strongest gene is RN7SL2, a small RNA of the cell with many copies in the genome; together with RN7SL1 it has 18 % of all TPM, which can explain much of this (the reads themselves were not looked up). The genes of the pancreas are strong (INS, REG1A, PRSS1, CELA3A), and 96.6 % of the expressed genes agree with ENCODE.
