@@ -2,6 +2,19 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-29 — salmon with its temporary file on the node's own disk: never slower in two libraries, and once an hour quicker, when the shared storage was slow
+
+Job 7060347, one node, `rna_quantify.sh` of `rna` at `a279c26`, 8 cores for each run. Both kinds of a library ran at the same time; "shared" keeps the temporary file in the results folder, as now.
+
+| Library | Own disk | Shared storage | Reading back, own disk | Reading back, shared |
+|---|---|---|---|---|
+| ENCSR000AFD, replicate 2 | 721 s | 4,912 s | 8 s | 3,501 s |
+| ENCSR000AFG, replicate 1 | 705 s | 739 s | 9 s | 29 s |
+
+- **The tables are the same,** byte for byte, in all four runs and in the earlier runs of both libraries.
+- **What the own disk saves is the bad hours of the shared storage, not a fixed share.** In 139 finished libraries reading back took 1.2 minutes in the median and up to 154 minutes, 19 hours together.
+- Two libraries on one node are few. What a node with a small or full own disk does was not tested.
+
 ## 2026-12-28 — `rna` on SK-MEL-5 cells with the lead's changed oxo-flow, ENCSR291DJH: no false error, no step put back by mistake, the same results
 
 `rna` at `a279c26`, 8 cores, job 7057704, beside the run of 27 December with the released oxo-flow at the same commit. This is the run in which the released version took waiting steps for stuck ones. The change is offered to its makers as [pull request 1846](https://github.com/Traitome/oxo-flow/pull/1846).
