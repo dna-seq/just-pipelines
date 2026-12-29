@@ -18,7 +18,7 @@ As of 2026-12-29, 17:55 CET.
 
 1. **Many genomes** (D18, D19; Anton: no go needed, no fight for the small gap to Google's entry). Done and on the validation page: seven UK genomes, two families with truth sets (HG002 to HG007), PGA6 of Genom Austria,
    five dogs, three cats. Next with the runner: the other 22 Austrians, then more UK genomes.
-1b. **X of the male cat is done:** one allele after the border. The depth in three more males (SRR32067038, DRR488555, SRR18908372) is being measured: job 7061915, then `look.sh`, `.cache/validation/cat-border`; expected is half the depth after 7,092,000. Then RM8 is done.
+1b. **X of the male cat is done:** one allele after the border, and two more males show the same border (VALIDATION.md).
 2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). Its 21 benchmark
    experiments are all handed over, in `#kron-fm > tracks from raw reads`. Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.

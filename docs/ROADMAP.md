@@ -27,13 +27,6 @@ Time and memory of the steps are estimates.
 
 Checked 2026-12-25: small variants of chromosome 20 are measured; the run with the depth limit through the whole pipeline is under way, landing 2026-12-26. Open after it: a whole genome, structural variants against their truth set, PacBio HiFi.
 
-## RM8 — the border between X and Y of dog and cat
-
-**State:** unattended · **Owner:** lead
-
-Compare the read depth of males and females along X. **The borders are done** (2026-12-26): the one of the dog holds, the one of the cat was
-measured, and `dna` on the male cat with it gives one allele on X (2026-12-27), see VALIDATION.md. Left: the same measurement in a second male.
-
 ## RM11 — `--engine docker`
 
 **State:** unattended · **Owner:** lead

@@ -213,6 +213,14 @@ large differences would show a fault.
 - **The border of the cat is new, and measured by us.** In the male FcatDNA1 (ERR14064517) the depth on X is 58 on average from 6.7 million bases to 7,092,000, and 22 from there to 7.4 million. The female 5165_Toothless has 41 on both sides.
   The border lies just behind the gene SHROOM2, as in the dog. Beside it, at 7,093,000 to 7,093,100, about 75 reads of the male break off at one base and none of the female: the place where X and Y part. Two limits: it is one male,
   and from 6.8 million bases to the border he has more than two copies. Until now X of male cats was called with two copies.
+- **Two more males confirm the border of the cat** (2026-12-29; `bwa-mem3` on the profile's reference, `samtools depth`; the expected halving was written down before). They are from two other studies, with only 2 to 3 reads per base, because the downloads ended early:
+
+| Male | Reads | Chromosome A2, 50 to 60 million | X, 6.0 to 6.8 million | X, 6.9 to 7.0 million | X, 7.0 to 7.1 million | X, 7.1 to 7.6 million |
+|---|---|---|---|---|---|---|
+| DRR488555 | 35 M | 2.1 | 2.0 to 2.2 | 3.6 | 3.9 | 1.0 to 1.2 |
+| SRR18908372 | 48 M | 3.0 | 2.7 to 3.1 | 5.3 | 5.7 | 1.4 to 1.6 |
+
+  In steps of 2,000 bases the depth falls between 7,092,000 and 7,094,000 in both. So few reads cannot show the exact base, and the place where reads break off in the first male was not found again. The extra copies before the border, from about 6.8 million, are in all three males, so variants there are doubtful in males.
 - **The alleles confirm this border** (2026-12-27, `dna` at commit `25e41d2`, jobs of the [run log](RUN_LOG.md)). Of the male's variants on X, 64 % have two different alleles in the last million bases before the border and 2.9 % just after it; in the female SAMD00621764 (DRR488561) it is 67 % on both sides.
 - **Three cats are finished and look plausible:** depth 27 to 43, 99.8 to 99.9 % of the reads aligned, the right sex, 2.20 to 2.22 transitions per transversion. This run did not know the border yet, so its genotypes of the male on X are not usable; the next point has the new run.
 - **With the border, X of the male cat is called as it should be** (`dna` at commit `567de7a`, 2026-12-27). After the border the first run had 165,755 calls with two alleles, 6,678 of them with two different ones; now there are 162,764 calls, all with one allele. Before the border nothing changed, and all 12,547,772 other small variants are the same line by line. This was written down as the expectation before the run ended. It shows that the border works, not that each call is right.
