@@ -1004,6 +1004,24 @@ For 233 of them we had a verdict made by hand before, from the same tables and f
 Over 105 finished RAMPAGE and RNA-seq runs this changes two verdicts, both of a "thyroid gland" without thyroid, ENCSR000AGY and ENCSR000AFK. In 28 other RAMPAGE libraries named as such an organ, five or more of the genes are there.
 The first version also asked this of parts of organs. It was wrong there: "sigmoid colon", "gastroesophageal sphincter" and "esophagus muscularis mucosa" can be the muscle of the wall alone. So parts of organs are not checked, nor is the testis, whose genes in our table come with puberty, nor organs without genes in the table, such as the uterus.
 
+**Heart muscle cells that are none** (2026-12-29). The script does not see this fault, since it asks for the genes of whole organs, not of cell types.
+
+- **RNA-seq of "regular cardiac myocyte", ENCSR000AAH** (cells from PromoCell): TNNT2, TNNI3, MYH6, MYH7 and RYR2 are under 0.03 TPM in both replicates, COL1A2 is at 411 and 292 TPM. Do not use it as heart muscle.
+- **"Cardiac muscle cell" from the company ScienCell** (DNase-seq ENCSR000ENJ, H3K4me3 ENCSR000DTK, CTCF ENCSR000DTI and others) is probably no heart muscle either. We compared the strongest DNase-seq peak of ENCODE within 1,000 bases of the start of a gene. The values are signal values of ENCODE's peak files; compare them within a column only:
+
+| Gene | ScienCell, ENCSR000ENJ | cardiac fibroblast, ENCSR000ENH | cardiac muscle cell, ENCSR842KCP |
+|---|---|---|---|
+| NKX2-5 (heart muscle) | 39 | 282 | 1,482 |
+| MYH6 (heart muscle) | none | none | 1,455 |
+| TNNI3 (heart muscle) | 133 | 170 | 657 |
+| COL1A2 (connective tissue) | 4,536 | 4,340 | 220 |
+| COL3A1 (connective tissue) | 1,964 | 2,334 | 54 |
+| GAPDH (all cells) | 3,073 | 3,699 | 1,540 |
+
+  In H3K4me3 the same cells have no peak at NKX2-5 and TNNI3, and the left ventricle ENCSR359HLC has strong ones. We did not look at the CTCF data themselves, which cannot show the type of a cell well.
+- **Good:** the "cardiac muscle cell" of RAMPAGE, ENCSR613JNT, has 8,856 and 6,227 ends per million at TNNT2, and 21 and 13 at COL1A2.
+- **Not checked:** why the genes of muscle are missing. Such cells may lose them in culture.
+
 ## `ends`: results on eCLIP of RBFOX2
 
 The example of the [eCLIP paper](https://doi.org/10.1038/nmeth.3810), 2026-12-25, human reference from Ensembl 116, scripts as in commit `b91d488`. The run took 27 minutes on 8 cores, with 52 GB of memory.
