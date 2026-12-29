@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-28, 15:40 CET.
+As of 2026-12-29, 10:45 CET.
 
 ## Where things stand
 
@@ -25,9 +25,13 @@ As of 2026-12-28, 15:40 CET.
    Its four answers came on 27 December: it trains on all stores named; our ATAC-seq and ENCSR701YIC are enough for the fair test; the list of 91 RNA-seq experiments is withdrawn, our check of strands replaces it.
 2b. **The file for KronGenome's builder** is `.cache/kron-handoff/tracks-for-krongenome.md` in the main clone (Anton linked it), with a `.tsv` of all track files beside it. Rebuild both as runs finish:
    `make.py RUN_LOG OUT`, then `table.py`; verdicts by rule (`rules.py`) and by hand (`V`), passages in `text.md`. Tell the builder when a verdict changes and when the weak DNase-seq are complete.
+   Since 29 December `table.py` also writes the columns `action` and `new_name` and `corrections-for-krongenome.tsv` (`RENAME`, `MASK` and `OTHERS` at its top), and `parts.py` writes `parts-of-cells-for-krongenome.tsv` (54 experiments with RNA of a part of the cell).
+   Folders that end in `-no-filter` are trials and are left out. **Next:** when the runner has checked all RNA-seq again with `51d3937`, rebuild with `make.py` and `table.py`: replicate 2 of ENCSR000AEV, ENCSR000AFA and ENCSR000AFG becomes `mask`.
 2c. **Automatic verdicts** (Anton asked on 27 December): `scripts/check_run.py` for `ends`, `rna` and `chromatin`; the runner runs it after each experiment of the shared list. Added on 27 December: few molecules in PRO-cap,
    the other sex than ENCODE's donor, two unlike libraries in one replicate, RNA-seq that is mostly DNA, replicates of eCLIP by strong sites. Limits were set on the runs they judge, so new batches are the test: read where the runner
    decides differently. `make.py` of the handover file takes its verdicts for new runs; `V` (by hand) and `rules.py` come before it. Not covered: ENCODE's own peaks, mixtures in `chromatin`.
+   Added on 29 December: genes of the named organ or kind of cell are missing (`cell_markers.tsv`), RNA-seq levels among the protein-coding genes only, a note when small RNA genes have a quarter of the reads. Smooth muscle, bone, cartilage and nerve cells are not covered.
+   ENCSR897KTO (lung cells, RNA-seq) is the first test: we expect fibroblasts. **Decided:** the filter for low base quality in `rna` stays at 40 %.
 2f. **Paired eCLIP is made again** (linkers cut since `f036c25`). The runner compares HNRNPK (ENCSR268ETU) with the cut (job 7055425) and without the filter for low quality (7055103). **My decision then:** raise `max_low_quality` for eCLIP,
    as for RAMPAGE, or not. All paired eCLIP waits for it. Afterwards: a table of places won back in `VALIDATION.md`, take passage 9 out of `text.md`, tell KronGenome's builder.
 2g. **PRO-cap of Lis's laboratory:** `fetch` does not set the barcode of 7 bases and the adapters yet; the sheet was made by hand for ENCSR261KBX and ENCSR604EBH. The brain RNA-seq ENCSR274JRR runs again with its larger library only.
