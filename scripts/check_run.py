@@ -563,14 +563,15 @@ def main(
                 if judge(libraries[sample]) != NO:  # otherwise the comparison says nothing about the good one
                     compared[sample] = peaks
                 continue
-            found = library_findings(row, assay)
+            found, dna = library_findings(row, assay), []
             replicate = int(re.search(r"_rep(\d+)", sample)[1])
             if theirs := their_share(experiment, replicate):
                 found += compare_shares(own_share(run, row), theirs)
             if pipeline == "rna":
                 found += strand_finding(row, experiment)
                 found += joined_libraries(experiment, reads_of(run, sample))
-                found += dna_findings(row)
+                dna = dna_findings(row)
+                found += dna
                 levels = dict(wanted.select("gene_name", sample).rows())
                 found += small_rna_finding(counts, sample)
                 compared[sample] = tpm.select("gene_id", level=pl.col(sample))
@@ -579,8 +580,9 @@ def main(
                 compared[sample] = windows(ends, None if assay.startswith("eclip") else "1")
                 levels = gene_levels(ends, genes) if assay in CAPPED else {}
             if human and levels:  # none for eCLIP
-                found += organ_findings(levels, experiment, organs)
-                found += cell_findings(levels, experiment, cells)
+                if judge(dna) != NO:  # DNA gives every gene a few reads
+                    found += organ_findings(levels, experiment, organs)
+                    found += cell_findings(levels, experiment, cells)
                 found += sex_finding(levels, experiment, replicate)
             libraries[sample] = found
         together: list[Finding] = []
