@@ -116,5 +116,5 @@ of Genome in a Bottle, Genom Austria, dogs, cats and more people of the Personal
 ## D20 — bwa-mem3 stays the aligner of short reads (2026-12-26)
 
 antonkulaga asked how bwa-mem4 and minibwa compare, and then in the chat: "maybe then we stick to bwa-mem3 then?" So bwa-mem3 stays. In a UK genome alignment takes about one
-of seven hours, so a faster aligner saves little. A short test of speed and memory on our processors still ends, for the record; the planned run of whole genomes with both was
+of seven hours, so a faster aligner saves little. A short test on our processors confirmed it on 2026-12-30: bwa-mem4 takes 18 to 20 % longer and minibwa 1.8 times as long ([VALIDATION.md](VALIDATION.md)); the planned run of whole genomes with both was
 cancelled. Rejected: bwa-mem4 (its authors report 6 to 15 % on AMD servers) and minibwa (other alignments, so the variants would have to be checked again).

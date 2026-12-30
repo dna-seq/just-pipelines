@@ -45,8 +45,6 @@ As of 2026-12-30, 09:10 CET.
 4. **Short reads landed** (`d9446d6`): under 40 bases a lower limit for bwa-mem3, adapter columns, old quality scale. The runner has ten weak experiments for it and reports the first linker DNase-seq before the
    rest. Decided: only reads under 30 bases are worth repeating; the threshold of peaks stays, so shallow samples such as FOXP2 get almost none; old run folders of `dna` and `chromatin` align again
    after `init`. CAGE and RAMPAGE linkers are landed (`33da3a7`), runs R24.
-4b. **Speed test of bwa-mem4 and minibwa**, for the record only (D20): jobs `jp-aligner-speed6248` and `jp-aligner-speed8360` wait for cores. The subagent is stopped (it kept the session from a
-   reset), so read the logs in `.cache/validation/aligners/logs` and `scripts/speed.sbatch` there and write the table yourself. Then one table in `#just-pipelines > genomics` (Anton was promised it), and delete the big index folders `idx4` and `idxm` there.
 4a. **CAGE is done** (61 experiments). One of 34 read 1 files of paired eCLIP still holds a sample barcode (ENCFF603RJN), the others were not surveyed. Reads of 20 bases with an unreadable base in the middle do not align (ENCSR000EJR, 10 % lost): find a
    way only if a second experiment has it. Weak peaks in deep, weak DNase-seq: seven waiting experiments have two deep replicates and can show how many are real.
 4c. **`fetch` warns** when an old sheet lacks a linker (`c80f101`).

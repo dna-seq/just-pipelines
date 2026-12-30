@@ -196,6 +196,23 @@ The gap to Google's entry was then followed step by step on chromosome 20 (2026-
 and the version of DeepVariant are not the cause: the released DeepVariant 1.0.0, on Google's own alignment, misses 334 single bases, we miss 322, the entry 278. The
 entry used the same reads in the same alignment, so probably another network than the released one; that is not proven. We stopped here: the numbers are small.
 
+## Aligners of short reads: bwa-mem3 beside bwa-mem4 and minibwa
+
+9.85 million trimmed read pairs from the middle of HG002 (NovaSeq, without PCR, 35x), our human reference, 16 threads, index and reads already in memory. Three rounds
+on one node of each kind, 2026-12-30; the rounds differ by less than 2 %. Control: `bwa-mem3` with the options of `dna`. Nothing else of weight ran on the nodes.
+
+| Aligner | Seconds, Xeon Gold 6248 | Seconds, Xeon Platinum 8360Y | Peak memory | Primary records equal to `bwa-mem3` (place, CIGAR, MAPQ) |
+|---|---|---|---|---|
+| `bwa-mem3` (ours) | 57.7 | 45.2 | 14.3 GB | control |
+| `bwa-mem4` 4.5.0 | 68.1 | 54.2 | 9.7 GB | all |
+| `minibwa` 0.7 | 105.6 | 82.9 | 9.1 GB | 88.7 % |
+
+- **`bwa-mem4` gives the same alignments but takes 18 to 20 % longer here**; its authors' gain of 6 to 15 % is for AMD servers. With `--compat=bwa-mem2` the records of
+  `bwa-mem3` are byte for byte those of `bwa-mem4`.
+- **`minibwa` takes 1.8 times as long** and leaves 35,019 reads unmapped that `bwa-mem3` maps (28 the other way). 804,388 of 19.7 million reads (4.1 %) lie at another place,
+  but only 61,726 of them (0.3 %) have a mapping quality of 20 or more in either program. Which place is right was not tested.
+- Not tested: AMD processors, variants called from either program, whole genomes.
+
 ## `dna`: dogs and cats
 
 There is no truth set. The cat FcatDNA1 (ERR14064517) has published calls on the same reference. How far both agree is not accuracy, but
