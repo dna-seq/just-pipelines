@@ -258,8 +258,14 @@ chromosome 20, 97x together. Pipeline at commit `6f984ab`, 2026-12-25. **Truth:*
   keep all reads. The last two rows are that step alone on the same reads. The whole pipeline with the limit gave the same numbers on 2026-12-25: 31 single bases missed, and F1 0.934 for
   insertions and deletions.
 - **Insertions and deletions** are far behind short reads (0.998). Most of the missed ones are 1 to 5 bases long, the known weakness of these reads.
-- **Tandem repeats:** 8,831 of 8,860 on chromosome 20 got a genotype; their lengths were not compared with a truth. The step took 64 minutes, as it goes
-  over the repeats of the whole genome.
+- **Tandem repeats:** 8,831 of 8,860 on chromosome 20 got a genotype; their lengths were not compared with a truth. The step took 64 minutes.
+  Two faults of our list of repeats were the cause, found on 2026-12-30:
+  - *Satellites:* fifty pieces of one array of GGAAT, 20:31,166,375-31,187,069 beside the centromere, took 1,228 of the 1,460 seconds of computing for the 8,860 repeats of the chromosome. The depth there is ordinary (115 to 180);
+    a read fits at many places of the array. The human list had 4,158 such pieces, 3,373 of them of GGAAT.
+  - *Runs of a single base:* they were meant to be left out, but pytrf calls them AA, CC, GG or TT when its search for single bases is off: 171,040 of 381,934 entries.
+  - Since recipe 2 of `modules/reference/repeats.oxoflow` both are left out ([repeats.py](../modules/scripts/repeats.py)), and 206,736 repeats remain. On the same reads and 16 cores chromosome 20 alone takes 134 seconds instead of 1,288, the whole list 41 minutes.
+    Of the 83 disease repeats of STRchive 56 were on the old list, and all are on the new one. The 4,507 repeats of the chromosome that remain have the same line in the result as before.
+    A whole genome was not measured; at the rate of chromosome 20 it would be 1.7 hours at 97x.
 - **Not measured:** structural variants against their truth set, phasing, methylation, a whole genome, PacBio HiFi, other chemistries, raw signal.
 
 ## `rna`: samples chosen

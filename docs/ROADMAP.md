@@ -168,13 +168,6 @@ the number of their recipe; `fetch` keeps a sample sheet that the user filled in
 on GitHub. Since 2026-12-27 it also names a changed genome profile. Left: no report shows
 `kept_results.tsv`; `--rerun-changed` edits the record of oxo-flow 0.38.1 and has to be checked with every new version of it.
 
-## RM24 — tandem repeats of `nanopore` take too long
-
-**State:** unattended · **Owner:** lead
-
-64 minutes for the reads of one chromosome, because the step goes over all 382,000 repeats of the genome. Measure a whole genome, then split by chromosome
-or leave out repeats without reads.
-
 ## RM25 — accuracy beside the best pipelines, on the same reads
 
 **State:** building · **Owner:** runner

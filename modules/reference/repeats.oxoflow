@@ -1,5 +1,5 @@
 # Short tandem repeats of the genome itself, so that no catalogue made for one species is needed.
-# Runs of a single base are left out: long reads do not measure their length well.
+# Runs of a single base and pieces of satellite arrays are left out (see scripts/repeats.py).
 
 [workflow]
 name = "reference_repeats"
@@ -7,7 +7,7 @@ version = "0.1.0"
 
 # Raise this number when the files of the index change. References with another number are reported as outdated.
 [config]
-repeats_recipe = 1
+repeats_recipe = 2
 
 [[rules]]
 name = "repeats"
@@ -20,9 +20,8 @@ log = "logs/repeats.log"
 env_group = "nanopore"
 shell = """
 { pytrf findstr -r 100000 10 7 6 5 5 -f bed -o index/repeats.all.bed {input.fasta}
-awk -F'\\t' -v OFS='\\t' 'NR == FNR { nuclear[$1]; next } $1 in nuclear { print $1, $2, $3, $4 }' {input.nuclear} index/repeats.all.bed > repeats.bed
+python3 scripts/repeats.py index/repeats.all.bed {input.nuclear} > repeats.bed
 rm index/repeats.all.bed
-wc -l repeats.bed
 echo {config.repeats_recipe} > index/repeats.done
 } 2>&1 | tee {log}
 """

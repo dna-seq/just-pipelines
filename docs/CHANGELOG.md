@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `nanopore`: the list of tandem repeats no longer holds runs of a single base and pieces of satellite arrays, whose lengths long reads do not tell. The human list shrinks from 381,934 to 206,736 repeats, and the step needs a tenth of the time on chromosome 20
+  ([how measured](VALIDATION.md#nanopore-hg002-chromosome-20)). A reference that is already built is reported as outdated; `just-pipelines reference GENOME nanopore --rebuild repeats` renews the list in minutes.
 - `scripts/check_run.py`: nerve cells may have the genes of the brain, whatever they are called; it takes the kind of cell from ENCODE's record.
 - `scripts/check_run.py`, RNA-seq: says when the RNA is badly broken (transcript integrity below 55).
 - `scripts/check_run.py`, RNA-seq: says when 40 % or more of the reads fit nowhere in the genome, which can mean another species, such as bacteria.

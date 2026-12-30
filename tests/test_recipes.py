@@ -22,7 +22,7 @@ BUILT_BY = {
     "bwa_mem3": (1, "52b90fe3a677"),
     "bwa_mem3_meth": (1, "eb8a30014045"),
     "mito": (1, "ae7571511be4"),
-    "repeats": (1, "ae6be16f4831"),
+    "repeats": (2, "f30823961db6"),
     "rustar": (1, "d4ca1adf74dd"),
 }
 

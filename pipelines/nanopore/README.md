@@ -41,7 +41,7 @@ DeepVariant and the mode of LongPhase. Dorado reads the chemistry from the signa
 | Phasing | LongPhase 2.1.2 | Phases SNVs and indels and marks the reads |
 | Structural variants | Sniffles 2.8.1 | On our simulated reads it found all 14; dysgu 1.10.0 missed both duplications and doubted both homozygous deletions of 6 kb |
 | Modified bases | modkit 0.6.4 | Joins both strands and splits by haplotype. Research use only. minimod 0.5.0 (MIT) is the open alternative |
-| Repeats | STRdust 1.7.1 | Uses the haplotypes. pytrf 1.5.0 finds the repeats in the genome itself, so no human catalogue is needed |
+| Repeats | STRdust 1.7.1 | Uses the haplotypes. pytrf 1.5.0 finds the repeats in the genome itself, so no human catalogue is needed. Runs of a single base and pieces of satellite arrays are left out |
 | Depth | mosdepth 0.3.15, cramino 2.1.0 | |
 | Mitochondria | rammap, bcftools, [mito_pileup.py](../../modules/scripts/mito_pileup.py) | Reads are aligned to the circle cut at two places. Each half is called where the cut is far away |
 
