@@ -2,6 +2,19 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-30 — `dna` on the other 22 genomes of Genom Austria (R27): the first, PGA21, is good; no truth set
+
+<a id="austria"></a>
+Job array 7062767, commit `e7e896a`, 16 cores each, at most three at once, the smallest file first. The input is a BAM file whose reference is not proven, so the reads are aligned again on `human`. PGA6 was the first of all, see [the entry of 26 December](#pga6).
+
+| | Mean depth; bases with 20 or more | Copies among the reads | Insert size, median | Aligned | Copies of X and Y | Structural variants | Chromosome 20: single bases, insertions and deletions | Transitions per transversion; two different alleles per two equal ones | Reads without the variant where both copies have it | Time, disk |
+|---|---|---|---|---|---|---|---|---|---|---|
+| PGA21 | 26.4; 82 % | 9.4 % | 418 | 99.7 % | 0.99 and 0.98, XY | 15,893 | 84,009 and 17,627 | 2.08; 1.62 | 0.38 % | 7 h 41 min, 52 GB |
+
+- **PGA21 is usable.** The report finds nothing unusual in the library, and the reads are spread evenly (`at_dropout` 1.1 %). Its depth is 26.4 where PGA6 has only 17.5.
+- **No sign of a second person's DNA.** Where both copies carry a variant (single bases of chromosome 20, depth 15 to 60), 0.38 % of the reads lack it; in seven other genomes, HG002, HG005 and four of the UK among them, it is 0.23 to 0.44 %. This is a rough measure that would miss a small share; no program for contamination was run.
+- The library inside the file is called PGPC_24, another number than the site's PGA21. The site's number counts; join nothing by the name inside.
+
 ## 2026-12-29 — `rna` without the filter for low base quality on two libraries that lose many reads to it: the tongue agrees better with ENCODE, the fibroblasts AG04450 the same or a trace worse
 
 <a id="rna-no-filter"></a>
@@ -1648,6 +1661,7 @@ Job 7045240, `ends` at `c362a20`, 16 cores, ten libraries in 62 min, 37 GB of me
 
 ## 2026-12-26 — `dna` on PGA6 of Genom Austria (R17): finished and plausible, but its depth is only 17.5, no truth set
 
+<a id="pga6"></a>
 Job 7041451, commit `f59c57a`, 16 cores, 7 h 49 min, 114 GB of memory, 46 GB on disk. The input is a BAM file on another reference (b37 with decoy), 602 million reads of 151 bases, aligned again on `human`. All steps ran without a stop.
 
 | | PGA6 |
