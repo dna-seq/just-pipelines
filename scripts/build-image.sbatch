@@ -6,7 +6,7 @@
 # It also works for accounts without /etc/subuid entries: all files then belong to one user id.
 #SBATCH --job-name=jp-image
 #SBATCH --account=cluster
-#SBATCH --partition=test
+#SBATCH --partition=requeue
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=48G
 #SBATCH --time=01:30:00
