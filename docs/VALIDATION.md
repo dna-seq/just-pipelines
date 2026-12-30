@@ -1059,7 +1059,9 @@ of the named kind are there (5 TPM, or 5 ends per million), and "with care" if a
 In our finished RNA-seq and RAMPAGE runs, 60 experiments are of primary cells or of cells differentiated in culture, and for 38 of them we have genes of the named kind. Four get a new verdict. We looked at all four by hand:
 
 - **"Epithelial cell of umbilical artery" ENCSR000AAT** (RNA-seq) are endothelial cells: PECAM1, CDH5, VWF and TIE1 at 16 to 156 TPM, EPCAM and CDH1 at 0.1 or less, in ENCODE's tables too. The record of ENCODE itself links to the supplier's page of the endothelial cells. The data are good under the right name.
-- **"Epithelial cell of alveolus of lung" ENCSR376IXU** (RAMPAGE, cells of ScienCell): none and two of eight epithelial genes, and COL1A1 at 6,333 and 5,583 ends per million, as in fibroblasts. The RNA-seq of the same product, ENCSR897KTO, is not made yet.
+- **"Epithelial cell of alveolus of lung" ENCSR376IXU** (RAMPAGE, cells of ScienCell): none and two of eight epithelial genes, and COL1A1 at 6,333 and 5,583 ends per million, as in fibroblasts. The RNA-seq ENCSR897KTO is of the same two samples, ENCBS542LAX and ENCBS916BSF, and says the same (2026-12-30):
+  COL1A1 2,098 and 2,834, COL3A1 2,255 and 1,677 TPM among the protein coding genes, SFTPC 0.0 in both, EPCAM 0.7 and 3.3. TBX5, TBX4 and FOXF1 are on (88, 62 and 87 in replicate 1; 11, 2 and 48 in replicate 2), so these are fibroblasts of the lung.
+  The script says "do not use" for the RNA-seq; by hand it is "with care" under the right name, each replicate alone: 73 % of the expressed genes are within a factor of 2 between them, and replicate 2 has more KRT7, KRT19 and genes of inflammation (CXCL8, IL1B).
 - **"Natural killer cell" ENCSR357XTU** (RNA-seq): the genes of natural killer cells are there, and those of B cells too: MS4A1 297 TPM, CD79A 132, CD19 36. That is 9 to 22 % of their level in the B cells ENCSR000CTV; ENCODE's table has the same genes. Probably about a tenth to a fifth of the RNA is of B cells.
 - **"Regular cardiac myocyte" ENCSR000AAH,** as above.
 
