@@ -642,111 +642,111 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 ## 2026-12-27 — PRO-cap for KronGenome, all 215 experiments: the starts lie on ENCODE's bases; the neck muscle ENCSR964OON is lung, and its reads are mixed into the sciatic nerve ENCSR794VAJ, which was run again without them; five samples named as women's are of men; the astrocytes ENCSR516KII have none of the usual genes of astrocytes; the "breast carcinoma" ENCSR813CRU looks like a tumour of the ovary; the cerebral cortex and the spinal cord are nearly empty, the omental fat and one replicate of K562 are weak, and HCT116 cells treated to remove RAD21, MED14 or SMARCA5 have few ends near known starts
 
 <a id="procap-krongenome"></a>
-`ends` at `57c1536`, 8 cores and 64 GB, from the same shared list. From 28 December, 11:37, experiments that begin run at `fa77410`, which leaves out the pairs without RNA before the alignment; their last column says so. From 15:25 on they run at `6a19280`, where a start just before a variant counts at its real base, 1 to 4 % more starts in four samples; see [VALIDATION.md](VALIDATION.md). The 83 runs of the first two commits are being counted again from their alignments (job array 7063374 for the first, then 7063509), so that all have this version; until then their rows show the older count. The first, ENCSR179FHG, has 0.5 % more starts, 7,158,108 instead of 7,121,841, and took 5 minutes. Between the first two commits the counts and tracks stay the same (tested on ENCSR179FHG), but the share of read pairs with one place cannot be compared between the two commits. Correlation over all bases of chromosome 1 with a count in one of the two, plus and minus strand, beside ENCODE's tracks of unique reads of 2025:
+`ends` at `57c1536`, 8 cores and 64 GB, from the same shared list. From 28 December, 11:37, experiments that begin run at `fa77410`, which leaves out the pairs without RNA before the alignment; their last column says so. From 15:25 on they run at `6a19280`, where a start just before a variant counts at its real base, 1 to 4 % more starts in four samples; see [VALIDATION.md](VALIDATION.md). The 83 runs of the first two commits have been counted again from their alignments (job arrays 7063374 and 7063509, 30 December), so all 215 now have this version, and the table shows its numbers. The 101 libraries have 0.5 to 3.8 % more starts. In 24 of them the share of copies is 1 to 3 points higher, since reads whose start was unclear before are now counted or known as copies. The verdict stayed the same in all 83. Numbers in the notes below may still be of the older count. Between the first two commits the counts and tracks stay the same (tested on ENCSR179FHG), but the share of read pairs with one place cannot be compared between the two commits. Correlation over all bases of chromosome 1 with a count in one of the two, plus and minus strand, beside ENCODE's tracks of unique reads of 2025:
 
 | Experiment | Raw read pairs | Starts counted | Copies by the barcode | Near known starts | On the right strand | Agrees with ENCODE | Highest when moved by 1 or 2 bases | Our starts for 100 of ENCODE's | Time |
 |---|---|---|---|---|---|---|---|---|---|
-| ENCSR657RPS, uterus | 76.5 M | 28.8 M | 20.1 % | 59.2 % | 89.0 % | 0.95, 0.98 | 0.23 | 98, of both sets | 17 min |
-| ENCSR122BHP, lymph node of the colon | 86.5 M | 32.5 M | 20.2 % | 58.5 % | 87.8 % | 0.97, 0.98 | 0.25 | 100, of both sets | 26 min |
-| ENCSR347PQY, upper lobe of the left lung | 103.2 M | 17.5 M | 66.0 % | 58.2 % | 89.2 % | 0.98, 0.98 | 0.13 | 85, of both sets | 31 min |
-| ENCSR472ETC, fallopian tube | 96.1 M | 46.4 M | 31.1 % | 56.0 % | 87.6 % | 0.97, 0.98 | 0.20 | 99, of both sets | 26 min |
-| ENCSR926PFT, omental fat pad | 24.5 M | **0.7 M** | **92.4 %** | 59.9 % | 90.3 % | 0.95, 0.99 | 0.18 | 97 | 8 min |
-| ENCSR124RWD, right ventricle myocardium | 119.2 M | 32.0 M | 42.4 % | 57.0 % | 86.0 % | 0.94, 0.98 | 0.24 | 100, of both sets | 31 min |
-| ENCSR359PWL, H9, replicate 1 | 71.7 M | 28.3 M | 46.6 % | 51.1 % | 88.2 % | 0.92, 0.98 | 0.34 | 97 | 36 min for both |
-| ENCSR359PWL, H9, replicate 2 | 58.7 M | 26.5 M | 40.5 % | 50.1 % | 88.2 % | 0.93, 0.98 | 0.31 | 97 | 36 min for both |
-| ENCSR261KBX, K562, replicate 1 | 4.7 M | 2.7 M | no barcode | 22.3 % | 87.2 % | 0.97, 0.97 | 0.12 | 95 | 7 min for both |
-| ENCSR261KBX, K562, replicate 2 | 24.0 M | 17.9 M | no barcode | 48.8 % | 85.4 % | 0.97, 0.98 | 0.16 | 96 | 7 min for both |
-| ENCSR604EBH, K562, replicate 1 | 3.0 M | 1.5 M | no barcode | 22.4 % | 87.6 % | 0.98, 0.96 | 0.10 | 96 | 6 min for both |
-| ENCSR604EBH, K562, replicate 2 | 18.0 M | 13.9 M | no barcode | 48.8 % | 85.6 % | 0.95, 0.97 | 0.17 | 96, of both sets | 6 min for both |
-| ENCSR219NJB, spleen | 149.2 M | 58.8 M | 39.0 % | 58.3 % | 86.8 % | 0.95, 0.97 | 0.33 | 102 | 44 min |
-| ENCSR015HKC, uterus | 78.9 M | 42.6 M | 22.6 % | 64.4 % | 87.9 % | 0.92, 0.98 | 0.27 | 101, of both sets | 24 min |
-| ENCSR089CQL, T-cell | 42.9 M | 26.7 M | 20.8 % | 63.4 % | 89.9 % | 0.90, 0.97 | 0.43 | 102 | 14 min |
-| ENCSR118KGX, T-cell | 39.0 M | 18.1 M | 36.4 % | 61.4 % | 88.3 % | 0.91, 0.97 | 0.46 | 100 | 14 min |
-| ENCSR675RBN, cerebral cortex | 111.5 M | 0.2 M | 74.7 % | 49.0 % | 88.2 % | 0.82, 0.90 | -0.06 | 97, of both sets | 53 min |
-| ENCSR065NDB, T-cell | 49.4 M | 30.1 M | 22.8 % | 63.6 % | 88.7 % | 0.90, 0.97 | 0.45 | 101 | 16 min |
-| ENCSR104MSL, pancreas | 85.2 M | 16.9 M | 23.4 % | 46.2 % | 85.8 % | 0.97, 0.97 | 0.14 | 95, of both sets | 15 min |
-| ENCSR074XYR, Colon Carcinoma Metastatic in the Brain | 53.6 M | 14.9 M | 21.2 % | 51.9 % | 86.6 % | 0.92, 0.99 | 0.19 | 99 | 12 min |
-| ENCSR149WMX, Metastatic Liver Carcinoma in the Lung | 41.0 M | 21.1 M | 16.2 % | 57.3 % | 88.0 % | 0.93, 0.98 | 0.40 | 101 | 13 min |
-| ENCSR353JON, spinal cord | 13.8 M | 0.3 M | 90.5 % | 55.0 % | 88.6 % | 0.96, 0.98 | 0.05 | 101 | 6 min |
-| ENCSR062QYF, cerebellum | 86.0 M | 49.4 M | 22.0 % | 63.3 % | 86.2 % | 0.90, 0.98 | 0.19 | 100, of both sets | 25 min |
-| ENCSR074XOP, HCT116, replicate 1 | 43.2 M | 26.6 M | 15.2 % | 55.6 % | 85.8 % | 0.95, 0.94 | 0.26 | 95, of each of 2 sets | 32 min for both |
-| ENCSR074XOP, HCT116, replicate 2 | 41.2 M | 24.2 M | 14.7 % | 55.5 % | 85.7 % | 0.94, 0.95 | 0.28 | 96, of each of 2 sets | 32 min for both |
-| ENCSR100EDZ, HCT116, replicate 1 | 32.6 M | 17.5 M | 14.1 % | 29.6 % | 82.4 % | 0.85, 0.96 | 0.22 | 96, of each of 2 sets | 18 min for both |
-| ENCSR100EDZ, HCT116, replicate 2 | 40.9 M | 18.6 M | 16.0 % | 31.3 % | 82.7 % | 0.91, 0.94 | 0.20 | 95, of each of 2 sets | 18 min for both |
-| ENCSR175VMO, Metastatic Pancreatic Carcinoma in the Ovary | 55.0 M | 19.6 M | 14.1 % | 58.4 % | 88.9 % | 0.92, 0.97 | 0.17 | 101 | 13 min |
-| ENCSR197JLW, HCT116, replicate 1 | 13.1 M | 8.8 M | 7.6 % | 49.1 % | 86.2 % | 0.95, 0.94 | 0.32 | 95, of each of 2 sets | 15 min for both |
-| ENCSR197JLW, HCT116, replicate 2 | 39.7 M | 16.7 M | 20.5 % | 48.9 % | 86.2 % | 0.94, 0.97 | 0.30 | 96, of each of 2 sets | 15 min for both |
-| ENCSR300AAD, Metastatic Liver Carcinoma in the Adrenal Gland | 34.4 M | 12.3 M | 24.1 % | 55.3 % | 89.4 % | 0.94, 0.98 | 0.20 | 101 | 12 min |
-| ENCSR219IHS, A549, replicate 1 | 33.0 M | 4.0 M | 52.7 % | 48.8 % | 84.8 % | 0.78, 0.70 | 0.50 | 95 | 16 min for both |
-| ENCSR219IHS, A549, replicate 2 | 34.5 M | 5.8 M | 57.1 % | 47.6 % | 85.5 % | 0.80, 0.71 | 0.51 | 98 | 16 min for both |
-| ENCSR220XSM, K562 | 124.5 M | 47.6 M | 22.4 % | 58.5 % | 86.6 % | 0.96, 0.97 | 0.27 | 98, of both sets | 41 min |
-| ENCSR644TYW, Colon Carcinoma Metastatic in the Brain | 33.9 M | 9.6 M | 20.4 % | 56.5 % | 87.7 % | 0.96, 0.99 | 0.29 | 99 | 8 min |
-| ENCSR008TSD, Metastatic Breast Carcinoma in the Brain | 102.3 M | 36.1 M | 30.4 % | 58.3 % | 87.8 % | 0.98, 0.99 | 0.19 | 99, of both sets | 26 min |
-| ENCSR165QKR, HCT116, replicate 1 | 43.5 M | 24.2 M | 14.7 % | 55.7 % | 86.3 % | 0.94, 0.94 | 0.28 | 94, of each of 2 sets | 26 min for both |
-| ENCSR165QKR, HCT116, replicate 2 | 38.6 M | 23.7 M | 14.3 % | 53.3 % | 86.0 % | 0.93, 0.94 | 0.33 | 95, of each of 2 sets | 26 min for both |
-| ENCSR374OGG, pancreas | 144.7 M | 34.9 M | 32.9 % | 51.2 % | 87.1 % | 0.97, 0.97 | 0.20 | 99, of both sets | 32 min |
-| ENCSR489BCG, pancreas | 127.9 M | 36.5 M | 31.3 % | 59.4 % | 88.6 % | 0.97, 0.98 | 0.15 | 101 | 30 min |
-| ENCSR666GXV, Colon Carcinoma Metastatic in the Lung | 44.9 M | 20.2 M | 13.5 % | 62.4 % | 87.8 % | 0.96, 0.97 | 0.27 | 101 | 13 min |
-| ENCSR235BZZ, gastrocnemius medialis | 79.0 M | 30.3 M | 32.8 % | 59.8 % | 88.6 % | 0.96, 0.98 | 0.19 | 101, of both sets | 25 min |
-| ENCSR520PUD, HEK293 | 149.0 M | 57.3 M | 26.8 % | 57.1 % | 87.3 % | 0.94, 0.97 | 0.34 | 98, of both sets | 38 min |
-| ENCSR701MOE, T-cell | 35.3 M | 19.4 M | 30.1 % | 62.5 % | 90.0 % | 0.91, 0.97 | 0.43 | 101 | 16 min |
-| ENCSR023NXW, right common carotid artery plus branches | 121.3 M | 50.1 M | 26.8 % | 64.2 % | 89.1 % | 0.95, 0.98 | 0.21 | 100, of both sets | 34 min |
-| ENCSR045XAW, urinary bladder | 123.9 M | 28.8 M | 32.9 % | 57.5 % | 88.3 % | 0.97, 0.97 | 0.14 | 99, of both sets | 28 min |
-| ENCSR065QHA, left lobe of liver | 94.5 M | 33.2 M | 28.3 % | 53.6 % | 90.3 % | 0.95, 0.98 | 0.19 | 100, of both sets | 25 min |
-| ENCSR744JVA, pancreas | 208.0 M | 38.6 M | 54.2 % | 52.2 % | 87.4 % | 0.96, 0.98 | 0.17 | 99, of both sets | 44 min |
-| ENCSR053UMZ, cerebellum | 112.6 M | 10.8 M | 82.5 % | 54.5 % | 85.2 % | 0.97, 0.79 | 0.16 | 95 | 36 min |
-| ENCSR069DQH, cytotoxic T cell | 108.0 M | 43.7 M | 46.1 % | 53.1 % | 89.6 % | 0.88, 0.97 | 0.44 | 101, of both sets | 40 min |
-| ENCSR072JHG, liver | 104.4 M | 33.8 M | 24.8 % | 51.3 % | 89.6 % | 0.97, 0.98 | 0.17 | 102, of both sets | 25 min |
-| ENCSR077MAX, tibial nerve | 239.4 M | 21.5 M | 81.2 % | 64.1 % | 88.6 % | 0.97, 0.98 | 0.20 | 102, of both sets | 84 min |
-| ENCSR083AMN, B cell | 124.0 M | 52.4 M | 45.8 % | 60.4 % | 88.8 % | 0.92, 0.97 | 0.43 | 101, of both sets | 46 min |
-| ENCSR087CGY, ovary | 100.4 M | 45.1 M | 26.6 % | 67.6 % | 87.2 % | 0.98, 0.98 | 0.18 | 101, of both sets | 28 min |
-| ENCSR093JST, monocyte | 198.8 M | 30.4 M | 61.9 % | 45.8 % | 90.9 % | 0.96, 0.98 | 0.28 | 100, of both sets | 49 min |
-| ENCSR098LLB, endothelial cell of umbilical vein | 123.7 M | 32.4 M | 32.8 % | 51.3 % | 86.6 % | 0.97, 0.98 | 0.23 | 48, of all 3 sets | 26 min |
-| ENCSR100PNA, paraaortic lymph node | 118.7 M | 33.2 M | 30.2 % | 60.4 % | 89.1 % | 0.95, 0.96 | 0.14 | 100, of both sets | 27 min |
-| ENCSR117JKC, trachea | 129.5 M | 29.0 M | 47.1 % | 62.3 % | 89.6 % | 0.97, 0.97 | 0.18 | 101, of both sets | 36 min |
-| ENCSR124AWE, SUDHL5, replicate 1 | 34.7 M | 8.6 M | 68.1 % | 49.6 % | 89.7 % | 0.91, 0.98 | 0.29 | 98 | 29 min for both |
-| ENCSR124AWE, SUDHL5, replicate 2 | 57.5 M | 10.2 M | 76.4 % | 50.5 % | 89.8 % | 0.92, 0.98 | 0.26 | 97 | 29 min for both |
-| ENCSR153AON, esophagus squamous epithelium | 110.8 M | 47.4 M | 23.6 % | 56.0 % | 88.9 % | 0.96, 0.98 | 0.23 | 100, of both sets | 32 min |
-| ENCSR212GWU, breast | 83.7 M | 16.7 M | 52.4 % | 62.8 % | 86.0 % | 0.96, 0.99 | 0.24 | 100, of both sets | 27 min |
-| ENCSR720EXP, Metastatic Liver Carcinoma in the Lung | 37.9 M | 13.6 M | 22.4 % | 59.4 % | 88.1 % | 0.94, 0.98 | 0.37 | 100 | 10 min |
-| ENCSR179FHG, sigmoid colon | 101.4 M | 7.1 M | 73.3 % | 57.0 % | 89.2 % | 0.97, 0.97 | 0.21 | 105, of both sets | 34 min |
-| ENCSR180NBV, Metastatic Breast Carcinoma in the Brain | 94.6 M | 11.1 M | 70.9 % | 62.0 % | 88.6 % | 0.95, 0.99 | 0.31 | 101, of both sets | 25 min |
-| ENCSR261OWE, HCT116, replicate 1 | 31.1 M | 18.2 M | 13.4 % | 53.7 % | 86.1 % | 0.92, 0.94 | 0.32 | 95, of each of 2 sets | 22 min for both |
-| ENCSR261OWE, HCT116, replicate 2 | 36.7 M | 17.8 M | 18.2 % | 56.0 % | 86.4 % | 0.93, 0.97 | 0.33 | 96, of each of 2 sets | 22 min for both |
-| ENCSR273ORE, HCT116, replicate 1 | 34.2 M | 14.0 M | 16.9 % | 56.2 % | 85.4 % | 0.92, 0.95 | 0.31 | 96, of each of 2 sets | 20 min for both |
-| ENCSR273ORE, HCT116, replicate 2 | 39.4 M | 12.9 M | 17.6 % | 56.5 % | 85.3 % | 0.93, 0.95 | 0.29 | 96, of each of 2 sets | 20 min for both |
-| ENCSR331QXJ, Colon Carcinoma Metastatic in the Lung | 51.6 M | 14.0 M | 18.6 % | 56.3 % | 88.0 % | 0.93, 0.97 | 0.21 | 101 | 13 min |
-| ENCSR155NVW, penis | 147.7 M | 25.0 M | 60.8 % | 56.0 % | 88.1 % | 0.96, 0.98 | 0.25 | 100, of both sets | 52 min |
-| ENCSR216FUJ, Metastatic Breast Carcinoma in the Brain | 136.2 M | 33.3 M | 49.5 % | 62.0 % | 88.9 % | 0.90, 0.99 | 0.66 | 101, of both sets | 34 min |
-| ENCSR219QKX, heart right ventricle | 106.4 M | 25.7 M | 41.3 % | 57.6 % | 86.4 % | 0.95, 0.98 | 0.23 | 99, of both sets | 28 min |
-| ENCSR335ZMZ, OCI-LY7, replicate 1 | 43.0 M | 18.8 M | 17.0 % | 55.1 % | 86.5 % | 0.94, 0.97 | 0.35 | 96 | 18 min for both |
-| ENCSR335ZMZ, OCI-LY7, replicate 2 | 28.1 M | 0.9 M | 85.0 % | 48.8 % | 86.8 % | 0.94, 0.96 | 0.24 | 107 | 18 min for both |
-| ENCSR617JRP, Metastatic Breast Carcinoma in the Ovary | 55.1 M | 21.8 M | 22.1 % | 53.7 % | 87.2 % | 0.95, 0.97 | 0.25 | 98, of both sets | 16 min |
-| ENCSR673CJC, Metastatic Lung Carcinoma in the Adrenal Gland | 48.6 M | 19.2 M | 15.2 % | 59.5 % | 87.4 % | 0.95, 0.98 | 0.22 | 100 | 12 min |
-| ENCSR723NVI, T-cell | 41.7 M | 21.3 M | 32.5 % | 60.6 % | 88.6 % | 0.90, 0.97 | 0.40 | 101 | 18 min |
-| ENCSR215OJB, GM23338, replicate 1 | 96.0 M | 40.1 M | 39.6 % | 43.3 % | 86.6 % | 0.93, 0.97 | 0.31 | 94, of both sets | 67 min for both |
-| ENCSR215OJB, GM23338, replicate 2 | 82.5 M | 26.3 M | 48.3 % | 48.4 % | 87.5 % | 0.91, 0.98 | 0.44 | 95, of both sets | 67 min for both |
-| ENCSR216UNW, lower lobe of left lung | 178.9 M | 43.5 M | 51.2 % | 49.4 % | 86.3 % | 0.97, 0.97 | 0.21 | 100, of both sets | 57 min |
-| ENCSR220OLX, left colon | 97.0 M | 29.8 M | 35.6 % | 50.8 % | 88.7 % | 0.98, 0.98 | 0.16 | 99, of both sets | 28 min |
-| ENCSR222JNI, endothelial cell, replicate 1 | 52.0 M | 27.0 M | 33.3 % | 45.8 % | 86.5 % | 0.94, 0.98 | 0.30 | 97 | 30 min for both |
-| ENCSR222JNI, endothelial cell, replicate 2 | 49.8 M | 25.7 M | 35.3 % | 46.0 % | 86.4 % | 0.93, 0.98 | 0.33 | 97 | 30 min for both |
-| ENCSR393PGX, breast epithelium | 64.4 M | 15.2 M | 66.9 % | 65.8 % | 87.8 % | 0.99, 0.99 | 0.17 | 100 | 22 min, at `fa77410` |
-| ENCSR229XTQ, skeletal muscle tissue | 141.3 M | 8.0 M | 62.0 % | 58.4 % | 87.6 % | 0.95, 0.98 | 0.19 | 99, of both sets | 53 min |
-| ENCSR233GRN, bronchus | 113.7 M | 38.5 M | 18.4 % | 58.5 % | 87.3 % | 0.97, 0.98 | 0.26 | 98, of both sets | 27 min, at `fa77410` |
-| ENCSR243MVI, liver | 201.4 M | 8.4 M | 91.1 % | 61.8 % | 89.8 % | 0.98, 0.98 | 0.15 | 105 | 57 min, at `fa77410` |
-| ENCSR245UIS, Karpas-422, replicate 1 | 35.1 M | 6.3 M | 72.7 % | 51.2 % | 89.6 % | 0.96, 0.96 | 0.20 | 96 | 32 min for both, at `fa77410` |
-| ENCSR245UIS, Karpas-422, replicate 2 | 77.8 M | 3.3 M | 89.0 % | 52.1 % | 89.6 % | 0.97, 0.95 | 0.20 | 93 | 32 min for both, at `fa77410` |
-| ENCSR245HPE, psoas muscle | 172.5 M | 16.9 M | 81.1 % | 50.7 % | 87.2 % | 0.97, 0.98 | 0.20 | 100, of both sets | 48 min, at `fa77410` |
-| ENCSR246YHR, esophagus muscularis mucosa | 101.4 M | 45.0 M | 29.8 % | 62.3 % | 88.6 % | 0.94, 0.98 | 0.23 | 101, of both sets | 27 min, at `fa77410` |
-| ENCSR255VLW, jejunum | 101.6 M | 32.2 M | 27.9 % | 60.7 % | 88.2 % | 0.98, 0.98 | 0.19 | 99, of both sets | 23 min, at `fa77410` |
-| ENCSR360MUR, HCT116, replicate 1 | 35.3 M | 21.7 M | 14.4 % | 55.6 % | 86.0 % | 0.94, 0.94 | 0.29 | 96, of each of 2 sets | 26 min for both, at `fa77410` |
-| ENCSR360MUR, HCT116, replicate 2 | 37.3 M | 21.8 M | 14.7 % | 56.1 % | 86.0 % | 0.93, 0.96 | 0.31 | 96, of each of 2 sets | 26 min for both, at `fa77410` |
-| ENCSR273JQN, HCT116, replicate 1 | 54.2 M | 33.9 M | 16.0 % | 53.8 % | 86.3 % | 0.94, 0.94 | 0.27 | 95, of each of 2 sets | 28 min for both, at `fa77410` |
-| ENCSR273JQN, HCT116, replicate 2 | 36.1 M | 22.4 M | 13.9 % | 51.6 % | 86.0 % | 0.94, 0.95 | 0.29 | 95, of each of 2 sets | 28 min for both, at `fa77410` |
-| ENCSR718AQM, HCT116, replicate 1 | 26.9 M | 7.3 M | 23.5 % | 32.1 % | 85.3 % | 0.62, 0.95 | 0.24 | 93 | 24 min for both, at `fa77410` |
-| ENCSR718AQM, HCT116, replicate 2 | 36.7 M | 9.1 M | 33.6 % | 26.5 % | 84.4 % | 0.67, 0.94 | 0.29 | 93 | 24 min for both, at `fa77410` |
-| ENCSR753TEA, liver | 44.1 M | 23.3 M | 24.1 % | 64.7 % | 90.3 % | 0.95, 0.98 | 0.17 | 106 | 15 min, at `fa77410` |
-| ENCSR876AEQ, Metastatic Liver Carcinoma in the Adrenal Gland | 44.5 M | 16.7 M | 20.8 % | 55.3 % | 88.5 % | 0.95, 0.98 | 0.17 | 102 | 18 min, at `fa77410` |
+| ENCSR657RPS, uterus | 76.5 M | 29.1 M | 20.4 % | 59.2 % | 89.0 % | 0.94, 0.98 | 0.23 | 98, of both sets | 17 min |
+| ENCSR122BHP, lymph node of the colon | 86.5 M | 32.8 M | 20.4 % | 58.6 % | 87.8 % | 0.97, 0.97 | 0.25 | 100, of both sets | 26 min |
+| ENCSR347PQY, upper lobe of the left lung | 103.2 M | 17.6 M | 66.6 % | 58.3 % | 89.1 % | 0.97, 0.97 | 0.13 | 85, of both sets | 31 min |
+| ENCSR472ETC, fallopian tube | 96.1 M | 46.9 M | 31.6 % | 56.1 % | 87.6 % | 0.96, 0.98 | 0.20 | 99, of both sets | 26 min |
+| ENCSR926PFT, omental fat pad | 24.5 M | **0.7 M** | **93.9 %** | 60.0 % | 90.3 % | 0.95, 0.99 | 0.18 | 97 | 8 min |
+| ENCSR124RWD, right ventricle myocardium | 119.2 M | 32.6 M | 43.3 % | 57.0 % | 86.0 % | 0.94, 0.97 | 0.24 | 100, of both sets | 31 min |
+| ENCSR359PWL, H9, replicate 1 | 71.7 M | 28.9 M | 47.9 % | 51.1 % | 88.2 % | 0.92, 0.98 | 0.34 | 97 | 36 min for both |
+| ENCSR359PWL, H9, replicate 2 | 58.7 M | 27.2 M | 41.8 % | 50.1 % | 88.2 % | 0.93, 0.98 | 0.31 | 97 | 36 min for both |
+| ENCSR261KBX, K562, replicate 1 | 4.7 M | 2.7 M | no barcode | 22.4 % | 87.2 % | 0.97, 0.97 | 0.12 | 95 | 7 min for both |
+| ENCSR261KBX, K562, replicate 2 | 24.0 M | 18.1 M | no barcode | 48.9 % | 85.4 % | 0.97, 0.97 | 0.16 | 96 | 7 min for both |
+| ENCSR604EBH, K562, replicate 1 | 3.0 M | 1.5 M | no barcode | 22.5 % | 87.5 % | 0.98, 0.96 | 0.10 | 96 | 6 min for both |
+| ENCSR604EBH, K562, replicate 2 | 18.0 M | 14.1 M | no barcode | 48.8 % | 85.6 % | 0.95, 0.96 | 0.17 | 96, of both sets | 6 min for both |
+| ENCSR219NJB, spleen | 149.2 M | 59.4 M | 39.5 % | 58.4 % | 86.8 % | 0.95, 0.97 | 0.33 | 102 | 44 min |
+| ENCSR015HKC, uterus | 78.9 M | 43.2 M | 22.9 % | 64.4 % | 87.9 % | 0.92, 0.98 | 0.27 | 101, of both sets | 24 min |
+| ENCSR089CQL, T-cell | 42.9 M | 27.3 M | 21.4 % | 63.5 % | 89.9 % | 0.90, 0.97 | 0.43 | 102 | 14 min |
+| ENCSR118KGX, T-cell | 39.0 M | 18.5 M | 37.3 % | 61.5 % | 88.3 % | 0.91, 0.97 | 0.46 | 100 | 14 min |
+| ENCSR675RBN, cerebral cortex | 111.5 M | 0.2 M | 76.3 % | 49.0 % | 88.2 % | 0.82, 0.90 | -0.06 | 97, of both sets | 53 min |
+| ENCSR065NDB, T-cell | 49.4 M | 30.8 M | 23.4 % | 63.7 % | 88.7 % | 0.90, 0.97 | 0.45 | 101 | 16 min |
+| ENCSR104MSL, pancreas | 85.2 M | 17.3 M | 24.4 % | 46.4 % | 85.8 % | 0.97, 0.97 | 0.14 | 95, of both sets | 15 min |
+| ENCSR074XYR, Colon Carcinoma Metastatic in the Brain | 53.6 M | 15.0 M | 21.3 % | 52.0 % | 86.5 % | 0.92, 0.99 | 0.19 | 99 | 12 min |
+| ENCSR149WMX, Metastatic Liver Carcinoma in the Lung | 41.0 M | 21.3 M | 16.4 % | 57.3 % | 88.0 % | 0.93, 0.98 | 0.40 | 101 | 13 min |
+| ENCSR353JON, spinal cord | 13.8 M | 0.3 M | 91.8 % | 55.0 % | 88.6 % | 0.96, 0.98 | 0.05 | 101 | 6 min |
+| ENCSR062QYF, cerebellum | 86.0 M | 50.2 M | 22.5 % | 63.3 % | 86.1 % | 0.90, 0.98 | 0.19 | 100, of both sets | 25 min |
+| ENCSR074XOP, HCT116, replicate 1 | 43.2 M | 27.4 M | 15.7 % | 55.7 % | 85.8 % | 0.94, 0.94 | 0.26 | 95, of each of 2 sets | 32 min for both |
+| ENCSR074XOP, HCT116, replicate 2 | 41.2 M | 24.9 M | 15.2 % | 55.6 % | 85.7 % | 0.94, 0.95 | 0.28 | 96, of each of 2 sets | 32 min for both |
+| ENCSR100EDZ, HCT116, replicate 1 | 32.6 M | 17.9 M | 14.5 % | 29.7 % | 82.5 % | 0.79, 0.96 | 0.20 | 96, of each of 2 sets | 18 min for both |
+| ENCSR100EDZ, HCT116, replicate 2 | 40.9 M | 19.0 M | 16.4 % | 31.4 % | 82.7 % | 0.89, 0.94 | 0.19 | 95, of each of 2 sets | 18 min for both |
+| ENCSR175VMO, Metastatic Pancreatic Carcinoma in the Ovary | 55.0 M | 19.7 M | 14.2 % | 58.4 % | 88.9 % | 0.91, 0.97 | 0.17 | 101 | 13 min |
+| ENCSR197JLW, HCT116, replicate 1 | 13.1 M | 9.1 M | 7.9 % | 49.2 % | 86.2 % | 0.95, 0.94 | 0.32 | 95, of each of 2 sets | 15 min for both |
+| ENCSR197JLW, HCT116, replicate 2 | 39.7 M | 17.1 M | 21.2 % | 49.0 % | 86.2 % | 0.94, 0.97 | 0.30 | 96, of each of 2 sets | 15 min for both |
+| ENCSR300AAD, Metastatic Liver Carcinoma in the Adrenal Gland | 34.4 M | 12.4 M | 24.3 % | 55.4 % | 89.4 % | 0.94, 0.98 | 0.20 | 101 | 12 min |
+| ENCSR219IHS, A549, replicate 1 | 33.0 M | 4.2 M | 55.6 % | 48.9 % | 84.8 % | 0.78, 0.69 | 0.50 | 95 | 16 min for both |
+| ENCSR219IHS, A549, replicate 2 | 34.5 M | 6.0 M | 60.0 % | 47.7 % | 85.5 % | 0.80, 0.71 | 0.51 | 98 | 16 min for both |
+| ENCSR220XSM, K562 | 124.5 M | 48.6 M | 22.9 % | 58.5 % | 86.6 % | 0.96, 0.97 | 0.27 | 98, of both sets | 41 min |
+| ENCSR644TYW, Colon Carcinoma Metastatic in the Brain | 33.9 M | 9.6 M | 20.5 % | 56.5 % | 87.7 % | 0.96, 0.99 | 0.29 | 99 | 8 min |
+| ENCSR008TSD, Metastatic Breast Carcinoma in the Brain | 102.3 M | 36.6 M | 30.9 % | 58.3 % | 87.8 % | 0.98, 0.99 | 0.19 | 99, of both sets | 26 min |
+| ENCSR165QKR, HCT116, replicate 1 | 43.5 M | 25.1 M | 15.4 % | 55.8 % | 86.3 % | 0.93, 0.94 | 0.28 | 94, of each of 2 sets | 26 min for both |
+| ENCSR165QKR, HCT116, replicate 2 | 38.6 M | 24.5 M | 15.0 % | 53.4 % | 86.0 % | 0.93, 0.94 | 0.33 | 95, of each of 2 sets | 26 min for both |
+| ENCSR374OGG, pancreas | 144.7 M | 35.1 M | 33.1 % | 51.2 % | 87.1 % | 0.97, 0.97 | 0.20 | 99, of both sets | 32 min |
+| ENCSR489BCG, pancreas | 127.9 M | 36.7 M | 31.5 % | 59.5 % | 88.6 % | 0.97, 0.98 | 0.15 | 101 | 30 min |
+| ENCSR666GXV, Colon Carcinoma Metastatic in the Lung | 44.9 M | 20.4 M | 13.6 % | 62.4 % | 87.8 % | 0.96, 0.97 | 0.27 | 101 | 13 min |
+| ENCSR235BZZ, gastrocnemius medialis | 79.0 M | 30.7 M | 33.4 % | 59.9 % | 88.6 % | 0.96, 0.98 | 0.19 | 101, of both sets | 25 min |
+| ENCSR520PUD, HEK293 | 149.0 M | 58.5 M | 27.5 % | 57.1 % | 87.3 % | 0.94, 0.97 | 0.34 | 98, of both sets | 38 min |
+| ENCSR701MOE, T-cell | 35.3 M | 19.9 M | 31.1 % | 62.6 % | 90.1 % | 0.91, 0.97 | 0.43 | 101 | 16 min |
+| ENCSR023NXW, right common carotid artery plus branches | 121.3 M | 50.7 M | 27.2 % | 64.2 % | 89.1 % | 0.95, 0.98 | 0.21 | 100, of both sets | 34 min |
+| ENCSR045XAW, urinary bladder | 123.9 M | 29.0 M | 33.1 % | 57.5 % | 88.3 % | 0.97, 0.97 | 0.14 | 99, of both sets | 28 min |
+| ENCSR065QHA, left lobe of liver | 94.5 M | 33.5 M | 28.6 % | 53.6 % | 90.3 % | 0.95, 0.98 | 0.19 | 100, of both sets | 25 min |
+| ENCSR744JVA, pancreas | 208.0 M | 38.8 M | 54.6 % | 52.2 % | 87.4 % | 0.96, 0.98 | 0.17 | 99, of both sets | 44 min |
+| ENCSR053UMZ, cerebellum | 112.6 M | 11.0 M | 84.2 % | 54.4 % | 85.2 % | 0.97, 0.79 | 0.16 | 95 | 36 min |
+| ENCSR069DQH, cytotoxic T cell | 108.0 M | 44.4 M | 47.0 % | 53.1 % | 89.6 % | 0.88, 0.97 | 0.44 | 101, of both sets | 40 min |
+| ENCSR072JHG, liver | 104.4 M | 34.0 M | 24.9 % | 51.4 % | 89.6 % | 0.97, 0.98 | 0.17 | 102, of both sets | 25 min |
+| ENCSR077MAX, tibial nerve | 239.4 M | 21.7 M | 82.2 % | 64.1 % | 88.6 % | 0.97, 0.98 | 0.20 | 102, of both sets | 84 min |
+| ENCSR083AMN, B cell | 124.0 M | 53.3 M | 46.8 % | 60.4 % | 88.8 % | 0.92, 0.97 | 0.43 | 101, of both sets | 46 min |
+| ENCSR087CGY, ovary | 100.4 M | 45.6 M | 27.0 % | 67.7 % | 87.2 % | 0.97, 0.98 | 0.18 | 101, of both sets | 28 min |
+| ENCSR093JST, monocyte | 198.8 M | 31.0 M | 63.2 % | 45.8 % | 91.0 % | 0.96, 0.98 | 0.28 | 100, of both sets | 49 min |
+| ENCSR098LLB, endothelial cell of umbilical vein | 123.7 M | 32.9 M | 33.5 % | 51.4 % | 86.6 % | 0.97, 0.98 | 0.23 | 48, of all 3 sets | 26 min |
+| ENCSR100PNA, paraaortic lymph node | 118.7 M | 33.4 M | 30.4 % | 60.5 % | 89.1 % | 0.95, 0.96 | 0.14 | 100, of both sets | 27 min |
+| ENCSR117JKC, trachea | 129.5 M | 29.3 M | 47.5 % | 62.4 % | 89.6 % | 0.97, 0.97 | 0.18 | 101, of both sets | 36 min |
+| ENCSR124AWE, SUDHL5, replicate 1 | 34.7 M | 8.8 M | 70.0 % | 49.7 % | 89.8 % | 0.91, 0.98 | 0.29 | 98 | 29 min for both |
+| ENCSR124AWE, SUDHL5, replicate 2 | 57.5 M | 10.4 M | 78.4 % | 50.6 % | 89.8 % | 0.92, 0.98 | 0.26 | 97 | 29 min for both |
+| ENCSR153AON, esophagus squamous epithelium | 110.8 M | 47.9 M | 23.9 % | 56.0 % | 88.9 % | 0.96, 0.98 | 0.23 | 100, of both sets | 32 min |
+| ENCSR212GWU, breast | 83.7 M | 16.9 M | 53.2 % | 62.8 % | 86.0 % | 0.96, 0.99 | 0.24 | 100, of both sets | 27 min |
+| ENCSR720EXP, Metastatic Liver Carcinoma in the Lung | 37.9 M | 13.7 M | 22.7 % | 59.4 % | 88.1 % | 0.94, 0.98 | 0.37 | 100 | 10 min |
+| ENCSR179FHG, sigmoid colon | 101.4 M | 7.2 M | 73.7 % | 57.0 % | 89.2 % | 0.97, 0.97 | 0.21 | 105, of both sets | 34 min |
+| ENCSR180NBV, Metastatic Breast Carcinoma in the Brain | 94.6 M | 11.2 M | 71.9 % | 62.1 % | 88.6 % | 0.95, 0.99 | 0.31 | 101, of both sets | 25 min |
+| ENCSR261OWE, HCT116, replicate 1 | 31.1 M | 18.9 M | 14.0 % | 53.8 % | 86.1 % | 0.92, 0.94 | 0.31 | 95, of each of 2 sets | 22 min for both |
+| ENCSR261OWE, HCT116, replicate 2 | 36.7 M | 18.4 M | 18.9 % | 56.1 % | 86.4 % | 0.93, 0.97 | 0.33 | 96, of each of 2 sets | 22 min for both |
+| ENCSR273ORE, HCT116, replicate 1 | 34.2 M | 14.3 M | 17.4 % | 56.3 % | 85.4 % | 0.91, 0.95 | 0.31 | 96, of each of 2 sets | 20 min for both |
+| ENCSR273ORE, HCT116, replicate 2 | 39.4 M | 13.2 M | 18.1 % | 56.5 % | 85.3 % | 0.92, 0.95 | 0.28 | 96, of each of 2 sets | 20 min for both |
+| ENCSR331QXJ, Colon Carcinoma Metastatic in the Lung | 51.6 M | 14.1 M | 18.7 % | 56.3 % | 88.0 % | 0.93, 0.97 | 0.21 | 101 | 13 min |
+| ENCSR155NVW, penis | 147.7 M | 25.2 M | 61.5 % | 56.1 % | 88.1 % | 0.96, 0.98 | 0.25 | 100, of both sets | 52 min |
+| ENCSR216FUJ, Metastatic Breast Carcinoma in the Brain | 136.2 M | 33.7 M | 50.2 % | 62.1 % | 88.9 % | 0.90, 0.99 | 0.66 | 101, of both sets | 34 min |
+| ENCSR219QKX, heart right ventricle | 106.4 M | 26.1 M | 42.1 % | 57.7 % | 86.4 % | 0.95, 0.98 | 0.23 | 99, of both sets | 28 min |
+| ENCSR335ZMZ, OCI-LY7, replicate 1 | 43.0 M | 19.3 M | 17.5 % | 55.2 % | 86.5 % | 0.94, 0.97 | 0.35 | 96 | 18 min for both |
+| ENCSR335ZMZ, OCI-LY7, replicate 2 | 28.1 M | 0.9 M | 85.9 % | 48.8 % | 86.8 % | 0.94, 0.96 | 0.24 | 107 | 18 min for both |
+| ENCSR617JRP, Metastatic Breast Carcinoma in the Ovary | 55.1 M | 22.0 M | 22.4 % | 53.8 % | 87.2 % | 0.95, 0.97 | 0.25 | 98, of both sets | 16 min |
+| ENCSR673CJC, Metastatic Lung Carcinoma in the Adrenal Gland | 48.6 M | 19.3 M | 15.3 % | 59.5 % | 87.4 % | 0.95, 0.98 | 0.22 | 100 | 12 min |
+| ENCSR723NVI, T-cell | 41.7 M | 21.7 M | 33.3 % | 60.7 % | 88.7 % | 0.90, 0.97 | 0.40 | 101 | 18 min |
+| ENCSR215OJB, GM23338, replicate 1 | 96.0 M | 41.3 M | 41.2 % | 43.4 % | 86.6 % | 0.93, 0.97 | 0.31 | 94, of both sets | 67 min for both |
+| ENCSR215OJB, GM23338, replicate 2 | 82.5 M | 27.1 M | 50.2 % | 48.5 % | 87.5 % | 0.91, 0.98 | 0.43 | 95, of both sets | 67 min for both |
+| ENCSR216UNW, lower lobe of left lung | 178.9 M | 43.9 M | 51.8 % | 49.5 % | 86.3 % | 0.97, 0.97 | 0.21 | 100, of both sets | 57 min |
+| ENCSR220OLX, left colon | 97.0 M | 29.9 M | 35.9 % | 50.8 % | 88.7 % | 0.98, 0.98 | 0.16 | 99, of both sets | 28 min |
+| ENCSR222JNI, endothelial cell, replicate 1 | 52.0 M | 27.6 M | 34.3 % | 45.8 % | 86.5 % | 0.94, 0.98 | 0.30 | 97 | 30 min for both |
+| ENCSR222JNI, endothelial cell, replicate 2 | 49.8 M | 26.3 M | 36.4 % | 46.1 % | 86.4 % | 0.93, 0.98 | 0.33 | 97 | 30 min for both |
+| ENCSR393PGX, breast epithelium | 64.4 M | 15.3 M | 67.9 % | 65.8 % | 87.7 % | 0.99, 0.99 | 0.17 | 100 | 22 min, at `fa77410` |
+| ENCSR229XTQ, skeletal muscle tissue | 141.3 M | 8.1 M | 62.5 % | 58.4 % | 87.7 % | 0.95, 0.98 | 0.19 | 99, of both sets | 53 min |
+| ENCSR233GRN, bronchus | 113.7 M | 39.0 M | 18.6 % | 58.5 % | 87.3 % | 0.97, 0.98 | 0.26 | 98, of both sets | 27 min, at `fa77410` |
+| ENCSR243MVI, liver | 201.4 M | 8.5 M | 91.9 % | 61.8 % | 89.8 % | 0.98, 0.98 | 0.15 | 105 | 57 min, at `fa77410` |
+| ENCSR245UIS, Karpas-422, replicate 1 | 35.1 M | 6.5 M | 75.1 % | 51.3 % | 89.6 % | 0.96, 0.96 | 0.20 | 96 | 32 min for both, at `fa77410` |
+| ENCSR245UIS, Karpas-422, replicate 2 | 77.8 M | 3.4 M | 91.7 % | 52.1 % | 89.6 % | 0.97, 0.95 | 0.20 | 93 | 32 min for both, at `fa77410` |
+| ENCSR245HPE, psoas muscle | 172.5 M | 17.1 M | 82.3 % | 50.8 % | 87.3 % | 0.97, 0.98 | 0.20 | 100, of both sets | 48 min, at `fa77410` |
+| ENCSR246YHR, esophagus muscularis mucosa | 101.4 M | 45.6 M | 30.3 % | 62.3 % | 88.6 % | 0.94, 0.98 | 0.23 | 101, of both sets | 27 min, at `fa77410` |
+| ENCSR255VLW, jejunum | 101.6 M | 32.5 M | 28.2 % | 60.8 % | 88.2 % | 0.98, 0.98 | 0.19 | 99, of both sets | 23 min, at `fa77410` |
+| ENCSR360MUR, HCT116, replicate 1 | 35.3 M | 22.2 M | 14.9 % | 55.6 % | 86.0 % | 0.93, 0.94 | 0.29 | 96, of each of 2 sets | 26 min for both, at `fa77410` |
+| ENCSR360MUR, HCT116, replicate 2 | 37.3 M | 22.3 M | 15.1 % | 56.1 % | 86.0 % | 0.92, 0.95 | 0.30 | 96, of each of 2 sets | 26 min for both, at `fa77410` |
+| ENCSR273JQN, HCT116, replicate 1 | 54.2 M | 35.1 M | 16.7 % | 53.9 % | 86.3 % | 0.94, 0.94 | 0.27 | 95, of each of 2 sets | 28 min for both, at `fa77410` |
+| ENCSR273JQN, HCT116, replicate 2 | 36.1 M | 23.1 M | 14.5 % | 51.6 % | 86.0 % | 0.94, 0.95 | 0.29 | 95, of each of 2 sets | 28 min for both, at `fa77410` |
+| ENCSR718AQM, HCT116, replicate 1 | 26.9 M | 7.5 M | 24.6 % | 32.3 % | 85.4 % | 0.48, 0.94 | 0.26 | 93 | 24 min for both, at `fa77410` |
+| ENCSR718AQM, HCT116, replicate 2 | 36.7 M | 9.4 M | 34.9 % | 26.6 % | 84.5 % | 0.55, 0.93 | 0.32 | 93 | 24 min for both, at `fa77410` |
+| ENCSR753TEA, liver | 44.1 M | 23.5 M | 24.4 % | 64.8 % | 90.3 % | 0.95, 0.98 | 0.17 | 106 | 15 min, at `fa77410` |
+| ENCSR876AEQ, Metastatic Liver Carcinoma in the Adrenal Gland | 44.5 M | 16.8 M | 21.0 % | 55.3 % | 88.5 % | 0.95, 0.98 | 0.17 | 102 | 18 min, at `fa77410` |
 | ENCSR248SVP, osteocyte, replicate 1 | 107.4 M | 17.1 M | 78.5 % | 57.0 % | 87.2 % | 0.96, 0.99 | 0.22 | 100 | 41 min for both, at `6a19280` |
 | ENCSR248SVP, osteocyte, replicate 2 | 56.2 M | 6.0 M | 38.3 % | 57.1 % | 87.4 % | 0.96, 0.99 | 0.22 | 99 | 41 min for both, at `6a19280` |
 | ENCSR374RDU, breast | 80.8 M | 21.7 M | 54.3 % | 62.9 % | 87.0 % | 0.95, 0.99 | 0.27 | 100, of both sets | 20 min, at `6a19280` |
@@ -965,7 +965,7 @@ Each run changes one thing against batch 1 (`ends` at `2ce7b9e`, filter on, link
 - **The leukaemia cells REH ENCSR983JFU: use.** IGLL1 (55 and 43), DNTT (68 and 65), EBF1 (41 and 37), PAX5 (33 and 38), CD79A (25 and 23) and EPOR (7 and 8) are active. Neither XIST nor a gene of chromosome Y is seen; ENCODE's own track was not looked at for this.
 - **Six more fit their names, and no sex contradicts ENCODE:** the lower lobe of the left lung ENCSR967RHN (FOXF1 49, SFTPB 34, NKX2-1 23), the adrenal gland ENCSR970ACM (STAR 233, CYP11A1 56, CYP17A1 22), the metastasis of a breast carcinoma in the brain ENCSR980TGS (ERBB2 1,204, GATA3 129, ESR1 77), the right lobe of the liver ENCSR992HBP (APOA1 154, ALB 71), the lining of the descending colon ENCSR995FAO (CEACAM5 140, CDX2 96) and the right atrium ENCSR997INZ (NPPA 326, MYH6 90, TNNT2 70).
 - **The breast epithelium ENCSR393PGX is the first experiment of this list at `fa77410`.** Its starts are ENCODE's (0.99 on both strands, 100 starts for 100 of ENCODE's).
-- **HCT116 with the protein MED14 removed by a drug, ENCSR718AQM: use with care.** Only 32 and 26 % of its ends lie near a known start, in both replicates, which agree at 0.93. MED14 is a part of Mediator, which genes need to start, so this may be the effect of the treatment: in the same cells before the drug, ENCSR900SLO, it is 55 and 57 %. The plus strand agrees with ENCODE at only 0.62 and 0.67, but that does not count against our run: it comes from one base, 16,727,288 on chromosome 1, where ENCODE has 6,571 and 6,686 ends and we have 2 and 1. Without it the agreement is 0.97 in both. ENCODE's base is wrong there (found by the lead): the reads lie in a gene of a transfer RNA and differ from the genome at their ninth base, probably a variant of these cells. The aligner drops everything before it, so ENCODE counts the start nine bases too far in. We did not count such reads at all; since `6a19280` they count at their real base.
+- **HCT116 with the protein MED14 removed by a drug, ENCSR718AQM: use with care.** Only 32 and 26 % of its ends lie near a known start, in both replicates, which agree at 0.93. MED14 is a part of Mediator, which genes need to start, so this may be the effect of the treatment: in the same cells before the drug, ENCSR900SLO, it is 55 and 57 %. The plus strand agrees with ENCODE at only 0.48 and 0.55 (0.62 and 0.67 before the second count), but that does not count against our run: it comes from one base, 16,727,288 on chromosome 1, where ENCODE has 6,571 and 6,686 ends and we have 2 and 1. Without the bases 16,727,260 to 16,727,320 the agreement is 0.98 in both, before and after the second count. ENCODE's base is wrong there (found by the lead): the reads lie in a gene of a transfer RNA and differ from the genome at their ninth base, probably a variant of these cells. The aligner drops everything before it, so ENCODE counts the start nine bases too far in. The first count left such reads out; the second has them at their real base, 7 to 11 bases before ENCODE's, about 7,000 ends in each replicate. ENCSR100EDZ below has the same: 0.79 and 0.89 on the plus strand, 0.94 and 0.96 without these bases.
 - **HCT116 with the protein RAD21 removed by a drug, ENCSR100EDZ: use with care.** Only 30 and 31 % of its ends lie near a known start. In seven other experiments with HCT116 it is 49 to 57 %. Both replicates show it, and they agree at 0.87. Our starts lie on the same bases as ENCODE's, so it is the library and not our run. The same cells before the drug, ENCSR635SXX, have 54 and 50 %, so the treatment is the likely cause; a difference between the two preparations is not excluded.
 - **A549, ENCSR219IHS: use; at many starts ENCODE's ends lie one base or more in front of ours.** The numbers of starts are alike (95 and 98 for 100 of ENCODE's), but base by base the two agree at only 0.70 to 0.80. On chromosome 1, at about 600 of ENCODE's 2,000 strongest bases of each strand, we have under a third of its ends; one base further into the RNA we have twice as many as ENCODE. So one start of ours is spread there over two bases or more. Ours repeat better: the two replicates correlate at 0.94 and 0.92 (plus and minus strand), ENCODE's two at 0.91 and 0.89. In 10 to 11 % of the reads the first base is unclear, against 1 to 7 % in the other experiments. The lead looked at the reads: one additional base in front of the RNA is not more frequent than elsewhere (3.0 and 3.5 %, against 3.6 to 4.9 % in five others), but more than three foreign bases are (11.0 and 10.3 %, against 3.2 to 5.1 %). We do not count reads of the second kind. What this foreign start is, and why ENCODE's ends lie in front of ours, is not known.
 - **Tibial nerve ENCSR077MAX: use, although `check_run.py` says "with care".** It reports that 27 % of the reads have the same bases where random ones are expected. That is the adapter and no foreign library: in a sample of 100,000 reads of one of its three sequencing runs (ENCFF819HJH, ENCFF258NMC) more than half begin with it, so they hold no RNA. Since `d3e2c39` the pipeline does not count such reads for this warning, and it is gone. The starts are ENCODE's (0.97 and 0.98), and 64 % lie near a known start. 81 % of the reads are copies.
