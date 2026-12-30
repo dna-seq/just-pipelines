@@ -188,3 +188,11 @@ Counted at ENA on that day, paired runs with at least 30 million pairs of 150 ba
 silkworm 576, dog 3202, cat 825, naked mole-rat 101, bowhead whale 4, Brandt's bat 13, African elephant 19, Asian elephant 70. Queued on 2026-12-28: 49 healthy dog tissues (PRJNA1376953) and 27 cat libraries (PRJNA312519, PRJNA882763), the deepest of each tissue.
 Profiles of eight benchmark species were written on 2026-12-28 and their indexes and libraries queued; none has finished. The frog has no published mitochondrial sequence, so one of the same genus stands in. The assemblies, scored on RefSeq: shrew GCF_027595985.1, beluga GCF_002288925.2, quail GCF_054131305.1, kestrel GCF_017639655.2 (no reads), lizard GCF_965207765.1, frog GCF_040894005.1,
 guppy GCF_904066995.2, whale shark GCF_001642345.1, silkworm GCF_030269925.1. Then the 95 long-lived species of the builder's list. Check whether junctions must be called without the annotation, so that they can judge it.
+
+## RM27 — tracks for each parental copy in hybrid mice
+
+**State:** parked until KronGenome's builder answers the proposal of 2026-12-30 · **Owner:** lead
+
+KronGenome wants, for testing only, separate coverage of the C57BL/6J and the CAST/EiJ copy in ENCODE's cross B6CASTF1/J: 104 RNA-seq (single reads of 100 bases, 0.8 TB) and 221 DNase-seq experiments (pairs of 76 to 151 bases, 4.6 TB), counted at ENCODE
+with the 22 of 5xFAD/CAST. Proposed: one reference, the known differences of CAST/EiJ, and a second alignment of each read that crosses one with the other parent's letters. The aligner of `rna` has it (`--waspOutputMode SAMtag --varVCFfile`); for `chromatin` it is to be written.
+Trial first: two RNA-seq and two DNase-seq experiments, after PRO-cap and eCLIP. Checks: imprinted genes such as H19 and Peg3 are one-sided, the other genes near half; report the share of assigned reads and the bias.

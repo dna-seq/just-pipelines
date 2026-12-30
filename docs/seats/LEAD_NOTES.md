@@ -81,6 +81,9 @@ As of 2026-12-30, 09:10 CET.
    again. Still open: in A549 (ENCSR219IHS) many starts lie one base from ENCODE's, and one read in ten has a long foreign start.
 9c. **KronGenome's table on 30 December:** 661 experiments, 3,844 tracks, all 380 RNA-seq libraries with the count of small RNA. The builder was told up to 640 experiments; tell the rest with the next batch, with the bacteria in replicate 1 of H4 and the
    cerebellum ENCSR407CCJ, which is of a man.
+9d. **The organ rule of `check_run.py` is too weak for PRO-cap:** the levels in `organ_markers.tsv` are of RAMPAGE, and PRO-cap gives far less (SFTPB 25 in lung, 19,563 in RAMPAGE). So it said "use" for ENCSR964OON (a neck muscle that is lung) and ENCSR794VAJ (a nerve with a lung in one pair of files; made again by the
+   runner without it). `.cache/validation/organs/organs.py` (job `jp-organs`) writes all organ genes and candidates for nerve into `organs.jsonl` for every PRO-cap, CAGE and RAMPAGE library. **Next:** levels for PRO-cap, genes of nerve, a named muscle without the genes of muscle (all skeletal muscles, not only the term
+   "musculature of body"), then all PRO-cap runs again with the new rule, and tell KronGenome's builder what changes. They were asked whether they had already used the nerve.
 10. **Asked of Anton, open:** which chat should be public, and for whom.
 11. **Not started:** Clair3 v2 for the insertions and deletions of `nanopore` (0.93); CUT&RUN and CUT&Tag on real data; the pattern of single
     molecules of methylation (entropy-age; the file that describes a result is done, they were asked if a field is missing); typer and polars in old scripts.
