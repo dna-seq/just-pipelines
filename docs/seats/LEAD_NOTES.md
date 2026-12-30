@@ -82,9 +82,6 @@ As of 2026-12-30, 09:10 CET.
    again. Still open: in A549 (ENCSR219IHS) many starts lie one base from ENCODE's, and one read in ten has a long foreign start.
 9c. **KronGenome's table on 30 December:** 661 experiments, 3,844 tracks, all 380 RNA-seq libraries with the count of small RNA. The builder was told up to 640 experiments; tell the rest with the next batch, with the bacteria in replicate 1 of H4 and the
    cerebellum ENCSR407CCJ, which is of a man.
-9d. **The sex rule of `check_run.py` missed that cerebellum:** it looks at RPS4Y1 alone, which seems weak in PRO-cap. `.cache/validation/sex/sex.py` (job `jp-sex`) writes six genes of chromosome Y and XIST for every library into `sex.tsv`; choose the genes and
-   limits from it, change `SEX_GENES` and `sex_finding`, and list what the new rule finds.
-9e. **Shorter repeat list of `nanopore`** landed (`019d0ba`); job `jp-ref-repeats` renews the human one (`.cache/validation/ont-repeats/rebuild.log`).
 10. **Asked of Anton, open:** which chat should be public, and for whom.
 11. **Not started:** Clair3 v2 for the insertions and deletions of `nanopore` (0.93); CUT&RUN and CUT&Tag on real data; the pattern of single
     molecules of methylation (entropy-age; the file that describes a result is done, they were asked if a field is missing); typer and polars in old scripts.

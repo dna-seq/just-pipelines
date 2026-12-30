@@ -6,6 +6,7 @@ Newest first.
 
 - `nanopore`: the list of tandem repeats no longer holds runs of a single base and pieces of satellite arrays, whose lengths long reads do not tell. The human list shrinks from 381,934 to 206,736 repeats, and the step needs a tenth of the time on chromosome 20
   ([how measured](VALIDATION.md#nanopore-hg002-chromosome-20)). A reference that is already built is reported as outdated; `just-pipelines reference GENOME nanopore --rebuild repeats` renews the list in minutes.
+- `scripts/check_run.py` compares the sex of the reads with ENCODE's donor by six genes of chromosome Y instead of one, which is weak in PRO-cap ([five more samples of another person](VALIDATION.md#encode-names-the-wrong-sex-for-some-donors)).
 - `scripts/check_run.py`: a kidney without the genes of its cortex, but with PAX2, PAX8 and EMX2, gets "with care" as a part of the organ and no longer "do not use" (PRO-cap ENCSR660UDB).
 - `scripts/check_run.py`: nerve cells may have the genes of the brain, whatever they are called; it takes the kind of cell from ENCODE's record.
 - `scripts/check_run.py`, RNA-seq: says when the RNA is badly broken (transcript integrity below 55).

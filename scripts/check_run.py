@@ -41,7 +41,15 @@ FEW_ENDS = 2_000_000
 ALMOST_NONE = {
     "procap": 300_000
 }  # with 250,000 no pair of four good ones agreed at 0.6; for the others 200,000
-SEX_GENES = ("RPS4Y1", "XIST")  # of the Y chromosome; of the silent X in cells with two
+MALE_GENES = (
+    "RPS4Y1",
+    "DDX3Y",
+    "UTY",
+    "KDM5D",
+    "USP9Y",
+    "EIF1AY",
+)  # of chromosome Y; the first is weak in PRO-cap
+FEMALE_GENE = "XIST"  # of the silent X in cells with two
 OTHER_ORGAN = 0.01  # of the level in the organ itself; reads given to the wrong library of a lane made 0.002
 MIXED_LEVEL = 10  # per million, for genes of a kind of cell that the name does not say
 LATE_ORGANS = ("testis",)  # its genes here are of sperm, which a child does not have
@@ -443,16 +451,17 @@ def cell_findings(levels: dict[str, float], experiment: dict, cells: dict[str, d
 
 
 def sex_finding(levels: dict[str, float], experiment: dict, replicate: int) -> list[Finding]:
-    """The sex that the reads show beside the one of ENCODE's donor. Silent where the two genes do not decide it."""
+    """The sex that the reads show beside the one of ENCODE's donor. Silent where the genes do not decide it."""
     named = {
         ((library.get("biosample") or {}).get("donor") or {}).get("sex")
         for entry in experiment["replicates"]
         if entry.get("biological_replicate_number") == replicate and (library := entry.get("library"))
     }
-    male, female = (levels.get(gene, 0) for gene in SEX_GENES)
-    if male >= 5 and male >= 30 * female and named == {"female"}:
+    male, female = sorted(levels.get(gene, 0) for gene in MALE_GENES), levels.get(FEMALE_GENE, 0)
+    # The third strongest: one or two genes of chromosome Y may be hit by reads of their relatives on X.
+    if male[-3] >= 5 and sum(male) >= 30 * female and named == {"female"}:
         seen, stated = "male", "female"
-    elif female >= 1 and male <= female / 2 and named == {"male"}:
+    elif female >= 1 and male[-1] <= female / 2 and named == {"male"}:
         seen, stated = "female", "male"
     else:
         return []
@@ -553,7 +562,7 @@ def main(
         if match := re.fullmatch(r"(ENCSR\w{6})_rep\d+\w*", sample):
             experiments[match[1]].append(sample)
     human = config["genome"].startswith("human")
-    names = {gene for organ in organs.values() for gene in organ["genes"]} | {*SEX_GENES}
+    names = {gene for organ in organs.values() for gene in organ["genes"]} | {*MALE_GENES, FEMALE_GENE}
     names |= {gene for part in PART_OF_ORGAN.values() for gene in part}
     names |= {gene for cell in cells.values() for gene in cell["genes"]}
     if pipeline == "ends":

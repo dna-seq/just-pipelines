@@ -203,16 +203,23 @@ def test_sex_beside_the_donor_of_encode() -> None:
         library = {"biosample": {"donor": {"sex": sex}}}
         return {"replicates": [{"biological_replicate_number": 1, "library": library}]}
 
-    male, female = {"RPS4Y1": 1008.0, "XIST": 0.0}, {"RPS4Y1": 0.1, "XIST": 4.0}
+    def levels(*values: float) -> dict[str, float]:
+        return dict(zip((*check_run.MALE_GENES, check_run.FEMALE_GENE), values, strict=True))
+
+    male, female = levels(1045, 18.8, 5.2, 5.0, 5.8, 39.1, 0.02), levels(4.9, 0, 0, 0, 0.1, 0.2, 18.2)
+    aorta = levels(1.5, 32.5, 66.6, 5.3, 16.6, 6.9, 0.1)  # PRO-cap ENCSR384HWB: RPS4Y1 is weak there
+    mother = levels(33.8, 4.1, 3.1, 2.8, 4.7, 2.2, 75.2)  # placenta ENCSR000CUL: mostly cells of the mother
+    assert "reads are of female cells" in check_run.sex_finding(mother, of("male"), 1)[0][1]
+    assert "reads are of male cells" in check_run.sex_finding(aorta, of("female"), 1)[0][1]
     assert "reads are of male cells" in check_run.sex_finding(male, of("female"), 1)[0][1]
     assert "reads are of female cells" in check_run.sex_finding(female, of("male"), 1)[0][1]
     assert verdicts(check_run.sex_finding(male, of("female"), 1)) == [check_run.USE]
     assert check_run.sex_finding(male, of("male"), 1) == check_run.sex_finding(female, of("female"), 1) == []
     assert check_run.sex_finding(male, of("female"), 2) == []  # nothing known about this replicate
     assert check_run.sex_finding(male, of("unknown"), 1) == []
-    for mixed in ({"RPS4Y1": 69.0, "XIST": 5.0}, {"RPS4Y1": 174.0, "XIST": 182.0}):  # decides nothing
+    for mixed in (levels(69, 30, 20, 9, 9, 9, 5), levels(174, 60, 30, 9, 9, 40, 182)):  # decides nothing
         assert check_run.sex_finding(mixed, of("male"), 1) == []
-    assert check_run.sex_finding({"RPS4Y1": 0.0, "XIST": 0.0}, of("male"), 1) == []  # a lost Y chromosome
+    assert check_run.sex_finding(levels(0, 0, 0, 0, 0, 0, 0), of("male"), 1) == []  # a lost Y chromosome
 
 
 def test_verdict_of_an_experiment() -> None:

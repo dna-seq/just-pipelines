@@ -981,8 +981,19 @@ For the CAGE cells the last columns are a test that does not depend on us: ENCOD
   so the RNA-seq libraries were probably exchanged, not the donors. Joined tracks are not affected. Whoever pairs this RNA-seq with RAMPAGE by replicate has to exchange 1 and 2.
 - **Two of them confirmed by a second assay of the same sample** (`rna`, 2026-12-30): ENCODE's RNA-seq ENCSR878EUT uses the glomerular endothelium ENCBS574ALN of the RAMPAGE library ENCSR469ZUS, and ENCSR362HMX the pericardium fibroblasts ENCBS824CUM of ENCSR419VNG.
   The RNA-seq says the same as RAMPAGE: ENCBS574ALN, named male, is female (XIST 12.5 TPM, RPS4Y1 0.0), and ENCBS824CUM, named female, is male. So the record of the sample is wrong, not one library.
-- **Two more in PRO-cap, which the script missed** (`ends` at `6a19280`, 2026-12-30): the cerebellum ENCSR407CCJ and the ascending aorta ENCSR384HWB are named as of women of 51 and 53 years, and their reads are male. The runner saw it by other genes of chromosome Y, in ends per million: UTY 33 and 65, DDX3Y 26 and 32,
-  KDM5D 14 and 5, USP9Y 8 and 15, XIST 0 and 0. ENCODE's own tracks have the same active genes. ENCODE's RNA-seq of the aorta of the same woman, ENCSR719PXC, is female (XIST 49.6 TPM, genes of chromosome Y 0), so the aorta of the PRO-cap is of another person. The script looks at RPS4Y1 alone and said nothing.
+- **Five more in PRO-cap, all named as women's and all with male reads** (`ends` at `57c1536` and `6a19280`, 2026-12-30). The runner saw the aorta and the cerebellum; the new rule below found the other three.
+
+  | PRO-cap | Sample | Donor by ENCODE | RPS4Y1, DDX3Y, UTY, KDM5D, USP9Y, EIF1AY per million | XIST |
+  |---|---|---|---|---|
+  | ENCSR384HWB | ascending aorta, ENCBS774BZL | ENCDO793LXB, 53 | 1.5, 33, 67, 5, 17, 7 | 0.1 |
+  | ENCSR179FHG | sigmoid colon, ENCBS877ZRX | ENCDO793LXB, 53 | 2.1, 31, 70, 7, 13, 7 | 0.2 |
+  | ENCSR347PQY | upper lobe of the left lung, ENCBS821TCB | ENCDO793LXB, 53 | 1.6, 40, 78, 4, 5, 25 | 0.2 |
+  | ENCSR407CCJ | cerebellum, ENCBS708XJP | ENCDO280XSA, 51 | 3.7, 27, 34, 14, 9, 5 | 0.3 |
+  | ENCSR673CJC | metastasis of a lung tumour in the adrenal gland, ENCBS432AFP | ENCDO505BSB, 54 | 3.7, 10, 47, 7, 11, 14 | 0.1 |
+
+  The donor ENCDO793LXB is a woman: her other PRO-cap and RAMPAGE libraries that we ran are female, among them the RAMPAGE of her sigmoid colon (ENCSR321NPB) and of the same lobe of the lung (ENCSR790PBX); only her peritoneum (PRO-cap ENCSR624CVP) may hold a little of a man (UTY 2.9, XIST 18). Female, too, is ENCODE's RNA-seq of her aorta (ENCSR719PXC). So three PRO-cap samples are of another person, or of several.
+  Of the other two donors ENCODE has nothing else to compare with. Whose samples they are is not known.
+- **The rule for the sex now looks at six genes of chromosome Y** and not at RPS4Y1 alone, which is weak in PRO-cap: its median in samples named male is 2 per million there, 186 in RAMPAGE and 277 in CAGE; DDX3Y has 14 and UTY 31 in PRO-cap. On 938 human libraries (103 CAGE, 219 RAMPAGE, 241 PRO-cap, 375 RNA-seq) it says all that the old rule said, 18 libraries, and these five.
 - **The tracks are right, the donors are not.** So the verdict stays, with a note not to trust sex, age and donor. In the osteoblasts and aortic fibroblasts the two donors look exchanged; that is a guess, as sex alone does not name a donor.
 - **The same cells are in ENCODE's RNA-seq** ENCSR000CUF, ENCSR000CUJ and ENCSR000CUM, and in the small RNA-seq ENCSR000CUW, ENCSR000CUV and ENCSR000CVJ.
 - **Fibroblasts of the placenta, ENCSR000CKP replicate 1,** named male, are probably mostly cells of the mother: 72 and 16 per million, in ENCODE's RNA-seq 0.57 and 2.05 TPM. The script says nothing about such mixtures.
