@@ -1,10 +1,11 @@
 """Say in the quality report what is unusual about a library and which variants it touches.
 
 library_warnings.py QC OUT SAMPLE...   reads what riker measured, writes a table for MultiQC.
-The limits come from 27 libraries, few of them with a truth set (docs/VALIDATION.md). They mark
+The limits come from 30 libraries, few of them with a truth set (docs/VALIDATION.md). They mark
 a library to look at; they do not prove that its calls are wrong.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -17,7 +18,9 @@ def last_row(path: Path) -> dict[str, str]:
     return dict(zip(header, rows[-1], strict=True))
 
 
-def warnings(coverage: dict[str, str], alignment: dict[str, str], gc: dict[str, str]) -> list[str]:
+def warnings(
+    coverage: dict[str, str], alignment: dict[str, str], gc: dict[str, str], weak: int = 0
+) -> list[str]:
     found = []
     depth, aligned = float(coverage["mean_coverage"]), float(alignment["frac_aligned"])
     chimeras = float(alignment["frac_chimeras"])
@@ -39,7 +42,17 @@ def warnings(coverage: dict[str, str], alignment: dict[str, str], gc: dict[str, 
             f"{chimeras:.1%} of the reads are joined from two places: "
             "do not trust translocations and small inversions"
         )
+    if weak >= 500:
+        found.append(
+            f"{weak:,} translocations rest on 5 reads or fewer, nearly all of them false: "
+            "use only those with many reads (SU in the file)"
+        )
     return found
+
+
+def weak_translocations(path: Path, sample: str) -> int:
+    """How many translocations pass with at most 5 reads; 0 where an earlier version did not count them."""
+    return json.loads(path.read_text())["data"][sample].get("weak", 0) if path.exists() else 0
 
 
 def main() -> None:
@@ -49,13 +62,14 @@ def main() -> None:
             *(
                 last_row(qc / f"{sample}.{name}.txt")
                 for name in ("wgs-metrics", "alignment-metrics", "gcbias-summary")
-            )
+            ),
+            weak=weak_translocations(qc / f"{sample}.structural_variants_mqc.json", sample),
         )
         for sample in samples
     }
     write_warnings(
         found,
-        "Signs in the reads that variants are missing or false. The limits come from 27 libraries.",
+        "Signs in the reads that variants are missing or false. The limits come from 30 libraries.",
         out,
     )
 

@@ -196,6 +196,24 @@ The gap to Google's entry was then followed step by step on chromosome 20 (2026-
 and the version of DeepVariant are not the cause: the released DeepVariant 1.0.0, on Google's own alignment, misses 334 single bases, we miss 322, the entry 278. The
 entry used the same reads in the same alignment, so probably another network than the released one; that is not proven. We stopped here: the numbers are small.
 
+## `dna`: false translocations
+
+Found by the runner in PGA16 of Genom Austria (2026-12-30, `dna` at `e7e896a`). We counted the translocations that pass dysgu's own filter in 30 short-read libraries of people, dogs and cats:
+`bcftools view -H -i 'FILTER="PASS" && INFO/SVTYPE="TRA" && INFO/SU<=5' SAMPLE.sv.vcf.gz | wc -l`, and the same with `SU>=12`. No truth set holds translocations, so "false" is inferred, not measured.
+
+| Genome | Translocations that pass | With 5 reads or fewer | With 12 or more | Reads joined from two places |
+|---|---|---|---|---|
+| PGA16 | 26,771 | 25,594 | 45 | 1.9 % |
+| COL102_WGS, a dog | 3,821 | 3,684 | 47 | 3.7 % |
+| HG006 | 2,946 | 2,831 | 36 | 1.1 % |
+| HG007 | 1,538 | 1,449 | 43 | 1.1 % |
+| PGA6 | 896 | 858 | 26 | 1.3 % |
+| the other 18 libraries of people | 8 to 233 | 0 to 174 | 8 to 54 | PGA21: 0.8 % |
+
+- **The number with 12 or more reads hardly differs between good and bad libraries**, while the number with 5 or fewer goes from none to 25,594. So the weak ones come from the library, from pairs joined by chance, and not from the person.
+- **The old warning, from 2 % of reads joined from two places, misses four of these five.** The share does not separate them well either: HG007 has 1.1 % and 1,449 weak translocations, PGA21 0.8 % and 77. The report now also warns from 500 weak translocations on; the next lower one has 174.
+- We do not remove them from the file: with low depth, or in a part of the cells, a true one can have few reads. Use the field `SU` to choose. The limits of 5, 12 and 500 come from these genomes and were not tested on known translocations.
+
 ## Aligners of short reads: bwa-mem3 beside bwa-mem4 and minibwa
 
 9.85 million trimmed read pairs from the middle of HG002 (NovaSeq, without PCR, 35x), our human reference, 16 threads, index and reads already in memory. Three rounds

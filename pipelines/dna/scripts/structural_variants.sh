@@ -22,9 +22,13 @@ if (( pairs )); then
     if [[ ! -s $WORK/sv.vcf ]]; then echo "$sample: dysgu stopped without a result, see above. Try again, on another computer if you can." >&2; exit 1; fi
     bcftools sort -T "$WORK/sort" -Oz -o "$vcf" --write-index=tbi "$WORK/sv.vcf"
     state="called from pairs"
+    # Pairs joined by chance give translocations with hardly any reads behind them; library_warnings.py judges the number.
+    weak=$(bcftools view -H -i 'FILTER="PASS" && INFO/SVTYPE="TRA" && INFO/SU<=5' "$vcf" | wc -l)
+    echo "$sample: $weak translocations pass with at most 5 reads or pairs behind them"
 else
     echo "$sample: NO structural variants are called: the sample has single reads, and pairs are needed"
     state="not called: single reads, pairs are needed"
+    weak=0
 fi
 cat > "$report" << END
 {
@@ -34,7 +38,8 @@ cat > "$report" << END
  "plot_type": "table",
  "pconfig": {"id": "structural_variants_table", "title": "Structural variants"},
  "headers": {"state": {"title": "Structural variants"},
-  "pairs": {"title": "Reads in pairs", "suffix": " %", "min": 0, "max": 100}},
- "data": {"$sample": {"state": "$state", "pairs": $share}}
+  "pairs": {"title": "Reads in pairs", "suffix": " %", "min": 0, "max": 100},
+  "weak": {"title": "Translocations with at most 5 reads", "format": "{:,.0f}"}},
+ "data": {"$sample": {"state": "$state", "pairs": $share, "weak": $weak}}
 }
 END
