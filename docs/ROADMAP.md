@@ -71,7 +71,7 @@ DeepVariant is trained on humans, so the calls of dogs and cats have an unknown 
 
 ## RM15 — European sources in the genome profiles
 
-**State:** waits until a genome profile changes its sequences or genes anyway, since every built reference is refused after the switch · **Owner:** lead
+**State:** parked until a genome profile changes its sequences or genes anyway, since every built reference is refused after the switch · **Owner:** lead
 
 D5. The profiles of human, mouse, dog and cat already take their genes from Ensembl 116, or GENCODE with the same ids. Left:
 
@@ -94,7 +94,7 @@ D6. The samples and results are in [VALIDATION.md](VALIDATION.md). Still to choo
 
 ## RM17 — describe a methylation result in a small file beside it
 
-**State:** waits until entropy-age says which CpGs it wants the pattern of single molecules for · **Owner:** lead
+**State:** parked until entropy-age says which CpGs it wants the pattern of single molecules for · **Owner:** lead
 
 **The file is done** (2026-12-26): `results/SAMPLE.CpG.json` has the reference with its checksums, that both strands are added together, the masked read ends, and the rules for duplicates and variants. Asked for by entropy-age.
 The CpGs left out as variants are listed since 2026-12-25 (`SAMPLE.CpG.left_out.tsv.gz`). Left: the pattern of single molecules at chosen CpGs.
@@ -161,7 +161,7 @@ for cores is cancelled and run again; then, a damaged result over 64 MiB is kept
 
 ## RM23 — new code on an old run folder: what is left
 
-**State:** waits until the next release of oxo-flow (after 0.38.1), whose record has to be checked then · **Owner:** lead
+**State:** waits until 2027-01-15, a look for the next release of oxo-flow (after 0.38.1), whose record has to be checked then · **Owner:** lead
 
 Done on 2026-12-25: `init` on a finished run folder names the changed scripts and the steps that used them (`--keep-results`, `--rerun-changed`); indexes carry
 the number of their recipe; `fetch` keeps a sample sheet that the user filled in; the downloader of references continues broken downloads; pytest and ruff run
