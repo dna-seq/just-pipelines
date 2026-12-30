@@ -380,7 +380,7 @@ def missing_organ(levels: dict[str, float], term: str, organs: dict[str, dict]) 
 
 def organ_findings(levels: dict[str, float], experiment: dict, organs: dict[str, dict]) -> list[Finding]:
     sample = experiment["biosample_ontology"]
-    own = {*sample.get("organ_slims", []), sample["term_name"]}
+    own = {*sample.get("organ_slims", []), *sample.get("cell_slims", []), sample["term_name"]}
     tumour = re.search(
         r"carcinoma|sarcoma|melanoma|glioma|tumou?r|cancer|metasta", sample["term_name"], re.IGNORECASE
     )

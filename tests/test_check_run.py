@@ -111,6 +111,17 @@ def test_genes_of_the_named_organ_are_missing() -> None:
         assert check_run.organ_findings({}, experiment(name, kind, organ), organs) == []
 
 
+def test_nerve_cells_may_have_the_genes_of_the_brain() -> None:
+    organs = check_run.markers()
+    brain = {gene: usual or 100 for gene, usual in organs["brain"]["genes"].items()}
+    neuron = experiment(
+        "neuron", "in vitro differentiated cells"
+    )  # ENCSR342WAR: ENCODE names no organ for it
+    assert verdicts(check_run.organ_findings(brain, neuron, organs)) == [CARE]
+    neuron["biosample_ontology"]["cell_slims"] = ["neural cell"]
+    assert check_run.organ_findings(brain, neuron, organs) == []
+
+
 def test_sites_of_eclip_that_the_other_replicate_has() -> None:
     def library(levels: list[float]) -> pl.DataFrame:
         rows = [("7", "+", at, level) for at, level in enumerate(levels)]
