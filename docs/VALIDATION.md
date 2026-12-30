@@ -994,6 +994,23 @@ Counted with the rule of `pair_ends.py` in the first 400,000 pairs of one file p
 - **Both together add up** and bring a library of 2015 to the level of later ones, 96 to 98 %. The price: we have more places that ENCODE lacks, 14.4 % of ours instead of 11.6 %. By the motif they are as good as the others.
 - **Not tested:** later libraries without the filter.
 
+## `ends`: ENCODE leaves the sample barcode in some eCLIP reads
+
+2026-12-30, scripts as in commit `505e89c`; compared with ENCODE's BAM files on chromosome 1 (the runner, [log with all numbers](RUN_LOG.md#eclip-krongenome-rest)).
+
+- **26 more eCLIP experiments of the 243:** in 24 of them we have 94 to 99 % of ENCODE's crosslinked places. The two with fewer are DDX43 (ENCSR008MQM, 86 to 95 %) and ELAVL1 (ENCSR090LNQ, 92 to 96 %).
+- **Most of the missing places are ENCODE's mistake.** Between the RNA and the adapter these single reads carry a barcode of the sample. We cut it off, ENCODE did not. So pieces of RNA that are too short to be placed were aligned together with the barcode.
+
+| Experiment | ENCODE's reads that still end with the barcode, at places we lack | At places both have |
+|---|---|---|
+| DDX43, ENCSR008MQM | 80 % | 39 % |
+| ELAVL1, ENCSR090LNQ | 68 % | 42 % |
+| FXR1, ENCSR248TXP | 73 % | 58 % |
+| GARS, ENCSR448GXJ | 63 % | 34 % |
+
+- In DDX43, 68 % of the reads at the places we lack have fewer than 18 bases without the barcode; at the shared places it is 0.2 %.
+- **Not known:** where the remaining reads come from. The table holds one replicate of each experiment. The correlation of single strands is low in some experiments (0.06 at the lowest) although 98 % of the places agree; the cause was not looked for here.
+
 ## ENCODE names the wrong sex for some donors
 
 2026-12-27, 377 human libraries of CAGE, RAMPAGE, PRO-cap and RNA-seq from our runs. `scripts/check_run.py` now compares RPS4Y1 (chromosome Y) and XIST (cells with two X) with the sex of ENCODE's donor.
