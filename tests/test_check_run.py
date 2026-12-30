@@ -50,6 +50,13 @@ def test_many_reads_that_fit_nowhere_are_told() -> None:
     assert [text for _, text in several] == ["only 36% of the reads have one place"]
 
 
+def test_badly_broken_rna_is_told() -> None:
+    found = check_run.library_findings({"transcript_integrity": "50.1"}, "rna")
+    assert verdicts(found) == [CARE]
+    assert "transcript integrity 50" in found[0][1]
+    assert check_run.library_findings({"transcript_integrity": "58.6"}, "rna") == []
+
+
 def test_shares_are_compared_with_encode() -> None:
     assert check_run.compare_shares(0.8, 0.82) == []
     assert verdicts(check_run.compare_shares(0.5, 0.8)) == [CARE]

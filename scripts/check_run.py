@@ -34,6 +34,9 @@ WINDOW = 100  # bases, for the comparison of replicates
 STRONG = 10  # ends per million, in a window of at least one replicate
 AGREE = {"ends": 0.6, "rna": 0.9}  # rank correlation of replicates; rna: ENCODE's own standard
 NOWHERE = 0.4  # of the reads of `rna`; at most 30 % in 150 other experiments of ENCODE
+BROKEN = (
+    55  # transcript integrity of `rna`; 4 of 319 libraries of ENCODE lie below it, half of them at 74 or more
+)
 FEW_ENDS = 2_000_000
 ALMOST_NONE = {
     "procap": 300_000
@@ -154,6 +157,11 @@ def library_findings(row: dict[str, str], assay: str) -> list[Finding]:
     if assay == "rna" and None not in (unique, several) and (nowhere := 1 - unique - several) >= NOWHERE:
         text = f"{nowhere:.0%} of the reads fit nowhere in the genome: perhaps of another species, such as bacteria"
         found.append((CARE, text))
+    integrity = number("transcript_integrity")
+    if assay == "rna" and integrity is not None and integrity < BROKEN:
+        found.append(
+            (CARE, f"the RNA is badly broken: transcript integrity {integrity:.0f}, usually 65 to 80")
+        )
     ribosomal = number("ribosomal")
     if ribosomal is not None and ribosomal > 0.3:
         found.append((CARE, f"{ribosomal:.0%} of the reads are ribosomal RNA"))

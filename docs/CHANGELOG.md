@@ -4,6 +4,7 @@ Newest first.
 
 ## Unreleased
 
+- `scripts/check_run.py`, RNA-seq: says when the RNA is badly broken (transcript integrity below 55).
 - `scripts/check_run.py`, RNA-seq: says when 40 % or more of the reads fit nowhere in the genome, which can mean another species, such as bacteria.
 - Genome `mouse`: variants in the mitochondrion at 5171 to 5182 are marked as unreliable, because the length of the eleven A there cannot be read safely ([how measured](VALIDATION.md#the-mitochondrial-mask-of-the-mouse)). A mouse reference that is already built keeps the old, empty mask until it is built again.
 - `scripts/check_run.py` no longer looks for genes of other organs or cells in an RNA-seq library that is mostly DNA: there every gene has a few reads.

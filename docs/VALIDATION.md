@@ -1002,6 +1002,16 @@ For 233 of them we had a verdict made by hand before, from the same tables and f
 - **Found again:** genes of the stomach in one replicate of cerebellum, frontal cortex and temporal lobe, genes of the testis in a prostate (ENCSR655HUL), genes of muscle in a thyroid and a kidney, and CAGE without any signal at starts (ENCSR000CIY).
 - **Reads that fit nowhere, added on 2026-12-29 after the runner found them by hand:** in the astrocytes ENCSR233IJT 47 and 68 % of the trimmed reads fit nowhere in the human genome and are probably of bacteria ([run log](RUN_LOG.md#rna-krongenome)). The script said "with care" for other reasons and did not name this. The highest share in 150 other RNA-seq experiments of ENCODE is 30 % (ENCSR255NYQ, replicate 1), the middle one 3 %; the limit is 40 %. It was set after looking.
   **Not checked:** whether cells called astrocytes are astrocytes. These have almost no GFAP, S100B or AQP4 and much COL1A1, but we have no cultured astrocytes that are surely right to test such a rule with.
+- **Badly broken RNA, added on 2026-12-30** after the runner found the ascending aorta ENCSR719PXC to be a poor library that the script called "use". Of 319 libraries of RNA-seq, 4 have a transcript integrity below 55:
+
+| Library | Transcript integrity | Genes within a factor of 2 of ENCODE |
+|---|---|---|
+| Ascending aorta ENCSR719PXC | 50 | 85.9 %, the lowest of all |
+| Umbilical cord ENCSR000AFM, replicate 1 | 51 | 89.2 % |
+| Fibroblasts of the aorta's outer layer ENCSR000CUJ, replicate 1 | 49 | 89.9 % |
+| Muscle cells of the coronary artery ENCSR000AAG, replicate 1 | 55 | 91.5 % |
+
+  Over all libraries the two numbers go together (rank correlation 0.62). The limit was set after looking at these libraries. It finds broken RNA, not every poor library: the tongue ENCSR000AFL, replicate 1, agrees in only 87.2 % and has 63. A high share of copies was tried too and does not separate them.
 - **Found in RNA-seq, in a run that had no part in finding the limits** (2026-12-28, `rna` at `a279c26`, `scripts/check_run.py`): the fat ENCSR686JJB also holds stomach. All 8 stomach genes are there, at 23 % of their level in the stomach; GKN1 has 1,578 TPM,
   in a heart and a spleen 0.3 or less. ENCODE's own table shows the same (GKN1 1,435), without a warning, so the stomach is in the reads. The genes of fat are strong too. Verdict: do not use it as fat. Details are in the [run log](RUN_LOG.md#rna-krongenome).
 - **Not taken for a mixture:** subcutaneous fat (ENCSR419MZM), which has pancreas genes at 0.2 % of their level in the pancreas. A pancreas was sequenced in the same lane, so these are probably reads given to the wrong library.
