@@ -1,6 +1,6 @@
 # Runner notes
 
-First seated 2026-12-25. State as of 30 December, 14:25 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
+First seated 2026-12-25. State as of 30 December, 19:30 CET. Finished runs are in `docs/RUN_LOG.md`, not here.
 
 ## Running or pending
 
