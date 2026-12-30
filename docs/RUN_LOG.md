@@ -2,6 +2,46 @@
 
 One entry per run, newest first. Kept by the runner.
 
+## 2026-12-30 — eCLIP for KronGenome, the other 243 experiments, the first 26: 94 to 99 % of ENCODE's places in all but two, and where more are missing they are mostly mistakes of ENCODE
+
+<a id="eclip-krongenome-rest"></a>
+`ends` at `505e89c`, one run for each experiment, 8 cores, from the shared list; with the linkers cut and without the filter for low base quality. Compared with ENCODE's BAM files on chromosome 1. TARDBP, ENCSR584TCR, is in [the entry of 27 December](#eclip-2015); rows are added as experiments finish.
+
+| Experiment | Crosslinks counted, replicates 1 and 2 | Input | Copies by the barcode | On the strand of the gene | ENCODE's places that we have | Our places that ENCODE has | Correlation, lowest and highest | Motif within 10 bases, places with 3 or more (input) | Replicates agree, `replicates_agree` of `check_run.py` |
+|---|---|---|---|---|---|---|---|---|---|
+| RBFOX2, K562, ENCSR756CKJ | 17.1 M, 9.6 M | 17.5 M | 14 %, 25 % | 98 %, 98 % | 99 to 99 % | 87 to 90 % | 0.57 to 0.99 | GCATG: 8 % (1 %) | 0.962 |
+| QKI, K562, ENCSR366YOG | 2.6 M, 6.3 M | 20.5 M | 92 %, 68 % | 98 %, 98 % | 99 to 99 % | 91 to 92 % | 0.62 to 0.95 | ACTAA: 17 % (2 %) | 0.980 |
+| PUM2, K562, ENCSR661ICQ | 2.5 M, 6.3 M | 27.2 M | 77 %, 47 % | 98 %, 97 % | 98 to 99 % | 88 to 88 % | 0.77 to 0.95 | TGTA: 32 % (10 %) | 0.916 |
+| PTBP1, K562, ENCSR981WKN | 4.4 M, 7.2 M | 18.6 M | 2 %, 3 % | 98 %, 97 % | 98 to 99 % | 88 to 89 % | 0.93 to 0.97 | TTCTT: 20 % (6 %) | 0.988 |
+| HNRNPL, HepG2, ENCSR724RDN | 16.5 M, 11.7 M | 22.5 M | 9 %, 11 % | 97 %, 98 % | 97 to 98 % | 84 to 86 % | 0.75 to 0.90 | ACACA: 30 % (1 %) | 0.825 |
+| HNRNPU, adrenal gland, ENCSR368GER | 9.5 M, 9.8 M | 20.0 M | 7 %, 35 % | 98 %, 98 % | 98 to 98 % | 85 to 88 % | 0.37 to 0.43 | no motif | 0.993 |
+| EEF2, K562, ENCSR004VIR | 10.1 M, 10.0 M | 16.9 M | 39 %, 54 % | 92 %, 95 % | 97 to 97 % | 86 to 89 % | 0.44 to 0.91 | no motif | 0.890 |
+| RPS6, K562, ENCSR100ARZ | 9.5 M, 7.5 M | 7.6 M | 26 %, 24 % | 96 %, 97 % | 96 to 97 % | 92 to 94 % | 0.45 to 0.87 | no motif | 0.980 |
+| RNF187, K562, ENCSR153STI | 11.0 M, 11.5 M | 10.5 M | 26 %, 19 % | 96 %, 96 % | 98 to 98 % | 89 to 90 % | 0.06 to 0.94 | no motif | 0.898 |
+| MORC2, K562, ENCSR168VUE | 11.1 M, 10.6 M | 12.3 M | 25 %, 24 % | 95 %, 96 % | 98 to 99 % | 90 to 91 % | 0.83 to 0.88 | no motif | 0.989 |
+| RYBP, K562, ENCSR179MPN | 12.9 M, 11.8 M | 14.7 M | 27 %, 30 % | 96 %, 96 % | 98 to 98 % | 86 to 89 % | 0.06 to 0.83 | no motif | 0.868 |
+| APEX1, K562, ENCSR256NCI | 13.5 M, 14.8 M | 18.3 M | 46 %, 44 % | 90 %, 95 % | 98 to 98 % | 85 to 90 % | 0.93 to 0.96 | no motif | 0.897 |
+| DDX1, K562, ENCSR293FWY | 8.3 M, 9.0 M | 13.3 M | 42 %, 32 % | 96 %, 97 % | 98 to 98 % | 93 to 94 % | 0.49 to 0.97 | no motif | 0.982 |
+| SRSF9, K562, ENCSR381VNR | 11.7 M, 9.2 M | 16.5 M | 23 %, 24 % | 92 %, 88 % | 96 to 97 % | 87 to 89 % | 0.66 to 0.86 | no motif | 0.924 |
+| EIF4E, K562, ENCSR391BBA | 11.2 M, 14.9 M | 15.8 M | 24 %, 23 % | 95 %, 96 % | 95 to 97 % | 88 to 90 % | 0.54 to 0.90 | no motif | 0.957 |
+| ELAC2, K562, ENCSR440MSY | 15.9 M, 13.5 M | 17.5 M | 25 %, 23 % | 97 %, 96 % | 98 to 98 % | 90 to 92 % | 0.46 to 1.00 | no motif | 0.996 |
+| MBNL1, K562, ENCSR497XZI | 15.4 M, 16.3 M | 22.9 M | 19 %, 11 % | 96 %, 96 % | 95 to 97 % | 72 to 86 % | 0.33 to 0.99 | no motif | 0.961 |
+| SLTM, K562, ENCSR000SSH | 6.2 M, 7.0 M | 12.9 M | 35 %, 38 % | 94 %, 95 % | 98 to 99 % | 89 to 91 % | 0.60 to 0.99 | no motif | 0.965 |
+| FKBP4, HepG2, ENCSR018ZUE | 3.3 M, 5.2 M | 9.2 M | 54 %, 30 % | 97 %, 97 % | 98 to 99 % | 91 to 92 % | 0.31 to 0.80 | no motif | 0.953 |
+| EIF3G, K562, ENCSR023PKW | 2.8 M, 8.4 M | 7.2 M | 48 %, 33 % | 98 %, 98 % | 98 to 98 % | 84 to 88 % | 0.42 to 0.97 | no motif | 0.824 |
+| SBDS, K562, ENCSR059CWF | 6.0 M, 4.1 M | 9.4 M | 10 %, 10 % | 97 %, 96 % | 98 to 98 % | 80 to 83 % | 0.76 to 0.91 | no motif | 0.852 |
+| DDX43, K562, ENCSR008MQM | 12.6 M, 12.9 M | 18.0 M | 11 %, 20 % | 97 %, 97 % | 86 to 95 % | 63 to 79 % | 0.26 to 0.83 | no motif | 0.980 |
+| ELAVL1, K562, ENCSR090LNQ | 23.5 M, 19.3 M | 16.4 M | 3 %, 4 % | 98 %, 98 % | 92 to 96 % | 71 to 82 % | 0.95 to 0.97 | no motif | 0.978 |
+| FXR1, K562, ENCSR248TXP | 12.4 M, 13.4 M | 12.7 M | 30 %, 31 % | 97 %, 96 % | 94 to 95 % | 67 to 75 % | 0.17 to 0.79 | no motif | 0.906 |
+| NSUN2, HepG2, ENCSR379GZS | 5.3 M, 6.8 M | 39.9 M | 23 %, 29 % | 93 %, 95 % | 98 to 98 % | 87 to 88 % | 0.44 to 0.94 | no motif | 0.856 |
+| GARS, K562, ENCSR448GXJ | 9.0 M, 15.3 M | 18.5 M | 51 %, 37 % | 91 %, 93 % | 94 to 95 % | 76 to 81 % | 0.25 to 0.66 | no motif | 0.957 |
+
+- **The six of batch 1 that ran again have more of ENCODE's places than before:** RBFOX2 99 % (97 to 98 before), QKI 99 % (97), PUM2 98 to 99 % (97 to 98), PTBP1 98 to 99 % (96), HNRNPL 97 to 98 % (96 to 97), HNRNPU 98 % (97 to 98). Of our places ENCODE has 1 to 3 points fewer, except for QKI. Use these runs, not those of [batch 1](#eclip-krongenome).
+- **DDX43, ENCSR008MQM, has only 86 to 95 % of ENCODE's places, and most of the others are mistakes of ENCODE.** Between the RNA and the adapter these single reads carry a barcode of the sample, `GATATCGA`. We cut it off, ENCODE did not. Of its 33,703 reads at places we lack (replicate 1, plus strand, chromosome 1) 80 % still end with the barcode, and 68 % have fewer than 18 bases without it, too few to be placed; of the reads at places we share it is 39 and 0.2 %. So many of its RNA pieces were very short: we drop 20 % of the reads of replicate 1 as too short.
+- **The same in the three others with 92 to 96 %:** at the places we lack, 68 % of ENCODE's reads end with the barcode in ELAVL1, ENCSR090LNQ, replicate 2, 73 % in FXR1, ENCSR248TXP, and 63 % in GARS, ENCSR448GXJ, both replicate 1; at the shared places 42, 58 and 34 %. The remaining reads were not traced.
+- **NSUN2 in HepG2, ENCSR379GZS: use with care.** 26 % of the reads of replicate 1 have the same bases where random ones are expected, and only 9.9 of 18.4 million reads are left after trimming.
+- The correlation with ENCODE is low on single strands, 0.06 at the lowest (RNF187 and RYBP, minus strand of replicate 1), though 98 % of the places are there. In earlier runs this came from small RNA genes; here it was not looked at.
+
 ## 2026-12-30 — simulated test of `dna` with the warning of many false translocations: passed
 
 Commit `3a2d31a`, job 7063908, 16 cores, 29 min 27 s, 11 GB of memory at most: the stage `first` 7 min 32 s, `inputs` 21 min 2 s.
