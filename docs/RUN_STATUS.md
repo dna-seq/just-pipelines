@@ -116,7 +116,7 @@ That `tools`, `rna` and `nanopore` match the present recipes was the note at ado
 
 When the PRO-cap list is through: count the finished PRO-cap runs again from their alignments, so that all have the version `6a19280`.
 
-PRO-cap (218 experiments), the other RNA-seq (222) and then the other eCLIP (236) of KronGenome's list; this order was asked for by the lead on 27 December. Left out: 19 RNA-seq experiments of one laboratory, for which ENCODE has no released reads. The other 22 of Genom Austria, when they are downloaded, and more of the Personal Genome Project UK.
+PRO-cap (218 experiments), the other RNA-seq (222) and then the other eCLIP (236) of KronGenome's list; this order was asked for by the lead on 27 December. Left out: 19 RNA-seq experiments of one laboratory, for which ENCODE has no released reads. More of the Personal Genome Project UK. The other 22 of Genom Austria are submitted (7062719, `dna` at `e7e896a`, four at once).
 
 ## Waits on
 
