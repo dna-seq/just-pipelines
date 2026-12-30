@@ -2,7 +2,7 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-30 — `dna` on the other 22 genomes of Genom Austria (R27): the first two, PGA21 and PGA2, are good; no truth set
+## 2026-12-30 — `dna` on the other 22 genomes of Genom Austria (R27): PGA21 and PGA2 are good, PGA16 too except for its translocations; no truth set
 
 <a id="austria"></a>
 Job array 7062767, commit `e7e896a`, 16 cores each, at most three at once, the smallest file first. The input is a BAM file whose reference is not proven, so the reads are aligned again on `human`. PGA6 was the first of all, see [the entry of 26 December](#pga6).
@@ -11,13 +11,16 @@ Job array 7062767, commit `e7e896a`, 16 cores each, at most three at once, the s
 |---|---|---|---|---|---|---|---|---|---|---|
 | PGA21 | 26.4; 82 % | 9.4 % | 418 | 99.7 % | 0.99 and 0.98, XY | 15,893 | 84,009 and 17,627 | 2.08; 1.62 | 0.38 % | 7 h 41 min, 52 GB |
 | PGA2 | 30.4; 90 % | 2.2 % | 403 | 93.6 % | 2.02 and 0.00, XX | 11,208 | 83,846 and 17,365 | 2.09; 1.75 | 0.14 % | 7 h 6 min, 44 GB |
+| PGA16 | 27.9; 79 % | 18.4 % | 413 | 98.9 % | 1.83 and 0.01, XX | **43,303**, of them 26,771 translocations | 82,540 and 17,733 | 2.08; 1.63 | 0.66 % | 8 h 45 min, 50 GB |
 
 - **PGA21 is usable.** The report finds nothing unusual in the library, and the reads are spread evenly (`at_dropout` 1.1 %). Its depth is 26.4 where PGA6 has only 17.5.
 - **PGA2 is usable; its reads that are not aligned are bacteria of the mouth.** 6.4 % of the reads fit nowhere, nearly always both of a pair. Of 60 random ones 46 had a hit at NCBI: 9 are phiX, which is added for sequencing, and nearly all others bacteria that live in the mouth (Prevotella, Neisseria, Haemophilus, Treponema, Rothia) or their phages. So the sample was very probably saliva. The human depth of 30.4 is without them.
 - **PGA2 has fewer structural variants than PGA21 because its reads are shorter** (100 bases, PGA21 has 151); that is the likely reason, not tested. Only the insertions and deletions under 300 bases are fewer, 7,445 against 12,161; the longer ones are 3,561 and 3,415. Compare these counts only between genomes with reads of the same length.
 - The report warns that PGA2 has few reads where G and C are frequent (`gc_dropout` 3.4, PGA21 0.8), so variants may be missed there.
-- **No sign of a second person's DNA in either.** Where both copies carry a variant (single bases of chromosome 20, depth 15 to 60), 0.38 % of the reads lack it in PGA21 and 0.14 % in PGA2; in seven other genomes, HG002, HG005 and four of the UK among them, it is 0.23 to 0.44 %. This is a rough measure that would miss a small share; no program for contamination was run.
-- The library inside the file of PGA21 is called PGPC_24, another number than the site's; that of PGA2 is PGPC_2. The site's number counts; join nothing by the name inside.
+- **PGA16: use its small variants and its other structural variants, but not its translocations.** 26,771 pass, against 18 in PGA2, 123 in PGA21 and 54 in HG005. Nearly all are false: half of them rest on 3 pairs of reads or fewer, they lie all over the genome, and its library has many pairs that were joined by chance (2.3 % of well placed pairs on a part of chromosome 20 have their mate on another chromosome; HG005 0.5 %, PGA2 0.4 %, PGA21 0.9 %, PGA6 1.7 %). With 12 or more reads as support 45 are left, HG005 has 41. PGA6 has 896 for the same reason, 26 with this support. The 16,532 other structural variants of PGA16 are as many as in PGA21. The report says "nothing unusual" for this library: it does not look at this.
+- **The 1.83 copies of X in PGA16 are not a loss of X in a part of the cells.** Then the two copies would be read unequally often, about 45 to 55; on X they are read as equally as on chromosomes 8 and 20 (42,549 places). The reason for the low value was not found; the other women have 1.90 to 2.02.
+- **Second person's DNA: none seen in PGA21, at most a trace in PGA2, about one read in a hundred in PGA16.** Measured on chromosome 20 where both copies carry a variant, with good bases only: reads with the reference base against reads with one of the two other bases, which can only be errors. PGA21 0.011 % and 0.005 %, PGA2 0.033 % and 0.007 %, PGA16 0.222 % and 0.002 %. HG005, whose variants fit its truth set, has 0.263 % and 0.005 %, so this amount does no harm to the calls. Libraries read together can exchange so few reads; whether that is the reason was not tested. The column of the table is a rougher count over all bases; seven other genomes, HG002, HG005 and four of the UK among them, have 0.23 to 0.44 % there.
+- The library inside the file of PGA21 is called PGPC_24, another number than the site's; that of PGA2 is PGPC_2, that of PGA16 PGPC_17_20, its sample PGPC_17. The site's number counts; join nothing by the name inside.
 
 ## 2026-12-29 — `rna` without the filter for low base quality on two libraries that lose many reads to it: the tongue agrees better with ENCODE, the fibroblasts AG04450 the same or a trace worse
 
