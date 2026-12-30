@@ -1,7 +1,9 @@
 # Runs
 
 The runner's brief, in order, written by the lead. Results go to `docs/RUN_LOG.md`. Jobs are named `jp-...` and use
-`--account=cluster`: partition `test` for up to 3 hours, else `requeue`. WORK is a folder below `.cache/`, a new one for each pipeline.
+`--account=cluster` with the partition `requeue`, or `--account=itmz` with `compute`. The partition `test` is two nodes for everybody's
+short tests: at most two short jobs of ours there at a time, both seats together, never an array or a series, and never as a second choice
+(`test,requeue`) (antonkulaga, 2026-12-30). WORK is a folder below `.cache/`, a new one for each pipeline.
 Independent runs may go at the same time.
 
 **Commit for all of them:** `8d753f6` or later on `main`; the log names the one used. **Passed** means that `test/run.sh` ends with exit 0 and
