@@ -45,6 +45,9 @@ SEX_GENES = ("RPS4Y1", "XIST")  # of the Y chromosome; of the silent X in cells 
 OTHER_ORGAN = 0.01  # of the level in the organ itself; reads given to the wrong library of a lane made 0.002
 MIXED_LEVEL = 10  # per million, for genes of a kind of cell that the name does not say
 LATE_ORGANS = ("testis",)  # its genes here are of sperm, which a child does not have
+PART_OF_ORGAN = {
+    "kidney": ("PAX2", "PAX8", "EMX2")
+}  # in all its parts; the marker genes are mostly of the cortex
 SMALL_RNA = r"^(RN7SL\d+|RN7SK|RMRP|RPPH1)$"  # up to 72 % of the reads of total RNA
 MANY_SMALL = 0.25
 LOWEST_LEVEL = 5  # per million; also the limit for organs of which we have no sample
@@ -373,8 +376,13 @@ def missing_organ(levels: dict[str, float], term: str, organs: dict[str, dict]) 
         genes = organ["genes"]
         there = sum(levels.get(g, 0) >= max(LOWEST_LEVEL, OTHER_ORGAN * usual) for g, usual in genes.items())
         if there < 2:
-            text = f"only {there} of {len(genes)} genes of the {name}: probably not this organ"
-            found.append((NO, text))
+            text = f"only {there} of {len(genes)} genes of the {name}"
+            everywhere = PART_OF_ORGAN.get(name, ())
+            if everywhere and all(levels.get(gene, 0) >= LOWEST_LEVEL for gene in everywhere):
+                text += f", but {', '.join(everywhere)} are active: probably only a part of it"
+                found.append((CARE, text))
+            else:
+                found.append((NO, f"{text}: probably not this organ"))
     return found
 
 
@@ -546,6 +554,7 @@ def main(
             experiments[match[1]].append(sample)
     human = config["genome"].startswith("human")
     names = {gene for organ in organs.values() for gene in organ["genes"]} | {*SEX_GENES}
+    names |= {gene for part in PART_OF_ORGAN.values() for gene in part}
     names |= {gene for cell in cells.values() for gene in cell["genes"]}
     if pipeline == "ends":
         genes = wanted_genes(Path(config["reference"]) / "genes.gtf", names)

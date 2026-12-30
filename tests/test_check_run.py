@@ -111,6 +111,16 @@ def test_genes_of_the_named_organ_are_missing() -> None:
         assert check_run.organ_findings({}, experiment(name, kind, organ), organs) == []
 
 
+def test_a_part_of_the_kidney_is_still_kidney() -> None:
+    organs = check_run.markers()
+    kidney = experiment("kidney", "tissue", "kidney")
+    inside = {"PAX2": 39.0, "PAX8": 42.0, "EMX2": 40.0, "UMOD": 0.0, "SLC34A1": 1.0}  # ENCSR660UDB
+    assert check_run.organ_findings(inside, kidney, organs) == [
+        (CARE, "only 0 of 6 genes of the kidney, but PAX2, PAX8, EMX2 are active: probably only a part of it")
+    ]
+    assert verdicts(check_run.organ_findings({**inside, "EMX2": 0.0}, kidney, organs)) == [NO]
+
+
 def test_nerve_cells_may_have_the_genes_of_the_brain() -> None:
     organs = check_run.markers()
     brain = {gene: usual or 100 for gene, usual in organs["brain"]["genes"].items()}
