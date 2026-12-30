@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-30, 01:40 CET.
+As of 2026-12-30, 09:10 CET.
 
 ## Where things stand
 
@@ -17,7 +17,8 @@ As of 2026-12-30, 01:40 CET.
 ## Open, in this order
 
 1. **Many genomes** (D18, D19; Anton: no go needed, no fight for the small gap to Google's entry). Done and on the validation page: seven UK genomes, two families with truth sets (HG002 to HG007), PGA6 of Genom Austria,
-   five dogs, three cats. Next with the runner: the other 22 Austrians, then more UK genomes.
+   five dogs, three cats. The other 22 Austrians are in the queue since 30 December (`docs/RUNS.md` R27), then more UK genomes. Name them by the site's number (PGA1 to PGA23):
+   the number inside 15 of the files is another one, and by sex only the site's fits all 23 (measured by just-dna-lite).
 1b. **X of the male cat is done:** one allele after the border, and three more males show the same border (VALIDATION.md).
 2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). Its 21 benchmark
    experiments are all handed over, in `#kron-fm > tracks from raw reads`. Next in its list of
@@ -53,7 +54,7 @@ As of 2026-12-30, 01:40 CET.
    24 inputs with 1.6 billion reads shared by 304 samples, not known to fit; `init` could refuse `both-N` on single reads.
 6. **Worktrees:** `.worktrees/loop` is an old branch of mine, not looked at since 25 December. The big test folders below `.cache/validation/` (`short-reads` 28 GB, `cage-fetch` 11 GB) can go when nobody needs their runs.
 7. **Seven images are published** at version 0.1.0 (27 December, started on Anton's word); `dorado` is not: research use only, basecalling not tested. **When a recipe changes, raise its version in every `pipeline.toml`**, else users keep the old image. A fresh copy without local images passed the whole test of `dna`; of the other pipelines only the images were started.
-8. **just-dna-lite** has the trio and reports what its app does with it. The two Ukrainian trial files are here (`docs/RUNS.md` R26, after KronGenome), and the reads of 90 more UK genomes; the 22 Austrian ones come until about 2 January, PGA1 to PGA5 are there (a FILE.ok beside each). Nothing starts them by itself: they are for the runner, after KronGenome.
+8. **just-dna-lite** has the trio and reports what its app does with it. The two Ukrainian trial files are here (`docs/RUNS.md` R26, after KronGenome), and the reads of 90 more UK genomes; the runner takes both after KronGenome.
 8b. **The work goes on without us** (Anton, 27 December, 23:20: "even if you will be stopped we will get results"). `.cache/unattended/keeper.py` runs as the job `keeper` every two hours until 1 January, 23:30, each submitted
    in advance. It refills the workers, repeats downloads and weak DNase-seq (three times) and failed experiments (once), compares finished eCLIP, builds the handover list, and starts genomes, four at once, when under 40 worker hours are
    left: the two Ukrainian people (one also as single reads, one after `restore_pairs.py`), then UK genomes. Messages go to `outbox/`; the watcher `unattended` of this seat sends them, so it needs this session open, not working. Look at
@@ -69,7 +70,8 @@ As of 2026-12-30, 01:40 CET.
    **Recomputing, tested with 0.38.1 (three samples):** changes of content, setting and command run only what they affect. Three faults to report: deleting one sample's intermediate file repeats that step for all samples; a damaged intermediate file is used without a warning
    unless `--verify-outputs` is given; an unchanged result still repeats the later steps. Asked Anton whether to try Dagster above oxo-flow for the list of experiments; wait for the answer.
    **Skipping later steps when a result is unchanged** (`[engine] content_aware_cutoff = true`, asked for by Anton): pull request 1879 is merged since 2026-12-29, 21:18 CET. The maintainer tested it, fixed two gaps himself (pull request 1881: `--verify-outputs`, interrupted steps) and finished the guide. Not in a release yet (the newest is 0.38.1) and without effect on cluster runs of oxo-flow (its issue 1876). **When it is released:** switch it on in our pipelines after a test, see ROADMAP RM22.
-   **Next:** `json_value(file, field)` in conditions: proposed as https://github.com/Traitome/oxo-flow/issues/1882 on 30 December; write the pull request when the maintainer agrees to the contract. `gh` here may not push workflow files nor sync the fork: base a branch on a6f3da7 and avoid files that changed since.
+   **`json_value(file, field)` in conditions** (their issue 1882): written and tested, commit 37fabe6 on their main a255219 in `.cache/oxo-flow-merged`. The push of the branch was refused, so the patch lies on the branch `json-value-patch` of the fork and the maintainer
+   was asked on 30 December to apply it: https://github.com/Traitome/oxo-flow/issues/1882#issuecomment-8212675071. **Next:** his answer; afterwards propose "recompute only if it improves". `gh` here may not push workflow files nor sync the fork: base a branch on a6f3da7 and avoid files that changed since.
    "Continue only if the metric improves" works today: a step compares with the best value so far and writes `keep 1` or `keep 0`, the later steps have that as condition.
    The runner's idea after that: tell oxo-flow how much time is left, so that it starts no step that cannot finish; ask the makers first. Also to try: `[types]` for sort order and genome build in one pipeline.
    **Then:** `plan_alias` (under a memory limit of Slurm a warning with
@@ -78,6 +80,11 @@ As of 2026-12-30, 01:40 CET.
 9b. **PRO-cap, two faults corrected on 28 December:** pairs without RNA (`fa77410`; tracks stay the same) and starts just before a variant (1 to 4 % more starts, tracks change). When the PRO-cap list is through, the runner counts the finished
    runs again from their alignments, so that the whole list has one version; `.cache/runs/recount.sbatch` did it for five samples. Then rebuild the handover list and tell KronGenome's builder. CAGE and RAMPAGE use the same rule and were not counted
    again. Still open: in A549 (ENCSR219IHS) many starts lie one base from ENCODE's, and one read in ten has a long foreign start.
+9c. **KronGenome's table on 30 December:** 661 experiments, 3,844 tracks, all 380 RNA-seq libraries with the count of small RNA. The builder was told up to 640 experiments; tell the rest with the next batch, with the bacteria in replicate 1 of H4 and the
+   cerebellum ENCSR407CCJ, which is of a man.
+9d. **The sex rule of `check_run.py` missed that cerebellum:** it looks at RPS4Y1 alone, which seems weak in PRO-cap. `.cache/validation/sex/sex.py` (job `jp-sex`) writes six genes of chromosome Y and XIST for every library into `sex.tsv`; choose the genes and
+   limits from it, change `SEX_GENES` and `sex_finding`, and list what the new rule finds.
+9e. **Shorter repeat list of `nanopore`** landed (`019d0ba`); job `jp-ref-repeats` renews the human one (`.cache/validation/ont-repeats/rebuild.log`).
 10. **Asked of Anton, open:** which chat should be public, and for whom.
 11. **Not started:** Clair3 v2 for the insertions and deletions of `nanopore` (0.93); CUT&RUN and CUT&Tag on real data; the pattern of single
     molecules of methylation (entropy-age; the file that describes a result is done, they were asked if a field is missing); typer and polars in old scripts.
