@@ -191,8 +191,9 @@ guppy GCF_904066995.2, whale shark GCF_001642345.1, silkworm GCF_030269925.1. Th
 
 ## RM27 — tracks for each parental copy in hybrid mice
 
-**State:** parked until KronGenome's builder answers the proposal of 2026-12-30 · **Owner:** lead
+**State:** waits until 2027-01-04, after PRO-cap and eCLIP · **Owner:** lead
 
 KronGenome wants, for testing only, separate coverage of the C57BL/6J and the CAST/EiJ copy in ENCODE's cross B6CASTF1/J: 104 RNA-seq (single reads of 100 bases, 0.8 TB) and 221 DNase-seq experiments (pairs of 76 to 151 bases, 4.6 TB), counted at ENCODE
 with the 22 of 5xFAD/CAST. Proposed: one reference, the known differences of CAST/EiJ, and a second alignment of each read that crosses one with the other parent's letters. The aligner of `rna` has it (`--waspOutputMode SAMtag --varVCFfile`); for `chromatin` it is to be written.
 Trial first: two RNA-seq and two DNase-seq experiments, after PRO-cap and eCLIP. Checks: imprinted genes such as H19 and Peg3 are one-sided, the other genes near half; report the share of assigned reads and the bias.
+Agreed with the builder on 2026-12-30: the trial of two and two; then RNA-seq of all tissues, and DNase-seq of five: liver, heart, kidney, lung and one region of the brain. The bias of each experiment goes into the table, since the ratio of the copies is what is scored. Xist in females is a third check.
