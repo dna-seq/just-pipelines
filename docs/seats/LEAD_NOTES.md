@@ -1,6 +1,6 @@
 # Lead notes
 
-As of 2026-12-29, 17:55 CET.
+As of 2026-12-30, 01:40 CET.
 
 ## Where things stand
 
@@ -18,7 +18,7 @@ As of 2026-12-29, 17:55 CET.
 
 1. **Many genomes** (D18, D19; Anton: no go needed, no fight for the small gap to Google's entry). Done and on the validation page: seven UK genomes, two families with truth sets (HG002 to HG007), PGA6 of Genom Austria,
    five dogs, three cats. Next with the runner: the other 22 Austrians, then more UK genomes.
-1b. **X of the male cat is done:** one allele after the border, and two more males show the same border (VALIDATION.md).
+1b. **X of the male cat is done:** one allele after the border, and three more males show the same border (VALIDATION.md).
 2. **KronGenome** (Anton, 26 December: work for its tracks, add tracks as pipelines are validated, redo weak ones, read how it checks quality). Its 21 benchmark
    experiments are all handed over, in `#kron-fm > tracks from raw reads`. Next in its list of
    5,388 experiments (`human-experiments-in-priority-order.tsv` in its scratch folder `for-just-pipelines`, not in git): 100 with an ENCODE audit error, then 508 eCLIP.
@@ -68,9 +68,8 @@ As of 2026-12-29, 17:55 CET.
    The login of `gh` here may not push workflow files: base a branch on a commit that the fork has already.
    **Recomputing, tested with 0.38.1 (three samples):** changes of content, setting and command run only what they affect. Three faults to report: deleting one sample's intermediate file repeats that step for all samples; a damaged intermediate file is used without a warning
    unless `--verify-outputs` is given; an unchanged result still repeats the later steps. Asked Anton whether to try Dagster above oxo-flow for the list of experiments; wait for the answer.
-   **Told to Anton on 2026-12-28:** `json_value(file, field)` in conditions as a small pull request: 1871 is merged, so it can start, after the one below (same files); skipping later steps when a result is unchanged: **the maintainer agreed** (https://github.com/Traitome/oxo-flow/issues/1873, his notes are the contract: opt-in `[engine] content_aware_cutoff`). **Open since 2026-12-29:** https://github.com/Traitome/oxo-flow/pull/1879. Answer its review; after the merge add the key to the `[engine]` table of `workflow-format.md`. The tested version on the newer base is the local branch `cutoff-tested`. It is in
-   On 29 December main had moved and the pull request 1879 had a conflict; its guide text now stands on the page `reference/dag-engine.md`, pushed, no conflict. Its merge with main 47bc8b5 passes all tests but the usual eight (`.cache/oxo-flow-merged`, `.cache/rust/ci-merged.sbatch`).
-   `.cache/oxo-flow-cutoff`, branch `feat/content-aware-cutoff`; review it before pushing. `gh` here may not push workflow files nor sync the fork: base a branch on a6f3da7, which the fork has, and avoid files that changed since. Do not ask Anton for the click.
+   **Skipping later steps when a result is unchanged** (`[engine] content_aware_cutoff = true`, asked for by Anton): pull request 1879 is merged since 2026-12-29, 21:18 CET. The maintainer tested it, fixed two gaps himself (pull request 1881: `--verify-outputs`, interrupted steps) and finished the guide. Not in a release yet (the newest is 0.38.1) and without effect on cluster runs of oxo-flow (its issue 1876). **When it is released:** switch it on in our pipelines after a test, see ROADMAP RM22.
+   **Next:** `json_value(file, field)` in conditions as a small pull request; first an issue with the contract. `gh` here may not push workflow files nor sync the fork: base a branch on a6f3da7 and avoid files that changed since.
    "Continue only if the metric improves" works today: a step compares with the best value so far and writes `keep 1` or `keep 0`, the later steps have that as condition.
    The runner's idea after that: tell oxo-flow how much time is left, so that it starts no step that cannot finish; ask the makers first. Also to try: `[types]` for sort order and genome build in one pipeline.
    **Then:** `plan_alias` (under a memory limit of Slurm a warning with
