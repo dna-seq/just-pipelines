@@ -2,7 +2,7 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-30 — eCLIP for KronGenome, the other 243 experiments, the first 103: 94 to 99 % of ENCODE's places in all but three, and where more are missing they are mostly mistakes of ENCODE
+## 2026-12-30 — eCLIP for KronGenome, the other 243 experiments, the first 132: 94 to 99 % of ENCODE's places in all but three, and where more are missing they are mostly mistakes of ENCODE
 
 <a id="eclip-krongenome-rest"></a>
 `ends` at `505e89c`, one run for each experiment, 8 cores, from the shared list; with the linkers cut and without the filter for low base quality. Compared with ENCODE's BAM files on chromosome 1. TARDBP, ENCSR584TCR, is in [the entry of 27 December](#eclip-2015); rows are added as experiments finish.
@@ -112,12 +112,43 @@ One entry per run, newest first. Kept by the runner.
 | PCBP2, HepG2, ENCSR339FUY | 7.1 M, 4.2 M | 13.9 M | 2 %, 2 % | 98 %, 97 % | 99 to 99 % | 90 to 91 % | 0.92 to 0.99 | no motif | 0.861 |
 | SLTM, HepG2, ENCSR351PVI | 3.0 M, 6.8 M | 12.6 M | 57 %, 24 % | 95 %, 96 % | 98 to 99 % | 85 to 93 % | 0.39 to 0.98 | no motif | 0.820 |
 | SRSF7, K562, ENCSR468FSW | 3.3 M, 6.7 M | 6.3 M | 3 %, 4 % | 98 %, 97 % | 98 to 98 % | 91 to 91 % | 0.74 to 1.00 | no motif | 0.965 |
+| WDR43, K562, ENCSR349CMI | 5.3 M, 8.1 M | 14.8 M | 70 %, 58 % | 97 %, 97 % | 98 to 98 % | 90 to 91 % | 0.50 to 0.87 | no motif | 0.906 |
+| UCHL5, K562, ENCSR349KMG | 13.8 M, 21.4 M | 25.9 M | 50 %, 57 % | 98 %, 98 % | 99 to 99 % | 93 to 93 % | 0.88 to 0.95 | no motif | 0.998 |
+| SSB, HepG2, ENCSR352STY | 33.1 M, 29.0 M | 21.3 M | 15 %, 17 % | 98 %, 99 % | 98 to 98 % | 89 to 89 % | 0.56 to 0.74 | no motif | 0.989 |
+| SSB, K562, ENCSR356MSW | 12.3 M, 12.1 M | 20.5 M | 11 %, 12 % | 98 %, 98 % | 97 to 97 % | 84 to 87 % | 0.62 to 0.95 | no motif | 0.969 |
+| AKAP1, HepG2, ENCSR356ZMO | 8.1 M, 7.9 M | 9.8 M | 37 %, 33 % | 98 %, 98 % | 98 to 98 % | 88 to 89 % | 0.84 to 0.92 | no motif | 0.987 |
+| NIP7, HepG2, ENCSR361OCV | 22.6 M, 20.4 M | 24.1 M | 6 %, 6 % | 98 %, 98 % | 98 to 98 % | 87 to 89 % | 0.56 to 0.99 | no motif | 0.924 |
+| TRA2A, K562, ENCSR365NVO | 10.0 M, 8.0 M | 9.6 M | 28 %, 24 % | 98 %, 97 % | 99 to 99 % | 92 to 93 % | 0.61 to 0.98 | no motif | 0.936 |
+| KHSRP, HepG2, ENCSR366DGX | 15.4 M, 18.4 M | 23.4 M | 5 %, 6 % | 99 %, 99 % | 99 to 99 % | 88 to 89 % | 0.58 to 0.74 | no motif | 0.991 |
+| SMNDC1, HepG2, ENCSR373ODC | 4.4 M, 5.2 M | 12.9 M | 5 %, 13 % | 98 %, 98 % | 98 to 98 % | 88 to 88 % | 0.83 to 0.99 | no motif | 0.847 |
+| PTBP1, HepG2, ENCSR384KAN | 14.6 M, 11.2 M | 14.5 M | 8 %, 18 % | 98 %, 98 % | 97 to 98 % | 84 to 89 % | 0.91 to 0.98 | TTCTT: 24 % (5 %) | 0.987 |
+| CSTF2, HepG2, ENCSR384MWO | 11.9 M, 18.0 M | 7.8 M | 12 %, 8 % | 96 %, 96 % | 99 to 99 % | 91 to 92 % | 0.50 to 0.96 | no motif | 0.965 |
+| SUB1, HepG2, ENCSR406OOZ | 2.8 M, 2.5 M | 19.0 M | 86 %, 80 % | 98 %, 98 % | 97 to 98 % | 85 to 90 % | 0.94 to 0.98 | no motif | 0.929 |
+| HNRNPM, K562, ENCSR412NOW | 6.7 M, 6.0 M | 8.3 M | 14 %, 14 % | 97 %, 98 % | 99 to 99 % | 85 to 89 % | 0.95 to 1.00 | no motif | 0.835 |
+| SRSF1, K562, ENCSR432XUP | 5.5 M, 9.4 M | 11.1 M | 18 %, 23 % | 97 %, 98 % | 98 to 98 % | 91 to 91 % | 0.69 to 0.88 | no motif | 0.974 |
+| KHSRP, K562, ENCSR438GZQ | 17.8 M, 18.7 M | 19.6 M | 5 %, 3 % | 99 %, 99 % | 99 to 99 % | 92 to 93 % | 0.92 to 0.97 | no motif | 0.992 |
+| ILF3, K562, ENCSR438KWZ | 11.9 M, 11.2 M | 13.0 M | 7 %, 10 % | 95 %, 96 % | 99 to 99 % | 88 to 89 % | 0.77 to 0.96 | no motif | 0.988 |
+| MATR3, K562, ENCSR440SUX | 4.4 M, 6.1 M | 7.9 M | 4 %, 8 % | 98 %, 98 % | 97 to 97 % | 79 to 83 % | 0.38 to 0.52 | no motif | 0.993 |
+| UPF1, K562, ENCSR456ASB | 5.0 M, 6.1 M | 12.6 M | 50 %, 44 % | 99 %, 99 % | 98 to 99 % | 89 to 91 % | 0.95 to 0.98 | no motif | 0.999 |
+| RBM22, HepG2, ENCSR456JJQ | 5.8 M, 9.8 M | 28.2 M | 69 %, 62 % | 97 %, 97 % | 98 to 98 % | 86 to 87 % | 0.63 to 0.96 | no motif | 0.956 |
+| LARP7, K562, ENCSR456KXI | 7.5 M, 7.4 M | 10.9 M | 32 %, 43 % | 97 %, 98 % | 98 to 98 % | 90 to 92 % | 0.58 to 0.92 | no motif | 0.901 |
+| FUS, HepG2, ENCSR464OSH | 13.7 M, 12.1 M | 16.5 M | 3 %, 3 % | 98 %, 98 % | 96 to 97 % | 84 to 88 % | 0.26 to 0.89 | no motif | 0.987 |
+| SLBP, K562, ENCSR483NOP | 0.7 M, 1.7 M | 9.1 M | 89 %, 80 % | 97 %, 97 % | 98 to 99 % | 90 to 92 % | 0.84 to 0.98 | no motif | 0.249 |
+| SAFB, K562, ENCSR484LAB | 12.8 M, 13.1 M | 16.2 M | 5 %, 6 % | 97 %, 97 % | 99 to 99 % | 91 to 91 % | 0.68 to 0.83 | no motif | 0.997 |
+| BCCIP, HepG2, ENCSR485QCG | 5.5 M, 5.8 M | 8.2 M | 23 %, 22 % | 97 %, 97 % | 99 to 99 % | 91 to 92 % | 0.76 to 0.99 | no motif | 0.967 |
+| FUBP3, HepG2, ENCSR486YGP | 3.4 M, 2.0 M | 10.4 M | 2 %, 1 % | 98 %, 98 % | 99 to 99 % | 90 to 91 % | 0.59 to 0.78 | no motif | 0.965 |
+| UTP18, HepG2, ENCSR488JKQ | 12.1 M, 15.0 M | 18.9 M | 47 %, 39 % | 98 %, 98 % | 99 to 99 % | 89 to 91 % | 0.70 to 0.71 | no motif | 0.947 |
+| RBM5, HepG2, ENCSR489ABS | 10.5 M, 10.0 M | 12.8 M | 29 %, 23 % | 98 %, 97 % | 99 to 99 % | 91 to 92 % | 0.44 to 0.85 | no motif | 0.908 |
+| UCHL5, HepG2, ENCSR490IEE | 28.4 M, 16.0 M | 9.5 M | 9 %, 11 % | 98 %, 98 % | 99 to 99 % | 90 to 91 % | 0.86 to 0.93 | no motif | 0.978 |
+| SRSF7, HepG2, ENCSR513NDD | 3.8 M, 2.3 M | 5.8 M | 41 %, 33 % | 97 %, 96 % | 99 to 99 % | 93 to 94 % | 0.47 to 1.00 | no motif | 0.899 |
 
 - **The six of batch 1 that ran again have more of ENCODE's places than before:** RBFOX2 99 % (97 to 98 before), QKI 99 % (97), PUM2 98 to 99 % (97 to 98), PTBP1 98 to 99 % (96), HNRNPL 97 to 98 % (96 to 97), HNRNPU 98 % (97 to 98). Of our places ENCODE has 1 to 3 points fewer, except for QKI. Use these runs, not those of [batch 1](#eclip-krongenome).
 - **DDX43, ENCSR008MQM, has only 86 to 95 % of ENCODE's places, and most of the others are mistakes of ENCODE.** Between the RNA and the adapter these single reads carry a barcode of the sample, `GATATCGA`. We cut it off, ENCODE did not. Of its 33,703 reads at places we lack (replicate 1, plus strand, chromosome 1) 80 % still end with the barcode, and 68 % have fewer than 18 bases without it, too few to be placed; of the reads at places we share it is 39 and 0.2 %. So many of its RNA pieces were very short: we drop 20 % of the reads of replicate 1 as too short.
 - **The same in the four others with single reads and 92 to 96 %:** at the places we lack, 65 % of ENCODE's reads end with the barcode in EXOSC10, ENCSR521GON, replicate 1, at the shared places 35 %; 68 % of ENCODE's reads end with the barcode in ELAVL1, ENCSR090LNQ, replicate 2, 73 % in FXR1, ENCSR248TXP, and 63 % in GARS, ENCSR448GXJ, both replicate 1; at the shared places 42, 58 and 34 %. The remaining reads were not traced, nor those of TARDBP, ENCSR720BJU (94 to 96 %), whose reads are paired and have no such barcode.
 - **NSUN2 in K562, ENCSR081JYH: use it, although `check_run.py` says "do not use".** Only 80 and 77 % of its ends in genes lie on the strand of the gene. The protein changes transfer RNA, and its crosslinks pile up on a few genes of transfer RNA: on chromosome 6 the 300 strongest windows of 100 bases hold 94 and 97 % of the ends, and the strongest, at 28,812,000, lies opposite an annotated gene. Without these windows 96 and 94 % are on the right strand, on chromosome 17 94 to 97 % with or without them. ENCODE has the same places (98 %) with the same counts (correlation 1.00).
 - **SF3B1 in K562, ENCSR133QEA: use with care, better not alone.** 94 and 95 % of its reads are copies, so only 1.1 and 0.9 million crosslinks are left, and only 19 % of the strong places of one replicate are in the other.
+- **SLBP in K562, ENCSR483NOP: use it, although `check_run.py` says "with care".** It counts places with 10 reads per million as strong, and replicate 1 has only 0.21 million crosslinks with one place, replicate 2 0.58 million, since 89 and 80 % of the reads are copies: a strong place is then 2 reads in replicate 1. The protein binds the messenger RNA of the histones, and there the replicates agree: 16.7 and 17.6 % of the crosslinks with one place lie in 121 histone genes, 0.2 % of the input's, and the rank correlation between the replicates over these genes is 0.98. Too few reads for places outside the histone genes.
+- **The same limit of 10 per million is only 2 to 6 reads in SERBP1 (0.26 and 0.16 million crosslinks with one place) and SF3B1 (0.60 and 0.45).** This may explain why their replicates share few strong places; it was not tested. It does not explain RPS10, FXR2 and DKC1, which have 2.2 to 5.7 million.
 - **Use with care, since the replicates share fewer strong places:** SERBP1, ENCSR121GQH (66 %), ZC3H8, ENCSR181NRW (69 %, with 79 and 76 % copies), RPS10, ENCSR937RSF, and FXR2, ENCSR224QWC (78 % both), DKC1 in HepG2, ENCSR301TFY (79 %). The limit is 80 %; the reasons were not looked for.
 - **NSUN2 in HepG2, ENCSR379GZS: use with care.** 26 % of the reads of replicate 1 have the same bases where random ones are expected, and only 9.9 of 18.4 million reads are left after trimming.
 - The correlation with ENCODE is low on single strands, 0.06 at the lowest (RNF187 and RYBP, minus strand of replicate 1), though 98 % of the places are there. In earlier runs this came from small RNA genes; here it was not looked at.
