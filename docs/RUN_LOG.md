@@ -2,7 +2,7 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-30 — eCLIP for KronGenome, the other 243 experiments, the first 26: 94 to 99 % of ENCODE's places in all but two, and where more are missing they are mostly mistakes of ENCODE
+## 2026-12-30 — eCLIP for KronGenome, the other 243 experiments, the first 103: 94 to 99 % of ENCODE's places in all but three, and where more are missing they are mostly mistakes of ENCODE
 
 <a id="eclip-krongenome-rest"></a>
 `ends` at `505e89c`, one run for each experiment, 8 cores, from the shared list; with the linkers cut and without the filter for low base quality. Compared with ENCODE's BAM files on chromosome 1. TARDBP, ENCSR584TCR, is in [the entry of 27 December](#eclip-2015); rows are added as experiments finish.
@@ -35,10 +35,90 @@ One entry per run, newest first. Kept by the runner.
 | FXR1, K562, ENCSR248TXP | 12.4 M, 13.4 M | 12.7 M | 30 %, 31 % | 97 %, 96 % | 94 to 95 % | 67 to 75 % | 0.17 to 0.79 | no motif | 0.906 |
 | NSUN2, HepG2, ENCSR379GZS | 5.3 M, 6.8 M | 39.9 M | 23 %, 29 % | 93 %, 95 % | 98 to 98 % | 87 to 88 % | 0.44 to 0.94 | no motif | 0.856 |
 | GARS, K562, ENCSR448GXJ | 9.0 M, 15.3 M | 18.5 M | 51 %, 37 % | 91 %, 93 % | 94 to 95 % | 76 to 81 % | 0.25 to 0.66 | no motif | 0.957 |
+| METTL1, K562, ENCSR498DQS | 15.1 M, 15.6 M | 18.2 M | 21 %, 16 % | 96 %, 96 % | 98 to 98 % | 91 to 91 % | 0.80 to 0.97 | no motif | 0.984 |
+| EXOSC10, K562, ENCSR521GON | 12.0 M, 7.1 M | 16.2 M | 28 %, 23 % | 96 %, 95 % | 93 to 93 % | 71 to 74 % | 0.19 to 0.85 | no motif | 0.997 |
+| FMR1, K562, ENCSR554UVB | 9.7 M, 12.8 M | 21.4 M | 33 %, 26 % | 95 %, 98 % | 98 to 98 % | 90 to 95 % | 0.49 to 0.96 | no motif | 0.906 |
+| DDX47, K562, ENCSR631HUN | 12.7 M, 13.8 M | 9.2 M | 23 %, 22 % | 96 %, 96 % | 97 to 97 % | 83 to 87 % | 0.74 to 0.91 | no motif | 0.945 |
+| TARDBP, K562, ENCSR720BJU | 10.9 M, 11.8 M | 21.8 M | 45 %, 25 % | 94 %, 96 % | 94 to 96 % | 82 to 86 % | 0.64 to 1.00 | TGTGT: 52 % (1 %) | 0.952 |
+| ADAT1, K562, ENCSR750YOM | 7.5 M, 11.0 M | 18.1 M | 38 %, 36 % | 94 %, 95 % | 98 to 98 % | 86 to 88 % | 0.43 to 0.93 | no motif | 0.964 |
+| FXR2, K562, ENCSR767OEY | 11.9 M, 9.6 M | 14.1 M | 33 %, 38 % | 98 %, 97 % | 96 to 96 % | 93 to 94 % | 0.63 to 1.00 | no motif | 0.822 |
+| RPS10, K562, ENCSR937RSF | 11.7 M, 11.7 M | 15.8 M | 18 %, 24 % | 98 %, 96 % | 96 to 98 % | 84 to 86 % | 0.30 to 0.79 | no motif | 0.781 |
+| PHF6, K562, ENCSR001KKZ | 17.8 M, 11.9 M | 20.3 M | 33 %, 47 % | 98 %, 97 % | 97 to 98 % | 85 to 90 % | 0.66 to 0.90 | no motif | 0.985 |
+| NOLC1, K562, ENCSR001VAC | 9.9 M, 11.5 M | 17.8 M | 34 %, 14 % | 97 %, 98 % | 98 to 99 % | 89 to 89 % | 0.54 to 0.75 | no motif | 0.995 |
+| FAM120A, K562, ENCSR006OEQ | 3.8 M, 7.7 M | 15.3 M | 60 %, 32 % | 98 %, 97 % | 98 to 99 % | 90 to 91 % | 0.80 to 0.96 | no motif | 0.972 |
+| EXOSC5, K562, ENCSR013CTQ | 11.7 M, 12.3 M | 17.3 M | 17 %, 14 % | 98 %, 98 % | 99 to 99 % | 82 to 85 % | 0.45 to 0.91 | no motif | 0.998 |
+| NCBP2, HepG2, ENCSR018RVZ | 8.3 M, 7.6 M | 18.6 M | 53 %, 70 % | 98 %, 98 % | 98 to 98 % | 88 to 89 % | 0.83 to 0.96 | no motif | 0.949 |
+| AQR, HepG2, ENCSR018WPY | 6.7 M, 6.0 M | 13.0 M | 32 %, 60 % | 99 %, 99 % | 98 to 98 % | 85 to 91 % | 0.93 to 0.98 | no motif | 0.978 |
+| LSM11, K562, ENCSR022BVV | 5.7 M, 10.3 M | 15.2 M | 56 %, 28 % | 98 %, 97 % | 98 to 99 % | 87 to 88 % | 0.84 to 0.99 | no motif | 0.914 |
+| FASTKD2, HepG2, ENCSR023UHL | 15.0 M, 9.6 M | 28.1 M | 30 %, 28 % | 94 %, 91 % | 98 to 99 % | 89 to 92 % | 0.76 to 0.98 | no motif | 0.981 |
+| WRN, K562, ENCSR038JME | 4.6 M, 3.8 M | 19.4 M | 57 %, 56 % | 94 %, 93 % | 98 to 98 % | 89 to 89 % | 0.62 to 0.73 | no motif | 0.955 |
+| DDX21, K562, ENCSR040QLV | 12.8 M, 8.4 M | 8.3 M | 44 %, 54 % | 97 %, 95 % | 98 to 98 % | 85 to 91 % | 0.57 to 0.89 | no motif | 0.880 |
+| EIF3D, HepG2, ENCSR041NUV | 18.0 M, 16.4 M | 23.9 M | 19 %, 27 % | 98 %, 98 % | 99 to 99 % | 89 to 90 % | 0.44 to 0.95 | no motif | 0.982 |
+| CPEB4, K562, ENCSR046JHH | 2.8 M, 2.8 M | 21.9 M | 68 %, 80 % | 98 %, 97 % | 98 to 98 % | 86 to 87 % | 0.49 to 0.70 | no motif | 0.928 |
+| SDAD1, HepG2, ENCSR050BDZ | 14.9 M, 12.4 M | 17.0 M | 16 %, 30 % | 98 %, 98 % | 98 to 98 % | 92 to 93 % | 0.61 to 0.78 | no motif | 0.952 |
+| TIA1, K562, ENCSR057DWB | 11.1 M, 12.6 M | 27.7 M | 32 %, 30 % | 98 %, 98 % | 99 to 99 % | 92 to 92 % | 0.61 to 0.85 | no motif | 0.995 |
+| SND1, HepG2, ENCSR061EVO | 8.0 M, 6.9 M | 11.9 M | 24 %, 37 % | 99 %, 99 % | 98 to 98 % | 89 to 91 % | 0.94 to 0.99 | no motif | 0.933 |
+| DGCR8, HepG2, ENCSR061SZV | 11.3 M, 8.2 M | 11.0 M | 8 %, 5 % | 98 %, 97 % | 98 to 99 % | 84 to 87 % | 0.73 to 0.93 | no motif | 0.977 |
+| IGF2BP2, K562, ENCSR062NNB | 6.1 M, 7.3 M | 7.9 M | 19 %, 19 % | 99 %, 98 % | 98 to 99 % | 94 to 94 % | 0.96 to 0.99 | no motif | 0.905 |
+| FUS, K562, ENCSR069EVH | 24.1 M, 20.8 M | 20.8 M | 18 %, 17 % | 97 %, 97 % | 97 to 98 % | 88 to 91 % | 0.10 to 0.92 | no motif | 0.994 |
+| NSUN2, K562, ENCSR081JYH | 9.3 M, 5.0 M | 15.3 M | 33 %, 48 % | 80 %, 77 % | 98 to 98 % | 86 to 87 % | 1.00 to 1.00 | no motif | 0.914 |
+| WDR43, HepG2, ENCSR085JPB | 9.8 M, 11.5 M | 6.8 M | 48 %, 38 % | 98 %, 98 % | 99 to 99 % | 87 to 89 % | 0.65 to 0.84 | no motif | 0.988 |
+| ABCF1, K562, ENCSR089BXO | 14.8 M, 15.3 M | 19.9 M | 13 %, 10 % | 98 %, 98 % | 98 to 98 % | 87 to 90 % | 0.42 to 0.72 | no motif | 0.931 |
+| PPIG, HepG2, ENCSR097NEE | 15.5 M, 11.5 M | 21.8 M | 34 %, 44 % | 99 %, 99 % | 97 to 98 % | 89 to 91 % | 0.54 to 0.74 | no motif | 0.985 |
+| RPS3, K562, ENCSR120EAR | 18.2 M, 13.4 M | 22.0 M | 18 %, 16 % | 96 %, 96 % | 98 to 99 % | 90 to 91 % | 0.36 to 0.94 | no motif | 0.945 |
+| SERBP1, K562, ENCSR121GQH | 16.3 M, 10.4 M | 15.9 M | 12 %, 7 % | 96 %, 94 % | 96 to 97 % | 80 to 89 % | 0.30 to 0.52 | no motif | 0.659 |
+| PRPF8, HepG2, ENCSR121NVA | 9.2 M, 9.6 M | 16.4 M | 13 %, 18 % | 99 %, 99 % | 99 to 99 % | 92 to 93 % | 0.79 to 0.96 | no motif | 0.856 |
+| SND1, K562, ENCSR128VXC | 12.9 M, 11.6 M | 13.9 M | 35 %, 32 % | 98 %, 98 % | 99 to 99 % | 91 to 91 % | 0.82 to 0.92 | no motif | 0.965 |
+| SF3B1, K562, ENCSR133QEA | 1.1 M, 0.9 M | 26.7 M | 94 %, 95 % | 98 %, 97 % | 97 to 98 % | 85 to 87 % | 0.59 to 0.82 | no motif | 0.194 |
+| LSM11, HepG2, ENCSR135VMS | 11.8 M, 8.4 M | 19.6 M | 39 %, 51 % | 98 %, 98 % | 99 to 99 % | 90 to 91 % | 0.73 to 0.99 | no motif | 0.957 |
+| DDX6, HepG2, ENCSR141OIM | 4.0 M, 2.0 M | 20.2 M | 67 %, 81 % | 98 %, 98 % | 96 to 98 % | 83 to 90 % | 0.57 to 0.74 | no motif | 0.870 |
+| DDX51, K562, ENCSR145NLR | 10.5 M, 7.7 M | 17.0 M | 50 %, 51 % | 98 %, 97 % | 97 to 98 % | 83 to 88 % | 0.37 to 0.90 | no motif | 0.975 |
+| DDX52, K562, ENCSR154CSN | 10.6 M, 10.9 M | 23.4 M | 52 %, 26 % | 98 %, 97 % | 97 to 98 % | 83 to 88 % | 0.33 to 0.94 | no motif | 0.980 |
+| AKAP1, K562, ENCSR177QQY | 4.8 M, 8.5 M | 20.5 M | 52 %, 43 % | 97 %, 97 % | 97 to 97 % | 84 to 87 % | 0.52 to 0.73 | no motif | 0.977 |
+| ZC3H8, K562, ENCSR181NRW | 2.5 M, 4.6 M | 15.1 M | 79 %, 76 % | 97 %, 98 % | 97 to 98 % | 86 to 89 % | 0.72 to 0.99 | no motif | 0.685 |
+| NOLC1, HepG2, ENCSR194HZU | 19.2 M, 18.1 M | 23.5 M | 16 %, 18 % | 99 %, 99 % | 98 to 99 % | 89 to 89 % | 0.92 to 1.00 | no motif | 0.936 |
+| RBM15, K562, ENCSR196INN | 6.5 M, 11.6 M | 13.0 M | 38 %, 23 % | 98 %, 97 % | 98 to 98 % | 87 to 88 % | 0.45 to 0.98 | no motif | 0.998 |
+| PPIL4, K562, ENCSR197INS | 13.0 M, 11.9 M | 14.4 M | 31 %, 18 % | 97 %, 98 % | 99 to 99 % | 90 to 90 % | 0.68 to 0.89 | no motif | 0.996 |
+| MTPAP, K562, ENCSR200DKE | 22.2 M, 13.9 M | 20.6 M | 40 %, 33 % | 98 %, 98 % | 99 to 99 % | 91 to 92 % | 0.59 to 0.94 | no motif | 0.996 |
+| U2AF2, HepG2, ENCSR202BFN | 8.9 M, 6.5 M | 15.9 M | 3 %, 3 % | 99 %, 98 % | 99 to 99 % | 90 to 94 % | 0.87 to 0.93 | no motif | 0.985 |
+| WDR3, K562, ENCSR202HKN | 4.8 M, 4.6 M | 15.2 M | 74 %, 69 % | 98 %, 98 % | 97 to 98 % | 86 to 88 % | 0.36 to 0.92 | no motif | 0.893 |
+| AKAP8L, K562, ENCSR206RXT | 11.1 M, 6.6 M | 16.7 M | 56 %, 55 % | 98 %, 96 % | 98 to 98 % | 89 to 89 % | 0.29 to 0.87 | no motif | 0.899 |
+| DDX59, HepG2, ENCSR214BZA | 10.4 M, 6.7 M | 18.3 M | 45 %, 47 % | 97 %, 97 % | 99 to 99 % | 88 to 88 % | 0.49 to 0.76 | no motif | 0.993 |
+| FXR2, K562, ENCSR224QWC | 4.8 M, 5.8 M | 9.3 M | 29 %, 29 % | 99 %, 98 % | 98 to 98 % | 91 to 92 % | 0.89 to 0.99 | no motif | 0.781 |
+| GEMIN5, K562, ENCSR238CLX | 15.9 M, 8.6 M | 25.3 M | 17 %, 38 % | 98 %, 97 % | 97 to 98 % | 84 to 90 % | 0.27 to 0.97 | no motif | 0.976 |
+| HNRNPU, HepG2, ENCSR240MVJ | 10.1 M, 9.2 M | 13.0 M | 5 %, 5 % | 97 %, 98 % | 99 to 99 % | 88 to 92 % | 0.58 to 0.75 | no motif | 0.985 |
+| PCBP1, HepG2, ENCSR256CHX | 11.8 M, 8.8 M | 11.4 M | 7 %, 10 % | 98 %, 98 % | 96 to 97 % | 82 to 90 % | 0.46 to 0.81 | no motif | 0.956 |
+| XRCC6, K562, ENCSR258QKO | 14.9 M, 11.8 M | 22.9 M | 49 %, 55 % | 98 %, 98 % | 98 to 98 % | 89 to 89 % | 0.63 to 0.78 | no motif | 0.997 |
+| GTF2F1, HepG2, ENCSR265ZIS | 9.2 M, 8.8 M | 13.0 M | 8 %, 5 % | 97 %, 97 % | 98 to 99 % | 86 to 86 % | 0.47 to 0.84 | no motif | 0.954 |
+| SF3B4, K562, ENCSR267OLV | 6.7 M, 10.6 M | 18.1 M | 67 %, 38 % | 99 %, 99 % | 98 to 98 % | 92 to 93 % | 0.73 to 0.97 | no motif | 0.989 |
+| HNRNPM, HepG2, ENCSR267UCX | 8.0 M, 5.0 M | 10.4 M | 4 %, 5 % | 99 %, 97 % | 98 to 99 % | 86 to 88 % | 0.76 to 1.00 | no motif | 0.934 |
+| RPS11, K562, ENCSR269AJF | 14.3 M, 14.7 M | 18.2 M | 18 %, 19 % | 96 %, 96 % | 98 to 98 % | 84 to 87 % | 0.59 to 0.90 | no motif | 0.924 |
+| NKRF, HepG2, ENCSR277DEO | 19.1 M, 21.7 M | 21.6 M | 29 %, 23 % | 97 %, 97 % | 98 to 99 % | 88 to 90 % | 0.42 to 0.96 | no motif | 0.951 |
+| SF3B4, HepG2, ENCSR279UJF | 4.2 M, 3.9 M | 8.2 M | 42 %, 40 % | 98 %, 98 % | 99 to 99 % | 93 to 95 % | 0.91 to 0.94 | no motif | 0.917 |
+| MATR3, HepG2, ENCSR290VLT | 9.0 M, 6.7 M | 14.6 M | 2 %, 18 % | 98 %, 98 % | 96 to 98 % | 77 to 84 % | 0.24 to 0.63 | no motif | 0.939 |
+| PUS1, K562, ENCSR291XPT | 1.8 M, 8.2 M | 20.8 M | 76 %, 67 % | 98 %, 98 % | 99 to 99 % | 89 to 91 % | 0.56 to 0.94 | no motif | 0.863 |
+| RBM22, K562, ENCSR295OKT | 2.8 M, 2.9 M | 8.6 M | 27 %, 21 % | 97 %, 97 % | 99 to 99 % | 91 to 92 % | 0.74 to 0.87 | no motif | 0.948 |
+| DKC1, HepG2, ENCSR301TFY | 16.4 M, 19.7 M | 29.3 M | 11 %, 11 % | 99 %, 99 % | 97 to 98 % | 89 to 91 % | 0.52 to 1.00 | no motif | 0.793 |
+| GNL3, K562, ENCSR301UQM | 4.2 M, 6.0 M | 21.1 M | 31 %, 57 % | 95 %, 97 % | 99 to 99 % | 89 to 91 % | 0.49 to 0.91 | no motif | 0.942 |
+| METAP2, K562, ENCSR303OQD | 9.1 M, 8.8 M | 13.9 M | 43 %, 61 % | 98 %, 98 % | 98 to 98 % | 92 to 92 % | 0.53 to 0.90 | no motif | 0.990 |
+| EIF4G2, K562, ENCSR307YIW | 4.4 M, 4.8 M | 14.6 M | 41 %, 55 % | 98 %, 97 % | 98 to 98 % | 93 to 94 % | 0.90 to 1.00 | no motif | 0.963 |
+| PUM1, K562, ENCSR308YNT | 8.6 M, 13.4 M | 18.9 M | 35 %, 18 % | 98 %, 98 % | 97 to 98 % | 89 to 91 % | 0.87 to 0.94 | no motif | 0.969 |
+| TRA2A, HepG2, ENCSR314UMJ | 2.4 M, 3.9 M | 5.5 M | 17 %, 13 % | 98 %, 98 % | 99 to 99 % | 92 to 94 % | 0.48 to 0.93 | no motif | 0.927 |
+| TIAL1, HepG2, ENCSR322HHA | 4.4 M, 3.6 M | 8.2 M | 11 %, 29 % | 98 %, 98 % | 97 to 97 % | 83 to 88 % | 0.94 to 0.99 | no motif | 0.964 |
+| U2AF1, HepG2, ENCSR328LLU | 12.1 M, 9.6 M | 11.9 M | 16 %, 15 % | 98 %, 98 % | 99 to 99 % | 91 to 93 % | 0.59 to 0.86 | no motif | 0.986 |
+| SF3A3, HepG2, ENCSR331MIC | 7.5 M, 6.0 M | 21.2 M | 10 %, 7 % | 98 %, 97 % | 98 to 99 % | 84 to 87 % | 0.62 to 1.00 | no motif | 0.969 |
+| FMR1, K562, ENCSR331VNX | 4.5 M, 4.3 M | 8.6 M | 41 %, 51 % | 98 %, 97 % | 98 to 98 % | 90 to 92 % | 0.88 to 0.98 | no motif | 0.858 |
+| SAFB, HepG2, ENCSR337XGI | 14.8 M, 16.2 M | 18.7 M | 7 %, 6 % | 97 %, 97 % | 98 to 98 % | 90 to 91 % | 0.48 to 0.74 | no motif | 0.999 |
+| PCBP2, HepG2, ENCSR339FUY | 7.1 M, 4.2 M | 13.9 M | 2 %, 2 % | 98 %, 97 % | 99 to 99 % | 90 to 91 % | 0.92 to 0.99 | no motif | 0.861 |
+| SLTM, HepG2, ENCSR351PVI | 3.0 M, 6.8 M | 12.6 M | 57 %, 24 % | 95 %, 96 % | 98 to 99 % | 85 to 93 % | 0.39 to 0.98 | no motif | 0.820 |
+| SRSF7, K562, ENCSR468FSW | 3.3 M, 6.7 M | 6.3 M | 3 %, 4 % | 98 %, 97 % | 98 to 98 % | 91 to 91 % | 0.74 to 1.00 | no motif | 0.965 |
 
 - **The six of batch 1 that ran again have more of ENCODE's places than before:** RBFOX2 99 % (97 to 98 before), QKI 99 % (97), PUM2 98 to 99 % (97 to 98), PTBP1 98 to 99 % (96), HNRNPL 97 to 98 % (96 to 97), HNRNPU 98 % (97 to 98). Of our places ENCODE has 1 to 3 points fewer, except for QKI. Use these runs, not those of [batch 1](#eclip-krongenome).
 - **DDX43, ENCSR008MQM, has only 86 to 95 % of ENCODE's places, and most of the others are mistakes of ENCODE.** Between the RNA and the adapter these single reads carry a barcode of the sample, `GATATCGA`. We cut it off, ENCODE did not. Of its 33,703 reads at places we lack (replicate 1, plus strand, chromosome 1) 80 % still end with the barcode, and 68 % have fewer than 18 bases without it, too few to be placed; of the reads at places we share it is 39 and 0.2 %. So many of its RNA pieces were very short: we drop 20 % of the reads of replicate 1 as too short.
-- **The same in the three others with 92 to 96 %:** at the places we lack, 68 % of ENCODE's reads end with the barcode in ELAVL1, ENCSR090LNQ, replicate 2, 73 % in FXR1, ENCSR248TXP, and 63 % in GARS, ENCSR448GXJ, both replicate 1; at the shared places 42, 58 and 34 %. The remaining reads were not traced.
+- **The same in the four others with single reads and 92 to 96 %:** at the places we lack, 65 % of ENCODE's reads end with the barcode in EXOSC10, ENCSR521GON, replicate 1, at the shared places 35 %; 68 % of ENCODE's reads end with the barcode in ELAVL1, ENCSR090LNQ, replicate 2, 73 % in FXR1, ENCSR248TXP, and 63 % in GARS, ENCSR448GXJ, both replicate 1; at the shared places 42, 58 and 34 %. The remaining reads were not traced, nor those of TARDBP, ENCSR720BJU (94 to 96 %), whose reads are paired and have no such barcode.
+- **NSUN2 in K562, ENCSR081JYH: use it, although `check_run.py` says "do not use".** Only 80 and 77 % of its ends in genes lie on the strand of the gene. The protein changes transfer RNA, and its crosslinks pile up on a few genes of transfer RNA: on chromosome 6 the 300 strongest windows of 100 bases hold 94 and 97 % of the ends, and the strongest, at 28,812,000, lies opposite an annotated gene. Without these windows 96 and 94 % are on the right strand, on chromosome 17 94 to 97 % with or without them. ENCODE has the same places (98 %) with the same counts (correlation 1.00).
+- **SF3B1 in K562, ENCSR133QEA: use with care, better not alone.** 94 and 95 % of its reads are copies, so only 1.1 and 0.9 million crosslinks are left, and only 19 % of the strong places of one replicate are in the other.
+- **Use with care, since the replicates share fewer strong places:** SERBP1, ENCSR121GQH (66 %), ZC3H8, ENCSR181NRW (69 %, with 79 and 76 % copies), RPS10, ENCSR937RSF, and FXR2, ENCSR224QWC (78 % both), DKC1 in HepG2, ENCSR301TFY (79 %). The limit is 80 %; the reasons were not looked for.
 - **NSUN2 in HepG2, ENCSR379GZS: use with care.** 26 % of the reads of replicate 1 have the same bases where random ones are expected, and only 9.9 of 18.4 million reads are left after trimming.
 - The correlation with ENCODE is low on single strands, 0.06 at the lowest (RNF187 and RYBP, minus strand of replicate 1), though 98 % of the places are there. In earlier runs this came from small RNA genes; here it was not looked at.
 
@@ -49,7 +129,7 @@ Commit `3a2d31a`, job 7063908, 16 cores, 29 min 27 s, 11 GB of memory at most: t
 - The quality report is made in both stages and shows the new column, "Translocations with at most 5 reads". It is 0 for all eight samples, and none has a false warning.
 - **Not tested here: the warning itself.** The simulated reads give no weak translocations, so only the unit test has seen it. The same count, made by hand on real genomes, gives 25,594 for PGA16, which would be warned of, and 77 and 2 for PGA21 and PGA2, which would not ([entry of Genom Austria](#austria)).
 
-## 2026-12-30 — `dna` on the other 22 genomes of Genom Austria (R27): PGA21 and PGA2 are good, PGA16 too except for its translocations; no truth set
+## 2026-12-30 — `dna` on the other 22 genomes of Genom Austria (R27): PGA21, PGA2 and PGA4 are good, PGA16 too except for its translocations; no truth set
 
 <a id="austria"></a>
 Job array 7062767, commit `e7e896a`, 16 cores each, at most three at once, the smallest file first. The input is a BAM file whose reference is not proven, so the reads are aligned again on `human`. PGA6 was the first of all, see [the entry of 26 December](#pga6).
@@ -58,10 +138,12 @@ Job array 7062767, commit `e7e896a`, 16 cores each, at most three at once, the s
 |---|---|---|---|---|---|---|---|---|---|---|
 | PGA21 | 26.4; 82 % | 9.4 % | 418 | 99.7 % | 0.99 and 0.98, XY | 15,893 | 84,009 and 17,627 | 2.08; 1.62 | 0.38 % | 7 h 41 min, 52 GB |
 | PGA2 | 30.4; 90 % | 2.2 % | 403 | 93.6 % | 2.02 and 0.00, XX | 11,208 | 83,846 and 17,365 | 2.09; 1.75 | 0.14 % | 7 h 6 min, 44 GB |
+| PGA4 | 42.0; 94 % | 3.2 % | 431 | 98.3 % | 1.03 and 1.04, XY | 15,927 | 82,939 and 17,051 | 2.07; 1.66 | 0.13 % | 6 h 37 min, 47 GB |
 | PGA16 | 27.9; 79 % | 18.4 % | 413 | 98.9 % | 1.83 and 0.01, XX | **43,303**, of them 26,771 translocations | 82,540 and 17,733 | 2.08; 1.63 | 0.66 % | 8 h 45 min, 50 GB |
 
 - **PGA21 is usable.** The report finds nothing unusual in the library, and the reads are spread evenly (`at_dropout` 1.1 %). Its depth is 26.4 where PGA6 has only 17.5.
 - **PGA2 is usable; its reads that are not aligned are bacteria of the mouth.** 6.4 % of the reads fit nowhere, nearly always both of a pair. Of 60 random ones 46 had a hit at NCBI: 9 are phiX, which is added for sequencing, and nearly all others bacteria that live in the mouth (Prevotella, Neisseria, Haemophilus, Treponema, Rothia) or their phages. So the sample was very probably saliva. The human depth of 30.4 is without them.
+- **PGA4 is usable, with the best depth so far, 42.** The report finds nothing unusual. 148 translocations pass, 123 of them with 5 reads or fewer and 23 with 12 or more. No second person's DNA is seen: 0.040 % reads with the reference base against 0.005 % errors, measured as below.
 - **PGA2 has fewer structural variants than PGA21 because its reads are shorter** (100 bases, PGA21 has 151); that is the likely reason, not tested. Only the insertions and deletions under 300 bases are fewer, 7,445 against 12,161; the longer ones are 3,561 and 3,415. Compare these counts only between genomes with reads of the same length.
 - The report warns that PGA2 has few reads where G and C are frequent (`gc_dropout` 3.4, PGA21 0.8), so variants may be missed there.
 - **PGA16: use its small variants and its other structural variants, but not its translocations.** 26,771 pass, against 18 in PGA2, 123 in PGA21 and 54 in HG005. Nearly all are false: half of them rest on 3 pairs of reads or fewer, they lie all over the genome, and its library has many pairs that were joined by chance (2.3 % of well placed pairs on a part of chromosome 20 have their mate on another chromosome; HG005 0.5 %, PGA2 0.4 %, PGA21 0.9 %, PGA6 1.7 %). 25,594 rest on 5 reads or fewer, in PGA2 2 and in PGA21 77; since `3a2d31a` the report warns from 500 on. With 12 or more reads as support 45 are left, HG005 has 41. PGA6 has 896 for the same reason, 26 with this support. The 16,532 other structural variants of PGA16 are as many as in PGA21. The report says "nothing unusual" for this library: it does not look at this.
