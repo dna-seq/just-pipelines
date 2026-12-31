@@ -32,6 +32,7 @@ MARKERS = Path(__file__).with_name("organ_markers.tsv")
 CELLS = Path(__file__).with_name("cell_markers.tsv")
 WINDOW = 100  # bases, for the comparison of replicates
 STRONG = 10  # ends per million, in a window of at least one replicate
+ENOUGH = 10  # crosslinks in a strong window of eCLIP; in a small library 10 per million are only two
 AGREE = {"ends": 0.6, "rna": 0.9}  # rank correlation of replicates; rna: ENCODE's own standard
 NOWHERE = 0.4  # of the reads of `rna`; at most 30 % in 150 other experiments of ENCODE
 BROKEN = (
@@ -71,9 +72,7 @@ MANY_PEAKS, SURE, SURE_SHARE = (
     0.25,
 )  # so many peaks, and under a quarter with a q-value of SURE or more
 STRONGEST = 20_000  # peaks of a replicate that the other one should have
-BOUND_AGAIN = (
-    0.8  # of 15 pairs of replicates all have 0.82 or more, of 900 pairs of other proteins none over 0.79
-)
+BOUND_AGAIN = 0.8  # 137 of 141 pairs of replicates have it, and 10 of 987 pairs of other experiments
 PEAKS_AGREE = 0.8
 
 Finding = tuple[str, str]  # verdict, reason
@@ -285,7 +284,7 @@ def windows(ends: pl.DataFrame, contig: str | None = "1") -> pl.DataFrame:
     return (
         (ends if contig is None else ends.filter(pl.col("contig") == contig))
         .group_by("contig", "strand", window=pl.col("at") // WINDOW)
-        .agg(level=pl.col("count").sum() * 1e6 / ends["count"].sum())
+        .agg(pl.col("count").sum(), level=pl.col("count").sum() * 1e6 / ends["count"].sum())
     )
 
 
@@ -301,7 +300,7 @@ def rank_agreement(one: pl.DataFrame, two: pl.DataFrame, on: list[str], strong: 
 def bound_again(one: pl.DataFrame, two: pl.DataFrame) -> float | None:
     """Share of the strong windows of an eCLIP library that have at least a quarter of their level in another one. Most
     are just above the limit, so their ranks say little."""
-    strong = one.filter(pl.col("level") >= STRONG)
+    strong = one.filter(pl.col("level") >= STRONG, pl.col("count") >= ENOUGH)
     if strong.height < 30:
         return None
     both = strong.join(two, on=["contig", "strand", "window"], how="left", suffix="_two").fill_null(0)

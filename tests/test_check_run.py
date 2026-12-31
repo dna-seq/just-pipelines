@@ -133,12 +133,13 @@ def test_nerve_cells_may_have_the_genes_of_the_brain() -> None:
 
 
 def test_sites_of_eclip_that_the_other_replicate_has() -> None:
-    def library(levels: list[float]) -> pl.DataFrame:
-        rows = [("7", "+", at, level) for at, level in enumerate(levels)]
-        return pl.DataFrame(rows, schema=["contig", "strand", "window", "level"], orient="row")
+    def library(levels: list[float], reads: int = 10) -> pl.DataFrame:
+        rows = [("7", "+", at, reads, level) for at, level in enumerate(levels)]
+        return pl.DataFrame(rows, schema=["contig", "strand", "window", "count", "level"], orient="row")
 
     one, two = library([20.0] * 40), library([5.0] * 30 + [4.0] * 10)
     assert check_run.bound_again(one, two) == 0.75
+    assert check_run.bound_again(library([20.0] * 40, reads=9), two) is None  # too few to be repeatable
     assert check_run.bound_again(two, one) is None  # no strong sites
     ends = pl.DataFrame({"contig": ["1", "2"], "at": [5, 5], "count": [1, 3], "strand": ["+", "+"]})
     assert check_run.windows(ends)["level"].to_list() == [250_000]

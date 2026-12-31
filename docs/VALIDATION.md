@@ -1086,6 +1086,20 @@ For 233 of them we had a verdict made by hand before, from the same tables and f
 - **Replicates of eCLIP** (added 2026-12-27; the runner's idea) are now compared by their strong sites: windows of 100 bases with 10 or more counts per million, and the share of them with at least a quarter of that level in the other replicate, whole genome.
   In 15 experiments it is 0.82 to 1.00, between libraries of different proteins 0.79 at most. The same protein in two cell lines (HNRNPK, ENCSR268ETU and ENCSR953ZOA) also comes out high. With half the level instead of a quarter, HNRNPL (ENCSR724RDN) had only 0.48, because its replicate 1 is more concentrated, and other proteins up to 0.62.
   The limit is 0.8, from these same data, so it is not tested yet. The rank correlation used before gave HNRNPL 0.17 and says little here.
+  **A strong window needs at least 10 crosslinks since 2026-12-31** (the runner's finding). In a small library 10 per million are only two, and whether two are seen again is chance. Measured on all 141 finished eCLIP experiments with two replicates:
+
+| | Before | With at least 10 crosslinks |
+|---|---|---|
+| Replicates under the limit of 0.8 | 7 of 141 | 4 of 141 |
+| SLBP, ENCSR483NOP | 0.25 | 0.91 |
+| SERBP1, ENCSR121GQH | 0.66 | 0.97 |
+| ZC3H8, ENCSR181NRW | 0.69 | 0.88 |
+| SF3B1, ENCSR133QEA, 94 % copies | 0.19 | 0.36 |
+| Pairs of different experiments that reach 0.8 | 10 of 987 | 10 of 987 |
+
+  FXR2 (ENCSR224QWC, 0.78), RPS10 (ENCSR937RSF, 0.78) and DKC1 (ENCSR301TFY, 0.79) stay just under the limit; there the number of reads is not the reason.
+  At 20 crosslinks SF3B1 would pass too, with only 336 strong windows, so we took 10; it was chosen on 12 of these experiments.
+  One of the 10 pairs is the same protein twice (FMR1); the others were not looked at. So a value above 0.8 does not prove that two libraries are of the same protein.
 - **The brain ENCSR274JRR with its larger library only** (`rna`, 2026-12-27): 97.7 % of the expressed genes within a factor of 2 of ENCODE, with both libraries 86.9 %. Verdict: use.
 - **Tumours have genes of the organ they come from.** The script refused PRO-cap of a colon carcinoma in the brain (ENCSR074XYR) for genes of the intestine at 8 % of their level there; the runner saw that it was wrong. Now organs in the name of a tumour are its own, and others give "with care" at most.
 - **RNA-seq that is mostly DNA** (added 2026-12-27): umbilical cord ENCSR000AFM, replicate 2, with 42 % of the reads in genes on the wrong strand and 26 % between genes. The other 25 libraries have 6 and 5 % at most.
