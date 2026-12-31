@@ -118,3 +118,8 @@ of Genome in a Bottle, Genom Austria, dogs, cats and more people of the Personal
 antonkulaga asked how bwa-mem4 and minibwa compare, and then in the chat: "maybe then we stick to bwa-mem3 then?" So bwa-mem3 stays. In a UK genome alignment takes about one
 of seven hours, so a faster aligner saves little. A short test on our processors confirmed it on 2026-12-30: bwa-mem4 takes 18 to 20 % longer and minibwa 1.8 times as long ([VALIDATION.md](VALIDATION.md)); the planned run of whole genomes with both was
 cancelled. Rejected: bwa-mem4 (its authors report 6 to 15 % on AMD servers) and minibwa (other alignments, so the variants would have to be checked again).
+
+## D21 — test decisions, notes and parents of runs here first, and list our pipelines in the oxo-flow catalogue (2026-12-31)
+
+antonkulaga asked which AI-native features would make oxo-flow different, without the weight of Dagster, and answered "ok on both" to two questions: a small test of three of them in `just-pipelines` before anything is proposed to oxo-flow ([design](keeping-reasons.md)),
+and a listing of our pipelines in the catalogue of oxo-flow-community, the pipelines staying in this repository. kron-fm/astra reviews in addition. Rejected: to discuss the design with oxo-flow's author before anybody has tried it, and to move copies of the pipelines into their organisation, which would have to be maintained twice.

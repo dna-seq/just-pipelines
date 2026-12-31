@@ -200,8 +200,9 @@ Agreed with the builder on 2026-12-30: the trial of two and two; then RNA-seq of
 
 ## RM28 — runs that keep their decisions and know their parents
 
-**State:** waits until 2027-01-03, when the maintainer's answer to the proposal of 2026-12-31 is looked for again · **Owner:** lead
+**State:** unattended, being built · **Owner:** lead
 
 Asked by antonkulaga on 2026-12-31: which features for AI agents would make oxo-flow different, with side effects under control, inspectable runs, decision trees and reasons, and without the weight of Dagster. Proposed:
 a decision as a step with declared choices, reason and evidence; notes on results that are replaced and never edited; runs that name the runs they build on; the question and the expectation written before a run; and a plan with approval for everything outside a run's own folder. All as plain files, no server.
-First a small test of the first three in our launcher, on the 880 ENCODE experiments. It passes if it replaces the verdicts typed into a script and lists all that was built on a wrong result. Then a proposal to oxo-flow. Not started.
+First a small test of the first three in our launcher, on the 880 ENCODE experiments. It passes if it replaces the verdicts typed into a script and lists all that was built on a wrong result. Then a proposal to oxo-flow. Agreed by antonkulaga on 2026-12-31 (D21); design in [keeping-reasons.md](keeping-reasons.md), reviewed by kron-fm/astra.
+Also agreed: prepare the listing of our seven pipelines in the catalogue of oxo-flow-community. Their guide expects one workflow for each repository; the question how to list seven of one is in the maintainer's e-mail to its author.
