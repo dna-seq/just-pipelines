@@ -197,3 +197,11 @@ KronGenome wants, for testing only, separate coverage of the C57BL/6J and the CA
 with the 22 of 5xFAD/CAST. Proposed: one reference, the known differences of CAST/EiJ, and a second alignment of each read that crosses one with the other parent's letters. The aligner of `rna` has it (`--waspOutputMode SAMtag --varVCFfile`); for `chromatin` it is to be written.
 Trial first: two RNA-seq and two DNase-seq experiments, after PRO-cap and eCLIP. Checks: imprinted genes such as H19 and Peg3 are one-sided, the other genes near half; report the share of assigned reads and the bias.
 Agreed with the builder on 2026-12-30: the trial of two and two; then RNA-seq of all tissues, and DNase-seq of five: liver, heart, kidney, lung and one region of the brain. The bias of each experiment goes into the table, since the ratio of the copies is what is scored. Xist in females is a third check.
+
+## RM28 — runs that keep their decisions and know their parents
+
+**State:** waits until 2027-01-03, when the maintainer's answer to the proposal of 2026-12-31 is looked for again · **Owner:** lead
+
+Asked by antonkulaga on 2026-12-31: which features for AI agents would make oxo-flow different, with side effects under control, inspectable runs, decision trees and reasons, and without the weight of Dagster. Proposed:
+a decision as a step with declared choices, reason and evidence; notes on results that are replaced and never edited; runs that name the runs they build on; the question and the expectation written before a run; and a plan with approval for everything outside a run's own folder. All as plain files, no server.
+First a small test of the first three in our launcher, on the 880 ENCODE experiments. It passes if it replaces the verdicts typed into a script and lists all that was built on a wrong result. Then a proposal to oxo-flow. Not started.
