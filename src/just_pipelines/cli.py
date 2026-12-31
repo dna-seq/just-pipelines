@@ -1,5 +1,6 @@
 """Command line: prepare references and run folders, and start oxo-flow on them."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -7,12 +8,12 @@ import tomllib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 from dotenv import load_dotenv
 
-from just_pipelines import ena, encode, ncbi
+from just_pipelines import ena, encode, ncbi, reasons
 from just_pipelines import ui as web
 from just_pipelines.changes import check_not_running, remove_files, repeat_damaged
 from just_pipelines.genomes import REPO, known_genomes, load_genome
@@ -24,10 +25,16 @@ app = typer.Typer(
 )
 
 
+SIGNER = "JUST_PIPELINES_BY"
+
+
 @app.callback()
 def settings() -> None:
     """Cross-species sequencing pipelines: prepare references and run folders, and start oxo-flow on them."""
+    signed = os.environ.get(SIGNER)
     load_dotenv(REPO / ".env")  # for example the proxy or APPTAINER_CACHEDIR; what is set already wins
+    if signed is None:
+        os.environ.pop(SIGNER, None)  # a file that all users of this copy share must not sign for them
 
 
 ProfileOption = Annotated[str | None, typer.Option(help="Where to run, for example haumea; default: here")]
@@ -344,6 +351,84 @@ def ui(
             typer.confirm("Does your use fit, and should the interface be downloaded now?", abort=True)
             web.install()
         web.show(run_dir.resolve(), launch_environment(run_dir, None), port, jobs, browser)
+
+
+ByOption = Annotated[
+    str | None,
+    typer.Option(envvar=SIGNER, help="Who says so: a person, a script, or a model with its version"),
+]
+AmongOption = Annotated[list[Path] | None, typer.Option(help="Folder with run folders, may be repeated")]
+JsonOption = Annotated[bool, typer.Option("--json", help="Everything, for programs")]
+
+
+def _signed(by: str | None) -> str:
+    if not by or not by.strip():
+        raise ValueError(f"Who says so? Give --by NAME or set {SIGNER}. The name is not guessed")
+    return by.strip()
+
+
+def _show(found: dict[str, Any], lines: list[str], as_json: bool) -> None:
+    typer.echo(json.dumps(found, indent=2, ensure_ascii=False) if as_json else "\n".join(lines))
+
+
+@app.command()
+def note(
+    file: Annotated[Path, typer.Argument(help="File of a run folder, or the run folder")],
+    say: Annotated[str | None, typer.Option(help="use, with care, part, do not use, or other words")] = None,
+    why: Annotated[str | None, typer.Option(help="The reason, in a sentence")] = None,
+    by: ByOption = None,
+    evidence: Annotated[list[str] | None, typer.Option(help="File or web address, may be repeated")] = None,
+    basis: Annotated[str | None, typer.Option(help="measured, inferred or guess")] = None,
+    replaces: Annotated[list[str] | None, typer.Option(help="Older note, may be repeated")] = None,
+    question: Annotated[str | None, typer.Option(help="Makes it a decision")] = None,
+    choice: Annotated[list[str] | None, typer.Option(help="Possible answer, may be repeated")] = None,
+    show: Annotated[bool, typer.Option("--show", help="Only show the notes on this file")] = False,
+    as_json: JsonOption = False,
+) -> None:
+    """Say what a result is worth and why, or keep a decision. Notes are only added, never changed."""
+    with explained():
+        if show and (say or why or evidence or basis or replaces or question or choice):
+            raise ValueError("--show only shows notes. Leave out the other options to see them")
+        if not show:
+            if not say or not why:
+                raise ValueError("A note needs --say and --why")
+            options = {
+                "basis": basis,
+                "replaces": replaces or [],
+                "question": question,
+                "choices": choice or [],
+            }
+            reasons.add_note(file, _signed(by), evidence or [], say=say, why=why, **options)
+        run, name = reasons.locate(file)
+        found = reasons.notes_on(run, {name})
+        _show(found, reasons.note_lines(found) or [f"No notes on {file}"], as_json)
+
+
+@app.command()
+def why(file: Path, as_json: JsonOption = False) -> None:
+    """Show how a file was made, the notes on it, and the same for the files of other runs behind it."""
+    with explained():
+        found = reasons.why(file)
+        _show(found, reasons.why_lines(found), as_json)
+
+
+@app.command()
+def affected(file: Path, among: AmongOption = None, as_json: JsonOption = False) -> None:
+    """Find all runs that were built on a file or a run, and the notes that rest on it."""
+    with explained():
+        if not among:
+            raise ValueError("Name the folder with the run folders to look through: --among FOLDER")
+        found = reasons.affected(file, among)
+        _show(found, reasons.affected_lines(found), as_json)
+
+
+@app.command()
+def link(run_dir: Path, files: list[Path], by: ByOption = None) -> None:
+    """Say that a folder, also one of other work, was built on files of other runs."""
+    with explained():
+        for parent in reasons.link(run_dir, files, _signed(by)):
+            checked = "" if parent.sha256 else " (no checksum, only size and time)"
+            typer.echo(f"{run_dir} was built on {parent.path}{checked}")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 # Runs that keep their reasons: design of a small test
 
-Draft of 2026-12-31, nothing of it is built yet. It is a test in `just-pipelines`; if it works, we propose it to oxo-flow.
+Design of 2026-12-31. The four commands and the parents that `init` writes are built, see [How to use it](#how-to-use-it). Not built: a pipeline that reads a decision, and
+the stop of a run whose evidence has changed. It is a test in `just-pipelines`; if it works, we propose it to oxo-flow.
 
 ## The problem
 
@@ -34,12 +35,56 @@ If the evidence has changed, the run stops and says so; it does not choose by it
 
 | Command | Answer |
 |---|---|
-| `note FILE --say … --why …` | adds a note; `--question` and `--choices` make it a decision |
+| `note FILE --say … --why …` | adds a note; `--question` and `--choice` make it a decision |
 | `why FILE` | the step and command that made it, its inputs, its notes with the older ones, and the same for its parents |
 | `affected FILE --among FOLDER` | all runs built on it, directly or through others, with the notes that rest on it |
 | `link RUN FILE` | names a parent |
 
 All have `--json`. The answer for an agent is short: it names files to read and does not print them.
+
+## How to use it
+
+First say who you are, in each command with `--by` or once for the shell. Without a name no note is taken.
+
+```bash
+export JUST_PIPELINES_BY="Name, or model and version"
+
+# A verdict, with what it rests on. --evidence may be repeated; it is a file or a web address.
+just-pipelines note runs/liver/results/quality.tsv --say "with care" --why "One replicate has few reads" \
+    --evidence runs/liver/results/checks.tsv --basis measured
+
+# A decision
+just-pipelines note runs/liver --question "Which caller for the mitochondrion?" --choice pileup --choice mutserve \
+    --say pileup --why "It found all known variants in the test"
+
+# Another verdict in place of an older one, whose name `note --show` prints
+just-pipelines note runs/liver/results/quality.tsv --say use --why "Sequenced again" --replaces 1f3a9c0e
+
+just-pipelines note runs/liver/results/quality.tsv --show              # the notes on a file
+just-pipelines why runs/liver/results/quality.tsv                      # how it was made, and from what
+just-pipelines link models/age runs/liver/results/quality.tsv          # other work that used a result
+just-pipelines affected runs/liver/results/quality.tsv --among runs    # what was built on it
+```
+
+`note --show`, `why` and `affected` take `--json`. For a script, `answers` in the output of `note FILE --show --json` is the simplest: one entry for each question (`null` for the
+verdict on the file itself), with `state` and `say`. `say` is filled only if `state` is `present`. It is empty if the answer is `disputed`, because two notes that nobody replaced
+differ, or `outdated`, because the file or the evidence has changed.
+
+Good to know:
+
+- Notes lie in the run folder of their file. A folder of other work becomes one with its first `link`.
+- `init` writes `parents.jsonl` by itself if an input of the sample sheet lies in another run folder. It does not list the reference; `main.oxoflow` names that.
+- Within a run, `affected` and `why` follow oxo-flow's record from file to file, and from the sample that took a parent. After `link` the whole folder counts as affected.
+  Files that a script wrote into a run folder later are not in that record.
+- `affected` looks into the folders given with `--among` and those directly in them, not deeper.
+- The checksum is oxo-flow's own if the file has the size and is not newer than its step. Otherwise it is computed up to 64 MiB. Of a larger file only size and time are kept, and
+  the note says so.
+- If a run folder was moved, `affected` finds its children by the checksum. `why` does not search and shows the parent as gone. Files that are gone and fit nothing are counted.
+- A line that cannot be read stops the command and is named with its file and number. Repair it by hand.
+- A verdict is about a whole file. For one experiment in a table of many, note the file of that experiment, or use a question that names it; two verdicts on the table would
+  be shown as disputed.
+
+Not tested: writers on two computers at the same moment. Eight on one computer lost nothing, also on NFS and BeeGFS. With another shared file system, ask whether its locks work between computers.
 
 ## What it must not become
 
@@ -63,6 +108,7 @@ Permits for side effects and an experiment that states its question before it ru
 
 ## Open questions
 
-- Is a checksum of a 100 GB alignment worth its minutes, or are size and time enough? oxo-flow itself leaves out checksums of files over 64 MiB.
+- Is a checksum of a 100 GB alignment worth its minutes, or are size and time enough? oxo-flow 0.38.1 leaves them out of its lists of inputs and outputs, but its record also has
+  a full checksum of each output, whatever its size. We take that one.
 - Two agents write notes on one file at the same moment and contradict each other. The test shows both and calls the file disputed; is that enough?
 - When a run folder is moved or deleted, its children lose the way to it. Is the checksum enough to find it again?

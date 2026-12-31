@@ -31,6 +31,7 @@ from just_pipelines.pipelines import (
     change_settings,
     default_settings,
 )
+from just_pipelines.reasons import link_inputs
 from just_pipelines.routing import Decision, Route, route_alignment
 from just_pipelines.samples import FILES, Row, SheetError, read_sheet, waived
 
@@ -441,4 +442,5 @@ def init_run(
     tables: dict[str, Setting] = {"metadata_file": "samples.tsv", "sample_groups_file": "groups.tsv"}
     main = _main_file(run_dir.name, files, settings, config, pipeline.containers, engine, run_dir, tables)
     (run_dir / "main.oxoflow").write_text(main)
+    link_inputs(run_dir, {name: {f for row in rows for f in row.files} for name, rows in samples.items()})
     return decisions

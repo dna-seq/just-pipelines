@@ -4,6 +4,7 @@ Newest first.
 
 ## Unreleased
 
+- New, as a test: `just-pipelines note`, `why`, `affected` and `link` keep the reasons for trusting a result and find what was built on it. `init` names the runs that its inputs come from ([how to use it](keeping-reasons.md#how-to-use-it)).
 - `scripts/check_run.py`, eCLIP: a strong place needs at least 10 crosslinks. Before, it could be two in a small library, and three good experiments got "with care" ([numbers](VALIDATION.md#check_runpy-verdicts-for-experiments-of-encode)).
 - `ends`, eCLIP: `gene_strand`, the share on the strand of the gene, counts each base once. Before, a few very strong places could decide it, and `scripts/check_run.py` rejected a good library of a protein that binds transfer RNA ([how measured](VALIDATION.md#ends-the-strand-check-of-eclip)). Tracks do not change.
 - `dna`: the quality report counts the translocations that pass with 5 reads or fewer, and warns from 500 on: in such a library nearly all are false ([how measured](VALIDATION.md#dna-false-translocations)). The calls themselves do not change.
