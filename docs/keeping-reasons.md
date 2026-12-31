@@ -1,7 +1,6 @@
 # Runs that keep their reasons: design of a small test
 
-Design of 2026-12-31. The four commands and the parents that `init` writes are built, see [How to use it](#how-to-use-it). Not built: a pipeline that reads a decision, and
-the stop of a run whose evidence has changed. It is a test in `just-pipelines`; if it works, we propose it to oxo-flow.
+Design and test of 2026-12-31. The commands are built and passed most of our own tests, see [Results](#results-of-the-test). Not built: a pipeline that reads a decision and follows it.
 
 ## The problem
 
@@ -18,6 +17,7 @@ Three things, all as text files in the run folder, written and read by a few com
 |---|---|
 | `id`, `at`, `by` | a short random name, the time, and who: a person, a script or a model with its version |
 | `on` | the file or the run it is about, with the checksum |
+| `about` | one sample or experiment, if the file or run holds several; each has its own verdict |
 | `say` | the verdict in a word: `use`, `with care`, `part`, `do not use`, or free text |
 | `why` | the reason, in a sentence |
 | `evidence` | files it rests on, with their checksums, or web addresses |
@@ -30,6 +30,7 @@ A note is never edited or deleted. A note whose file has changed since is shown 
 If the evidence has changed, the run stops and says so; it does not choose by itself.
 
 **3. Parents.** `parents.jsonl`: each file that this run took from another run, with that run's folder, the path and the checksum. `init` writes it when an input lies in another run folder; `link` adds one by hand, also for work outside our pipelines, such as training a model.
+A link says how the run depends on its parent: it `used` the file, it relied on it as `evidence`, or it only `waits` for it. It can also name the decision that led to the run, so that work which is only planned or queued is found when the decision changes.
 
 ## Commands
 
@@ -38,7 +39,9 @@ If the evidence has changed, the run stops and says so; it does not choose by it
 | `note FILE --say … --why …` | adds a note; `--question` and `--choice` make it a decision |
 | `why FILE` | the step and command that made it, its inputs, its notes with the older ones, and the same for its parents |
 | `affected FILE --among FOLDER` | all runs built on it, directly or through others, with the notes that rest on it |
-| `link RUN FILE` | names a parent |
+| `affected RUN --note ID` | all runs started because of that decision, and what follows them |
+| `link RUN FILE` | names a parent; `--how used`, `evidence` or `waits`, `--because ID` for a decision |
+| `verdicts --among FOLDER` | the present verdicts of all runs, one a line |
 
 All have `--json`. The answer for an agent is short: it names files to read and does not print them.
 
@@ -64,6 +67,7 @@ just-pipelines note runs/liver/results/quality.tsv --show              # the not
 just-pipelines why runs/liver/results/quality.tsv                      # how it was made, and from what
 just-pipelines link models/age runs/liver/results/quality.tsv          # other work that used a result
 just-pipelines affected runs/liver/results/quality.tsv --among runs    # what was built on it
+just-pipelines verdicts --among runs --about ENCSR261KBX               # what is said about one experiment
 ```
 
 `note --show`, `why` and `affected` take `--json`. For a script, `answers` in the output of `note FILE --show --json` is the simplest: one entry for each question (`null` for the
@@ -80,9 +84,8 @@ Good to know:
 - The checksum is oxo-flow's own if the file has the size and is not newer than its step. Otherwise it is computed up to 64 MiB. Of a larger file only size and time are kept, and
   the note says so.
 - If a run folder was moved, `affected` finds its children by the checksum. `why` does not search and shows the parent as gone. Files that are gone and fit nothing are counted.
-- A line that cannot be read stops the command and is named with its file and number. Repair it by hand.
-- A verdict is about a whole file. For one experiment in a table of many, note the file of that experiment, or use a question that names it; two verdicts on the table would
-  be shown as disputed.
+- A line that cannot be read stops `note` and `why`, which name its file and number. `affected` goes on without that file, names it as not looked at and ends with exit code 3. Repair the line by hand.
+- A verdict is about the whole file or run. If it holds several experiments, name one with `--about`; verdicts about different ones do not dispute each other.
 
 Not tested: writers on two computers at the same moment. Eight on one computer lost nothing, also on NFS and BeeGFS. With another shared file system, ask whether its locks work between computers.
 
@@ -91,6 +94,35 @@ Not tested: writers on two computers at the same moment. Eight on one computer l
 - No server, database, background process or index that can go stale. If looking through 1,000 folders takes longer than 10 seconds, we think again.
 - No new syntax in the pipelines, no class for each result. A run without notes behaves as today.
 - No AI inside. The commands check the form; they cannot tell whether a reason is true.
+
+## Results of the test
+
+Measured on 31 December 2026 with the 880 ENCODE experiments, about 690 run folders. Only the small tables and oxo-flow's records were copied for it.
+
+| Test | Result |
+|---|---|
+| 1. The table from the notes equals the one from the script | passed: the same verdict and remark for all 880 |
+| 2. `why` shows verdicts that changed, old and new, with both reasons | passed for all four |
+| 3. `affected` finds what was built on a changed result, and nothing else | passed for two results; it takes about 2 seconds |
+| 4. A new agent answers ten questions correctly, and faster than one with the run log | **half passed**: more correct, not faster |
+| 5. At most about 500 lines of code without tests | **missed**: 600 lines, 503 without the blank ones |
+
+**Test 4.** The agent with the commands gave ten right answers in 134 seconds with 93,000 tokens. The agent with the run log gave nine in 92 seconds with 149,000 tokens; it counted test runs as repeats of an experiment, and it could not say who had given the verdicts by hand.
+This is one agent on each side, so the difference in time means little. Both asked for a list of all verdicts; `verdicts` was added after this test.
+
+**A second case: training of a model.** A project that trains genomic models wrote down a finished chain of its runs. We rebuilt it with small stand-in files and wrote down the expected answers first; all four were right.
+Its hardest question was about a plan. An agent had decided to train longer, a job and a measurement were queued, and another model waited for the card. Then the decision was reversed, and no checkpoint was ever made.
+Our first version followed files only and would have missed all three. That is why a link now says how a run depends on its parent, and can name a decision.
+
+**What we learned**
+
+- A verdict belongs to an experiment and not to a file, because one table can hold several. Hence `--about`.
+- Work can depend on a decision before any file exists.
+- One unreadable line must not hide the answer from everybody, but it has to be named.
+- The notes are as good as what people write into them. Verdicts by hand that cite "the run log" as evidence are hard to check later.
+- The verdicts came from our script, so tests 1 and 2 show that nothing is lost, and not that agents will keep such notes in daily work.
+
+Not tested: writers on two computers at the same moment, real links between training runs, and notes kept by several agents over weeks.
 
 ## How we judge the test
 
@@ -108,7 +140,8 @@ Permits for side effects and an experiment that states its question before it ru
 
 ## Open questions
 
-- Is a checksum of a 100 GB alignment worth its minutes, or are size and time enough? oxo-flow 0.38.1 leaves them out of its lists of inputs and outputs, but its record also has
-  a full checksum of each output, whatever its size. We take that one.
-- Two agents write notes on one file at the same moment and contradict each other. The test shows both and calls the file disputed; is that enough?
-- When a run folder is moved or deleted, its children lose the way to it. Is the checksum enough to find it again?
+The agent that keeps those training runs reviewed the design. Our answers so far:
+
+- **Checksums of large files:** compute them once, when the file is made, and reuse them. Size and time are only a hint, and `why` says so. oxo-flow could do this best, because it is there when the file is made.
+- **Two notes that contradict each other:** showing the dispute is enough for reading. A pipeline that follows decisions must stop on it, and must check the decision again just before it starts a job. This is the reason why we do not let pipelines follow decisions yet.
+- **A run folder that was moved:** a checksum finds a copy, but it cannot tell two runs with equal files apart. A run needs a name of its own that stays; oxo-flow could give it.

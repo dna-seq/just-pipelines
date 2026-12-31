@@ -87,7 +87,14 @@ def _runs(found: dict) -> dict[str, bool]:
 def test_a_changed_file_or_evidence_makes_a_note_outdated(tmp_path: Path, changed: str) -> None:
     run = _run(tmp_path / "run", A="1", B="2")
     _note(run / "results/A.tsv", "use", "--evidence", run / "results/B.tsv", "--basis", "measured")
-    answer = {"file": "results/A.tsv", "question": None, "state": "present", "say": "use", "said": ["use"]}
+    answer = {
+        "file": "results/A.tsv",
+        "about": None,
+        "question": None,
+        "state": "present",
+        "say": "use",
+        "said": ["use"],
+    }
     assert _shown(run / "results/A.tsv")["answers"] == [answer]
     text = (run / changed).read_text()
     (run / changed).write_text(text[::-1])  # of the same size, so size alone would not tell
@@ -112,6 +119,7 @@ def test_different_verdicts_are_disputed_until_one_replaces_the_others(tmp_path:
     found = _shown(file)
     assert found["answers"][0] | {"file": ""} == {
         "file": "",
+        "about": None,
         "question": None,
         "state": "disputed",
         "say": None,
@@ -123,6 +131,17 @@ def test_different_verdicts_are_disputed_until_one_replaces_the_others(tmp_path:
     assert [note["say"] for note in found["notes"]] == ["part"]
     assert [note["say"] for note in found["replaced"]] == ["use", "do not use"]
     assert "no note 0000" in _note(file, "use", "--replaces", "0000", code=2)
+
+
+def test_two_experiments_in_one_file_do_not_dispute_each_other(tmp_path: Path) -> None:
+    file = _run(tmp_path / "run", A="1") / "results/A.tsv"
+    _note(file, "use", "--about", "one")
+    assert "disputed" not in _note(file, "do not use", "--about", "two")
+    found = _shown(file)
+    assert {a["about"]: a["say"] for a in found["answers"]} == {"one": "use", "two": "do not use"}
+    other = next(note["id"] for note in found["notes"] if note["about"] == "two")
+    assert "about the same" in _note(file, "use", "--about", "one", "--replaces", other, code=2)
+    assert "disputed: one" in _note(file, "part", "--about", "one")
 
 
 def test_a_decision_takes_one_of_its_choices(tmp_path: Path) -> None:
@@ -162,9 +181,13 @@ def test_a_line_that_cannot_be_read_is_an_error(tmp_path: Path, line: str, messa
     _note(run / "results/A.tsv", "use")
     with (run / NOTES).open("a") as stream:
         stream.write(line)
-    for words in (("note", run, "--show"), ("why", run), ("affected", run, "--among", tmp_path)):
-        output = _call(*words, code=2)
+    for words, code in ((("note", run, "--show"), 2), (("why", run), 2)):
+        output = _call(*words, code=code)
         assert message in output and NOTES in output
+    child = _run(tmp_path / "child", B="2")
+    _call("link", child, run / "results/A.tsv", "--by", "x")
+    output = _call("affected", run, "--among", tmp_path, code=3)  # the others are still found
+    assert str(child) in output and "incomplete" in output and message in output
     before = (run / NOTES).read_bytes()
     if not line.endswith("\n"):
         assert "torn" in _note(run / "results/A.tsv", "part", code=2)
@@ -221,6 +244,39 @@ def test_only_the_sample_that_took_a_file_is_affected(tmp_path: Path) -> None:
     parents = [json.loads(_call("why", second / f"results/{n}.tsv", "--json"))["parents"] for n in "XY"]
     assert [len(found) for found in parents] == [1, 0]
     assert parents[0][0]["step"]["name"] == "align_all_A"
+
+
+def test_a_verdict_on_the_whole_run_rests_on_each_of_its_files(tmp_path: Path) -> None:
+    run, other = _run(tmp_path / "run", A="1"), _run(tmp_path / "other", A="2")
+    _note(run, "use", "--about", "one")
+    _note(other, "use")
+    found = _affected(run / "results/A.tsv", tmp_path)["notes"]
+    assert [(note["run"], note["about"]) for note in found] == [(str(run), "one")]
+
+
+def test_what_only_waits_and_what_follows_a_decision(tmp_path: Path) -> None:
+    """A plan was dropped before it made any file: the queued work and the job that waits for it must be found."""
+    base = _run(tmp_path / "base", A="1")
+    _note(base, "longer", "--question", "How long?", "--choice", "longer", "--choice", "stop")
+    plan = _shown(base)["notes"][0]["id"]
+    for name in ("queued", "waiting", "child", "heads"):
+        _run(tmp_path / name, **{name: name})
+    _call("link", tmp_path / "queued", base, "--by", "x", "--because", plan)
+    _call("link", tmp_path / "waiting", tmp_path / "queued", "--by", "x", "--how", "waits")
+    _call("link", tmp_path / "child", tmp_path / "waiting/results/waiting.tsv", "--by", "x")
+    _call("link", tmp_path / "heads", base / "results/A.tsv", "--by", "x")
+
+    found = json.loads(_call("affected", base, "--note", plan, "--among", tmp_path, "--json"))
+    assert {Path(r["run"]).name: (r["how"], r["files"]) for r in found["runs"]} == {
+        "queued": (["used"], "all"),
+        "waiting": (["waits"], []),
+    }
+    assert set(_runs(_affected(base / "results/A.tsv", tmp_path))) == {"heads"}
+    assert _call("verdicts", "--among", tmp_path).split("\t")[:3] == ["longer", "", "How long?"]
+    assert not _call("verdicts", "--among", tmp_path, "--about", "someone").strip()
+    assert "no note 0000" in _call("link", tmp_path / "child", base, "--by", "x", "--because", "0000", code=2)
+    _call("link", tmp_path / "child", base, "--by", "x", "--how", "perhaps", code=2)
+    assert "no note 0000" in _call("affected", base, "--note", "0000", "--among", tmp_path, code=2)
 
 
 def test_a_moved_run_is_found_by_its_checksums(tmp_path: Path) -> None:

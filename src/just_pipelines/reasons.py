@@ -10,12 +10,12 @@ import json
 import os
 import secrets
 import textwrap
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from functools import cache, lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, ValidationError
 
@@ -23,6 +23,11 @@ from just_pipelines.changes import CHECKPOINT, Finished
 
 NOTES, PARENTS = "notes.jsonl", "parents.jsonl"
 SMALL = 64 * 1024**2  # the checksum of a larger file is not computed here
+
+
+How = Literal[
+    "used", "evidence", "waits"
+]  # took the file, relied on it for a judgement, or only comes after it
 
 
 class Thing(BaseModel, extra="forbid"):
@@ -38,6 +43,9 @@ class Thing(BaseModel, extra="forbid"):
         None  # of a parent: the file of the run that names it. Without it the whole run used it
     )
 
+    how: How = "used"  # of a parent
+    note: str | None = None  # of a parent: the decision in that run which led to this one
+
     def at(self, base: Path) -> Path:
         return (base if self.run == "." else Path(self.run or "/")) / self.file
 
@@ -50,6 +58,7 @@ class Entry(BaseModel, extra="forbid"):
 
 class Note(Entry):
     on: Thing
+    about: str | None = None  # one of several things in the file or run, such as a sample or an experiment
     say: str
     why: str
     evidence: list[Thing] = []
@@ -209,32 +218,52 @@ def add_note(path: Path, by: str, evidence: Iterable[str] = (), **fields: Any) -
         raise ValueError("A decision needs --question and at least two --choice")
     if note.question and note.say not in note.choices:
         raise ValueError(f"--say must be one of the choices: {', '.join(note.choices)}")
-    same = {n.id for n in read(run / NOTES, Note) if (n.on.file, n.question) == (name, note.question)}
+    topic = (name, note.about, note.question)
+    same = {n.id for n in read(run / NOTES, Note) if (n.on.file, n.about, n.question) == topic}
     if unknown := set(note.replaces) - same:
-        raise ValueError(f"--replaces: no note {', '.join(unknown)} on {name} with the same question")
+        raise ValueError(f"--replaces: no note {', '.join(unknown)} on {name} about the same")
     append(run / NOTES, note)
 
 
 def notes_on(run: Path, names: set[str] | None) -> dict[str, Any]:
-    """The notes on these files of a run, or on all, and for each file and question the present answer."""
+    """The notes on these files of a run, or on all, and for each file, subject and question the present answer."""
     present, replaced = split([n for n in read(run / NOTES, Note) if names is None or n.on.file in names])
     notes, groups = [], {}
     for note in present:
         states = {t.path: s for t in (note.on, *note.evidence) if (s := state(t, run)) != "same"}
         outdated = "changed" in states.values() or "gone" in states.values()
         notes.append(note.model_dump(exclude_defaults=True) | {"outdated": outdated, "not_the_same": states})
-        groups.setdefault((note.on.file, note.question), []).append((note.say, outdated))
+        groups.setdefault((note.on.file, note.about, note.question), []).append((note.say, outdated))
     answers = []
-    for (file, question), said in groups.items():
+    for (file, about, question), said in groups.items():
         says = sorted({say for say, _ in said})
         word = "disputed" if len(says) > 1 else "outdated" if all(old for _, old in said) else "present"
         answer = says[0] if word == "present" else None  # nobody shall follow another one by accident
-        answers.append({"file": file, "question": question, "state": word, "say": answer, "said": says})
+        topic = {"file": file, "about": about, "question": question}
+        answers.append(topic | {"state": word, "say": answer, "said": says})
     return {
         "answers": answers,
         "notes": notes,
         "replaced": [n.model_dump(exclude_defaults=True) for n in replaced],
     }
+
+
+def names_of_notes(run: Path) -> set[str]:
+    return {note.id for note in read(run / NOTES, Note)}
+
+
+def folders_in(among: Iterable[Path]) -> list[Path]:
+    """These folders and those directly in them."""
+    roots = [folder.resolve() for folder in among]
+    inside = [root / e.name for root in roots for e in os.scandir(root) if e.is_dir(follow_symlinks=False)]
+    return list(dict.fromkeys([*roots, *inside]))
+
+
+def verdicts(among: Iterable[Path], about: str | None = None) -> list[dict[str, Any]]:
+    """The present answers in all these run folders, or only those about one sample or experiment."""
+    with ThreadPoolExecutor(16) as pool:
+        found = list(pool.map(lambda run: (run, notes_on(run, None)["answers"]), folders_in(among)))
+    return [{"run": str(run)} | a for run, answers in found for a in answers if about in (None, a["about"])]
 
 
 def parents_of(run: Path) -> list[Thing]:
@@ -243,11 +272,16 @@ def parents_of(run: Path) -> list[Thing]:
     return [file for line in [*last, *(p for p in lines if p.kind == "link")] for file in line.files]
 
 
-def link(run: Path, files: Iterable[Path], by: str) -> list[Thing]:
+def link(run: Path, files: list[Path], by: str, how: How = "used", because: str | None = None) -> list[Thing]:
     """Say that a folder, also one of other work, took these files from other runs."""
     if not run.is_dir():
         raise FileNotFoundError(f"{run} is not a folder")
-    found = [thing(file, run.resolve()) for file in files]
+    if how not in get_args(How):
+        raise ValueError(f"--how must be one of: {', '.join(get_args(How))}")
+    if because and not all(because in names_of_notes(locate(file)[0]) for file in files):
+        raise ValueError(f"There is no note {because} in the run of {', '.join(map(str, files))}")
+    named = {"how": how, "note": because}
+    found = [thing(file, run.resolve()).model_copy(update=named) for file in files]
     if any(t.at(run.resolve()).is_relative_to(run.resolve()) for t in found):
         raise ValueError(f"A file in {run} itself is no parent of it")
     append(run / PARENTS, Parents(**_signed(by), kind="link", files=found))
@@ -293,23 +327,37 @@ def why(path: Path, seen: set[Path] | None = None) -> dict[str, Any]:
         if name == "." or not parent.into or parent.into in sources:  # else another sample used it
             now, place = state(parent, run), parent.at(run)
             behind = {"file": str(place)} if now == "gone" else why(place, seen)
-            shown["parents"].append(behind | {"since_taken": now})
+            shown["parents"].append(behind | {"since_taken": now, "how": parent.how, "because": parent.note})
     return shown
 
 
-def affected(path: Path, among: Iterable[Path]) -> dict[str, Any]:
-    """All runs that took this file, or something made from it, also through other runs, and the notes on them."""
+def affected(path: Path, among: Iterable[Path], decision: str | None = None) -> dict[str, Any]:
+    """All runs that took this file, or something made from it, also through other runs, and the notes on them.
+
+    With the name of a note, only the runs that were started because of that decision, and what follows them.
+    """
     start, name = locate(path)
     _must_be_known(start, name)
-    roots = [folder.resolve() for folder in among]
-    inside = [root / e.name for root in roots for e in os.scandir(root) if e.is_dir(follow_symlinks=False)]
-    folders = list(dict.fromkeys([start, *roots, *inside]))
+    if decision and decision not in names_of_notes(start):
+        raise ValueError(f"There is no note {decision} in {start}")
+    folders = list(dict.fromkeys([start, *folders_in(among)]))
+    unreadable: list[str] = []  # one bad line must not hide the answer from everybody, but it is named
+
+    def lenient(look: Callable[[Path], list[Any]], folder: Path) -> list[Any]:
+        try:
+            return look(folder)
+        except ValueError as error:
+            unreadable.append(str(error))
+            return []
+
     with ThreadPoolExecutor(16) as pool:  # on a shared file system most of the time is waiting
-        parents = {folder: found for folder, found in zip(folders, pool.map(parents_of, folders)) if found}
-        notes_in = dict(zip(folders, pool.map(lambda folder: read(folder / NOTES, Note), folders)))
+        taken_by = pool.map(lambda folder: lenient(parents_of, folder), folders)
+        parents = {folder: found for folder, found in zip(folders, taken_by) if found}
+        said = pool.map(lambda folder: lenient(lambda f: read(f / NOTES, Note), folder), folders)
+        notes_in = dict(zip(folders, said))
     # The affected files of each run; None stands for all.
     hit: dict[Path, set[str] | None] = {
-        start: None if name == "." else record(start).spread({name}, down=True)
+        start: set() if decision else None if name == "." else record(start).spread({name}, down=True)
     }
     now = fingerprint(start, name).get("sha256", "") if (start / name).exists() else ""
 
@@ -321,6 +369,8 @@ def affected(path: Path, among: Iterable[Path]) -> dict[str, Any]:
 
     def source(old: Thing, base: Path) -> Path | None:
         """The affected run that this file comes from."""
+        if decision and old.note == decision:
+            return start
         place = old.at(base)
         for run, file in inside_of(place) if old.run else ():
             if run in hit and ((files := hit[run]) is None or file in files):
@@ -336,26 +386,35 @@ def affected(path: Path, among: Iterable[Path]) -> dict[str, Any]:
     while grown:
         grown = False
         for folder in [folder for folder in parents if folder != start]:
-            taken = {old.path: (old.into, run) for old in parents[folder] if (run := source(old, folder))}
+            taken = [(old, run) for old in parents[folder] if (run := source(old, folder))]
             if taken:
-                into = {i for i, _ in taken.values()}
+                into = {old.into for old, _ in taken if old.how != "waits"}  # waiting changes no file
                 files = None if None in into else record(folder).spread(into, down=True)
                 grown |= folder not in hit or files != hit[folder]
                 hit[folder] = files
-                direct = any(run == start for _, run in taken.values())
-                runs[folder] = {"run": str(folder), "directly": direct, "took": sorted(taken)}
+                direct = any(run == start for _, run in taken)
+                runs[folder] = {
+                    "run": str(folder),
+                    "directly": direct,
+                    "how": sorted({t.how for t, _ in taken}),
+                }
+                runs[folder]["took"] = sorted({old.path for old, _ in taken})
                 runs[folder]["files"] = "all" if files is None else sorted(files)
     notes = [
-        {"run": str(folder), "file": note.on.file, "id": note.id, "by": note.by, "say": note.say}
+        {"run": str(folder), "file": note.on.file, "about": note.about}
+        | {"id": note.id, "by": note.by, "say": note.say}
         for folder in folders
         for note in split(notes_in[folder])[0]
-        if any(source(t, folder) for t in (note.on, *note.evidence))
+        # A verdict on a whole run is touched by any file of it.
+        if (hit.get(folder, set()) != set() and note.on.file == ".")
+        or any(source(t, folder) for t in (note.on, *note.evidence))
     ]
     old = [(folder, t) for folder, things in parents.items() for t in things if not t.at(folder).exists()]
     lost = [{"run": str(folder), "took": t.path} for folder, t in old if not source(t, folder)]
     same_run = "all" if (files := hit[start]) is None else sorted(files - {name})
     found = {"file": str(start / name), "folders": len(folders), "in_the_same_run": same_run}
-    return found | {"runs": [runs[f] for f in sorted(runs)], "notes": notes, "lost_parents": lost}
+    runs_found = [runs[f] for f in sorted(runs)]
+    return found | {"runs": runs_found, "notes": notes, "lost_parents": lost, "unreadable": unreadable}
 
 
 def _some(names: list[str] | str, most: int = 4) -> str:
@@ -365,10 +424,12 @@ def _some(names: list[str] | str, most: int = 4) -> str:
 
 
 def note_lines(shown: dict[str, Any]) -> list[str]:
-    lines = [f"{a['state']}: {a['file']}: {' / '.join(a['said'])}" for a in shown["answers"] if not a["say"]]
+    open_ones = [a for a in shown["answers"] if not a["say"]]
+    lines = [f"{a['state']}: {a['about'] or a['file']}: {' / '.join(a['said'])}" for a in open_ones]
     for word, note in [("note", n) for n in shown["notes"]] + [("replaced", n) for n in shown["replaced"]]:
         question = f"{note['question']} " if "question" in note else ""
-        lines.append(f"{word} {note['id']} on {note['on']['file']}: {question}{note['say']}. {note['why']}")
+        topic = note["on"]["file"] + (f", {note['about']}" if "about" in note else "")
+        lines.append(f"{word} {note['id']} on {topic}: {question}{note['say']}. {note['why']}")
         lines.append(f"  by {note['by']}, {note['at']}, {note.get('basis', 'basis not given')}")
         for old in [note["on"], *note.get("evidence", [])]:
             unsure = "" if "sha256" in old or "run" not in old else " (no checksum, only size and time)"
@@ -393,7 +454,10 @@ def why_lines(shown: dict[str, Any]) -> list[str]:
             lines.append(f"  inputs: {_some(step['inputs'])}")
         else:
             lines.append("  oxo-flow has no step that made it")
-        behind = [line for parent in shown["parents"] for line in ("from another run:", *why_lines(parent))]
+        behind = []
+        for parent in shown["parents"]:
+            because = f", because of note {parent['because']}" if parent["because"] else ""
+            behind += [f"from another run ({parent['how']}{because}):", *why_lines(parent)]
         lines += [f"  {line}" for line in [*note_lines(shown), *behind]]
     return lines
 
@@ -404,9 +468,13 @@ def affected_lines(shown: dict[str, Any]) -> list[str]:
     ]
     lines.append(f"  in the same run: {_some(shown['in_the_same_run'])}")
     for run in shown["runs"]:
-        how = "directly" if run["directly"] else "through others"
+        words = {"used": "used it", "evidence": "relied on it", "waits": "waits for it"}
+        how = ", ".join(
+            ["directly" if run["directly"] else "through others", *(words[h] for h in run["how"])]
+        )
         lines.append(f"  {run['run']} ({how}): {_some(run['files'])}")
     lines += [f"  note {n['id']} on {n['run']}/{n['file']}: {n['say']}, by {n['by']}" for n in shown["notes"]]
+    lines += [f"  incomplete, not looked at: {error}" for error in shown["unreadable"]]
     if lost := shown["lost_parents"]:
         lines.append(f"  not known for {len(lost)} files that runs took and that are gone, see --json")
     return lines

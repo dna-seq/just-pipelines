@@ -367,7 +367,7 @@ def _signed(by: str | None) -> str:
     return by.strip()
 
 
-def _show(found: dict[str, Any], lines: list[str], as_json: bool) -> None:
+def _show(found: Any, lines: list[str], as_json: bool) -> None:
     typer.echo(json.dumps(found, indent=2, ensure_ascii=False) if as_json else "\n".join(lines))
 
 
@@ -380,6 +380,7 @@ def note(
     evidence: Annotated[list[str] | None, typer.Option(help="File or web address, may be repeated")] = None,
     basis: Annotated[str | None, typer.Option(help="measured, inferred or guess")] = None,
     replaces: Annotated[list[str] | None, typer.Option(help="Older note, may be repeated")] = None,
+    about: Annotated[str | None, typer.Option(help="One sample or experiment of several in the file")] = None,
     question: Annotated[str | None, typer.Option(help="Makes it a decision")] = None,
     choice: Annotated[list[str] | None, typer.Option(help="Possible answer, may be repeated")] = None,
     show: Annotated[bool, typer.Option("--show", help="Only show the notes on this file")] = False,
@@ -387,12 +388,13 @@ def note(
 ) -> None:
     """Say what a result is worth and why, or keep a decision. Notes are only added, never changed."""
     with explained():
-        if show and (say or why or evidence or basis or replaces or question or choice):
+        if show and (say or why or evidence or basis or replaces or about or question or choice):
             raise ValueError("--show only shows notes. Leave out the other options to see them")
         if not show:
             if not say or not why:
                 raise ValueError("A note needs --say and --why")
             options = {
+                "about": about,
                 "basis": basis,
                 "replaces": replaces or [],
                 "question": question,
@@ -413,20 +415,49 @@ def why(file: Path, as_json: JsonOption = False) -> None:
 
 
 @app.command()
-def affected(file: Path, among: AmongOption = None, as_json: JsonOption = False) -> None:
-    """Find all runs that were built on a file or a run, and the notes that rest on it."""
+def verdicts(
+    among: AmongOption = None,
+    about: Annotated[str | None, typer.Option(help="Only this sample or experiment")] = None,
+    as_json: JsonOption = False,
+) -> None:
+    """List the present verdicts and decisions in all run folders."""
     with explained():
-        if not among:
-            raise ValueError("Name the folder with the run folders to look through: --among FOLDER")
-        found = reasons.affected(file, among)
-        _show(found, reasons.affected_lines(found), as_json)
+        found = reasons.verdicts(among or [Path()], about)
+        rows = [
+            (a["say"] or a["state"], a["about"] or "", a["question"] or "", a["run"], a["file"])
+            for a in found
+        ]
+        _show(found, ["\t".join(row) for row in rows], as_json)
 
 
 @app.command()
-def link(run_dir: Path, files: list[Path], by: ByOption = None) -> None:
+def affected(
+    file: Path,
+    among: AmongOption = None,
+    note: Annotated[str | None, typer.Option(help="Only what was done because of this decision")] = None,
+    as_json: JsonOption = False,
+) -> None:
+    """Find all runs that were built on a file, a run or a decision, and the notes that rest on it."""
+    with explained():
+        if not among:
+            raise ValueError("Name the folder with the run folders to look through: --among FOLDER")
+        found = reasons.affected(file, among, note)
+        _show(found, reasons.affected_lines(found), as_json)
+        if found["unreadable"]:
+            raise typer.Exit(3)  # the list may be too short
+
+
+@app.command()
+def link(
+    run_dir: Path,
+    files: list[Path],
+    by: ByOption = None,
+    how: Annotated[str, typer.Option(help="used, evidence, or waits: only comes after it")] = "used",
+    because: Annotated[str | None, typer.Option(help="The decision in that run that led to this one")] = None,
+) -> None:
     """Say that a folder, also one of other work, was built on files of other runs."""
     with explained():
-        for parent in reasons.link(run_dir, files, _signed(by)):
+        for parent in reasons.link(run_dir, files, _signed(by), how, because):
             checked = "" if parent.sha256 else " (no checksum, only size and time)"
             typer.echo(f"{run_dir} was built on {parent.path}{checked}")
 
