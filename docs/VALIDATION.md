@@ -213,6 +213,7 @@ Found by the runner in PGA16 of Genom Austria (2026-12-30, `dna` at `e7e896a`). 
 - **The number with 12 or more reads hardly differs between good and bad libraries**, while the number with 5 or fewer goes from none to 25,594. So the weak ones come from the library, from pairs joined by chance, and not from the person.
 - **The old warning, from 2 % of reads joined from two places, misses four of these five.** The share does not separate them well either: HG007 has 1.1 % and 1,449 weak translocations, PGA21 0.8 % and 77. The report now also warns from 500 weak translocations on; the next lower one has 174.
 - We do not remove them from the file: with low depth, or in a part of the cells, a true one can have few reads. Use the field `SU` to choose. The limits of 5, 12 and 500 come from these genomes and were not tested on known translocations.
+- **Two genomes measured after the limit was set** (31 December, the runner): PGA15 of Genom Austria has 796 that pass and 740 with 5 reads or fewer, so the warning would fire; PGA4 has 148 and 123, so it would not. Both ran before the warning existed.
 
 ## Aligners of short reads: bwa-mem3 beside bwa-mem4 and minibwa
 
