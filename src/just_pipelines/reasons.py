@@ -11,8 +11,9 @@ import os
 import secrets
 import textwrap
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -303,21 +304,29 @@ def affected(path: Path, among: Iterable[Path]) -> dict[str, Any]:
     roots = [folder.resolve() for folder in among]
     inside = [root / e.name for root in roots for e in os.scandir(root) if e.is_dir(follow_symlinks=False)]
     folders = list(dict.fromkeys([start, *roots, *inside]))
-    parents = {folder: found for folder in folders if (found := parents_of(folder))}
+    with ThreadPoolExecutor(16) as pool:  # on a shared file system most of the time is waiting
+        parents = {folder: found for folder, found in zip(folders, pool.map(parents_of, folders)) if found}
+        notes_in = dict(zip(folders, pool.map(lambda folder: read(folder / NOTES, Note), folders)))
     # The affected files of each run; None stands for all.
     hit: dict[Path, set[str] | None] = {
         start: None if name == "." else record(start).spread({name}, down=True)
     }
     now = fingerprint(start, name).get("sha256", "") if (start / name).exists() else ""
 
+    exists, searched = cache(Path.exists), set(folders)
+
+    @cache
+    def inside_of(place: Path) -> list[tuple[Path, str]]:
+        return [(f, str(place.relative_to(f))) for f in (place, *place.parents) if f in searched]
+
     def source(old: Thing, base: Path) -> Path | None:
         """The affected run that this file comes from."""
         place = old.at(base)
-        for run, files in hit.items() if old.run else ():
-            if place.is_relative_to(run) and (files is None or str(place.relative_to(run)) in files):
+        for run, file in inside_of(place) if old.run else ():
+            if run in hit and ((files := hit[run]) is None or file in files):
                 return run
         # Equal files of unrelated runs are no children: the checksum counts only if the old place is empty.
-        for run, files in hit.items() if old.sha256 and not place.exists() else ():
+        for run, files in hit.items() if old.sha256 and not exists(place) else ():
             sums = record(run).sums | ({name: now} if run == start else {})
             if any(s == old.sha256 and (files is None or file in files) for file, s in sums.items()):
                 return run
@@ -326,7 +335,7 @@ def affected(path: Path, among: Iterable[Path]) -> dict[str, Any]:
     runs, grown = {}, True
     while grown:
         grown = False
-        for folder in parents.keys() - {start}:
+        for folder in [folder for folder in parents if folder != start]:
             taken = {old.path: (old.into, run) for old in parents[folder] if (run := source(old, folder))}
             if taken:
                 into = {i for i, _ in taken.values()}
@@ -339,7 +348,7 @@ def affected(path: Path, among: Iterable[Path]) -> dict[str, Any]:
     notes = [
         {"run": str(folder), "file": note.on.file, "id": note.id, "by": note.by, "say": note.say}
         for folder in folders
-        for note in split(read(folder / NOTES, Note))[0]
+        for note in split(notes_in[folder])[0]
         if any(source(t, folder) for t in (note.on, *note.evidence))
     ]
     old = [(folder, t) for folder, things in parents.items() for t in things if not t.at(folder).exists()]
