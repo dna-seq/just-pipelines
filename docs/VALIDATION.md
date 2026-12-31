@@ -1030,6 +1030,30 @@ Counted with the rule of `pair_ends.py` in the first 400,000 pairs of one file p
 - The limit stays at 80 %. A run that counts the wrong read would still be found: it would have about 20 %.
 - **Not tested:** the other experiments. Runs made before this change keep the old number in `quality.tsv`.
 
+## Mistakes found in ENCODE's data, counted
+
+2026-12-31. We ran 880 human experiments of ENCODE from the raw reads: RNA-seq, PRO-cap, RAMPAGE, CAGE, eCLIP and a few of DNase-seq, ATAC-seq and ChIP-seq. This list was collected afterwards from this file and the [run log](RUN_LOG.md); nobody kept one from the start.
+**Confirmed** means that a second source shows it too: ENCODE's own processed files or records, or a second assay of the same sample. ENCODE itself has confirmed none, and we have not reported them yet. **Suspected** means that only our one run shows it, or that another explanation is open.
+
+| Mistake | Confirmed | Suspected | Does a new run from the raw reads repair it? |
+|---|---|---|---|
+| Reads of another tissue in one of the files | 1 | 0 | yes, without that file |
+| Most reads lost in ENCODE's processing | 3 | 0 | yes |
+| Barcode of the sample left on the reads, so that some are placed wrongly | 5 | 0 | yes |
+| The sample is another tissue or cell than its name | 5 | 5 | no, only a new name or leaving it out |
+| Sex of the reads does not fit the donor | 13 | 6 | no, only a corrected record |
+| A second tissue mixed into a sample | 0 | 15 | no |
+| **Experiments, each counted once** | **27** | **26** | **9 of the 27** |
+
+- **Reads of another tissue:** ENCSR794VAJ.
+- **Most reads lost:** CAGE ENCSR000CKC, ENCSR000CKY and ENCSR000CKZ. ENCODE placed 11 to 29 % of the reads of six libraries, we 79 to 86 %. ENCODE's own numbers say so; the reason is not known.
+- **Barcode left:** eCLIP ENCSR008MQM, ENCSR090LNQ, ENCSR248TXP, ENCSR448GXJ and ENCSR521GON, seen in ENCODE's BAM files, one replicate of each. Only experiments that lacked many of ENCODE's places were looked at, so there can be more.
+- **Another tissue or cell, confirmed:** ENCSR964OON, ENCSR000AFK and ENCSR000AGY (one sample), ENCSR897KTO and ENCSR376IXU (one pair of samples). **Suspected:** ENCSR000AAT, ENCSR000AAH, ENCSR233IJT, ENCSR516KII and ENCSR813CRU; cells can also change in culture.
+- **Sex, confirmed:** ENCSR000CKK, ENCSR000CKF, ENCSR000CKQ, ENCSR000CUF, ENCSR000CUJ, ENCSR000CUM, ENCSR419VNG, ENCSR469ZUS, ENCSR362HMX, ENCSR878EUT, ENCSR000AEY, ENCSR000AFD and ENCSR384HWB. **Suspected:** ENCSR000CPM, ENCSR000CUL, ENCSR179FHG, ENCSR347PQY, ENCSR407CCJ and ENCSR673CJC. Several experiments share a sample, so there are fewer wrong samples than experiments.
+- **Second tissue, suspected from its genes:** RAMPAGE ENCSR000AGJ, ENCSR000AGK, ENCSR000AGM, ENCSR000AGO, ENCSR000AGT, ENCSR000AGU, ENCSR000AGX and ENCSR655HUL; RNA-seq ENCSR000AEV, ENCSR000AFA, ENCSR000AFF, ENCSR000AFG, ENCSR000AFN, ENCSR495HDM and ENCSR686JJB. A neighbouring tissue cut out together with the sample would look the same.
+- **Not counted:** poor libraries, with few molecules, weak signal or replicates that differ. They are no mistakes.
+- **Not the same check for all 880:** the sex was compared in the assays that show active genes, not in eCLIP, and the tissue only where we know its genes. So these are lowest numbers and no rate for ENCODE.
+
 ## ENCODE names the wrong sex for some donors
 
 2026-12-27, 377 human libraries of CAGE, RAMPAGE, PRO-cap and RNA-seq from our runs. `scripts/check_run.py` now compares RPS4Y1 (chromosome Y) and XIST (cells with two X) with the sex of ENCODE's donor.
