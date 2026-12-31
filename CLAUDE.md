@@ -22,8 +22,8 @@ A session without a seat does the task it was given and leaves the seats' files 
 
 - Apptainer and Slurm are there; Podman and Docker are not. The login node is small and shared: anything heavier than editing goes
   through Slurm.
-- `--profile haumea` submits each step to the partition `compute`. The partitions `test` (3 hours, 2 nodes) and `requeue` need
-  `--account=cluster`; use `test` for `test/run.sh`.
+- `--profile haumea` submits each step to the partition `compute`. The partition `requeue` needs `--account=cluster`.
+  Send nothing to the partition `test`, `test/run.sh` included, until the maintainer allows it again ([docs/RUNS.md](docs/RUNS.md)).
 - Compute nodes reach the internet through the proxy in `http_proxy` and `https_proxy`. `/scratch` is the local disk of a node.
 - Build an image: `sbatch scripts/build-image.sbatch NAME`.
 
