@@ -2,7 +2,14 @@
 
 One entry per run, newest first. Kept by the runner.
 
-## 2026-12-30 — eCLIP for KronGenome, the other 243 experiments, the first 132: 94 to 99 % of ENCODE's places in all but three, and where more are missing they are mostly mistakes of ENCODE
+## 2026-12-31 — simulated test of `ends` with the strand check of eCLIP that counts each base once: passed
+
+Commit `70cf8b9`, job 7064425, stage `first`, 8 cores, 4 min 2 s, 1.2 GB of memory at most. All 35 steps ran, and all checks against the known truth passed.
+
+- The share on the strand of the gene is 1 in all three eCLIP libraries of the test (expected 0.99 to 1).
+- **Not tested here: what the change is for.** The simulated crosslinks all lie on the right strand, so counting each base once or by its reads gives the same share. A real library with a few very strong places on the other strand, such as NSUN2 in K562, ENCSR081JYH, was not run again. The stage `inputs` was not run either.
+
+## 2026-12-30 — eCLIP for KronGenome, the other 243 experiments, the first 135: 94 to 99 % of ENCODE's places in all but three, and where more are missing they are mostly mistakes of ENCODE
 
 <a id="eclip-krongenome-rest"></a>
 `ends` at `505e89c`, one run for each experiment, 8 cores, from the shared list; with the linkers cut and without the filter for low base quality. Compared with ENCODE's BAM files on chromosome 1. TARDBP, ENCSR584TCR, is in [the entry of 27 December](#eclip-2015); rows are added as experiments finish.
@@ -141,6 +148,9 @@ One entry per run, newest first. Kept by the runner.
 | RBM5, HepG2, ENCSR489ABS | 10.5 M, 10.0 M | 12.8 M | 29 %, 23 % | 98 %, 97 % | 99 to 99 % | 91 to 92 % | 0.44 to 0.85 | no motif | 0.908 |
 | UCHL5, HepG2, ENCSR490IEE | 28.4 M, 16.0 M | 9.5 M | 9 %, 11 % | 98 %, 98 % | 99 to 99 % | 90 to 91 % | 0.86 to 0.93 | no motif | 0.978 |
 | SRSF7, HepG2, ENCSR513NDD | 3.8 M, 2.3 M | 5.8 M | 41 %, 33 % | 97 %, 96 % | 99 to 99 % | 93 to 94 % | 0.47 to 1.00 | no motif | 0.899 |
+| TBRG4, K562, ENCSR506OTC | 5.0 M, 8.6 M | 19.2 M | 78 %, 58 % | 97 %, 97 % | 98 to 98 % | 87 to 89 % | 0.62 to 0.95 | no motif | 0.988 |
+| SUGP2, HepG2, ENCSR506UPY | 18.5 M, 16.9 M | 23.4 M | 15 %, 14 % | 99 %, 98 % | 99 to 99 % | 84 to 86 % | 0.45 to 0.83 | no motif | 0.997 |
+| HNRNPU, K562, ENCSR520BZQ | 18.7 M, 29.6 M | 11.1 M | 4 %, 4 % | 97 %, 97 % | 99 to 99 % | 93 to 93 % | 0.74 to 0.92 | no motif | 0.996 |
 
 - **The six of batch 1 that ran again have more of ENCODE's places than before:** RBFOX2 99 % (97 to 98 before), QKI 99 % (97), PUM2 98 to 99 % (97 to 98), PTBP1 98 to 99 % (96), HNRNPL 97 to 98 % (96 to 97), HNRNPU 98 % (97 to 98). Of our places ENCODE has 1 to 3 points fewer, except for QKI. Use these runs, not those of [batch 1](#eclip-krongenome).
 - **DDX43, ENCSR008MQM, has only 86 to 95 % of ENCODE's places, and most of the others are mistakes of ENCODE.** Between the RNA and the adapter these single reads carry a barcode of the sample, `GATATCGA`. We cut it off, ENCODE did not. Of its 33,703 reads at places we lack (replicate 1, plus strand, chromosome 1) 80 % still end with the barcode, and 68 % have fewer than 18 bases without it, too few to be placed; of the reads at places we share it is 39 and 0.2 %. So many of its RNA pieces were very short: we drop 20 % of the reads of replicate 1 as too short.
