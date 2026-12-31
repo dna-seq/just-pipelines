@@ -285,8 +285,9 @@ def test_share_on_the_strand_of_the_gene(tmp_path) -> None:
     ends = pl.DataFrame(
         [
             ("s.ip.unique.plus.bw", "1", 170, 5),  # right
+            ("s.ip.unique.plus.bw", "1", 171, 1),  # right
             ("s.ip.unique.plus.bw", "1", 190, 2),  # genes on both strands: right
-            ("s.ip.unique.plus.bw", "1", 250, 2),  # wrong
+            ("s.ip.unique.plus.bw", "1", 250, 900),  # wrong; so strong a place counts as one base too
             ("s.ip.unique.plus.bw", "1", 450, 9),  # no gene
             ("s.ip.unique.minus.bw", "1", 120, 1),  # wrong
             ("s.ip.unique.minus.bw", "2", 120, 7),
@@ -294,7 +295,7 @@ def test_share_on_the_strand_of_the_gene(tmp_path) -> None:
         schema=["track", "contig", "at", "count"],
         orient="row",
     )
-    assert ends_numbers.in_genes(ends, genes) == 0.7
+    assert ends_numbers.in_genes(ends, genes) == 0.6
 
 
 def test_windows_of_sample_and_input_are_compared(tmp_path) -> None:

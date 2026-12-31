@@ -147,7 +147,7 @@ def library_findings(row: dict[str, str], assay: str) -> list[Finding]:
         if side is not None and side < 0.8:
             found.append((NO, f"only {side:.0%} of the ends near known starts are on the right strand"))
     elif assay.startswith("eclip") and gene is not None and gene < 0.8:
-        found.append((NO, f"only {gene:.0%} of the ends in genes are on the strand of the gene"))
+        found.append((NO, f"the strand of the gene fits for only {gene:.0%}"))
     if assay in CAPPED:
         different = number("different_ends")
         if different is None:

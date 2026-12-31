@@ -4,6 +4,7 @@ Newest first.
 
 ## Unreleased
 
+- `ends`, eCLIP: `gene_strand`, the share on the strand of the gene, counts each base once. Before, a few very strong places could decide it, and `scripts/check_run.py` rejected a good library of a protein that binds transfer RNA ([how measured](VALIDATION.md#ends-the-strand-check-of-eclip)). Tracks do not change.
 - `dna`: the quality report counts the translocations that pass with 5 reads or fewer, and warns from 500 on: in such a library nearly all are false ([how measured](VALIDATION.md#dna-false-translocations)). The calls themselves do not change.
 - `nanopore`: the list of tandem repeats no longer holds runs of a single base and pieces of satellite arrays, whose lengths long reads do not tell. The human list shrinks from 381,934 to 206,736 repeats, and the step needs a tenth of the time on chromosome 20
   ([how measured](VALIDATION.md#nanopore-hg002-chromosome-20)). A reference that is already built is reported as outdated; `just-pipelines reference GENOME nanopore --rebuild repeats` renews the list in minutes.

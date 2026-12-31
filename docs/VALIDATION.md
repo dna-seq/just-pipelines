@@ -1011,6 +1011,24 @@ Counted with the rule of `pair_ends.py` in the first 400,000 pairs of one file p
 - In DDX43, 68 % of the reads at the places we lack have fewer than 18 bases without the barcode; at the shared places it is 0.2 %.
 - **Not known:** where the remaining reads come from. The table holds one replicate of each experiment. The correlation of single strands is low in some experiments (0.06 at the lowest) although 98 % of the places agree; the cause was not looked for here.
 
+## `ends`: the strand check of eCLIP
+
+2026-12-31. `check_run.py` said "do not use" for NSUN2 in K562, ENCSR081JYH, because only 80 and 77 % of its crosslinks in genes lie on the strand of the gene. That was wrong, as the runner found ([log](RUN_LOG.md#eclip-krongenome-rest)): the protein binds transfer RNA, and one very strong place lies opposite another gene.
+
+`gene_strand` now counts each base once, however many crosslinks begin there. The old and the new way on finished runs, human annotation of Ensembl 116, replicates 1 and 2:
+
+| Experiment | Each crosslink counted, before | Each base counted once, now | The same with the strands swapped on purpose |
+|---|---|---|---|
+| NSUN2, K562, ENCSR081JYH | 80 %, 77 % | 96 %, 93 % | 18 %, 22 % |
+| SRSF9, K562, ENCSR381VNR | 92 %, 88 % | 94 %, 92 % | 24 %, 26 % |
+| APEX1, K562, ENCSR256NCI | 90 %, 95 % | 96 %, 97 % | 21 %, 19 % |
+| DKC1, HepG2, ENCSR301TFY | 99 %, 99 % | 97 %, 98 % | 18 %, 17 % |
+| AQR, HepG2, ENCSR018WPY | 99 %, 99 % | 98 %, 98 % | 18 %, 17 % |
+| SF3B1, K562, ENCSR133QEA | 98 %, 97 % | 97 %, 97 % | 17 %, 18 % |
+
+- The limit stays at 80 %. A run that counts the wrong read would still be found: it would have about 20 %.
+- **Not tested:** the other experiments. Runs made before this change keep the old number in `quality.tsv`.
+
 ## ENCODE names the wrong sex for some donors
 
 2026-12-27, 377 human libraries of CAGE, RAMPAGE, PRO-cap and RNA-seq from our runs. `scripts/check_run.py` now compares RPS4Y1 (chromosome Y) and XIST (cells with two X) with the sex of ENCODE's donor.

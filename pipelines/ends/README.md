@@ -239,7 +239,7 @@ bases of its linker in `trim1`. PRO-seq and GRO-seq do not read the start of the
   genome profile; the human one has none, so their reads stay unaligned.
 - `aligned/SAMPLE.cram` in the run folder has all alignments, `coverage/SAMPLE.tsv.gz` the counts as text.
 
-Columns of `quality.tsv` to look at first: `linker_left`, which must be 0, `unique`, `near_starts` (5' ends within 50 bases of an annotated start), `right_strand` and `ribosomal`; for eCLIP `umi_copies` and `gene_strand` (crosslinks in genes that lie on the strand of the gene). The report explains all of them.
+Columns of `quality.tsv` to look at first: `linker_left`, which must be 0, `unique`, `near_starts` (5' ends within 50 bases of an annotated start), `right_strand` and `ribosomal`; for eCLIP `umi_copies` and `gene_strand` (bases with crosslinks in genes that lie on the strand of the gene, each base counted once). The report explains all of them.
 `unique`, `several_places` and `duplicates` count reads on decoys too, all other numbers do not.
 
 ## Steps and tools

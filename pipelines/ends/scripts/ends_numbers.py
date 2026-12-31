@@ -36,7 +36,7 @@ COLUMNS = {
     "duplicates": "share of reads or pairs at the same place as another one; they are counted, unless a UMI tells copies, as always in eCLIP",
     "near_starts": f"share of the 5' ends with one place that lie within {NEAR} bases of the start of an annotated transcript on their strand",
     "right_strand": f"share on the strand of the transcript, of all 5' ends within {NEAR} bases of an annotated start. Near 0: the wrong read was counted",
-    "gene_strand": "share on the strand of the gene, of the 5' ends with one place that lie in an annotated gene. Near 1 for eCLIP; near 0: the wrong read was counted",
+    "gene_strand": "share on the strand of the gene, of the different bases in annotated genes where 5' ends with one place begin. Each base counts once, so that a few very strong places do not decide. Near 1 for eCLIP; about 0.2: the wrong read was counted",
     "plus": "share of the 5' ends with one place on the plus strand; about half",
     "ribosomal": "share of aligned reads in ribosomal RNA genes of the annotation, mitochondrial ones included",
 }
@@ -83,7 +83,7 @@ def gene_places(annotation: Path) -> pl.DataFrame:
 
 
 def in_genes(ends: pl.DataFrame, genes: pl.DataFrame) -> float | None:
-    """Share on the strand of the gene. An end in genes of both strands is on the right one."""
+    """Share on the strand of the gene, each base counted once. One in genes of both strands is on the right one."""
     names = {"+": "plus", "-": "minus"}
     parts = []
     for strand, name in names.items():
@@ -97,8 +97,8 @@ def in_genes(ends: pl.DataFrame, genes: pl.DataFrame) -> float | None:
             inside = inside.drop("start", "last", strict=False)
         parts.append(inside)
     both = pl.concat(parts)
-    right = both.filter("right")["count"].sum()
-    return share(right, right + both.filter(pl.col("wrong") & ~pl.col("right"))["count"].sum())
+    right = both.filter("right").height
+    return share(right, right + both.filter(pl.col("wrong") & ~pl.col("right")).height)
 
 
 def near(ends: pl.DataFrame, starts: pl.DataFrame) -> int:
