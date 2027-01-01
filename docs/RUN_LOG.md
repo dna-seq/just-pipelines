@@ -1623,7 +1623,7 @@ Job 7044982, commit `25e41d2`, 16 cores, 5 h 24 min, 96 GB of memory. HG005 is t
 - DeepVariant was trained on several of these people, so these scores can be better than for a new person.
 - **On chromosome 20 alone the order is the same** (job 7047809 for HG006): F1 of HG005, HG007 and HG006 is 0.9979, 0.9974 and 0.9964 for single bases, and 0.9965, 0.9940 and 0.9908 for insertions and deletions.
 
-## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 27, and rules that were changed three times after results were seen
+## 2026-12-27 — the other 40 weak DNase-seq experiments (R23), still running: the first 29, and rules that were changed three times after results were seen
 
 Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment. All reads are here (jobs 7044600 to 7044603, 572 GB). The verdict of each run is made by a script. Only a fault that can be ours stops the waiting runs: under 80 % of the reads aligned, a linker that is not named, or under 80 % of our 1,000 strongest peaks in ENCODE's strict set. Tasks 5, 6 and 7 of the first array ended as failed only by the older rules.
 
@@ -1663,6 +1663,9 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | ENCSR785BDQ, podocytes of a child, replicate 1 | 119.6 M | 96.9 % | 17.5 | 157,661 | 88.7 % | 98.3 % | 5.8 % |
 | ENCSR785BDQ, podocytes of a child, replicate 3 | 98.0 M | 96.7 % | 10.0 | 162,179 | 95.2 % | 99.5 % | 5.1 % |
 | ENCSR382JUJ, superior temporal gyrus of the brain | 231.1 M | 98.8 % | 7.7 | 292,127 | 83.7 % | 97.9 % | 10.3 % |
+| ENCSR207TUX, stem cells of the amnion | 140.0 M | 99.5 % | 9.5 | 198,937 | 94.9 % | 99.7 % | 5.7 % |
+| ENCSR136KEL, epithelial cells of the kidney's filters, replicate 1 | 113.8 M | 96.9 % | 9.1 | 150,481 | 96.2 % | 99.4 % | 4.9 % |
+| ENCSR136KEL, replicate 2 | 102.1 M | 97.9 % | 9.8 | 253,840 | 94.2 % | 99.6 % | 7.5 % |
 
 - **The rule was changed after ENCSR760QZM was seen, so its pass is no independent test.** The old rule asked for 80 % of all strict peaks. This run broke it and stopped the others. The lead then agreed to ask for 80 % of the stronger half, by ENCODE's own signal. The other 34 experiments are the test of the new rule; the first of them, the testis, fails it.
 - **ENCSR760QZM: use with care, only the strong peaks.** We miss ENCODE's weak peaks. In five equal groups from the weakest to the strongest we find 0.2, 6.5, 53.1, 95.7 and 99.8 %. In our own reads these groups have 1.2, 1.5, 2.1, 3.9 and 8.5 times the signal of the places 2,000 bases beside them.
@@ -1713,6 +1716,9 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | ENCSR785BDQ, podocytes of a child, replicate 1 | 157,661 | 117,737 |
 | ENCSR785BDQ, podocytes of a child, replicate 3 | 162,179 | 97,625 |
 | ENCSR382JUJ, superior temporal gyrus of the brain | 292,127 | 101,563 |
+| ENCSR207TUX, stem cells of the amnion | 198,937 | 128,344 |
+| ENCSR136KEL, epithelial cells of the kidney's filters, replicate 1 | 150,481 | 81,860 |
+| ENCSR136KEL, replicate 2 | 253,840 | 154,309 |
 | ENCSR978QUT, testis | 494,532 | 5,766 |
 
 - **A peak with a lower q-value is not proven false.** In samples of normal depth many of them come back in the second replicate, see [VALIDATION.md](VALIDATION.md). For deep and weak samples this is open: twelve of the experiments have two deep replicates, and part 3, which holds seven of them, was brought forward for this.
@@ -1726,6 +1732,9 @@ Arrays 7044604 to 7044607, `chromatin` at `92477cf`, one run for each experiment
 | 20 to 50 | 92 and 96 % (7 %) | 92 and 96 % (4 to 5 %) |
 
   This is a little less than in the samples of normal depth in [VALIDATION.md](VALIDATION.md). **It does not answer the question yet:** these two have many reads, but their enrichment is 5.9 to 12.5 and we have 91 to 99 % of ENCODE's strict peaks. The weakly enriched tissues, such as the right atrium, are another case. In ENCSR435NHO 57 and 73 % of the reads are copies, so only 36 and 38 million fragments are left.
+
+- **ENCSR207TUX and ENCSR136KEL are worth using (1 January).** All of our 1,000 strongest peaks are ENCODE's in each of the three libraries.
+- **The two replicates of ENCSR136KEL are unequal; they are cells of two men, of 43 and 62 years.** Nearly all peaks of replicate 1 are in replicate 2, but many of replicate 2 are not in replicate 1. Of its peaks with a q-value of 20 to 50 only 50 % come back (5 % by chance), and of those of 10 to 20 only 24 % (4 %); the other way round it is 97 and 92 %. In replicate 2 we have 94 % of ENCODE's strict peaks, and 64 % of ours are in that set. Whether the men or the libraries differ is not known. Use the peaks that both replicates have.
 
 ## 2026-12-27 — RAMPAGE batches 6, 7 and 8 (R24), 42 libraries: good, no wrong organ; a trace of pancreas in two samples of fat from the same lane
 
