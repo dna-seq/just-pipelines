@@ -35,7 +35,7 @@ A session without a seat does the task it was given and leaves the seats' files 
   nothing says so. `{config.x}` is replaced in `[env_groups]` since 0.39.0.
 - An image file counts by its real path, size and time, no longer by the name of the link. Building or copying an image again repeats **all** finished
   steps that use it, in every run folder and reference that 0.39.0 has worked on. Folders last run by 0.38.1 take the image that is there as theirs.
-- 0.39.0 continues folders of 0.38.1 and repeats nothing. The other way round, 0.38.1 repeats every step of a folder that 0.39.0 has worked on.
+- 0.39.0 continues folders of 0.38.1 and repeats nothing. The other way round, 0.38.1 repeats every step that uses an image in a folder that 0.39.0 has worked on.
 - `[[include]]` accepts only files below the folder of the main file. `just-pipelines init` therefore copies everything into the run folder.
 - Steps get a cleaned environment. `APPTAINER_BIND` of the calling shell reaches them, other variables only through
   `OXO_FLOW_ENV_PASSTHROUGH`. The launcher sets both (`src/just_pipelines/cli.py`).

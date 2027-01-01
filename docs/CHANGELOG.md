@@ -4,7 +4,7 @@ Newest first.
 
 ## Unreleased
 
-- oxo-flow 0.39.0 instead of 0.38.1; get it with `scripts/get-oxo-flow.sh`. Run folders and references of 0.38.1 are continued, and finished steps are not repeated. **Do not go back:** 0.38.1 repeats every step of a folder that 0.39.0 has worked on. Replace the program only when no run is using it.
+- oxo-flow 0.39.0 instead of 0.38.1; get it with `scripts/get-oxo-flow.sh`. Run folders and references of 0.38.1 are continued, and finished steps are not repeated. **Do not go back:** 0.38.1 repeats every step that uses an image in a folder that 0.39.0 has worked on. Replace the program only when no run is using it.
   New: if the file of an image (`containers/NAME.sif`) is built or copied again, all finished steps that use it run again, even if the image is the same.
 - New, as a test: `just-pipelines note`, `why`, `verdicts`, `affected` and `link` keep the reasons for trusting a result and find what was built on it. `init` names the runs that its inputs come from ([how to use it](keeping-reasons.md#how-to-use-it)).
 - `scripts/check_run.py`, eCLIP: a strong place needs at least 10 crosslinks. Before, it could be two in a small library, and three good experiments got "with care" ([numbers](VALIDATION.md#check_runpy-verdicts-for-experiments-of-encode)).
