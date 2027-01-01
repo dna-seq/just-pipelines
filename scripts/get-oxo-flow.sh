@@ -3,8 +3,8 @@
 # outside the containers, because it has to start containers and submit Slurm jobs.
 set -euo pipefail
 
-VERSION=0.38.1
-SHA256=5b416b18d0e5fccfeb48e2acfce92e717ce476d9e45ed2d1139331627c00ac0c
+VERSION=0.39.0
+SHA256=3ee6f5740ae826193a80e592c30b8b87725c9988a8392893a56b51d5e90369c8
 NAME="oxo-flow-v${VERSION}-x86_64-unknown-linux-musl.tar.gz"
 
 cd "$(dirname "$0")/.."
