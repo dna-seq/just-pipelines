@@ -9,7 +9,7 @@ Commit `70cf8b9`, job 7064425, stage `first`, 8 cores, 4 min 2 s, 1.2 GB of memo
 - The share on the strand of the gene is 1 in all three eCLIP libraries of the test (expected 0.99 to 1).
 - **Not tested here: what the change is for.** The simulated crosslinks all lie on the right strand, so counting each base once or by its reads gives the same share. A real library with a few very strong places on the other strand, such as NSUN2 in K562, ENCSR081JYH, was not run again. The stage `inputs` was not run either.
 
-## 2026-12-30 — eCLIP for KronGenome, the other 243 experiments, the first 135: 94 to 99 % of ENCODE's places in all but three, and where more are missing they are mostly mistakes of ENCODE
+## 2026-12-30 — eCLIP for KronGenome, the other 243 experiments, the first 214: 94 to 99 % of ENCODE's places in all but three, and where more are missing they are mostly mistakes of ENCODE
 
 <a id="eclip-krongenome-rest"></a>
 `ends` at `505e89c`, one run for each experiment, 8 cores, from the shared list; with the linkers cut and without the filter for low base quality. Compared with ENCODE's BAM files on chromosome 1. TARDBP, ENCSR584TCR, is in [the entry of 27 December](#eclip-2015); rows are added as experiments finish.
@@ -151,6 +151,85 @@ Commit `70cf8b9`, job 7064425, stage `first`, 8 cores, 4 min 2 s, 1.2 GB of memo
 | TBRG4, K562, ENCSR506OTC | 5.0 M, 8.6 M | 19.2 M | 78 %, 58 % | 97 %, 97 % | 98 to 98 % | 87 to 89 % | 0.62 to 0.95 | no motif | 0.988 |
 | SUGP2, HepG2, ENCSR506UPY | 18.5 M, 16.9 M | 23.4 M | 15 %, 14 % | 99 %, 98 % | 99 to 99 % | 84 to 86 % | 0.45 to 0.83 | no motif | 0.997 |
 | HNRNPU, K562, ENCSR520BZQ | 18.7 M, 29.6 M | 11.1 M | 4 %, 4 % | 97 %, 97 % | 99 to 99 % | 93 to 93 % | 0.74 to 0.92 | no motif | 0.996 |
+| EFTUD2, HepG2, ENCSR527DXF | 8.7 M, 3.1 M | 22.5 M | 56 %, 82 % | 99 %, 99 % | 97 to 98 % | 86 to 91 % | 0.93 to 1.00 | no motif | 0.960 |
+| YBX3, K562, ENCSR529FKI | 14.8 M, 15.1 M | 20.3 M | 33 %, 15 % | 99 %, 99 % | 98 to 98 % | 88 to 91 % | 0.89 to 1.00 | no motif | 0.998 |
+| DHX30, K562, ENCSR529GSJ | 6.8 M, 4.3 M | 22.8 M | 60 %, 67 % | 90 %, 91 % | 97 to 98 % | 83 to 88 % | 0.34 to 0.94 | no motif | 0.982 |
+| CPSF6, K562, ENCSR532VUB | 5.6 M, 4.0 M | 9.8 M | 46 %, 59 % | 98 %, 97 % | 99 to 99 % | 92 to 93 % | 0.72 to 0.92 | no motif | 0.989 |
+| PRPF8, K562, ENCSR534YOI | 7.4 M, 8.6 M | 17.9 M | 24 %, 25 % | 99 %, 99 % | 99 to 99 % | 91 to 92 % | 0.88 to 0.99 | no motif | 0.987 |
+| UPF1, HepG2, ENCSR539BEV | 5.8 M, 6.2 M | 7.6 M | 24 %, 19 % | 98 %, 98 % | 96 to 97 % | 89 to 89 % | 0.95 to 0.99 | no motif | 0.977 |
+| TROVE2, K562, ENCSR539ZTS | 11.0 M, 12.4 M | 20.1 M | 26 %, 30 % | 98 %, 96 % | 98 to 99 % | 85 to 88 % | 0.82 to 0.98 | no motif | 0.963 |
+| AGGF1, HepG2, ENCSR543TPH | 14.2 M, 10.8 M | 19.1 M | 25 %, 33 % | 97 %, 97 % | 98 to 98 % | 85 to 86 % | 0.58 to 0.99 | no motif | 0.840 |
+| HNRNPC, HepG2, ENCSR550DVK | 21.2 M, 13.5 M | 11.6 M | 2 %, 22 % | 98 %, 98 % | 99 to 99 % | 85 to 88 % | 0.85 to 0.93 | no motif | 0.968 |
+| DHX30, HepG2, ENCSR565DGW | 8.6 M, 6.7 M | 23.5 M | 58 %, 68 % | 93 %, 92 % | 98 to 99 % | 87 to 88 % | 0.40 to 0.94 | no motif | 0.992 |
+| TAF15, K562, ENCSR568DZW | 6.8 M, 7.1 M | 10.9 M | 3 %, 4 % | 98 %, 97 % | 97 to 98 % | 86 to 87 % | 0.11 to 0.73 | no motif | 0.998 |
+| QKI, HepG2, ENCSR570WLM | 11.3 M, 7.0 M | 18.9 M | 63 %, 73 % | 98 %, 98 % | 98 to 99 % | 83 to 88 % | 0.62 to 0.96 | ACTAA: 23 % (3 %) | 0.944 |
+| XRCC6, HepG2, ENCSR571ROL | 9.2 M, 5.8 M | 10.7 M | 15 %, 22 % | 97 %, 96 % | 99 to 99 % | 85 to 88 % | 0.54 to 0.82 | no motif | 0.882 |
+| HNRNPUL1, K562, ENCSR571VHI | 5.4 M, 7.4 M | 9.0 M | 14 %, 18 % | 97 %, 97 % | 99 to 99 % | 88 to 91 % | 0.89 to 0.94 | no motif | 0.994 |
+| DDX42, K562, ENCSR576SHT | 4.9 M, 4.8 M | 12.4 M | 44 %, 50 % | 97 %, 97 % | 98 to 99 % | 91 to 91 % | 0.43 to 0.96 | no motif | 0.950 |
+| SUPV3L1, HepG2, ENCSR580MFX | 5.6 M, 4.1 M | 18.1 M | 60 %, 77 % | 92 %, 92 % | 98 to 99 % | 87 to 90 % | 0.41 to 0.96 | no motif | 0.986 |
+| SUPV3L1, K562, ENCSR580OFI | 0.5 M, 0.9 M | 46.2 M | 61 %, 66 % | 95 %, 94 % | 98 to 99 % | 86 to 89 % | 0.44 to 0.98 | no motif | 0.934 |
+| ZNF800, K562, ENCSR586DGV | 11.7 M, 19.5 M | 22.5 M | 15 %, 17 % | 98 %, 98 % | 97 to 98 % | 87 to 92 % | 0.59 to 0.83 | no motif | 0.992 |
+| HLTF, K562, ENCSR589YHM | 8.5 M, 9.2 M | 4.6 M | 45 %, 39 % | 94 %, 94 % | 98 to 98 % | 85 to 85 % | 0.44 to 0.93 | no motif | 0.998 |
+| AQR, K562, ENCSR606BPV | 7.2 M, 4.6 M | 18.4 M | 63 %, 61 % | 99 %, 99 % | 98 to 98 % | 88 to 91 % | 0.98 to 0.99 | no motif | 0.998 |
+| TIA1, HepG2, ENCSR623VEQ | 5.1 M, 6.7 M | 7.4 M | 8 %, 11 % | 98 %, 98 % | 99 to 99 % | 92 to 93 % | 0.92 to 0.98 | no motif | 0.910 |
+| KHDRBS1, K562, ENCSR628IDK | 13.1 M, 15.3 M | 14.5 M | 3 %, 3 % | 96 %, 97 % | 99 to 99 % | 91 to 92 % | 0.79 to 0.91 | no motif | 0.984 |
+| DGCR8, adrenal gland, ENCSR634MFO | 0.8 M, 0.9 M | 6.8 M | 95 %, 94 % | 97 %, 97 % | 95 to 97 % | 78 to 84 % | 0.18 to 0.65 | no motif | 0.525 |
+| GPKOW, K562, ENCSR647CLF | 4.6 M, 4.9 M | 20.3 M | 66 %, 60 % | 98 %, 97 % | 98 to 98 % | 90 to 91 % | 0.82 to 0.92 | no motif | 0.971 |
+| HLTF, HepG2, ENCSR647HOX | 14.0 M, 14.6 M | 26.2 M | 31 %, 40 % | 97 %, 97 % | 98 to 99 % | 87 to 89 % | 0.54 to 0.87 | no motif | 0.998 |
+| DDX3X, HepG2, ENCSR648LAH | 10.6 M, 4.8 M | 24.1 M | 51 %, 73 % | 98 %, 97 % | 97 to 98 % | 85 to 89 % | 0.48 to 0.82 | no motif | 0.953 |
+| DROSHA, K562, ENCSR653HQC | 4.6 M, 11.6 M | 27.3 M | 81 %, 53 % | 98 %, 98 % | 98 to 98 % | 90 to 92 % | 0.53 to 0.97 | no motif | 0.983 |
+| XRN2, HepG2, ENCSR655NZA | 14.7 M, 9.0 M | 21.4 M | 23 %, 37 % | 97 %, 95 % | 97 to 99 % | 83 to 88 % | 0.47 to 0.98 | no motif | 0.645 |
+| XRN2, K562, ENCSR657TZB | 7.3 M, 5.3 M | 10.0 M | 23 %, 16 % | 97 %, 97 % | 99 to 99 % | 91 to 91 % | 0.36 to 0.96 | no motif | 0.893 |
+| ZNF622, K562, ENCSR657TZZ | 10.9 M, 9.8 M | 29.2 M | 61 %, 32 % | 99 %, 99 % | 99 to 99 % | 91 to 92 % | 0.89 to 0.92 | no motif | 0.999 |
+| SMNDC1, K562, ENCSR658IQB | 12.6 M, 11.1 M | 15.9 M | 20 %, 18 % | 98 %, 96 % | 98 to 99 % | 87 to 88 % | 0.96 to 0.99 | no motif | 0.854 |
+| ZRANB2, K562, ENCSR663NRA | 2.3 M, 10.0 M | 17.2 M | 88 %, 53 % | 98 %, 97 % | 98 to 99 % | 84 to 88 % | 0.63 to 0.97 | no motif | 0.789 |
+| BUD13, K562, ENCSR663WES | 19.0 M, 17.2 M | 21.0 M | 18 %, 26 % | 98 %, 99 % | 98 to 99 % | 93 to 93 % | 0.86 to 0.95 | no motif | 0.998 |
+| GRSF1, HepG2, ENCSR668MJX | 7.2 M, 9.6 M | 14.1 M | 63 %, 36 % | 57 %, 58 % | 98 to 99 % | 89 to 91 % | 0.87 to 0.99 | no motif | 0.987 |
+| ZNF800, HepG2, ENCSR685AUR | 13.1 M, 6.9 M | 14.7 M | 26 %, 35 % | 98 %, 98 % | 98 to 98 % | 92 to 93 % | 0.73 to 0.87 | no motif | 0.978 |
+| EXOSC5, HepG2, ENCSR693JWP | 17.0 M, 21.6 M | 16.7 M | 13 %, 19 % | 98 %, 98 % | 98 to 98 % | 85 to 87 % | 0.52 to 0.91 | no motif | 0.971 |
+| ZC3H11A, K562, ENCSR712IAG | 2.6 M, 6.3 M | 21.4 M | 81 %, 67 % | 97 %, 97 % | 98 to 98 % | 88 to 90 % | 0.46 to 0.85 | no motif | 0.965 |
+| G3BP1, HepG2, ENCSR721HPX | 11.2 M, 16.2 M | 18.7 M | 27 %, 25 % | 99 %, 99 % | 98 to 98 % | 88 to 90 % | 0.78 to 0.94 | no motif | 0.989 |
+| AGGF1, K562, ENCSR725ARB | 8.1 M, 14.9 M | 20.3 M | 53 %, 27 % | 96 %, 97 % | 97 to 98 % | 85 to 87 % | 0.42 to 0.96 | no motif | 0.993 |
+| UTP3, K562, ENCSR734ZHL | 3.8 M, 2.2 M | 26.7 M | 84 %, 82 % | 94 %, 94 % | 97 to 98 % | 81 to 83 % | 0.50 to 0.82 | no motif | 0.169 |
+| YBX3, HepG2, ENCSR735HOK | 24.2 M, 27.4 M | 25.9 M | 14 %, 13 % | 99 %, 99 % | 98 to 98 % | 91 to 93 % | 0.95 to 0.99 | no motif | 0.996 |
+| GTF2F1, K562, ENCSR736AAG | 8.0 M, 5.5 M | 13.3 M | 29 %, 50 % | 98 %, 96 % | 98 to 99 % | 88 to 90 % | 0.74 to 0.89 | no motif | 0.923 |
+| APOBEC3C, K562, ENCSR739VVT | 6.1 M, 8.5 M | 14.3 M | 77 %, 22 % | 97 %, 98 % | 98 to 98 % | 90 to 92 % | 0.77 to 0.98 | no motif | 0.960 |
+| IGF2BP1, HepG2, ENCSR744GEU | 4.6 M, 6.5 M | 8.8 M | 8 %, 11 % | 98 %, 98 % | 98 to 98 % | 94 to 94 % | 0.94 to 1.00 | no motif | 0.986 |
+| RBM15, HepG2, ENCSR754NDA | 10.1 M, 2.7 M | 12.8 M | 70 %, 87 % | 97 %, 97 % | 98 to 98 % | 88 to 89 % | 0.74 to 0.86 | no motif | 0.960 |
+| HNRNPUL1, HepG2, ENCSR755TJC | 6.6 M, 9.1 M | 17.3 M | 53 %, 11 % | 98 %, 98 % | 99 to 99 % | 92 to 93 % | 0.65 to 0.95 | no motif | 0.973 |
+| RPS3, HepG2, ENCSR766FAC | 16.9 M, 14.1 M | 21.1 M | 21 %, 15 % | 98 %, 98 % | 97 to 98 % | 87 to 88 % | 0.57 to 0.95 | no motif | 0.966 |
+| HNRNPA1, HepG2, ENCSR769UEW | 17.6 M, 9.1 M | 7.8 M | 13 %, 10 % | 98 %, 98 % | 99 to 99 % | 91 to 93 % | 0.70 to 0.93 | no motif | 0.976 |
+| SRSF9, HepG2, ENCSR773KRC | 6.4 M, 4.4 M | 8.8 M | 25 %, 30 % | 97 %, 97 % | 99 to 99 % | 92 to 94 % | 0.75 to 0.89 | no motif | 0.943 |
+| FXR1, K562, ENCSR774RFN | 7.9 M, 8.9 M | 2.6 M | 23 %, 32 % | 98 %, 98 % | 98 to 98 % | 88 to 89 % | 0.78 to 0.90 | no motif | 0.864 |
+| ILF3, HepG2, ENCSR786TSC | 17.0 M, 11.0 M | 11.1 M | 20 %, 33 % | 96 %, 96 % | 97 to 97 % | 74 to 81 % | 0.56 to 0.76 | no motif | 0.934 |
+| HNRNPL, K562, ENCSR795CAI | 12.3 M, 14.8 M | 18.4 M | 35 %, 13 % | 97 %, 97 % | 98 to 98 % | 85 to 88 % | 0.72 to 0.85 | ACACA: 13 % (1 %) | 1.000 |
+| LARP4, HepG2, ENCSR805SRN | 11.0 M, 10.7 M | 17.2 M | 39 %, 37 % | 98 %, 98 % | 99 to 99 % | 87 to 90 % | 0.91 to 0.99 | no motif | 0.998 |
+| CDC40, HepG2, ENCSR815VVI | 11.4 M, 5.2 M | 15.0 M | 70 %, 45 % | 98 %, 98 % | 99 to 99 % | 88 to 89 % | 0.41 to 0.98 | no motif | 0.990 |
+| AATF, K562, ENCSR819XBT | 18.5 M, 14.1 M | 23.9 M | 23 %, 36 % | 98 %, 97 % | 97 to 98 % | 85 to 87 % | 0.42 to 0.94 | no motif | 0.977 |
+| NOL12, HepG2, ENCSR820DQJ | 16.7 M, 17.5 M | 17.8 M | 24 %, 19 % | 98 %, 98 % | 97 to 98 % | 85 to 89 % | 0.62 to 0.82 | no motif | 0.894 |
+| PABPN1, HepG2, ENCSR820UYE | 10.1 M, 10.6 M | 15.2 M | 12 %, 9 % | 98 %, 98 % | 97 to 97 % | 84 to 88 % | 0.60 to 0.88 | no motif | 0.983 |
+| POLR2G, HepG2, ENCSR820WHR | 8.5 M, 7.5 M | 14.9 M | 49 %, 52 % | 99 %, 98 % | 98 to 99 % | 86 to 89 % | 0.69 to 0.90 | no motif | 0.935 |
+| AARS, K562, ENCSR825SVO | 2.2 M, 3.0 M | 25.4 M | 86 %, 88 % | 97 %, 96 % | 98 to 98 % | 86 to 88 % | 0.28 to 0.89 | no motif | 0.767 |
+| HNRNPK, HepG2, ENCSR828ZID | 5.5 M, 5.3 M | 7.4 M | 5 %, 7 % | 97 %, 97 % | 99 to 99 % | 92 to 94 % | 0.67 to 0.89 | CCC: 84 % (23 %) | 0.996 |
+| BUD13, HepG2, ENCSR830BSQ | 17.2 M, 17.8 M | 31.8 M | 36 %, 32 % | 99 %, 99 % | 98 to 98 % | 89 to 91 % | 0.85 to 0.95 | no motif | 0.964 |
+| DROSHA, HepG2, ENCSR834YLD | 12.8 M, 16.6 M | 12.4 M | 59 %, 28 % | 98 %, 98 % | 99 to 99 % | 92 to 93 % | 0.57 to 0.96 | no motif | 0.955 |
+| CSTF2T, K562, ENCSR840DRD | 7.4 M, 11.9 M | 13.4 M | 12 %, 10 % | 97 %, 96 % | 99 to 99 % | 92 to 93 % | 0.86 to 0.94 | no motif | 0.999 |
+| TAF15, HepG2, ENCSR841EQA | 12.8 M, 12.1 M | 14.6 M | 2 %, 2 % | 98 %, 98 % | 99 to 99 % | 90 to 91 % | 0.36 to 0.67 | no motif | 0.985 |
+| EFTUD2, K562, ENCSR844RVX | 4.2 M, 4.3 M | 22.8 M | 62 %, 72 % | 99 %, 99 % | 99 to 99 % | 93 to 94 % | 0.85 to 1.00 | no motif | 0.992 |
+| DDX55, HepG2, ENCSR845VGB | 6.6 M, 3.9 M | 17.6 M | 50 %, 77 % | 99 %, 98 % | 99 to 99 % | 89 to 92 % | 0.71 to 0.88 | no motif | 0.938 |
+| LIN28B, HepG2, ENCSR861GYE | 7.0 M, 5.0 M | 8.4 M | 4 %, 5 % | 99 %, 98 % | 98 to 99 % | 85 to 86 % | 0.80 to 0.94 | no motif | 0.947 |
+| NONO, K562, ENCSR861PAR | 12.4 M, 10.5 M | 16.1 M | 5 %, 11 % | 98 %, 97 % | 98 to 99 % | 86 to 88 % | 0.76 to 0.90 | no motif | 0.992 |
+| NPM1, K562, ENCSR867DSZ | 1.9 M, 5.3 M | 12.9 M | 58 %, 27 % | 94 %, 96 % | 99 to 99 % | 89 to 90 % | 0.11 to 0.98 | no motif | 0.863 |
+| YWHAG, K562, ENCSR867ZVK | 9.1 M, 7.0 M | 12.2 M | 13 %, 10 % | 95 %, 96 % | 98 to 99 % | 83 to 85 % | 0.54 to 0.88 | no motif | 0.938 |
+| BCLAF1, HepG2, ENCSR876EYA | 8.4 M, 13.5 M | 32.6 M | 9 %, 17 % | 99 %, 99 % | 99 to 99 % | 90 to 92 % | 0.90 to 0.92 | no motif | 0.999 |
+| FASTKD2, K562, ENCSR887FHF | 4.3 M, 6.3 M | 25.0 M | 47 %, 43 % | 85 %, 89 % | 98 to 99 % | 90 to 91 % | 0.59 to 0.85 | no motif | 0.926 |
+| EWSR1, K562, ENCSR887LPK | 5.2 M, 4.5 M | 14.2 M | 2 %, 2 % | 96 %, 97 % | 99 to 99 % | 92 to 93 % | 0.68 to 0.88 | no motif | 0.971 |
+| LARP4, K562, ENCSR888YTT | 5.9 M, 3.1 M | 11.5 M | 35 %, 75 % | 97 %, 96 % | 98 to 98 % | 89 to 90 % | 0.55 to 0.76 | no motif | 0.733 |
+| NIPBL, K562, ENCSR891RIC | 12.2 M, 7.2 M | 22.0 M | 51 %, 63 % | 96 %, 97 % | 98 to 98 % | 86 to 88 % | 0.63 to 0.98 | no motif | 0.945 |
+| DDX6, K562, ENCSR893EFU | 4.5 M, 9.3 M | 19.0 M | 76 %, 57 % | 98 %, 98 % | 98 to 99 % | 92 to 93 % | 0.45 to 0.90 | no motif | 0.972 |
+| U2AF2, K562, ENCSR893RAV | 7.9 M, 9.7 M | 7.9 M | 17 %, 13 % | 98 %, 98 % | 99 to 99 % | 93 to 93 % | 0.92 to 0.97 | no motif | 0.955 |
+| DDX55, K562, ENCSR923NKN | 7.1 M, 7.8 M | 16.9 M | 50 %, 39 % | 99 %, 98 % | 98 to 98 % | 84 to 90 % | 0.42 to 0.89 | no motif | 0.983 |
+| DGCR8, K562, ENCSR947JVR | 4.3 M, 4.5 M | 7.9 M | 18 %, 27 % | 98 %, 97 % | 98 to 98 % | 87 to 88 % | 0.79 to 0.96 | no motif | 0.979 |
 
 - **The six of batch 1 that ran again have more of ENCODE's places than before:** RBFOX2 99 % (97 to 98 before), QKI 99 % (97), PUM2 98 to 99 % (97 to 98), PTBP1 98 to 99 % (96), HNRNPL 97 to 98 % (96 to 97), HNRNPU 98 % (97 to 98). Of our places ENCODE has 1 to 3 points fewer, except for QKI. Use these runs, not those of [batch 1](#eclip-krongenome).
 - **DDX43, ENCSR008MQM, has only 86 to 95 % of ENCODE's places, and most of the others are mistakes of ENCODE.** Between the RNA and the adapter these single reads carry a barcode of the sample, `GATATCGA`. We cut it off, ENCODE did not. Of its 33,703 reads at places we lack (replicate 1, plus strand, chromosome 1) 80 % still end with the barcode, and 68 % have fewer than 18 bases without it, too few to be placed; of the reads at places we share it is 39 and 0.2 %. So many of its RNA pieces were very short: we drop 20 % of the reads of replicate 1 as too short.
@@ -160,6 +239,10 @@ Commit `70cf8b9`, job 7064425, stage `first`, 8 cores, 4 min 2 s, 1.2 GB of memo
 - **SLBP in K562, ENCSR483NOP: use it, although `check_run.py` says "with care".** It counts places with 10 reads per million as strong, and replicate 1 has only 0.21 million crosslinks with one place, replicate 2 0.58 million, since 89 and 80 % of the reads are copies: a strong place is then 2 reads in replicate 1. The protein binds the messenger RNA of the histones, and there the replicates agree: 16.7 and 17.6 % of the crosslinks with one place lie in 121 histone genes, 0.2 % of the input's, and the rank correlation between the replicates over these genes is 0.98. Too few reads for places outside the histone genes.
 - **SERBP1, ENCSR121GQH, and ZC3H8, ENCSR181NRW: use them too.** They had the same false warning: with few crosslinks, 10 per million is only 2 to 13 reads. Since `1f6e082` a strong place needs at least 10 crosslinks, and `replicates_agree` is then 0.97 for SERBP1, 0.88 for ZC3H8 and 0.91 for SLBP (the lead's count over the finished runs; the table keeps the values of the older check). SF3B1 keeps its warning (0.36), and FXR2, RPS10 and DKC1 stay just under 0.8, so few reads are not their reason.
 - **Use with care, since the replicates share fewer strong places:** RPS10, ENCSR937RSF, and FXR2, ENCSR224QWC (78 % both), DKC1 in HepG2, ENCSR301TFY (79 %). The limit is 80 %; the reasons were not looked for.
+- **GRSF1 in HepG2, ENCSR668MJX: use it, although `check_run.py` says "do not use".** Only 57 and 58 % of its ends in genes lie on the strand of the gene. The protein works in the mitochondria: 57 and 59 % of its crosslinks with one place are on the mitochondrial genome, nine in ten of them on the minus strand, where few genes lie. On chromosome 21 98 and 97 % are on the strand of the gene. FASTKD2, ENCSR887FHF (85 and 89 %), is such a case too, with 38 and 21 % of the crosslinks on the mitochondrial genome.
+- **UTP3 in K562, ENCSR734ZHL: use with care, better not alone.** Only 17 % of the strong places of one replicate are in the other, by the check that asks for at least 10 crosslinks; 84 and 82 % of its reads are copies.
+- **Use with care, since the replicates share fewer strong places, also by the new check:** DGCR8 in the adrenal gland, ENCSR634MFO (52 %, with 95 and 94 % copies, and only 78 to 84 % of our places are ENCODE's), XRN2 in HepG2, ENCSR655NZA (64 %), LARP4 in K562, ENCSR888YTT (73 %), AARS, ENCSR825SVO (77 %, with 86 and 88 % copies), and ZRANB2, ENCSR663NRA (79 %, with 88 % copies in replicate 1). The reasons were not looked for.
+- **APOBEC3C, ENCSR739VVT, and EXOSC5, ENCSR693JWP, have 98 % of ENCODE's places.** ENCODE does not say where their random barcode is; we found it in the reads, and this agreement speaks for it.
 - **NSUN2 in HepG2, ENCSR379GZS: use with care.** 26 % of the reads of replicate 1 have the same bases where random ones are expected, and only 9.9 of 18.4 million reads are left after trimming.
 - The correlation with ENCODE is low on single strands, 0.06 at the lowest (RNF187 and RYBP, minus strand of replicate 1), though 98 % of the places are there. In earlier runs this came from small RNA genes; here it was not looked at.
 
