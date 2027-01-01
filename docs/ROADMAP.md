@@ -200,7 +200,9 @@ Agreed with the builder on 2026-12-30: the trial of two and two; then RNA-seq of
 
 ## RM28 — runs that keep their decisions and know their parents
 
-**State:** unattended, being built · **Owner:** lead
+**State:** waits until 2027-01-14, the end of the 14 days for comments on the RFC · **Owner:** lead
+
+The short test is built and measured ([results](keeping-reasons.md#results-of-the-test)). Feature request: [oxo-flow 1915](https://github.com/Traitome/oxo-flow/issues/1915); its author asked for an RFC in phases: [oxo-flow 1922](https://github.com/Traitome/oxo-flow/issues/1922). If phase 1 (a lasting name for each run) is accepted, we write it.
 
 Asked by antonkulaga on 2026-12-31: which features for AI agents would make oxo-flow different, with side effects under control, inspectable runs, decision trees and reasons, and without the weight of Dagster. Proposed:
 a decision as a step with declared choices, reason and evidence; notes on results that are replaced and never edited; runs that name the runs they build on; the question and the expectation written before a run; and a plan with approval for everything outside a run's own folder. All as plain files, no server.
