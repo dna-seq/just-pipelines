@@ -26,7 +26,7 @@ Tell = Callable[[str], None]
 RECORD = "code.json"
 KEPT = "kept_results.tsv"
 CHECKPOINT = Path(".oxo-flow") / "checkpoint.json"
-# A change in one of these makes oxo-flow 0.38.1 repeat the step by itself; tried with small workflows.
+# A change in one of these makes oxo-flow 0.39.0 repeat the step by itself; tried with small workflows.
 REPEATING = ("shell", "input", "expand_inputs", "output", "log", "benchmark", "when", "env_group")
 SHOWN = 20  # lines of a list
 # Files from the genome profile that rules read without naming them as inputs, and how a command names them.
@@ -265,7 +265,7 @@ def check_not_running(run_dir: Path) -> None:
 def repeat_damaged(run_dir: Path, tell: Tell) -> None:
     """Let oxo-flow make the files again that were cut short after their step had finished.
 
-    oxo-flow 0.38.1 on its own compares contents only up to 64 MiB: of a larger file it repeats the steps that read it, and
+    oxo-flow on its own compares contents only up to 64 MiB: of a larger file it repeats the steps that read it, and
     they read the damaged file. A step with a damaged smaller file is repeated, but too late in its planning to make a
     temporary file again that the step reads, so the step fails.
     """

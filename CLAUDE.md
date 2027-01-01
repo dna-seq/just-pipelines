@@ -27,10 +27,15 @@ A session without a seat does the task it was given and leaves the seats' files 
 - Compute nodes reach the internet through the proxy in `http_proxy` and `https_proxy`. `/scratch` is the local disk of a node.
 - Build an image: `sbatch scripts/build-image.sbatch NAME`.
 
-## oxo-flow 0.38.1: what we learned by testing
+## oxo-flow 0.39.0: what we learned by testing
 
-- `when = "config.x == 'y'"` works. `"{config.x} == 'y'"` is always true. Conditions on `{meta.column}` are decided when planning.
-- `[env_groups]` and `[defaults]` count only in the main file, and `{config.x}` is not replaced in `[env_groups]`.
+- `when = "config.x == 'y'"` and `"{config.x} == 'y'"` both work (with braces it was always true before 0.39.0). Conditions on
+  `{meta.column}` are decided when planning. Decimal numbers and `json_value('FILE', 'a/b') > 0.5` work too.
+- `[env_groups]` and `[defaults]` count only in the main file: a step that names a group of an included file runs without its image, and
+  nothing says so. `{config.x}` is replaced in `[env_groups]` since 0.39.0.
+- An image file counts by its real path, size and time, no longer by the name of the link. Building or copying an image again repeats **all** finished
+  steps that use it, in every run folder and reference that 0.39.0 has worked on. Folders last run by 0.38.1 take the image that is there as theirs.
+- 0.39.0 continues folders of 0.38.1 and repeats nothing. The other way round, 0.38.1 repeats every step of a folder that 0.39.0 has worked on.
 - `[[include]]` accepts only files below the folder of the main file. `just-pipelines init` therefore copies everything into the run folder.
 - Steps get a cleaned environment. `APPTAINER_BIND` of the calling shell reaches them, other variables only through
   `OXO_FLOW_ENV_PASSTHROUGH`. The launcher sets both (`src/just_pipelines/cli.py`).

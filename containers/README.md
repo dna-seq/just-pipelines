@@ -49,6 +49,7 @@ docker build --build-arg JOBS=4 -t $IMAGE -f containers/tools/Containerfile cont
 
 Apptainer cannot read a Containerfile without Podman, Docker or a BuildKit server next to it. There are three ways to the
 image. `just-pipelines init` uses `containers/tools.sif` if it is there, and the published image if not.
+If that file is built or copied again, oxo-flow repeats all finished steps that used it, in run folders and in references.
 
 ```bash
 # 1. The image is published: nothing to build, Apptainer downloads it. To do it by hand:

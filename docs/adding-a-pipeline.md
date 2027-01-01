@@ -44,8 +44,10 @@ it also keeps a record of what was run.
 oxo-flow does not repeat a finished step when only a script changed. When `init` is repeated, it therefore looks for the finished steps that use a
 changed script (`src/just_pipelines/changes.py`): a script counts if the `shell` of the rule names it, or if such a script names or imports it.
 
+oxo-flow does repeat all steps of an image when its file was built or copied again, even if nothing in it changed (since 0.39.0).
+
 A step that reads a file of a rule with `temporary = true` names that file as `ancient` too, as in `nanopore`. The file is deleted when all its readers are done. Without
-`ancient`, oxo-flow 0.38.1 starts a finished reader with a result of more than 64 MiB again when `run` is repeated, does not make the deleted file again for it, and the step fails. A changed
+`ancient`, oxo-flow (0.38.1 and 0.39.0) starts a finished reader with a result of more than 64 MiB again when `run` is repeated, does not make the deleted file again for it, and the step fails. A changed
 input, setting or command still reaches the readers. A test checks this.
 
 What a rule can use:

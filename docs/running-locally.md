@@ -114,8 +114,8 @@ threads and run again.
 
 **Who may use it.** oxo-flow's web interface is free for academic research, teaching, personal non-commercial projects
 and evaluation. Any use by or for a company needs a paid licence, and so do contract research and projects paid by a company.
-Read [LICENSE-ACADEMIC](https://github.com/Traitome/oxo-flow/blob/v0.38.1/LICENSE-ACADEMIC) and
-[LICENSE-COMMERCIAL](https://github.com/Traitome/oxo-flow/blob/v0.38.1/LICENSE-COMMERCIAL). As we read them, the same
+Read [LICENSE-ACADEMIC](https://github.com/Traitome/oxo-flow/blob/v0.39.0/LICENSE-ACADEMIC) and
+[LICENSE-COMMERCIAL](https://github.com/Traitome/oxo-flow/blob/v0.39.0/LICENSE-COMMERCIAL). As we read them, the same
 holds for the desktop packages, which contain this interface.
 
 ### Simplest: run in the terminal, look at a report
