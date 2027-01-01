@@ -214,6 +214,8 @@ Found by the runner in PGA16 of Genom Austria (2026-12-30, `dna` at `e7e896a`). 
 - **The old warning, from 2 % of reads joined from two places, misses four of these five.** The share does not separate them well either: HG007 has 1.1 % and 1,449 weak translocations, PGA21 0.8 % and 77. The report now also warns from 500 weak translocations on; the next lower one has 174.
 - We do not remove them from the file: with low depth, or in a part of the cells, a true one can have few reads. Use the field `SU` to choose. The limits of 5, 12 and 500 come from these genomes and were not tested on known translocations.
 - **Two genomes measured after the limit was set** (31 December, the runner): PGA15 of Genom Austria has 796 that pass and 740 with 5 reads or fewer, so the warning would fire; PGA4 has 148 and 123, so it would not. Both ran before the warning existed.
+- **Three more of the 20 finished genomes of Genom Austria would get the warning** (1 January, the runner): PGA7 has 1,432 that pass and 1,376 with 5 reads or fewer, PGA5 1,074 and 1,036, PGA22 808 and 760. All 20 can be used otherwise ([log](RUN_LOG.md)); there is no truth set for them.
+- **Foreign reads come from people prepared in the same library** (1 January, the runner). Explained by the genotypes of the other genomes, the largest shares, 0.1 to 0.4 %, always belong to people of the same library: PGA12 with PGA13, PGA14 with PGA15, and PGA16, PGA17, PGA22 and PGA23 among each other. With the genotypes moved by 500 places the pattern is gone. This does no harm to the calls.
 
 ## Aligners of short reads: bwa-mem3 beside bwa-mem4 and minibwa
 
@@ -1028,7 +1030,17 @@ Counted with the rule of `pair_ends.py` in the first 400,000 pairs of one file p
 | SF3B1, K562, ENCSR133QEA | 98 %, 97 % | 97 %, 97 % | 17 %, 18 % |
 
 - The limit stays at 80 %. A run that counts the wrong read would still be found: it would have about 20 %.
-- **Not tested:** the other experiments. Runs made before this change keep the old number in `quality.tsv`.
+- **Proteins that work in the mitochondria pass too** (2027-01-01, job 7065390, `in_genes()` of `70cf8b9` on the finished runs). The runner proposed to leave out the mitochondrial genome, since the old way rejected GRSF1 although it is good. It changes the new number by one point at most, because that genome has few bases, so the check stays as it is:
+
+| Experiment | Crosslinks on the mitochondrial genome | Each crosslink counted, before | Each base counted once, now | Now, without the mitochondrial genome |
+|---|---|---|---|---|
+| GRSF1, HepG2, ENCSR668MJX | 57 %, 59 % | 57 %, 58 % | 97 %, 97 % | 98 %, 98 % |
+| FASTKD2, K562, ENCSR887FHF | 38 %, 21 % | 85 %, 89 % | 97 %, 96 % | 97 %, 97 % |
+| HLTF, K562, ENCSR589YHM | 7 %, 7 % | 94 %, 94 % | 96 %, 97 % | 96 %, 97 % |
+| control ENCSR502NKG | 4 % | 79 % | 85 % | 85 % |
+
+- The control ENCSR502NKG was "do not use" by the old way and passes now, with the lowest share we have seen. The reason was not looked for.
+- **Not tested:** the other experiments. Runs made before this change keep the old number in `quality.tsv`, and `check_run.py` still judges them by it.
 
 ## Mistakes found in ENCODE's data, counted
 
