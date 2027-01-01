@@ -286,7 +286,7 @@ Commit `3a2d31a`, job 7063908, 16 cores, 29 min 27 s, 11 GB of memory at most: t
 - The quality report is made in both stages and shows the new column, "Translocations with at most 5 reads". It is 0 for all eight samples, and none has a false warning.
 - **Not tested here: the warning itself.** The simulated reads give no weak translocations, so only the unit test has seen it. The same count, made by hand on real genomes, gives 25,594 for PGA16, which would be warned of, and 77 and 2 for PGA21 and PGA2, which would not ([entry of Genom Austria](#austria)).
 
-## 2026-12-30 — `dna` on the other 22 genomes of Genom Austria (R27): the first 21 can all be used, but in PGA5, PGA7, PGA15, PGA16 and PGA22 not the translocations with few reads; no truth set
+## 2026-12-30 — `dna` on the other 22 genomes of Genom Austria (R27): all 22 can be used, but in PGA5, PGA7, PGA15, PGA16 and PGA22 not the translocations with few reads; no truth set
 
 <a id="austria"></a>
 Job array 7062767, commit `e7e896a`, 16 cores each, at most three at once, the smallest file first. The input is a BAM file whose reference is not proven, so the reads are aligned again on `human`. PGA6 was the first of all, see [the entry of 26 December](#pga6).
@@ -314,7 +314,9 @@ Job array 7062767, commit `e7e896a`, 16 cores each, at most three at once, the s
 | PGA19 | 30.3; 91 % | 15.7 % | 421 | 94.9 % | 2.02 and 0.01, XX | 16,557 | 83,668 and 18,156 | 2.08; 1.67 | 0.58 % | 7 h 15 min, 66 GB |
 | PGA20 | 29.6; 90 % | 15.7 % | 423 | 94.6 % | 2.02 and 0.01, XX | 16,428 | 86,783 and 18,331 | 2.07; 1.70 | 0.69 % | 7 h 38 min, 67 GB |
 | PGA3 | 38.1; 93 % | 19.9 % | 399 | 99.5 % | 1.03 and 1.03, XY | 18,084 | 83,164 and 17,969 | 2.07; 1.69 | 0.40 % | 8 h 0 min, 70 GB |
+| PGA1 | 41.6; 94 % | 3.0 % | 380 | 98.6 % | 1.01 and 1.04, XY | 11,883 | 82,926 and 17,768 | 2.08; 1.91 | 0.14 % | 7 h 27 min, 58 GB |
 
+- **PGA1 is usable, with a good depth of 41.6; only PGA4 has more (42.0).** The report finds nothing unusual. Only 3 translocations pass, each with 12 reads or more. No foreign reads are seen: reads with the reference base are 0.056 % against 0.005 % errors, but 99.4 % of the places have none at all, and no other genome explains the few there are. Like PGA2 it has reads of 100 bases and fewer structural variants than most (11,883), and here too only those under 300 bases are fewer: 8,313 insertions and deletions, with 3,382 longer ones.
 - **PGA19 is usable.** The report finds nothing unusual, and only 1 of the 35 translocations that pass rests on 5 reads or fewer. 5.1 % of the reads fit nowhere, mostly phiX as in PGA18: 79 % of 50,000 such reads have a stretch of 31 bases of it. Its foreign reads are 0.148 % reads with the reference base against 0.004 % errors.
 - **PGA20 is usable.** The report finds nothing unusual, and only 2 of the 46 translocations that pass rest on 5 reads or fewer. 5.4 % of the reads fit nowhere; whether they are phiX, as in PGA18 and PGA19, is not looked at yet.
 - **PGA3 is usable, with a good depth of 38.** The report finds nothing unusual, and only 1 of the 36 translocations that pass rests on 5 reads or fewer. It is in one library with PGA12 and PGA13 (PGPC_12_13_14), and the largest foreign shares of each of the three are from the other two: PGA3 has 0.15 and 0.10 % of their reads, they have 0.19 and 0.31 % of its reads.
