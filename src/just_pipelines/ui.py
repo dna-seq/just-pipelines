@@ -17,11 +17,11 @@ from pathlib import Path
 
 from just_pipelines.genomes import REPO
 
-VERSION = "0.38.1"
+VERSION = "0.39.0"
 PACKAGE = (
     f"https://github.com/Traitome/oxo-flow/releases/download/v{VERSION}/oxo-flow-v{VERSION}-desktop-amd64.deb"
 )
-SHA256 = "b79be6704bf73013c97334445384587c99c115307a1e1366ca268b7e704adf32"
+SHA256 = "716c1adf8dc51aacfd0ac93377e14b76a0973fefe3c7a2d42a3fe7787d92089d"
 LICENCE = f"""The graphical interface of oxo-flow {VERSION} is free for academic research, teaching, evaluation and personal
 non-commercial use. Use by or for a company needs a paid licence:
 https://github.com/Traitome/oxo-flow/blob/v{VERSION}/LICENSE-ACADEMIC

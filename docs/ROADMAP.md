@@ -156,17 +156,19 @@ D12. Their training tracks come from files that ENCODE, FANTOM5 and GTEx process
 
 D10. Known so far: another path of the same image counts as a changed rule and repeats finished steps (limits of time and memory do not, as we first thought); `{config.x}` in a `when` condition is always true;
 `{config.x}` is not replaced in `[env_groups]`; the web page adds up the threads of all steps and refuses our `dna` run. Filed on 2026-12-25 with small examples as
-issues 1717 to 1721 of Traitome/oxo-flow, all fixed on 2026-12-27 by their pull request 1795, in no release yet. Next, as antonkulaga asked on that day: pull requests of our own. First, a healthy step that waited long
-for cores is cancelled and run again; then, a damaged result over 64 MiB is kept.
+issues 1717 to 1721 of Traitome/oxo-flow, all fixed on 2026-12-27 by their pull request 1795. Our own pull requests 1846, 1871, 1875, 1879 and 1899 are merged. All of this is in oxo-flow 0.39.0 (2026-12-31), which we use
+since 2027-01-01. Left: a damaged result over 64 MiB is kept; the faults seen in long Slurm runs; `content_aware_cutoff` (skip later steps when a result did not change) is off.
+Tried on 2027-01-01 with simulated RNA-seq: after the gene list was written again unchanged, 1 step ran instead of 6; after the alignment was repeated, 12 steps ran, because CRAM files and logs differ each time. Not tried there: a gene list
+that really changes (only in a small example). It ignores files over 64 MiB and runs that submit each step to the cluster, so it would save us little as long as our alignments are not the same byte for byte.
 
 ## RM23 — new code on an old run folder: what is left
 
-**State:** waits until 2027-01-15, a look for the next release of oxo-flow (after 0.38.1), whose record has to be checked then · **Owner:** lead
+**State:** waits until 2027-01-15, a look for the next release of oxo-flow (after 0.39.0), whose record has to be checked then · **Owner:** lead
 
 Done on 2026-12-25: `init` on a finished run folder names the changed scripts and the steps that used them (`--keep-results`, `--rerun-changed`); indexes carry
 the number of their recipe; `fetch` keeps a sample sheet that the user filled in; the downloader of references continues broken downloads; pytest and ruff run
 on GitHub. Since 2026-12-27 it also names a changed genome profile. Left: no report shows
-`kept_results.tsv`; `--rerun-changed` edits the record of oxo-flow 0.38.1 and has to be checked with every new version of it.
+`kept_results.tsv`; `--rerun-changed` edits the record of oxo-flow and has to be checked with every new version of it (done for 0.39.0).
 
 ## RM25 — accuracy beside the best pipelines, on the same reads
 
