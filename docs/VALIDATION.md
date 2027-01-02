@@ -125,7 +125,7 @@ Our reads of HG002 are deeper and longer (45x, 2 x 250 bases), and DeepVariant i
 
 ## `dna`: places where DeepVariant could not decide
 
-2027-01-02, asked by a seat of just-dna-lite, which found a variant of PGA1 in an older file but not in ours. At such a place DeepVariant gives the filter `NoCall` and the genotype `./.`, and our final file has no line.
+2027-01-02, asked by a seat of just-dna-lite, which found a variant of PGA1 in an older file but not in ours. At such a place DeepVariant gives the filter `NoCall` and the genotype `./.`, and our final file had no line.
 We compared these places with the truth of Genome in a Bottle 4.2.1, chromosomes 1 to 22, trusted regions only, in the runs of the six people above. Both files went through `bcftools norm -m -any`; a place counts as a true variant if position and alleles are the same.
 
 | Person | Undecided, single bases | True variants among them | Undecided, insertions and deletions | True variants among them |
@@ -138,7 +138,9 @@ We compared these places with the truth of Genome in a Bottle 4.2.1, chromosomes
 | HG007 | 29,992 | 10.9 % | 4,457 | 13.2 % |
 
 - **Do not turn them into variants:** most are none. Even where DeepVariant was least sure (genotype quality up to 3), only 43 to 64 % are true.
-- **Do not read them as "no variant" either.** A line that is missing in `results/SAMPLE.vcf.gz` can mean "the reference" or "not known"; only `deepvariant/SAMPLE.vcf.gz` or the g.VCF tells which.
+- **Do not read them as "no variant" either.** So the final VCF now keeps them, as `./.` with the filter `NoCall`. In older files a missing line can mean "the reference" or "not known"; there only `deepvariant/SAMPLE.vcf.gz` or the g.VCF tells which.
+- **Tried in just-dna-lite by its own seat, PGA1 with and without these lines:** the 4,271,338 calls it keeps are the same. 7:50123527, where it had inferred two reference copies, is now listed as not read. The file takes 60 s to read instead of 54 s.
+- **The new last step on two finished genomes, PGA1 and HG002** (jobs 7066385, 7066383, 7066384; 47 and 50 s each): 587,359 and 549,627 places are added, and every older line is unchanged and in the same order. On chromosome 20 of HG002 hap.py gives the same numbers for both files (F1 0.99798 for indels, 0.99784 for single bases). On X and Y of a man the genotype is `.`, not `./.`: 13,029 places in PGA1. The simulated tests of `dna` and `nanopore` passed (stage `first`).
 - **They are part of what we miss:** in HG002 4,785 true single bases are undecided, beside 16,323 that hap.py counts as missed.
 - **Not measured:** the regions outside the trusted ones, where most undecided places lie (PGA1 has about 530,000 on chromosomes 1 to 22, without that limit). The same variant written in another way is counted as not true, so the shares can be a little too low.
 

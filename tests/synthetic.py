@@ -135,15 +135,23 @@ decoy = true
     (folder / "synthetic.par.bed").write_text("X\t0\t1000\nY\t0\t1000\n")
 
 
-def sites_without_call(run: Path, sample: str) -> tuple[int, int]:
-    """Nuclear sites with the genotype ./. in the output of DeepVariant, and as the report counts them."""
-    with gzip.open(run / "deepvariant" / f"{sample}.vcf.gz", "rt") as stream:
-        genotypes = [line.split("\t")[9].split(":")[0] for line in stream if not line.startswith("#")]
+def undecided(vcf: Path) -> set[tuple[str, ...]]:
+    """Place, alleles and filter of the lines without a genotype: ./. or, with one copy, a single dot."""
+    with gzip.open(vcf, "rt") as stream:
+        lines = [line.rstrip("\n").split("\t") for line in stream if not line.startswith("#")]
+    return {(f[0], f[1], f[3], f[4], f[6]) for f in lines if set(f[9].split(":")[0]) <= set("./|")}
+
+
+def sites_without_call(run: Path, sample: str) -> tuple[int, int, bool]:
+    """Nuclear sites that DeepVariant could not decide, as the report counts them, and if the final VCF has all of them."""
+    called = undecided(run / "deepvariant" / f"{sample}.vcf.gz")
+    final = undecided(run / "results" / f"{sample}.vcf.gz")
+    kept = final == called and all(site[-1] == "NoCall" for site in final)
     table = run / "results" / "quality_report_data" / "multiqc_general_stats.txt"
     header, *rows = [line.split("\t") for line in table.read_text().splitlines()]
     column = next(n for n, name in enumerate(header) if name.endswith("-no_call"))
     shown = next(row[column] for row in rows if row[0] == sample)
-    return sum(set(g) <= set("./|") for g in genotypes), int(float(shown))
+    return len(called), int(float(shown)), kept
 
 
 def results_on_decoy(folder: Path) -> list[str]:

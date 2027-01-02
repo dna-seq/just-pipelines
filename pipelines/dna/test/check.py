@@ -114,11 +114,13 @@ def check(sample: str, results: Path, truth: list[dict[str, str]]) -> list[str]:
     mito_depth = median([int(f["DP"]) for key, f in calls.items() if key[0] == MITO] or [0])
     if mito_depth < 1500:
         problems.append(f"mitochondrial calls rest on {mito_depth} reads, expected about 2500")
-    left_out, shown = sites_without_call(results, sample)
-    if left_out != shown:
-        problems.append(f"{left_out} sites have no call, the report says {shown}")
+    without, shown, kept = sites_without_call(results, sample)
+    if without != shown:
+        problems.append(f"{without} sites have no call, the report says {shown}")
+    if not kept:
+        problems.append("the final VCF lacks sites without a call, or their filter is not NoCall")
     print(
-        f"{sample}: {len(expected)} small variants expected, {len(passed)} passed, {len(problems)} problems"
+        f"{sample}: {len(expected)} small variants expected, {len(passed)} passed, {without} without a call, {len(problems)} problems"
     )
     return [f"{sample}: {p}" for p in problems]
 

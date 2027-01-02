@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- `dna` and `nanopore`: `results/SAMPLE.vcf.gz` now has the places where DeepVariant could not decide, with the genotype `./.` (`.` where there is one copy) and the filter `NoCall`. Before, they had no line, and a program could take them for "the same as the reference" ([why](VALIDATION.md#dna-places-where-deepvariant-could-not-decide)).
+  A human genome gets about 600,000 more lines, and the file grows by about an eighth. Calls do not change. Count variants with the filter `PASS`.
 - oxo-flow 0.39.0 instead of 0.38.1; get it with `scripts/get-oxo-flow.sh`. Run folders and references of 0.38.1 are continued, and finished steps are not repeated. Tried with simulated runs of `rna` and `nanopore`: killed in the middle with 0.38.1, 0.39.0 ran only the steps that were missing; on finished runs it ran none. **Do not go back:** 0.38.1 repeats every step that uses an image in a folder that 0.39.0 has worked on. Replace the program only when no run is using it.
   New: if the file of an image (`containers/NAME.sif`) is built or copied again, all finished steps that use it run again, even if the image is the same.
 - New, as a test: `just-pipelines note`, `why`, `verdicts`, `affected` and `link` keep the reasons for trusting a result and find what was built on it. `init` names the runs that its inputs come from ([how to use it](keeping-reasons.md#how-to-use-it)).

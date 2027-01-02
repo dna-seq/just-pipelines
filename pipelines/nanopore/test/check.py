@@ -205,8 +205,9 @@ def reads_used(checks: Checks, run: Path, depth: float, limit: float) -> None:
     checks.expect(
         abs(seen - wanted) < 0.1 * wanted, f"median depth of the calls {seen}, expected {wanted:.0f}"
     )
-    left_out, counted = sites_without_call(run, checks.sample)
-    checks.expect(left_out == counted, f"{left_out} sites without a call, {counted} in the report")
+    without, counted, kept = sites_without_call(run, checks.sample)
+    checks.expect(without == counted, f"{without} sites without a call, {counted} in the report")
+    checks.expect(kept, "the final VCF has the sites without a call, with the filter NoCall")
 
 
 def main() -> None:
