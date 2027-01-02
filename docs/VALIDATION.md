@@ -109,7 +109,7 @@ A person without a record at a place counts as having the reference there.
 An error that happens to fit the parents is not seen this way. The same check will be used for families without a truth set.
 
 - **Chromosome 20** was kept out of the training of DeepVariant, and it is as good as the rest. So the result does not rest on the model knowing this person.
-- **Most errors are missed variants:** seven of eight errors at single bases. We did not look at where they lie.
+- **Most errors are missed variants:** seven of eight errors at single bases. Some of them are [places where DeepVariant could not decide](#dna-places-where-deepvariant-could-not-decide).
 - **Not measured:** X, Y and mitochondria (the truth set has none), the regions outside the trusted ones, structural variants, other depths and read lengths,
   and other people. One sample is one sample.
 
@@ -122,6 +122,25 @@ script (2026-12-25, chromosomes 1 to 22, 16 minutes on 16 cores).
 | Insertions and deletions | 525,469 | 4,085 | 1,688 | 0.9922 | 0.9969 | 0.9946 |
 
 Our reads of HG002 are deeper and longer (45x, 2 x 250 bases), and DeepVariant is newer (1.10), so our better result is not only due to the pipeline.
+
+## `dna`: places where DeepVariant could not decide
+
+2027-01-02, asked by a seat of just-dna-lite, which found a variant of PGA1 in an older file but not in ours. At such a place DeepVariant gives the filter `NoCall` and the genotype `./.`, and our final file has no line.
+We compared these places with the truth of Genome in a Bottle 4.2.1, chromosomes 1 to 22, trusted regions only, in the runs of the six people above. Both files went through `bcftools norm -m -any`; a place counts as a true variant if position and alleles are the same.
+
+| Person | Undecided, single bases | True variants among them | Undecided, insertions and deletions | True variants among them |
+|---|---|---|---|---|
+| HG002 | 21,244 | 22.5 % | 4,491 | 12.5 % |
+| HG003 | 22,565 | 15.6 % | 5,421 | 7.1 % |
+| HG004 | 20,989 | 17.6 % | 4,253 | 9.2 % |
+| HG005 | 20,897 | 11.6 % | 3,385 | 9.1 % |
+| HG006 | 35,390 | 10.7 % | 4,766 | 13.6 % |
+| HG007 | 29,992 | 10.9 % | 4,457 | 13.2 % |
+
+- **Do not turn them into variants:** most are none. Even where DeepVariant was least sure (genotype quality up to 3), only 43 to 64 % are true.
+- **Do not read them as "no variant" either.** A line that is missing in `results/SAMPLE.vcf.gz` can mean "the reference" or "not known"; only `deepvariant/SAMPLE.vcf.gz` or the g.VCF tells which.
+- **They are part of what we miss:** in HG002 4,785 true single bases are undecided, beside 16,323 that hap.py counts as missed.
+- **Not measured:** the regions outside the trusted ones, where most undecided places lie (PGA1 has about 530,000 on chromosomes 1 to 22, without that limit). The same variant written in another way is counted as not true, so the shares can be a little too low.
 
 ## `dna` beside other pipelines, on the same reads
 

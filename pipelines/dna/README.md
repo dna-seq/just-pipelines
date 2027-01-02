@@ -127,7 +127,9 @@ called, about a tenth. For chromosome 20 of a human sample at 34x it was 1.1 GB,
 ### Sites without a call
 
 Where DeepVariant sees a possible variant but cannot decide (genotype `./.`, filter `NoCall`), the final VCF has no line. The report
-counts these sites in the column "Sites without a call". Most are errors of the reads, but true variants can be among them. They are all in `deepvariant/SAMPLE.vcf.gz`.
+counts these sites in the column "Sites without a call". Most are no variants, but 11 to 23 % of those at single bases are
+([measured on six people](../../docs/VALIDATION.md#dna-places-where-deepvariant-could-not-decide)). So a missing line does not always mean "the same as the reference": look the place up in
+`deepvariant/SAMPLE.vcf.gz` or the g.VCF, and take `./.` as "not known".
 
 ## Tools and why
 
